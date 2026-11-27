@@ -36,6 +36,7 @@ HERE = Path(__file__).resolve().parent
 USER_AGENT = "openproblems-datasets-audit"
 MIN_INTERVAL = 0.6  # seconds between requests; Zenodo allows ~133 requests per minute
 SAMPLE_SIZE = 200_000  # stored values sampled per matrix for the integer check
+ROW_SAMPLE = 200  # rows summed at the start and in the middle of each matrix
 STATS = {"requests": 0, "bytes": 0}
 
 UNIT = {
@@ -49,6 +50,7 @@ SPATIAL = re.compile(r"spatial|coord|^xy|loc|position", re.I)
 ENSEMBL = re.compile(r"^ENS[A-Z]*G\d{6,}(\.\d+)?$")
 FLYBASE = re.compile(r"^FBgn\d+$")
 NUMBER = re.compile(r"^-?\d+(\.\d+)?$")
+TOTALS = ("total_counts", "n_counts")  # then any column starting with nCount
 
 
 def parse_sources(path):
@@ -82,7 +84,10 @@ def request(url, headers=None):
     except urllib.error.HTTPError as e:
       if e.code != 429 and e.code < 500:
         raise
-      delay = float(e.headers.get("Retry-After") or min(5 * 2**attempt, 120))
+      try:
+        delay = float(e.headers.get("Retry-After"))
+      except (TypeError, ValueError):  # absent, or an HTTP date
+        delay = min(5 * 2**attempt, 120)
       print(f"  HTTP {e.code}, retrying in {delay:.0f}s", file=sys.stderr)
       time.sleep(delay)
       continue
@@ -291,8 +296,20 @@ def summarize_dataframe(group):
   return index_key, read_values(group[index_key]), columns
 
 
-def summarize_matrix(node):
-  """Summarize X or a layer from a sample of its stored values."""
+def sparse_row_sums(node, start, stop):
+  """Row sums of rows start..stop of a csr group."""
+  indptr = node["indptr"][start:stop + 1]
+  cumsum = np.concatenate([[0], np.cumsum(node["data"][indptr[0]:indptr[-1]], dtype=float)])
+  return cumsum[indptr[1:] - indptr[0]] - cumsum[indptr[:-1] - indptr[0]]
+
+
+def summarize_matrix(node, totals=None):
+  """Summarize X or a layer from a sample of its stored values and rows.
+
+  `integer` only says whether the sampled values are whole numbers. The signals for whether
+  they are counts are the ratio of row sums to an obs total-counts column (`totals`, a name and
+  an array), the share of non-zero values equal to 1, their median and the explicit zeros.
+  """
   enc = encoding(node) or ("array" if isinstance(node, h5py.Dataset) else "")
   if isinstance(node, h5py.Group):
     data = node["data"]
@@ -301,10 +318,21 @@ def summarize_matrix(node):
     sample = np.concatenate([data[:SAMPLE_SIZE], data[mid:mid + SAMPLE_SIZE]])
     out = {"encoding": enc, "dtype": str(data.dtype), "nnz": n}
     out["stored_zeros"] = round(float((sample == 0).mean()), 3) if sample.size else None
+    n_rows = len(node["indptr"]) - 1
+    row_mid = max(0, n_rows // 2 - ROW_SAMPLE // 2)
+    rows = np.r_[0:min(ROW_SAMPLE, n_rows), row_mid:min(row_mid + ROW_SAMPLE, n_rows)]
+    if enc == "csr_matrix":  # summing rows of a csc matrix would mean reading all of it
+      sums = np.concatenate([sparse_row_sums(node, 0, min(ROW_SAMPLE, n_rows)),
+                             sparse_row_sums(node, row_mid, min(row_mid + ROW_SAMPLE, n_rows))])
+    else:
+      sums = None
   else:
-    rows = max(1, SAMPLE_SIZE // max(1, node.shape[1]))
-    mid = max(0, node.shape[0] // 2 - rows // 2)
-    sample = np.concatenate([node[:rows].ravel(), node[mid:mid + rows].ravel()])
+    n_rows = max(1, SAMPLE_SIZE // max(1, node.shape[1]))
+    mid = max(0, node.shape[0] // 2 - n_rows // 2)
+    blocks = [node[:n_rows], node[mid:mid + n_rows]]
+    sample = np.concatenate([b.ravel() for b in blocks])
+    rows = np.r_[0:len(blocks[0]), mid:mid + len(blocks[1])]
+    sums = np.concatenate([b.sum(axis=1) for b in blocks]) if node.ndim == 2 else None
     out = {"encoding": enc, "dtype": str(node.dtype), "shape": tuple(node.shape)}
     out["sample_fraction_zero"] = round(float((sample == 0).mean()), 3) if sample.size else None
   finite = np.isfinite(sample) if sample.dtype.kind == "f" else np.ones(sample.shape, bool)
@@ -312,7 +340,28 @@ def summarize_matrix(node):
   out["integer"] = bool(sample.dtype.kind in "iub" or (finite.all() and np.all(sample == np.round(sample))))
   if sample.size:
     out["sample_min"], out["sample_max"] = to_py(sample.min()), to_py(sample.max())
+  nonzero = sample[finite & (sample != 0)]
+  if nonzero.size:
+    out["share_ones"] = to_py(np.mean(nonzero == 1))
+    out["median_nonzero"] = to_py(np.median(nonzero))
+  if totals is not None and sums is not None and len(totals[1]) >= rows.max(initial=-1) + 1:
+    expected = np.asarray(totals[1], dtype=float)[rows]
+    ok = np.isfinite(expected) & (expected > 0)
+    if ok.any():
+      out["totals_column"] = totals[0]
+      out["row_sum_ratio"] = round(float(np.median(sums[ok] / expected[ok])), 3)
   return out
+
+
+def find_totals(obs):
+  """The name and values of an obs column holding total counts per observation, if any."""
+  if not isinstance(obs, h5py.Group):
+    return None
+  names = [k for k in TOTALS if k in obs] + sorted(k for k in obs if k.startswith("nCount"))
+  for name in names:
+    if isinstance(obs[name], h5py.Dataset) and obs[name].dtype.kind in "iuf":
+      return name, obs[name][()]
+  return None
 
 
 def summarize_coordinates(values):
@@ -396,12 +445,13 @@ def summarize_h5ad(f):
   out["obs_index"] = {"name": obs_index_key, "first": [str(n) for n in obs_names[:3]],
                       "n_duplicated": int(len(obs_names) - len(set(obs_names)))}
 
-  out["x"] = summarize_matrix(f["X"]) if "X" in f else None
-  out["layers"] = {key: summarize_matrix(node) for key, node in f.get("layers", {}).items()}
+  totals = find_totals(f["obs"])
+  out["x"] = summarize_matrix(f["X"], totals) if "X" in f else None
+  out["layers"] = {key: summarize_matrix(node, totals) for key, node in f.get("layers", {}).items()}
   if "raw" in f:
     raw = f["raw"]
     _, raw_var, _ = summarize_dataframe(raw["var"])
-    out["raw"] = {"n_vars": len(raw_var), "x": summarize_matrix(raw["X"]) if "X" in raw else None}
+    out["raw"] = {"n_vars": len(raw_var), "x": summarize_matrix(raw["X"], totals) if "X" in raw else None}
   out["other"] = [k for k in f.keys() if k not in ("X", "obs", "var", "obsm", "uns", "layers", "raw")]
   out["other"] = {k: list(f[k].keys()) if isinstance(f[k], h5py.Group) else "dataset" for k in out["other"]}
   return out
@@ -519,11 +569,21 @@ def describe_matrix(m):
   if not m:
     return "absent"
   if "nnz" in m:
-    size = f"nnz {m['nnz']}, {m['stored_zeros']:.0%} explicit zeros in sample"
+    size = f"nnz {m['nnz']}, {pct(m.get('stored_zeros'))} explicit zeros in sample"
   else:
-    size = f"shape {m['shape']}, {m['sample_fraction_zero']:.0%} zeros in sample"
+    size = f"shape {m['shape']}, {pct(m.get('sample_fraction_zero'))} zeros in sample"
   return (f"{m['encoding']} {m['dtype']}, {size}; sampled {m['n_sampled']} stored values: "
-          f"integer {m['integer']}, min {fmt(m.get('sample_min'))}, max {fmt(m.get('sample_max'))}")
+          f"integer-valued {m['integer']}, min {fmt(m.get('sample_min'))}, max {fmt(m.get('sample_max'))}, "
+          f"{counts_signals(m)}")
+
+
+def pct(x):
+  return "?" if x is None else f"{x:.0%}"
+
+
+def counts_signals(m):
+  ratio = f"row sums / `{m['totals_column']}` {fmt(m['row_sum_ratio'])}" if "row_sum_ratio" in m else "no row-sum check"
+  return f"{pct(m.get('share_ones'))} of non-zero values are 1, median non-zero {fmt(m.get('median_nonzero'))}, {ratio}"
 
 
 def describe_coordinates(e):
@@ -623,6 +683,12 @@ def classify_labels(columns, n_obs):
   return found
 
 
+def ground_truth_level(found):
+  """1 point each for a cell-type and a spatial-domain column that is not computed."""
+  score = sum(any(t != "computed" for _, _, t in found[k]) for k in ("cell_type", "domain"))
+  return ["minimal", "moderate", "rich"][min(score, 2)], score
+
+
 def summary_row(src, s):
   tech = src["id"].split("/")[1]
   base = [f"`{src['id']}`", tech, src.get("dataset_organism", "")]
@@ -649,11 +715,17 @@ def summary_row(src, s):
     spatial = [(k, e) for k, e in s["obsm"].items() if "x_range" in e]
     spatial = [(k, e) for k, e in spatial if e["named_spatial"]] or spatial
     coords = "; ".join(f"`{k}`: {describe_coordinates(e)}" for k, e in spatial) or "none in obsm"
-    def is_int(m):  # explicit zeros in a sparse matrix suggest a transform rather than counts
+    def is_int(m):  # explicit zeros or row sums below the totals suggest a transform, not counts
       if not m:
         return "absent"
-      zeros = f" ({m['stored_zeros']:.0%} explicit zeros)" if m.get("stored_zeros") else ""
-      return ("yes" if m["integer"] else "no") + zeros
+      out = "integer-valued" if m["integer"] else "not integer-valued"
+      if m.get("stored_zeros"):
+        out += f", {pct(m['stored_zeros'])} explicit zeros"
+      if "row_sum_ratio" in m:
+        out += f", row sums / `{m['totals_column']}` {fmt(m['row_sum_ratio'])}"
+      if "share_ones" in m:
+        out += f", {pct(m['share_ones'])} ones, median {fmt(m['median_nonzero'])}"
+      return out
 
     integer = f"X: {is_int(s['x'])}"
     for key, m in s["layers"].items():
@@ -661,8 +733,7 @@ def summary_row(src, s):
     if "raw" in s:
       integer += f"; raw/X: {is_int(s['raw']['x'])}"
     feats = s["var"]["id_kind"] + (f" (+ var {s['var']['column_id_kinds']})" if s["var"]["column_id_kinds"] else "")
-  score = sum(any(t != "computed" for _, _, t in found[k]) for k in ("cell_type", "domain"))
-  level = ["minimal", "moderate", "rich"][min(score, 2)]
+  level, score = ground_truth_level(found)
   return base + [shape, UNIT.get(tech, "?"), coords, labels(found["cell_type"]), labels(found["domain"]),
                  labels(found["other"]), integer, feats, f"{level} ({score})"]
 
@@ -698,21 +769,33 @@ def main():
             f"- <{src['input_data']}>"]
     if "error" in s:
       out.append(f"- **could not be read**: {s['error']}")
-    elif src["id"].startswith("zenodo_slidetags/"):
-      out += section_slidetags(src, s)
-    else:
-      out += section_h5ad(src, s)
+      continue
+    try:
+      render = section_slidetags if src["id"].startswith("zenodo_slidetags/") else section_h5ad
+      out += render(src, s)
+    except Exception as e:  # one odd source must not take the whole report down
+      s["error"] = f"rendering failed: {type(e).__name__}: {e}"
+      out.append(f"- **{s['error']}**")
 
   header = ["dataset id", "technology", "organism", "n_obs × n_vars", "observation unit",
             "coordinate key and apparent units", "candidate cell-type column",
-            "candidate spatial-domain / region column", "other label columns", "counts are integers?",
+            "candidate spatial-domain / region column", "other label columns",
+            "integer-valued? (and counts signals)",
             "feature ids", "expected ground-truth level"]
   out += ["", "## Summary", "",
           "Label columns are classified by name and categories only: `computed` means a clustering "
           "name or numeric categories, `author? unsure` means anything else.", "",
+          "`integer-valued` only says the sampled stored values are whole numbers, not that they are "
+          "counts: counts have row sums equal to the obs total-counts column, many values of 1 and no "
+          "explicit zeros.", "",
           "| " + " | ".join(header) + " |", "|" + "---|" * len(header)]
   for src in sources:
-    out.append("| " + " | ".join(summary_row(src, results[src["id"]])) + " |")
+    try:
+      row = summary_row(src, results[src["id"]])
+    except Exception as e:
+      row = summary_row(src, {"error": f"summary failed: {type(e).__name__}: {e}"})
+      results[src["id"]]["error"] = row[3]
+    out.append("| " + " | ".join(row) + " |")
   print("\n".join(out))
 
   if args.json:

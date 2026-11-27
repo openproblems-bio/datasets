@@ -18,7 +18,7 @@ import audit_spatial_sources as audit  # noqa: E402
 HERE = Path(__file__).parent
 
 
-def write_h5ad(path, x, var_names):
+def write_h5ad(path, x, var_names, totals=None):
   n_obs = x.shape[0]
   rng = np.random.default_rng(0)
   obs = pd.DataFrame(
@@ -29,6 +29,8 @@ def write_h5ad(path, x, var_names):
     },
     index=[f"cell{i}" for i in range(n_obs)],
   )
+  if totals is not None:
+    obs["total_counts"] = totals
   spatial = np.column_stack([np.linspace(10, 20, n_obs), rng.uniform(-5, 5, n_obs)])
   adata = ad.AnnData(
     X=x,
@@ -45,7 +47,8 @@ def write_h5ad(path, x, var_names):
 def test_summarize_h5ad_counts(tmp_path):
   counts = sp.random(20, 6, density=0.5, format="csr", random_state=0, dtype=np.float32)
   counts.data = np.ceil(counts.data * 10)
-  adata = write_h5ad(tmp_path / "a.h5ad", counts, [f"Gene{i}" for i in range(6)])
+  totals = np.asarray(counts.sum(axis=1)).ravel()
+  adata = write_h5ad(tmp_path / "a.h5ad", counts, [f"Gene{i}" for i in range(6)], totals)
 
   with h5py.File(tmp_path / "a.h5ad", "r") as f:
     s = audit.summarize_h5ad(f)
@@ -80,6 +83,11 @@ def test_summarize_h5ad_counts(tmp_path):
 
   assert s["x"]["encoding"] == "csr_matrix"
   assert s["x"]["integer"] is True
+  assert s["x"]["totals_column"] == "total_counts"
+  assert s["x"]["row_sum_ratio"] == 1.0
+  assert s["x"]["stored_zeros"] == 0
+  assert s["x"]["share_ones"] == np.mean(counts.data == 1)
+  assert s["x"]["median_nonzero"] == np.median(counts.data)
   assert s["layers"]["counts"]["integer"] is True
 
 
@@ -94,6 +102,46 @@ def test_summarize_h5ad_normalised_dense(tmp_path):
   assert s["x"]["integer"] is False
   assert s["x"]["sample_min"] < 0
   assert s["var"]["id_kind"] == "ensembl"
+
+
+def test_summarize_h5ad_integer_but_not_counts(tmp_path):
+  # whole numbers with the sparsity of the counts, as in the Stereo-seq X: integer-valued, not counts
+  counts = sp.random(20, 6, density=0.5, format="csr", random_state=0, dtype=np.float32)
+  counts.data = np.ceil(counts.data * 50)
+  totals = np.asarray(counts.sum(axis=1)).ravel()
+  x = sp.csr_matrix((np.floor(np.log1p(counts.data) / 2), counts.indices, counts.indptr), shape=counts.shape)
+  assert (x.data == 0).any()
+  write_h5ad(tmp_path / "d.h5ad", x, [f"Gene{i}" for i in range(6)], totals)
+
+  with h5py.File(tmp_path / "d.h5ad", "r") as f:
+    s = audit.summarize_h5ad(f)
+
+  assert s["x"]["integer"] is True
+  assert s["x"]["stored_zeros"] > 0
+  assert s["x"]["row_sum_ratio"] < 0.5
+
+
+def label(n, numeric=False):
+  cats = [str(i) for i in range(n)] if numeric else [f"type{i}" for i in range(n)]
+  return {"dtype": "categorical", "n_categories": n, "categories": cats, "numeric_categories": numeric}
+
+
+def test_classify_labels_and_level():
+  found = audit.classify_labels({"cluster": label(5), "region": label(3)}, n_obs=100)
+  assert found["cell_type"] == [("cluster", 5, "author? unsure")]
+  assert found["domain"] == [("region", 3, "author? unsure")]
+  assert audit.ground_truth_level(found) == ("rich", 2)
+
+  found = audit.classify_labels({"cluster": label(5, numeric=True)}, n_obs=100)
+  assert found["cell_type"] == [("cluster", 5, "computed")]
+  assert audit.ground_truth_level(found) == ("minimal", 0)
+
+  found = audit.classify_labels({"annotation": label(10), "leiden": label(7, numeric=True)}, n_obs=100)
+  assert found["cell_type"] == [("annotation", 10, "author? unsure"), ("leiden", 7, "computed")]
+  assert audit.ground_truth_level(found) == ("moderate", 1)
+
+  found = audit.classify_labels({"leiden": label(12, numeric=True)}, n_obs=100)
+  assert audit.ground_truth_level(found) == ("minimal", 0)
 
 
 def test_summarize_h5ad_legacy_categories(tmp_path):

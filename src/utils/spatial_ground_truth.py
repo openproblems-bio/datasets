@@ -83,10 +83,18 @@ def check(inventory):
   # a source is declared exactly when there is something it is the source of
   has_segmentation = flag["has_cell_segmentation"] or flag["has_nucleus_segmentation"]
   for key, present, what in [
-    ("cell_type_source", flag["has_cell_types"], "cell types"),
-    ("segmentation_source", has_segmentation, "a segmentation"),
-    ("transcript_assignment_source", flag["has_transcript_assignment"], "a cell_id column in transcripts"),
-    ("spatial_domain_source", flag["has_spatial_domains"], "spatial domains"),
+    ("cell_type_source", flag["has_cell_types"], "cell_type annotations in the table"),
+    (
+      "segmentation_source",
+      has_segmentation,
+      "segmentation elements (cell_labels, nucleus_labels, cell_boundaries or nucleus_boundaries)",
+    ),
+    (
+      "transcript_assignment_source",
+      flag["has_transcript_assignment"],
+      "transcripts assigned to cells (a cell_id column in transcripts)",
+    ),
+    ("spatial_domain_source", flag["has_spatial_domains"], "spatial_domain annotations in the table"),
   ]:
     if present and attrs.get(key) is None:
       messages.append(f"attrs['{key}'] is missing, but the dataset has {what}")

@@ -216,8 +216,10 @@ def test_check_provenance_values():
 
 
 def test_check_cell_type_source():
-  _one_message(_with(_cells(), **{"table.n_cell_types": 0}), "cell_type_source")
-  _one_message(_with(_cells(), attrs={"dataset_id": "x"}), "cell_type_source")
+  message = _one_message(_with(_cells(), **{"table.n_cell_types": 0}), "cell_type_source")
+  assert message == "attrs['cell_type_source'] is set, but the dataset has no cell_type annotations in the table"
+  message = _one_message(_with(_cells(), attrs={"dataset_id": "x"}), "cell_type_source")
+  assert message == "attrs['cell_type_source'] is missing, but the dataset has cell_type annotations in the table"
 
 
 def test_check_segmentation_source():

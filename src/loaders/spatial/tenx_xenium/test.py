@@ -1,0 +1,201 @@
+import json
+import re
+import subprocess
+import sys
+import urllib.request
+import zipfile
+from pathlib import Path
+
+import numpy as np
+import shapely
+import spatialdata as sd
+import yaml
+from openproblems.project.component_tests.run_and_check_output import check_format
+from spatialdata.transformations import get_transformation
+
+## VIASH START
+meta = {
+  "executable": "target/executable/loaders/spatial/tenx_xenium/tenx_xenium",
+  "config": "target/executable/loaders/spatial/tenx_xenium/.config.vsh.yaml",
+  "resources_dir": "src/utils",
+  "temp_dir": "/tmp",
+}
+## VIASH END
+
+sys.path.append(meta["resources_dir"])
+import spatial_ground_truth
+import spatialdata_utils
+
+temp_dir = Path(meta["temp_dir"])
+
+# the smallest public Xenium output, one of the datasets spatialdata-io tests its reader on
+URL = "https://cf.10xgenomics.com/samples/xenium/4.0.0/Xenium_V1_Human_Ovary_tiny/Xenium_V1_Human_Ovary_tiny_outs.zip"
+
+PAR = {
+  "dataset_id": "tenx_xenium_test",
+  "dataset_name": "Xenium test",
+  "dataset_url": URL,
+  "dataset_reference": ["foo2000bar"],
+  "dataset_summary": "A short summary.",
+  "dataset_description": "A couple of paragraphs worth of text.",
+  "organism": "Homo sapiens",
+  "organism_ontology_term_id": "NCBITaxon:9606",
+  "assay": "Xenium",
+  "assay_ontology_term_id": "EFO:0022857",
+  "tissue": "ovary",
+  "tissue_ontology_term_id": "UBERON:0000992",
+}
+
+ELEMENTS = {"image", "cell_labels", "nucleus_labels", "transcripts", "cell_boundaries", "nucleus_boundaries", "table"}
+
+# feature names of the control probes, codewords and blanks of a Xenium panel
+NOT_GENES = re.compile(r"^(NegControl|BLANK|Blank|UnassignedCodeword|DeprecatedCodeword|GenomicControl|Intergenic)")
+
+N_SAMPLE = 200
+
+
+def run(*args):
+  return subprocess.run([meta["executable"], *map(str, args)], capture_output=True, text=True)
+
+
+def loader_args(input, output):
+  args = ["--input", input, "--output", output]
+  for key, value in PAR.items():
+    for item in value if isinstance(value, list) else [value]:
+      args += [f"--{key}", item]
+  return args
+
+
+def to_global(element, coords):
+  """`coords` (an n x 2 array of x, y in the units of `element`) in `global`."""
+  affine = get_transformation(element, "global").to_affine_matrix(input_axes=("x", "y"), output_axes=("x", "y"))
+  return coords @ affine[:2, :2].T + affine[:2, 2]
+
+
+def inside_extent(coords, extent, tolerance=0.0):
+  (min_x, min_y), (max_x, max_y) = extent
+  x, y = coords[:, 0], coords[:, 1]
+  return (x >= min_x - tolerance) & (x <= max_x + tolerance) & (y >= min_y - tolerance) & (y <= max_y + tolerance)
+
+
+print(">> Reading experiment.xenium of the test dataset", flush=True)
+archive = temp_dir / "download" / "outs.zip"
+archive.parent.mkdir(parents=True, exist_ok=True)
+request = urllib.request.Request(URL, headers={"User-Agent": "Mozilla/5.0 (compatible; generic-client)"})
+with urllib.request.urlopen(request) as response, open(archive, "wb") as f:
+  f.write(response.read())
+with zipfile.ZipFile(archive) as zf:
+  member = next(name for name in zf.namelist() if Path(name).name == "experiment.xenium")
+  experiment = json.loads(zf.read(member))
+
+print(">> Running the loader on the URL", flush=True)
+output = temp_dir / "output.spatialdata.zarr"
+out = run(*loader_args(URL, output))
+print(out.stdout, out.stderr, flush=True)
+assert out.returncode == 0, out.stdout + out.stderr
+
+sdata = sd.read_zarr(output)
+print(sdata, flush=True)
+
+print(">> The store has the elements of the spec", flush=True)
+names = {name for _, name, _ in sdata.gen_elements()}
+assert names == ELEMENTS, names
+assert spatialdata_utils.inventory(sdata)["images"] == ["image"]
+
+print(">> attrs hold the dataset metadata and the provenance", flush=True)
+assert sdata.attrs == {
+  **{key: PAR[key] for key in spatialdata_utils.DATASET_KEYS},
+  "segmentation_source": "vendor",
+  "transcript_assignment_source": "vendor",
+  "micrometers_per_unit": experiment["pixel_size"],
+}, sdata.attrs
+
+print(">> Every element is in global only", flush=True)
+assert list(sdata.coordinate_systems) == ["global"], sdata.coordinate_systems
+for _, name, element in sdata.gen_spatial_elements():
+  assert list(get_transformation(element, get_all=True)) == ["global"], name
+
+print(">> The table has integer counts of genes only", flush=True)
+table = sdata.tables["table"]
+assert table.n_obs == experiment["num_cells"], (table.n_obs, experiment["num_cells"])
+assert table.X is None
+assert list(table.layers) == ["counts"]
+assert np.issubdtype(table.layers["counts"].dtype, np.integer), table.layers["counts"].dtype
+assert table.layers["counts"].sum() > 0
+assert list(table.var.columns) == ["feature_id", "feature_name"], table.var.columns
+assert list(table.var_names) == list(table.var["feature_id"])
+# Ensembl gene ids, and transcript ids for the probes of an isoform (CD45RA and CD45RO in the test dataset)
+assert table.var["feature_id"].str.match(r"^ENS[A-Z]*[GT]\d{11}(\.\d+)?$").all(), table.var["feature_id"].head()
+assert not table.var["feature_name"].str.match(NOT_GENES).any()
+for key in ["organism", "assay", "tissue"]:
+  for column in [key, f"{key}_ontology_term_id"]:
+    assert set(table.obs[column]) == {PAR[column]}, (column, set(table.obs[column]))
+assert table.uns["xenium_analysis_sw_version"] == experiment["analysis_sw_version"]
+
+print(">> The table annotates the cell segmentation", flush=True)
+attrs = table.uns["spatialdata_attrs"]
+region, instance_key = attrs["region"], attrs["instance_key"]
+assert region in ["cell_labels", "cell_boundaries"], region
+if region == "cell_labels":
+  labels = np.asarray(sdata.labels[region]["scale0"]["image"])
+  assert set(table.obs[instance_key]) == set(np.unique(labels[labels > 0]).tolist())
+else:
+  assert set(table.obs[instance_key]) == set(sdata.shapes[region].index)
+
+print(">> The table's centroids are in global units, inside the cells and the image", flush=True)
+rng = np.random.default_rng(0)
+image = sdata.images["image"]["scale0"]["image"]
+image_extent = ((0, 0), (image.sizes["x"], image.sizes["y"]))
+assert get_transformation(sdata.images["image"], "global").to_affine_matrix(("x", "y"), ("x", "y")).tolist() == np.eye(3).tolist()
+boundaries = sdata.shapes["cell_boundaries"]
+sample = rng.choice(table.n_obs, size=min(N_SAMPLE, table.n_obs), replace=False)
+centroids = table.obsm["spatial"][sample]
+assert inside_extent(centroids, image_extent).all()
+for (x, y), cell_id in zip(centroids, table.obs_names[sample]):
+  polygon = shapely.transform(boundaries.geometry.loc[cell_id], lambda xy: to_global(boundaries, xy))
+  distance = polygon.distance(shapely.Point(x, y))
+  assert distance < 3, (cell_id, distance)
+
+print(">> Transcripts are assigned to the cells of the table, inside the image", flush=True)
+transcripts = sdata.points["transcripts"]
+assert str(transcripts["cell_id"].dtype) == "string", transcripts["cell_id"].dtype
+transcripts = transcripts.compute()
+assert {"x", "y", "feature_name", "cell_id"} <= set(transcripts.columns)
+sample = transcripts.sample(n=min(10_000, len(transcripts)), random_state=0)
+assigned = sample["cell_id"].isin(table.obs_names)
+assert assigned.mean() > 0.5, assigned.mean()
+# every other transcript carries the same marker for "not assigned"
+assert sample.loc[~assigned, "cell_id"].nunique() <= 1, sample.loc[~assigned, "cell_id"].unique()[:5]
+coords = to_global(sdata.points["transcripts"], sample[["x", "y"]].to_numpy())
+assert inside_extent(coords, image_extent, tolerance=1).all()
+
+print(">> Control probes, codewords and blanks stay in the transcripts", flush=True)
+not_genes = set(transcripts.loc[~transcripts["is_gene"], "feature_name"].astype(str))
+assert not_genes, "expected non-gene features in the transcripts of the test dataset"
+assert not not_genes & set(table.var["feature_name"])
+
+print(">> The ground truth is moderate, with cells as observations", flush=True)
+inventory = spatialdata_utils.inventory(sdata)
+assert spatial_ground_truth.check(inventory) == []
+flags = spatial_ground_truth.flags(inventory)
+assert flags["ground_truth_level"] == "moderate", flags
+assert flags["has_cell_segmentation"] and flags["has_nucleus_segmentation"], flags
+assert flags["has_transcript_assignment"], flags
+assert not flags["has_cell_types"], flags
+assert flags["observation_unit"] == "cell", flags
+
+print(">> The output matches the raw spatial format", flush=True)
+with open(meta["config"]) as f:
+  config = yaml.safe_load(f)
+arg = next(arg for group in config["argument_groups"] for arg in group["arguments"] if arg["name"] == "--output")
+check_format({**arg, "clean_name": "output", "value": str(output)})
+
+print(">> A zip with a member outside the extraction directory fails", flush=True)
+evil = temp_dir / "evil.zip"
+with zipfile.ZipFile(evil, "w") as zf:
+  zf.writestr("../escaped.txt", "data")
+out = run(*loader_args(evil, temp_dir / "evil.spatialdata.zarr"))
+assert out.returncode != 0
+assert "outside the extraction directory" in out.stderr, out.stdout + out.stderr
+
+print(">> All tests passed", flush=True)

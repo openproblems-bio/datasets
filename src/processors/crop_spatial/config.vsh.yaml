@@ -1,0 +1,50 @@
+name: crop_spatial
+namespace: processors
+description: |
+  Crop a spatial dataset to a bounding box in the `global` coordinate system, e.g. to create
+  test resources. The table keeps the observations whose coordinates lie inside the box.
+arguments:
+  - name: --input
+    __merge__: /src/api/file_spatial_raw.yaml
+    direction: input
+    required: true
+  - name: --output
+    __merge__: /src/api/file_spatial_raw.yaml
+    direction: output
+    required: true
+  - name: --min_x
+    type: double
+    description: Minimum x coordinate of the box, in units of `global`.
+    required: true
+  - name: --max_x
+    type: double
+    description: Maximum x coordinate of the box, in units of `global`.
+    required: true
+  - name: --min_y
+    type: double
+    description: Minimum y coordinate of the box, in units of `global`.
+    required: true
+  - name: --max_y
+    type: double
+    description: Maximum y coordinate of the box, in units of `global`.
+    required: true
+resources:
+  - type: python_script
+    path: script.py
+  - path: /src/utils/spatialdata_utils.py
+  - path: /src/utils/spatial_ground_truth.py
+test_resources:
+  - type: python_script
+    path: test.py
+  - path: /src/utils/spatial_ground_truth.py
+  - path: /src/utils/spatialdata_utils.py
+  - path: /src/utils/spatialdata_test_data.py
+engines:
+  - type: docker
+    image: openproblems/base_python:1
+    __merge__: /src/utils/setup_spatialdata.yaml
+runners:
+  - type: executable
+  - type: nextflow
+    directives:
+      label: [lowtime, midmem, lowcpu]

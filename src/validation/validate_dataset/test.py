@@ -1,5 +1,6 @@
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 
 import anndata as ad
@@ -18,9 +19,19 @@ dataset = resources / "dataset.anndata.zarr"
 
 multimodal = Path(meta["resources_dir"]) / "openproblems_neurips2021"
 
+sys.path.append(meta["resources_dir"])
+import spatialdata_test_data
+import spatialdata_utils
+
 
 def validate(*args):
   return subprocess.run([meta["executable"], *args], capture_output=True, text=True)
+
+
+def write_store(sdata, name):
+  path = Path(meta["temp_dir"]) / f"{name}.spatialdata.zarr"
+  spatialdata_utils.write(sdata, path)
+  return str(path)
 
 
 print(">> Valid raw and processed datasets pass", flush=True)
@@ -59,6 +70,53 @@ print(">> A raw multimodal dataset is not a processed one", flush=True)
 out = validate("--input_multimodal_dataset", str(multimodal / "bmmc_cite" / "raw.mudata.zarr"))
 assert out.returncode != 0
 assert ".mod['rna'] is missing slot" in out.stdout + out.stderr, out.stdout + out.stderr
+
+print(">> Valid raw spatial datasets pass", flush=True)
+for make in [spatialdata_test_data.imaging, spatialdata_test_data.spots, spatialdata_test_data.cells]:
+  out = validate("--input_spatial_raw", write_store(make(), make.__name__))
+  assert out.returncode == 0, out.stdout + out.stderr
+
+print(">> A raw spatial dataset is not a processed one", flush=True)
+out = validate("--input_spatial_dataset", write_store(spatialdata_test_data.imaging(), "imaging"))
+assert out.returncode != 0
+assert "is missing slot" in out.stdout + out.stderr, out.stdout + out.stderr
+
+print(">> A spatial dataset without a required attr fails", flush=True)
+sdata = spatialdata_test_data.spots()
+del sdata.attrs["dataset_name"]
+out = validate("--input_spatial_raw", write_store(sdata, "no_dataset_name"))
+assert out.returncode != 0
+assert "attrs['dataset_name']" in out.stdout + out.stderr, out.stdout + out.stderr
+
+print(">> A spatial dataset without a table fails", flush=True)
+sdata = spatialdata_test_data.spots()
+del sdata.tables["table"]
+out = validate("--input_spatial_raw", write_store(sdata, "no_table"))
+assert out.returncode != 0
+assert "tables['table']" in out.stdout + out.stderr, out.stdout + out.stderr
+
+print(">> A cell type source without cell types fails", flush=True)
+sdata = spatialdata_test_data.cells()
+del sdata.tables["table"].obs["cell_type"]
+out = validate("--input_spatial_raw", write_store(sdata, "no_cell_type"))
+assert out.returncode != 0
+assert "cell_type_source" in out.stdout + out.stderr, out.stdout + out.stderr
+
+print(">> A segmentation without a segmentation source fails", flush=True)
+sdata = spatialdata_test_data.imaging()
+del sdata.attrs["segmentation_source"]
+out = validate("--input_spatial_raw", write_store(sdata, "no_segmentation_source"))
+assert out.returncode != 0
+assert "segmentation_source" in out.stdout + out.stderr, out.stdout + out.stderr
+
+print(">> Every ground truth problem of a spatial dataset is reported", flush=True)
+sdata = spatialdata_test_data.imaging()
+del sdata.attrs["segmentation_source"]
+sdata.attrs["cell_type_source"] = "author"
+out = validate("--input_spatial_raw", write_store(sdata, "two_problems"))
+assert out.returncode != 0
+for key in ["(input_spatial_raw) has inconsistent ground truth", "attrs['segmentation_source']", "attrs['cell_type_source']"]:
+  assert key in out.stderr, out.stdout + out.stderr
 
 print(">> Passing no input fails", flush=True)
 assert validate().returncode != 0

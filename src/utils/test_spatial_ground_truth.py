@@ -226,6 +226,7 @@ def test_check_segmentation_source():
   }), "segmentation_source")
   attrs = {"dataset_id": "x", "transcript_assignment_source": "vendor"}
   _one_message(_with(_imaging(), attrs=attrs), "segmentation_source")
+  _one_message(_with(_spots(), **{"attrs.segmentation_source": "vendor"}), "segmentation_source")
 
 
 def test_check_transcript_assignment_source():

@@ -1,0 +1,225 @@
+import json
+import shutil
+
+import anndata as ad
+import numpy as np
+import pandas as pd
+import pytest
+import spatialdata as sd
+from spatialdata.models import ShapesModel
+from spatialdata.transformations import Identity, Scale, get_transformation
+
+from spatial_ground_truth import check, flags
+from spatialdata_test_data import cells, imaging, spots
+from spatialdata_utils import (
+  add_obs_constants,
+  annotate,
+  circles,
+  dataset_attrs,
+  inventory,
+  read_table,
+  to_global,
+  write,
+)
+
+CATEGORIES = ["images", "labels", "points", "shapes", "tables"]
+
+PAR = {
+  "input": "source.zarr",
+  "dataset_id": "x",
+  "dataset_name": "X",
+  "dataset_url": None,
+  "dataset_reference": ["@article{a}", "@article{b}"],
+  "dataset_summary": "Summary.",
+  "dataset_description": "Description.",
+  "organism": "Mus musculus",
+  "organism_ontology_term_id": "NCBITaxon:10090",
+  "assay": None,
+  "assay_ontology_term_id": "EFO:0022857",
+  "tissue": "brain",
+  "tissue_ontology_term_id": "UBERON:0000955",
+}
+
+
+def _table(n_obs=3):
+  return ad.AnnData(obs=pd.DataFrame(index=[f"c{i}" for i in range(n_obs)]))
+
+
+@pytest.mark.parametrize(("make", "level"), [(imaging, "moderate"), (spots, "minimal"), (cells, "moderate")])
+def test_test_data_is_consistent(make, level):
+  contents = inventory(make())
+  assert check(contents) == []
+  assert flags(contents)["ground_truth_level"] == level
+
+
+def _codecs(array_dir):
+  with open(array_dir / "zarr.json") as f:
+    return [codec["name"] for codec in json.load(f)["codecs"]]
+
+
+def test_write_roundtrip(tmp_path):
+  sdata = imaging()
+  path = tmp_path / "raw.spatialdata.zarr"
+  write(sdata, path)
+  back = sd.read_zarr(path)
+
+  for category in CATEGORIES:
+    assert sorted(getattr(back, category)) == sorted(getattr(sdata, category)), category
+  assert back.attrs == sdata.attrs
+  assert back.coordinate_systems == ["global"]
+
+  with open(path / "zarr.json") as f:
+    root = json.load(f)
+  assert root["zarr_format"] == 3
+  assert "consolidated_metadata" in root
+
+  # every array of the counts layer, which is sparse, is stored in shards
+  counts = path / "tables" / "table" / "layers" / "counts"
+  arrays = [meta.parent for meta in counts.rglob("zarr.json") if json.loads(meta.read_text())["node_type"] == "array"]
+  assert arrays
+  for array in arrays:
+    assert _codecs(array) == ["sharding_indexed"], array
+
+
+def test_write_replaces_existing_store(tmp_path):
+  path = tmp_path / "raw.spatialdata.zarr"
+  write(cells(), path)
+  write(spots(), path)
+  assert sorted(sd.read_zarr(path).shapes) == ["spots"]
+
+
+def test_read_table_reads_group(tmp_path):
+  path = tmp_path / "raw.spatialdata.zarr"
+  write(imaging(), path)
+  expected = sd.read_zarr(path)["table"]
+
+  _assert_same_table(read_table(path), expected)
+
+  # the other elements are not needed to read the table
+  for category in ["images", "labels", "points", "shapes"]:
+    shutil.rmtree(path / category)
+  _assert_same_table(read_table(path), expected)
+
+
+def _assert_same_table(table, expected):
+  pd.testing.assert_frame_equal(table.obs, expected.obs)
+  pd.testing.assert_frame_equal(table.var, expected.var)
+  assert list(table.layers) == list(expected.layers)
+  assert (table.layers["counts"] != expected.layers["counts"]).nnz == 0
+  assert list(table.obsm) == list(expected.obsm)
+  assert np.array_equal(table.obsm["spatial"], expected.obsm["spatial"])
+  assert table.uns == expected.uns
+  assert table.uns["spatialdata_attrs"] == {
+    "region": "cell_labels", "region_key": "region", "instance_key": "instance_id",
+  }
+
+
+def _shapes(**transformations):
+  return ShapesModel.parse(np.array([[1.0, 2.0]]), geometry=0, radius=np.ones(1), transformations=transformations)
+
+
+def test_to_global():
+  scale = Scale([2.0, 2.0], axes=("x", "y"))
+
+  sdata = sd.SpatialData(shapes={"a": _shapes(aligned=scale)})
+  to_global(sdata)
+  assert sdata.coordinate_systems == ["global"]
+  assert get_transformation(sdata["a"], "global") == scale
+
+  sdata = sd.SpatialData(shapes={"a": _shapes(aligned=scale, pixels=Identity())})
+  to_global(sdata, source="aligned")
+  assert list(get_transformation(sdata["a"], get_all=True)) == ["global"]
+  assert get_transformation(sdata["a"], "global") == scale
+
+
+def test_to_global_requires_source():
+  with pytest.raises(ValueError, match="aligned"):
+    to_global(sd.SpatialData(shapes={"a": _shapes(pixels=Identity())}), source="aligned")
+  with pytest.raises(ValueError, match="pixels"):
+    to_global(sd.SpatialData(shapes={"a": _shapes(pixels=Identity(), aligned=Identity())}))
+
+
+def test_add_obs_constants():
+  table = _table()
+  add_obs_constants(table, PAR)
+
+  assert "assay" not in table.obs
+  for key in ["organism", "organism_ontology_term_id", "assay_ontology_term_id", "tissue", "tissue_ontology_term_id"]:
+    assert isinstance(table.obs[key].dtype, pd.CategoricalDtype), key
+    assert list(table.obs[key]) == [PAR[key]] * 3, key
+
+
+def test_add_obs_constants_requires_ontology_ids():
+  with pytest.raises(ValueError, match="tissue_ontology_term_id"):
+    add_obs_constants(_table(), {**PAR, "tissue_ontology_term_id": None})
+
+
+def test_dataset_attrs():
+  attrs = dataset_attrs(PAR, cell_type_source="author", spatial_domain_source=None, micrometers_per_unit=0.2125)
+  assert attrs == {
+    "dataset_id": "x",
+    "dataset_name": "X",
+    "dataset_reference": ["@article{a}", "@article{b}"],
+    "dataset_summary": "Summary.",
+    "dataset_description": "Description.",
+    "cell_type_source": "author",
+    "micrometers_per_unit": 0.2125,
+  }
+
+
+def test_circles():
+  coords = np.array([[1.0, 2.0], [3.0, 4.0], [5.0, 6.0]])
+  shapes = circles(coords, ["a", "b", "c"], radius=2.5)
+
+  assert list(shapes.index) == ["a", "b", "c"]
+  assert np.array_equal(np.column_stack([shapes.geometry.x, shapes.geometry.y]), coords)
+  assert list(shapes["radius"]) == [2.5] * 3
+  assert list(get_transformation(shapes, get_all=True)) == ["global"]
+
+
+def test_annotate():
+  table = annotate(_table(), "cell_circles")
+
+  assert table.uns["spatialdata_attrs"] == {
+    "region": "cell_circles",
+    "region_key": "region",
+    "instance_key": "instance_id",
+  }
+  assert list(table.obs["region"]) == ["cell_circles"] * 3
+  assert list(table.obs["instance_id"]) == ["c0", "c1", "c2"]
+
+
+def test_annotate_keeps_instance_key():
+  table = _table()
+  table.obs["label"] = [3, 1, 2]
+  table = annotate(table, "cell_labels", instance_key="label")
+
+  assert table.uns["spatialdata_attrs"]["instance_key"] == "label"
+  assert list(table.obs["label"]) == [3, 1, 2]
+  assert "instance_id" not in table.obs
+
+
+def test_inventory():
+  contents = inventory(imaging())
+
+  assert contents["images"] == ["image"]
+  assert sorted(contents["labels"]) == ["cell_labels", "nucleus_labels"]
+  assert contents["shapes"] == ["cell_boundaries"]
+  assert contents["points"] == {"transcripts": ["x", "y", "feature_name", "cell_id"]}
+  assert contents["table"]["regions"] == ["cell_labels"]
+  assert contents["table"]["n_cell_types"] == 0
+  assert contents["table"]["n_spatial_domains"] == 0
+  assert contents["table"]["n_obs"] == imaging()["table"].n_obs
+  assert "spatialdata_attrs" not in contents["attrs"]
+  assert contents["attrs"]["segmentation_source"] == "vendor"
+  assert set(contents["coordinate_systems"]) == {
+    "image", "cell_labels", "nucleus_labels", "transcripts", "cell_boundaries",
+  }
+  assert all(systems == ["global"] for systems in contents["coordinate_systems"].values())
+  assert json.loads(json.dumps(contents)) == contents
+
+
+def test_inventory_counts_cell_types():
+  contents = inventory(cells())
+  assert contents["table"]["n_cell_types"] == 3
+  assert "cell_type" in contents["table"]["obs_columns"]

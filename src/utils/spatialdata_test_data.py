@@ -1,0 +1,142 @@
+"""Small synthetic SpatialData stores in the format of `file_spatial_raw.yaml`, for tests."""
+
+import anndata as ad
+import geopandas as gpd
+import numpy as np
+import pandas as pd
+import scipy.sparse as sp
+import shapely
+import spatialdata as sd
+from spatialdata.models import Image2DModel, Labels2DModel, PointsModel, ShapesModel
+
+from spatialdata_utils import add_obs_constants, annotate, circles, dataset_attrs
+
+SEED = 0
+
+PAR = {
+  "dataset_id": "synthetic",
+  "dataset_name": "Synthetic",
+  "dataset_summary": "A synthetic dataset for tests.",
+  "dataset_description": "A synthetic dataset for tests.",
+  "organism": "Mus musculus",
+  "organism_ontology_term_id": "NCBITaxon:10090",
+  "tissue": "brain",
+  "tissue_ontology_term_id": "UBERON:0000955",
+}
+
+CELL_TYPES = {"neuron": "CL:0000540", "astrocyte": "CL:0000127", "microglial cell": "CL:0000129"}
+
+
+def _table(n_obs, n_vars, obs_names, coords, rng, assay, assay_ontology_term_id):
+  table = ad.AnnData(
+    obs=pd.DataFrame(index=obs_names),
+    var=pd.DataFrame({"feature_name": [f"Gene{i}" for i in range(n_vars)]}, index=[f"g{i}" for i in range(n_vars)]),
+    layers={"counts": sp.csr_matrix(rng.poisson(0.5, size=(n_obs, n_vars)).astype(np.int32))},
+    obsm={"spatial": coords},
+  )
+  add_obs_constants(table, {**PAR, "assay": assay, "assay_ontology_term_id": assay_ontology_term_id})
+  return table
+
+
+def _grid(size, spacing, rng):
+  """Jittered centres on a square grid covering a `size` x `size` field."""
+  steps = np.arange(spacing / 2, size, spacing)
+  xx, yy = np.meshgrid(steps, steps)
+  centres = np.column_stack([xx.ravel(), yy.ravel()])
+  return centres + rng.uniform(-spacing / 8, spacing / 8, size=centres.shape)
+
+
+def _disks(centres, radius, size):
+  """A label image with a disk of `radius` around each centre, labelled 1, 2, ..."""
+  yy, xx = np.mgrid[:size, :size]
+  labels = np.zeros((size, size), dtype=np.uint32)
+  for label, (x, y) in enumerate(centres, start=1):
+    labels[(xx - x) ** 2 + (yy - y) ** 2 <= radius**2] = label
+  return labels
+
+
+def imaging():
+  """An imaging-based store: morphology image, segmentation masks and boundaries, and transcripts."""
+  rng = np.random.default_rng(SEED)
+  size, n_vars, n_transcripts = 512, 248, 20000
+  genes = [f"Gene{i}" for i in range(n_vars)]
+  centres = _grid(size, 24, rng)
+  ids = np.arange(1, len(centres) + 1)
+  cell_labels = _disks(centres, 10, size)
+  nucleus_labels = _disks(centres, 5, size)
+
+  image = (nucleus_labels > 0) * 2000 + rng.integers(0, 200, size=(size, size))
+  boundaries = gpd.GeoDataFrame(
+    geometry=[shapely.Point(x, y).buffer(10) for x, y in centres],
+    index=pd.Index(ids.astype(str)),
+  )
+
+  # transcripts are assigned to the cell they fall in
+  xy = rng.uniform(0, size, size=(n_transcripts, 2))
+  cell = cell_labels[xy[:, 1].astype(int), xy[:, 0].astype(int)]
+  transcripts = pd.DataFrame({
+    "x": xy[:, 0],
+    "y": xy[:, 1],
+    "feature_name": pd.Categorical.from_codes(rng.integers(0, n_vars, n_transcripts), genes),
+    "cell_id": pd.array(np.where(cell > 0, cell.astype(str), None), dtype="string"),
+  })
+
+  table = _table(len(ids), n_vars, ids.astype(str), centres, rng, "Xenium", "EFO:0022857")
+  table.obs["instance_id"] = ids
+
+  image = Image2DModel.parse(image[None].astype(np.uint16), dims=("c", "y", "x"), c_coords=["DAPI"], scale_factors=[2, 2])
+  transcripts = PointsModel.parse(transcripts, coordinates={"x": "x", "y": "y"}, feature_key="feature_name")
+
+  sdata = sd.SpatialData(
+    images={"image": image},
+    labels={
+      "cell_labels": Labels2DModel.parse(cell_labels, dims=("y", "x"), scale_factors=[2, 2]),
+      "nucleus_labels": Labels2DModel.parse(nucleus_labels, dims=("y", "x"), scale_factors=[2, 2]),
+    },
+    points={"transcripts": transcripts},
+    shapes={"cell_boundaries": ShapesModel.parse(boundaries)},
+    tables={"table": annotate(table, "cell_labels")},
+  )
+  sdata.attrs = dataset_attrs(
+    PAR, segmentation_source="vendor", transcript_assignment_source="vendor", micrometers_per_unit=0.2125
+  )
+  return sdata
+
+
+def spots():
+  """A spot-based store: an H&E image and spots, without provenance."""
+  rng = np.random.default_rng(SEED)
+  size, n_vars = 400, 100
+  centres = _grid(size, 20, rng)
+  names = [f"spot{i}" for i in range(len(centres))]
+
+  he_image = rng.integers(0, 256, size=(3, size, size), dtype=np.uint8)
+  table = _table(len(names), n_vars, names, centres, rng, "Visium Spatial Gene Expression", "EFO:0010961")
+
+  sdata = sd.SpatialData(
+    images={"he_image": Image2DModel.parse(he_image, dims=("c", "y", "x"), c_coords=["r", "g", "b"])},
+    shapes={"spots": circles(centres, names, radius=5.0)},
+    tables={"table": annotate(table, "spots")},
+  )
+  sdata.attrs = dataset_attrs(PAR)
+  return sdata
+
+
+def cells():
+  """A store of cell centroids with author cell type annotations."""
+  rng = np.random.default_rng(SEED)
+  size, n_vars = 1000, 50
+  centres = _grid(size, 45, rng)
+  names = [f"cell{i}" for i in range(len(centres))]
+
+  table = _table(len(names), n_vars, names, centres, rng, "Slide-tags", "EFO:0030090")
+  cell_type = rng.choice(list(CELL_TYPES), size=len(names))
+  table.obs["cell_type"] = pd.Categorical(cell_type)
+  table.obs["cell_type_ontology_term_id"] = pd.Categorical([CELL_TYPES[name] for name in cell_type])
+
+  sdata = sd.SpatialData(
+    shapes={"cell_circles": circles(centres, names, radius=5.0)},
+    tables={"table": annotate(table, "cell_circles")},
+  )
+  sdata.attrs = dataset_attrs(PAR, cell_type_source="author")
+  return sdata

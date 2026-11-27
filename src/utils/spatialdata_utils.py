@@ -1,0 +1,122 @@
+"""Helpers for the components that read or write spatial SpatialData stores."""
+
+import shutil
+from pathlib import Path
+
+import anndata as ad
+import numpy as np
+import pandas as pd
+from spatialdata.models import ShapesModel, TableModel
+from spatialdata.transformations import get_transformation, set_transformation
+from xarray import DataTree
+
+from spatial_ground_truth import COORDINATE_SYSTEM, TABLE, count_annotations
+
+DATASET_KEYS = [
+  "dataset_id", "dataset_name", "dataset_url", "dataset_reference", "dataset_summary", "dataset_description",
+]
+
+# the arguments of a spatial loader that are stored as constant columns of the table's `obs`
+OBS_CONSTANTS = ["organism", "assay", "tissue"]
+
+
+def dataset_attrs(par, **extra):
+  """The store attrs of a loader: its `dataset_*` arguments and `extra`, leaving out unset values."""
+  attrs = {key: par.get(key) for key in DATASET_KEYS} | extra
+  return {key: value for key, value in attrs.items() if value is not None}
+
+
+def add_obs_constants(table, par):
+  """Store the organism, assay and tissue of a loader as constant categorical columns of `table.obs`."""
+  for label in OBS_CONSTANTS:
+    term_id = f"{label}_ontology_term_id"
+    if par.get(term_id) is None:
+      raise ValueError(f"Argument '{term_id}' is required")
+    for key in [label, term_id]:
+      if par.get(key) is not None:
+        table.obs[key] = pd.Categorical([par[key]] * table.n_obs)
+
+
+def to_global(sdata, source=None):
+  """Make `global` the only coordinate system, using each element's transformation to `source`.
+
+  When `source` is not given, each element must have exactly one coordinate system, which is used.
+  """
+  for _, name, element in sdata.gen_spatial_elements():
+    transformations = get_transformation(element, get_all=True)
+    if source is None and len(transformations) != 1:
+      raise ValueError(f"Element '{name}' has several coordinate systems ({', '.join(transformations)}), pass `source`")
+    key = source or next(iter(transformations))
+    if key not in transformations:
+      raise ValueError(f"Element '{name}' has no transformation to '{key}'")
+    set_transformation(element, {COORDINATE_SYSTEM: transformations[key]}, set_all=True)
+
+
+def circles(coords, index, radius):
+  """A shapes element of circles of `radius` around `coords` (an n x 2 array of x, y), in `global`."""
+  return ShapesModel.parse(
+    np.asarray(coords, dtype=float),
+    geometry=0,
+    radius=np.full(len(coords), radius, dtype=float),
+    index=pd.Index(index, dtype=str),
+  )
+
+
+def annotate(table, region, instance_key="instance_id"):
+  """Link `table` to the element `region`; the obs names become the instance key when it is not set yet."""
+  table.obs["region"] = pd.Categorical([region] * table.n_obs)
+  if instance_key not in table.obs:
+    table.obs[instance_key] = table.obs_names
+  return TableModel.parse(table, region=region, region_key="region", instance_key=instance_key)
+
+
+def rechunk_rasters(sdata, size=1024):
+  """Give every scale of the images and labels regular chunks of `size` pixels, which zarr 3 requires."""
+  for rasters in [sdata.images, sdata.labels]:
+    for name, element in rasters.items():
+      # multiscale rasters only expose their dims on the scales; the channel axis stays one chunk
+      dims = element["scale0"].dims if isinstance(element, DataTree) else element.dims
+      rasters[name] = element.chunk({dim: -1 if dim == "c" else size for dim in dims})
+
+
+def write(sdata, path):
+  """Write `sdata` to `path`, replacing any existing store, with consolidated metadata."""
+  path = Path(path)
+  if path.exists():
+    shutil.rmtree(path)
+  rechunk_rasters(sdata)
+  sdata.write(path, consolidate_metadata=True)
+
+
+def read_table(path, name="table"):
+  """Read a table of a SpatialData store, without reading the other elements."""
+  table = ad.read_zarr(Path(path) / "tables" / name)
+  attrs = table.uns.get(TableModel.ATTRS_KEY)
+  # a list of regions comes back as an array, which `spatialdata.read_zarr` turns into a list too
+  if attrs is not None and isinstance(attrs.get("region"), np.ndarray):
+    attrs["region"] = attrs["region"].tolist()
+  return table
+
+
+def inventory(sdata):
+  """What a SpatialData object contains, as the plain dict that `spatial_ground_truth` works on."""
+  table = sdata.tables[TABLE]
+  region = table.uns[TableModel.ATTRS_KEY]["region"]
+  obs = table.obs
+  return {
+    "attrs": {key: value for key, value in sdata.attrs.items() if key != "spatialdata_attrs"},
+    "images": list(sdata.images),
+    "labels": list(sdata.labels),
+    "points": {name: list(points.columns) for name, points in sdata.points.items()},
+    "shapes": list(sdata.shapes),
+    "table": {
+      "obs_columns": list(obs.columns),
+      "regions": [region] if isinstance(region, str) else list(region),
+      "n_cell_types": count_annotations(obs["cell_type"].dropna()) if "cell_type" in obs else 0,
+      "n_spatial_domains": count_annotations(obs["spatial_domain"].dropna()) if "spatial_domain" in obs else 0,
+      "n_obs": table.n_obs,
+    },
+    "coordinate_systems": {
+      name: list(get_transformation(element, get_all=True)) for _, name, element in sdata.gen_spatial_elements()
+    },
+  }

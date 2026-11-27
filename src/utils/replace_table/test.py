@@ -148,9 +148,6 @@ left = [name for name in hashes(fewer_slots_output, ["tables"]) if name.startswi
 assert left == [], left
 assert "tables/table/obs/tissue" not in consolidated(fewer_slots_output)
 
-print(">> The raw store is unchanged", flush=True)
-assert hashes(raw) == raw_hashes
-
 print(">> Running twice gives identical outputs", flush=True)
 again = temp_dir / "again.spatialdata.zarr"
 out = replace(raw, processed_path, again)
@@ -202,5 +199,8 @@ other_region.obs["region"] = other_region.obs["region"].cat.rename_categories(["
 out = replace(raw, write_table(other_region, "other_region"), temp_dir / "other_region.spatialdata.zarr")
 assert out.returncode != 0
 assert "region" in out.stderr and "nucleus_labels" in out.stderr, out.stdout + out.stderr
+
+print(">> The raw store is unchanged by any of the runs", flush=True)
+assert hashes(raw) == raw_hashes
 
 print(">> All tests passed", flush=True)

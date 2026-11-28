@@ -1,69 +1,45 @@
+__merge__: /src/api/comp_spatial_loader.yaml
 name: zenodo_slidetags
 namespace: loaders/spatial
 description: |
-  Download a compressed file containing gene expression matrix and spatial locations from zenodo.
+  Load a Slide-tags dataset of Russell et al. (2023) as a raw spatial dataset: the nuclei as
+  circles around their position and a table of the gene expression counts per nucleus, with the
+  author cell types. Only the nuclei with both counts and a position are kept. `global` is in
+  micrometers, the units of the positions.
 argument_groups:
   - name: Inputs
     arguments:
-      - name: --input_data
-        type: string
-        description: URL to the file.
-        required: true
-  - name: Outputs
-    arguments:
-      - name: --dataset
+      - name: --input
         type: file
-        direction: output
-        description: Output h5ad file
+        direction: input
+        description: |
+          The tarball of a Slide-tags dataset on Zenodo, with the 10x matrix files (`matrix.mtx.gz`,
+          `barcodes.tsv.gz`, `features.tsv.gz`) and `spatial.csv` (the position and cell type of each
+          nucleus), or the extracted directory. In a Nextflow workflow this can also be a URL, which
+          Nextflow downloads.
         required: true
-        example: dataset.h5ad
-  - name: Metadata
-    arguments:
-      - name: --dataset_id
-        type: string
-        description: Unique identifier of the dataset.
-        required: true
-      - name: --dataset_name
-        type: string
-        description: Nicely formatted name.
-        required: true
-      - name: --dataset_url
-        type: string
-        description: Link to the original source of the dataset.
-        required: false
-      - name: --dataset_reference
-        type: string
-        multiple: true
-        description: Bibtex reference of the paper in which the dataset was published.
-        required: false
-      - name: --dataset_summary
-        type: string
-        description: Short description of the dataset.
-        required: true
-      - name: --dataset_description
-        type: string
-        description: Long description of the dataset.
-        required: true
-      - name: --dataset_organism
-        type: string
-        multiple: true
-        description: The organism of the dataset.
-        required: false
-  - name: Gene or spot filtering
-    description: Arguments related to filtering cells and genes by counts.
+        example: https://zenodo.org/records/12785822/files/slidetag_human_cortex.tar.gz?download=1
+      - name: --radius
+        type: double
+        description: |
+          Radius of the circle drawn around the position of a nucleus, in micrometers. Slide-tags
+          gives a position per nucleus and no outline, so the radius is nominal.
+        default: 5
+  - name: Gene or nucleus filtering
+    description: Arguments related to filtering nuclei and genes by counts.
     arguments:
       - name: --spot_filter_min_genes
         type: integer
-        description: Remove spots with less than this number of genes.
+        description: Remove nuclei with less than this number of genes.
         required: false
         example: 200
       - name: --spot_filter_min_counts
         type: integer
-        description: Remove spots with less than this number of counts.
+        description: Remove nuclei with less than this number of counts.
         required: false
       - name: --gene_filter_min_spots
         type: integer
-        description: Remove genes expressed in less than this number of cells.
+        description: Remove genes expressed in less than this number of nuclei.
         required: false
         example: 50
       - name: --gene_filter_min_counts
@@ -74,17 +50,22 @@ argument_groups:
         type: boolean
         description: Remove mitochondrial genes?
         required: false
-
 resources:
   - type: python_script
     path: script.py
+  - path: /src/utils/spatialdata_utils.py
+  - path: /src/utils/spatial_ground_truth.py
 test_resources:
   - type: python_script
     path: test.py
-
+  - path: /src/utils/spatialdata_utils.py
+  - path: /src/utils/spatial_ground_truth.py
 engines:
   - type: docker
     image: openproblems/base_python:1
+    __merge__: /src/utils/setup_spatialdata.yaml
 runners:
   - type: executable
   - type: nextflow
+    directives:
+      label: [midmem, midcpu, midtime]

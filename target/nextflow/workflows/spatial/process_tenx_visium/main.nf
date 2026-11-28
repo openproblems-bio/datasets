@@ -3661,7 +3661,7 @@ meta = [
     "engine" : "native",
     "output" : "target/nextflow/workflows/spatial/process_tenx_visium",
     "viash_version" : "0.9.7",
-    "git_commit" : "32834e12f52ff3d658819d565f78da47e1a06828",
+    "git_commit" : "94cf557a10f7639dee310cf64365c3b8bd0ec38b",
     "git_remote" : "https://github.com/openproblems-bio/datasets"
   },
   "package_config" : {

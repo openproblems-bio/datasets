@@ -87,7 +87,7 @@ cells = set(table.obs_names)
 # transcripts in the box can be assigned to a cell whose segmentation misses it
 transcripts = cropped.points.get(TRANSCRIPTS)
 if transcripts is not None and CELL_ID in transcripts.columns:
-  attrs_in = sdata.points[TRANSCRIPTS].attrs[PointsModel.ATTRS_KEY]
+  attrs_in = sdata.points[TRANSCRIPTS].attrs.get(PointsModel.ATTRS_KEY, {})
   transcripts, n_transcripts, n_cells = unassign(transcripts, cells, attrs_in)
   print(f">> Unassigning {n_transcripts} transcripts of {n_cells} cells that are not in the table", flush=True)
   cropped.points[TRANSCRIPTS] = transcripts

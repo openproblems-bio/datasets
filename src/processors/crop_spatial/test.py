@@ -229,4 +229,16 @@ out = crop(write_store(sdata, "transcripts_left"), temp_dir / "no_transcripts.sp
 assert out.returncode != 0
 assert "transcript_assignment_source" in out.stderr, out.stdout + out.stderr
 
+print(">> Transcripts without spatialdata attrs are cropped", flush=True)
+sdata = spatialdata_test_data.imaging()
+points = sdata.points["transcripts"]
+sdata.points["transcripts"] = PointsModel.parse(
+  points.compute(), coordinates={"x": "x", "y": "y"}, transformations=get_transformation(points, get_all=True)
+)
+output = temp_dir / "no_points_attrs_crop.spatialdata.zarr"
+out = crop(write_store(sdata, "no_points_attrs"), output, BOXES["imaging"])
+assert out.returncode == 0, out.stdout + out.stderr
+cell_id = sd.read_zarr(output).points["transcripts"]["cell_id"].compute()
+assert cell_id.dropna().isin(sd.read_zarr(output).tables["table"].obs_names).all()
+
 print(">> All tests passed", flush=True)

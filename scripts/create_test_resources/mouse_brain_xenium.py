@@ -11,7 +11,7 @@ https://www.10xgenomics.com/datasets/fresh-frozen-mouse-brain-replicates-1-stand
 output of Xenium Onboard Analysis 1.0.2 comes with a DAPI morphology image, the vendor cell
 and nucleus segmentation and the decoded transcripts with their assignment to cells.
 
-The test resources are a crop of about 600 cells, as a raw and a processed SpatialData store.
+The test resources are a crop of about 650 cells, as a raw and a processed SpatialData store.
 
 Run from the root of the repository:
 
@@ -37,8 +37,8 @@ helpers.link_to_github("scripts/create_test_resources/mouse_brain_xenium.py")
 # them to a box over the cortex. Global is in pixels of the morphology image (0.2125 µm). The box
 # was chosen on the uncropped store, from the cell centroids and the layer markers Cux2, Rorb and
 # Fezf2: it is 425 x 425 µm of the dorsal cortex, from the pial surface through layer 2/3, and
-# keeps 610 of the 162,033 cells. The loader and the crop of the full section peak at about 15
-# and 12 GB of memory.
+# keeps the 664 of the 162,033 cells whose polygon intersects it. The loader and the crop of the
+# full section peak at about 15 and 12 GB of memory.
 output_dir = helpers.run_workflow("spatial/load_tenx_xenium", {
   "id": "mouse_brain_xenium",
   "input": (
@@ -93,7 +93,7 @@ helpers.save_collection(
   output_dir / "mouse_brain_xenium",
   ["raw.spatialdata.zarr", "dataset.spatialdata.zarr"],
   key="resources_test/datasets/mouse_brain_xenium",
-  description="10x Xenium mouse brain replicate 1, cropped to about 600 cells",
+  description="10x Xenium mouse brain replicate 1, cropped to about 650 cells",
   modality="spatial",
   # the annotation script gets a SpatialData reader in a follow-up
   annotate=False,

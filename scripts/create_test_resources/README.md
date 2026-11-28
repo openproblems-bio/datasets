@@ -29,6 +29,6 @@ This tracks the run in LaminDB with the project `openproblems-bio/datasets` and 
 
 The workflows are deterministic, so rerunning a script without changes returns the existing artifacts and collection. If the outputs change, the collection gets a new version; update its uid in `_viash.yaml` if this repository's own tests use it.
 
-Each dataset artifact is also annotated with what the OpenProblems website shows about a dataset, with [`scripts/lamin/annotate_artifacts.py`](../lamin/annotate_artifacts.py).
+Each dataset artifact is also annotated with what the OpenProblems website shows about a dataset, with [`scripts/lamin/annotate_artifacts.py`](../lamin/annotate_artifacts.py), except the SpatialData stores of `mouse_brain_xenium.py`, which that script cannot read yet.
 
 `helpers.py` holds the steps the scripts share.

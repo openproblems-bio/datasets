@@ -21,8 +21,8 @@ par = {
   "dataset_description": "A small Xenium dataset.",
   "organism": "Homo sapiens",
   "organism_ontology_term_id": "NCBITaxon:9606",
-  "assay": "Xenium",
-  "assay_ontology_term_id": "EFO:0022857",
+  "assay": "10x Xenium",
+  "assay_ontology_term_id": "EFO:0022615",
   "tissue": "ovary",
   "tissue_ontology_term_id": "UBERON:0000992",
   "output": "raw.spatialdata.zarr",
@@ -191,7 +191,8 @@ def make_table(sdata, experiment):
 
 
 def make_transcripts(points, table):
-  """Spec types for the transcripts, and their cell ids as strings that join on the table's obs names."""
+  """Spec types for the transcripts, and their cell ids as strings that join on the table's obs names, missing for
+  transcripts that are not assigned to a cell."""
   transformations = get_transformation(points, get_all=True)
   if "transcript_id" in points.columns and points["transcript_id"].max().compute() > np.iinfo(np.int64).max:
     raise ValueError("transcript_id does not fit in a long")
@@ -200,6 +201,20 @@ def make_transcripts(points, table):
     "overlaps_nucleus": "bool", "transcript_id": "int64", CELL_ID: "string",
   }
   df = points.astype({key: value for key, value in types.items() if key in points.columns})
+
+  # the reader marks transcripts that are not assigned to a cell with one value that is not a cell
+  # ("UNASSIGNED", or "-1" in older versions), which becomes missing
+  counts = df[CELL_ID].value_counts(dropna=False).compute()
+  unknown = sorted(value for value in counts.index.dropna() if value not in table.obs_names)
+  if len(unknown) > 1:
+    raise ValueError(f"Transcripts are assigned to {len(unknown)} cells that are not in the table: {unknown[:5]}")
+  print(
+    f">> Transcripts not assigned to a cell have cell_id {unknown} ({counts[unknown].sum()} transcripts), "
+    f"which becomes missing; {counts[counts.index.isna()].sum()} were missing already",
+    flush=True,
+  )
+  df[CELL_ID] = df[CELL_ID].mask(df[CELL_ID].isin(unknown))
+
   axes = [axis for axis in ["x", "y", "z"] if axis in df.columns]
   points = PointsModel.parse(
     df,
@@ -215,12 +230,8 @@ def make_transcripts(points, table):
   first = [*axes, "feature_name", CELL_ID]
   points = points[[*first, *sorted(set(points.columns) - set(first))]]
 
-  # a transcript is assigned to a cell of the table, or carries the reader's marker for "unassigned"
-  values = points[CELL_ID].unique().compute()
-  unknown = sorted(set(values.dropna()) - set(table.obs_names))
-  print(f">> Transcripts of unassigned cells have cell_id {unknown}", flush=True)
-  if len(unknown) > 1:
-    raise ValueError(f"Transcripts are assigned to {len(unknown)} cells that are not in the table: {unknown[:5]}")
+  assigned = points[CELL_ID].dropna().isin(list(table.obs_names)).all().compute()
+  assert assigned, "Transcripts are assigned to cells that are not in the table"
   return points
 
 

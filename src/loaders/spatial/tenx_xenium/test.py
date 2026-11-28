@@ -1,3 +1,4 @@
+import io
 import json
 import re
 import subprocess
@@ -7,6 +8,7 @@ import zipfile
 from pathlib import Path
 
 import numpy as np
+import pyarrow.parquet as pq
 import shapely
 import spatialdata as sd
 import yaml
@@ -40,8 +42,8 @@ PAR = {
   "dataset_description": "A couple of paragraphs worth of text.",
   "organism": "Homo sapiens",
   "organism_ontology_term_id": "NCBITaxon:9606",
-  "assay": "Xenium",
-  "assay_ontology_term_id": "EFO:0022857",
+  "assay": "10x Xenium",
+  "assay_ontology_term_id": "EFO:0022615",
   "tissue": "ovary",
   "tissue_ontology_term_id": "UBERON:0000992",
 }
@@ -168,10 +170,21 @@ assert {"x", "y", "feature_name", "cell_id"} <= set(transcripts.columns)
 sample = transcripts.sample(n=min(10_000, len(transcripts)), random_state=0)
 assigned = sample["cell_id"].isin(table.obs_names)
 assert assigned.mean() > 0.5, assigned.mean()
-# every other transcript carries the same marker for "not assigned"
-assert sample.loc[~assigned, "cell_id"].nunique() <= 1, sample.loc[~assigned, "cell_id"].unique()[:5]
 coords = to_global(sdata.points["transcripts"], sample[["x", "y"]].to_numpy())
 assert inside_extent(coords, image_extent, tolerance=1).all()
+
+print(">> Unassigned transcripts have a missing cell_id, every other one is a cell of the table", flush=True)
+cell_id = transcripts["cell_id"]
+assert cell_id.dropna().isin(table.obs_names).all()
+# the source marks unassigned transcripts with one value that is not a cell
+with zipfile.ZipFile(archive) as zf:
+  member = next(name for name in zf.namelist() if Path(name).name == "transcripts.parquet")
+  source = pq.read_table(io.BytesIO(zf.read(member)), columns=["cell_id"]).column("cell_id").to_pandas()
+source = source.astype(str).astype("string")
+unassigned = ~source.isin(table.obs_names)
+assert source[unassigned].nunique() == 1, source[unassigned].unique()[:5]
+assert len(cell_id) == len(source)
+assert 0 < cell_id.isna().sum() == unassigned.sum(), (cell_id.isna().sum(), unassigned.sum())
 
 print(">> Control probes, codewords and blanks stay in the transcripts", flush=True)
 not_genes = set(transcripts.loc[~transcripts["is_gene"], "feature_name"].astype(str))

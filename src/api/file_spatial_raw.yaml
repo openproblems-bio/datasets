@@ -107,7 +107,8 @@ info:
             required: true
           - type: string
             name: cell_id
-            description: Assignment of the transcript to a cell of the table.
+            description: |
+              The cell the transcript is assigned to, as an obs name of the table. Missing for transcripts that are not assigned to a cell.
             required: false
           - type: boolean
             name: overlaps_nucleus

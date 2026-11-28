@@ -8,10 +8,12 @@ import scipy.sparse as sp
 import shapely
 import spatialdata as sd
 from spatialdata.models import Image2DModel, Labels2DModel, PointsModel, ShapesModel
+from spatialdata.transformations import Scale
 
 from spatialdata_utils import add_obs_constants, annotate, circles, dataset_attrs
 
 SEED = 0
+MICROMETERS_PER_UNIT = 0.2125
 
 PAR = {
   "dataset_id": "synthetic",
@@ -66,26 +68,29 @@ def imaging():
   nucleus_labels = _disks(centres, 5, size)
 
   image = (nucleus_labels > 0) * 2000 + rng.integers(0, 200, size=(size, size))
-  boundaries = gpd.GeoDataFrame(
-    geometry=[shapely.Point(x, y).buffer(10) for x, y in centres],
-    index=pd.Index(ids.astype(str)),
-  )
 
-  # transcripts are assigned to the cell they fall in
+  # as in Xenium, the polygons and transcripts are in micrometers and scaled to the pixels of global
+  to_global = {"global": Scale([1 / MICROMETERS_PER_UNIT] * 2, axes=("x", "y"))}
+  polygons = gpd.GeoSeries([shapely.Point(x, y).buffer(10) for x, y in centres], index=pd.Index(ids.astype(str)))
+  boundaries = gpd.GeoDataFrame(geometry=polygons.scale(MICROMETERS_PER_UNIT, MICROMETERS_PER_UNIT, origin=(0, 0)))
+
+  # transcripts are assigned to the cell they fall in, the others are not assigned
   xy = rng.uniform(0, size, size=(n_transcripts, 2))
   cell = cell_labels[xy[:, 1].astype(int), xy[:, 0].astype(int)]
   transcripts = pd.DataFrame({
-    "x": xy[:, 0],
-    "y": xy[:, 1],
+    "x": xy[:, 0] * MICROMETERS_PER_UNIT,
+    "y": xy[:, 1] * MICROMETERS_PER_UNIT,
     "feature_name": pd.Categorical.from_codes(rng.integers(0, n_vars, n_transcripts), genes),
     "cell_id": pd.array(np.where(cell > 0, cell.astype(str), None), dtype="string"),
   })
 
-  table = _table(len(ids), n_vars, ids.astype(str), centres, rng, "Xenium", "EFO:0022857")
+  table = _table(len(ids), n_vars, ids.astype(str), centres, rng, "10x Xenium", "EFO:0022615")
   table.obs["instance_id"] = ids
 
   image = Image2DModel.parse(image[None].astype(np.uint16), dims=("c", "y", "x"), c_coords=["DAPI"], scale_factors=[2, 2])
-  transcripts = PointsModel.parse(transcripts, coordinates={"x": "x", "y": "y"}, feature_key="feature_name")
+  transcripts = PointsModel.parse(
+    transcripts, coordinates={"x": "x", "y": "y"}, feature_key="feature_name", transformations=to_global
+  )
 
   sdata = sd.SpatialData(
     images={"image": image},
@@ -94,11 +99,11 @@ def imaging():
       "nucleus_labels": Labels2DModel.parse(nucleus_labels, dims=("y", "x"), scale_factors=[2, 2]),
     },
     points={"transcripts": transcripts},
-    shapes={"cell_boundaries": ShapesModel.parse(boundaries)},
+    shapes={"cell_boundaries": ShapesModel.parse(boundaries, transformations=to_global)},
     tables={"table": annotate(table, "cell_labels")},
   )
   sdata.attrs = dataset_attrs(
-    PAR, segmentation_source="vendor", transcript_assignment_source="vendor", micrometers_per_unit=0.2125
+    PAR, segmentation_source="vendor", transcript_assignment_source="vendor", micrometers_per_unit=MICROMETERS_PER_UNIT
   )
   return sdata
 
@@ -129,7 +134,9 @@ def cells():
   centres = _grid(size, 45, rng)
   names = [f"cell{i}" for i in range(len(centres))]
 
-  table = _table(len(names), n_vars, names, centres, rng, "Slide-tags", "EFO:0030090")
+  table = _table(
+    len(names), n_vars, names, centres, rng, "spatial transcriptomics by high-throughput sequencing", "EFO:0030005"
+  )
   cell_type = rng.choice(list(CELL_TYPES), size=len(names))
   table.obs["cell_type"] = pd.Categorical(cell_type)
   table.obs["cell_type_ontology_term_id"] = pd.Categorical([CELL_TYPES[name] for name in cell_type])

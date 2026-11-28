@@ -2,6 +2,7 @@ import json
 import shutil
 
 import anndata as ad
+import geopandas as gpd
 import numpy as np
 import pandas as pd
 import pytest
@@ -35,7 +36,7 @@ PAR = {
   "organism": "Mus musculus",
   "organism_ontology_term_id": "NCBITaxon:10090",
   "assay": None,
-  "assay_ontology_term_id": "EFO:0022857",
+  "assay_ontology_term_id": "EFO:0022615",
   "tissue": "brain",
   "tissue_ontology_term_id": "UBERON:0000955",
 }
@@ -50,6 +51,35 @@ def test_test_data_is_consistent(make, level):
   contents = inventory(make())
   assert check(contents) == []
   assert flags(contents)["ground_truth_level"] == level
+
+
+def test_imaging_transcripts_are_assigned_to_cells_of_the_table():
+  sdata = imaging()
+  cell_id = sdata["transcripts"]["cell_id"].compute()
+
+  assert str(cell_id.dtype) == "string"
+  # some transcripts are not assigned to a cell, every other one to a cell of the table
+  assert 0 < cell_id.isna().sum() < len(cell_id)
+  assert cell_id.dropna().isin(sdata["table"].obs_names).all()
+
+
+def test_imaging_polygons_and_transcripts_are_scaled_to_global():
+  sdata = imaging()
+  scale = 1 / sdata.attrs["micrometers_per_unit"]
+  for name in ["transcripts", "cell_boundaries"]:
+    affine = get_transformation(sdata[name], "global").to_affine_matrix(input_axes=("x", "y"), output_axes=("x", "y"))
+    assert np.allclose(affine, np.diag([scale, scale, 1])), (name, affine)
+
+  # in global, each polygon holds its cell's centroid and each assigned transcript lies in its cell's mask
+  table = sdata["table"]
+  polygons = sd.transform(sdata["cell_boundaries"], to_coordinate_system="global")
+  centroids = gpd.GeoSeries(gpd.points_from_xy(*table.obsm["spatial"].T), index=table.obs_names)
+  assert polygons.geometry.contains(centroids.loc[polygons.index]).all()
+  transcripts = sdata["transcripts"].compute().dropna(subset=["cell_id"])
+  x, y = (transcripts[["x", "y"]].to_numpy() * scale).T
+  labels = np.asarray(sdata["cell_labels"]["scale0"]["image"])
+  expected = table.obs["instance_id"].loc[transcripts["cell_id"]].to_numpy()
+  assert np.array_equal(labels[y.astype(int), x.astype(int)], expected)
 
 
 def _codecs(array_dir):

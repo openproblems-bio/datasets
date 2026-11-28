@@ -1,60 +1,39 @@
+__merge__: /src/api/comp_spatial_loader.yaml
 name: tenx_visium
 namespace: loaders/spatial
 description: |
-  Download a SpaceRanger h5 gene expression file and spatial imaging data from the 10x genomics website (or someplace else).
+  Load the output of 10x Space Ranger for a Visium dataset as a raw spatial dataset: the
+  high-resolution tissue image, the spots as circles and a table of the gene expression counts
+  per spot. `global` is in pixels of the full-resolution image, whose size in micrometers is
+  measured on the spot grid: the centres of neighbouring spots are 100 µm apart.
 argument_groups:
   - name: Inputs
     arguments:
       - name: --input_expression
-        type: string
-        description: URL to the feature / barcode matrix HDF5 of the 10x dataset.
-        required: true
-      - name: --input_spatial
-        type: string
-        description: URL to the Spatial imaging data of the 10x dataset.
-        required: true
-  - name: Outputs
-    arguments:
-      - name: --dataset
         type: file
-        direction: output
-        description: Output h5ad file
+        direction: input
+        description: |
+          The filtered feature-barcode matrix of Space Ranger (`filtered_feature_bc_matrix.h5`).
+          In a Nextflow workflow this can also be a URL, which Nextflow downloads.
         required: true
-        example: dataset.h5ad
-  - name: Metadata
-    arguments:
-      - name: --dataset_id
-        type: string
-        description: Unique identifier of the dataset.
+        example: https://cf.10xgenomics.com/samples/spatial-exp/2.0.0/CytAssist_FFPE_Mouse_Brain_Rep1/CytAssist_FFPE_Mouse_Brain_Rep1_filtered_feature_bc_matrix.h5
+      - name: --input_spatial
+        type: file
+        direction: input
+        description: |
+          The spatial outputs of Space Ranger (`spatial.tar.gz`), or the extracted `spatial` directory.
+          In a Nextflow workflow this can also be a URL of the tarball, which Nextflow downloads.
         required: true
-      - name: --dataset_name
+        example: https://cf.10xgenomics.com/samples/spatial-exp/2.0.0/CytAssist_FFPE_Mouse_Brain_Rep1/CytAssist_FFPE_Mouse_Brain_Rep1_spatial.tar.gz
+      - name: --stain
         type: string
-        description: Nicely formatted name.
-        required: true
-      - name: --dataset_url
-        type: string
-        description: Link to the original source of the dataset.
-        required: false
-      - name: --dataset_reference
-        type: string
-        multiple: true
-        description: Bibtex reference of the paper in which the dataset was published.
-        required: false
-      - name: --dataset_summary
-        type: string
-        description: Short description of the dataset.
-        required: true
-      - name: --dataset_description
-        type: string
-        description: Long description of the dataset.
-        required: true
-      - name: --dataset_organism
-        type: string
-        multiple: true
-        description: The organism of the dataset.
-        required: false
+        description: |
+          What the tissue image shows: `he` for an H&E stain, stored as `he_image`, or `if` for an
+          immunofluorescence stain, stored as `image`.
+        choices: [he, if]
+        default: he
   - name: Gene or spot filtering
-    description: Arguments related to filtering cells and genes by counts.
+    description: Arguments related to filtering spots and genes by counts.
     arguments:
       - name: --spot_filter_min_genes
         type: integer
@@ -67,7 +46,7 @@ argument_groups:
         required: false
       - name: --gene_filter_min_spots
         type: integer
-        description: Remove genes expressed in less than this number of cells.
+        description: Remove genes expressed in less than this number of spots.
         required: false
         example: 50
       - name: --gene_filter_min_counts
@@ -78,21 +57,25 @@ argument_groups:
         type: boolean
         description: Remove mitochondrial genes?
         required: false
-
 resources:
   - type: python_script
     path: script.py
+  - path: /src/utils/spatialdata_utils.py
+  - path: /src/utils/spatial_ground_truth.py
 test_resources:
   - type: python_script
     path: test.py
-
+  - path: /src/utils/spatialdata_utils.py
+  - path: /src/utils/spatial_ground_truth.py
 engines:
   - type: docker
-    image: ghcr.io/openproblems-bio/base_python:1.0.4
+    image: openproblems/base_python:1
+    __merge__: /src/utils/setup_spatialdata.yaml
     setup:
       - type: python
-        packages:
-          - squidpy
+        packages: ["spatialdata-io==0.7.1"]
 runners:
   - type: executable
   - type: nextflow
+    directives:
+      label: [midmem, midcpu, midtime]

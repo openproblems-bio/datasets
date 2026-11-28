@@ -27,6 +27,7 @@ from spatialdata_utils import check_store, write
 
 TRANSCRIPTS = "transcripts"
 CELL_ID = "cell_id"
+EMPTY = "Cropping leaves an empty table, choose a box that overlaps with the observations"
 
 for axis in ["x", "y"]:
   if par[f"min_{axis}"] >= par[f"max_{axis}"]:
@@ -58,13 +59,18 @@ print(
   f">> Cropping to x in [{par['min_x']}, {par['max_x']}] and y in [{par['min_y']}, {par['max_y']}] of '{COORDINATE_SYSTEM}'",
   flush=True,
 )
-cropped = sdata.query.bounding_box(
-  axes=["x", "y"],
-  min_coordinate=[par["min_x"], par["min_y"]],
-  max_coordinate=[par["max_x"], par["max_y"]],
-  target_coordinate_system=COORDINATE_SYSTEM,
-  filter_table=True,
-)
+try:
+  cropped = sdata.query.bounding_box(
+    axes=["x", "y"],
+    min_coordinate=[par["min_x"], par["min_y"]],
+    max_coordinate=[par["max_x"], par["max_y"]],
+    target_coordinate_system=COORDINATE_SYSTEM,
+    filter_table=True,
+  )
+except IndexError as error:
+  # spatialdata 0.8.0 raises an IndexError instead of dropping the table when the box holds only background of the
+  # labels the table annotates
+  raise ValueError(EMPTY) from error
 
 # the query keeps the shapes that intersect the box, in the order of a spatial index
 for name, shapes in cropped.shapes.items():
@@ -80,7 +86,7 @@ for name, points in list(cropped.points.items()):
 # drops the table when none of them remains)
 table = cropped.tables.get(TABLE)
 if table is None or table.n_obs == 0:
-  raise ValueError("Cropping leaves an empty table, choose a box that overlaps with the observations")
+  raise ValueError(EMPTY)
 attrs = table.uns[TableModel.ATTRS_KEY]
 cells = set(table.obs_names)
 

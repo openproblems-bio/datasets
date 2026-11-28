@@ -205,6 +205,12 @@ out = crop(input, temp_dir / "outside.spatialdata.zarr", {"min_x": 1000, "max_x"
 assert out.returncode != 0
 assert "empty table" in out.stderr, out.stdout + out.stderr
 
+print(">> A box in which the annotated labels are only background fails", flush=True)
+# right of the last column of cells, inside the extent of the rasters
+out = crop(input, temp_dir / "background.spatialdata.zarr", {"min_x": 507, "max_x": 511, "min_y": 100, "max_y": 200})
+assert out.returncode != 0
+assert "empty table" in out.stderr, out.stdout + out.stderr
+
 print(">> An empty box fails", flush=True)
 for box in [
   {"min_x": 300, "max_x": 100, "min_y": 150, "max_y": 250},

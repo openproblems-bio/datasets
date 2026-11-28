@@ -94,9 +94,11 @@
 
 * NEW FUNCTIONALITY: `loaders/spatial/tenx_xenium` and `workflows/spatial/load_tenx_xenium` load the output of 10x Xenium Onboard Analysis: the morphology image, the vendor cell and nucleus segmentation, the transcripts with their assignment to cells and the counts per cell. `processors/crop_spatial` crops a store to a box: the cells and spots whose polygon or label intersects the box, or whose centre lies in it for circles, stay whole in the table; images, labels and transcripts are cut at the box, polygons are kept whole when they intersect it, and transcripts of cells that are not kept lose their `cell_id`. `utils/extract_table` and `utils/replace_table` take the table out of a store as an AnnData and put a processed one back. `validate_dataset` gains `--input_spatial_raw` and `--input_spatial_dataset`, which also check that the provenance in the `attrs` matches the elements and that every transcript `cell_id` is a cell of the table.
 
+* MAJOR CHANGE: `loaders/spatial/tenx_visium` writes a raw SpatialData store instead of an AnnData: the high-resolution tissue image as an element (`he_image`, or `image` with `--stain if`) instead of in `uns`, the spots as circles and a table of counts per spot, in pixels of the full-resolution image, with `micrometers_per_unit` measured on the spot grid. `--input_expression` and `--input_spatial` are files (the `filtered_feature_bc_matrix.h5` and the `spatial.tar.gz` or `spatial` directory of Space Ranger) instead of URLs it downloads itself; a Nextflow workflow downloads URLs. `--dataset_organism` is replaced by the ontology arguments of the other spatial loaders, and gene symbols are no longer made unique. `workflows/spatial/load_tenx_visium` runs it, optionally crops the store and validates it.
+
 * MINOR CHANGE: On a gene panel smaller than the number of highly variable genes `process_spatial` selects (1000), every gene is selected.
 
-* MINOR CHANGE: The Xenium mouse brain test resources (`scripts/create_test_resources/mouse_brain_xenium.py`) replace the Visium mouse brain ones (`mouse_brain_coronal.py`) for now.
+* MINOR CHANGE: The spatial test resources are a Xenium mouse brain section (`scripts/create_test_resources/mouse_brain_xenium.py`) and the Visium mouse brain coronal section (`mouse_brain_coronal.py`), each a raw and a processed SpatialData store cropped to a box. The Visium one keeps every gene and about 600 spots, instead of 600 subsampled spots and 500 genes.
 
 # datasets v0.1.0
 

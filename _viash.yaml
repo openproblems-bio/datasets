@@ -43,3 +43,7 @@ info:
     - path: lamin://openproblems/data-dev/collection/jdP9ZI04jewyArwg0001
       dest: resources_test/common/mouse_brain_xenium
       strip_prefix: resources_test/datasets/mouse_brain_xenium/
+    # created by scripts/create_test_resources/mouse_brain_coronal.py
+    - path: lamin://openproblems/data-dev/collection/CawWOnTX7XllxCDD0002
+      dest: resources_test/common/mouse_brain_coronal
+      strip_prefix: resources_test/datasets/mouse_brain_coronal/

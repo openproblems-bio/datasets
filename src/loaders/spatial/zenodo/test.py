@@ -319,6 +319,8 @@ assert table.obs["cell_type"].isna().sum() == expected.isna().sum() > 0
 assert "Low quality" not in table.obs["cell_type"].cat.categories
 for column in ["cluster_L1", "cluster_L3"]:
   assert list(table.obs[column]) == list(cells.obs[column][plane]), column
+  assert table.obs[column].dtype == "category", (column, table.obs[column].dtype)
+  assert set(table.obs[column].cat.categories) == set(cells.obs[column][plane]), column
 assert "leiden" not in table.obs and "Area" not in table.obs
 check_common(
   output, sdata, cells, "cell_circles", "cell_id", 0.01,

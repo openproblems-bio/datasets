@@ -182,7 +182,10 @@ def make_obs(adata):
     obs["spatial_domain"] = labels(obs_column(adata.obs, par["spatial_domain_column"]).to_numpy())
     print(f">> Spatial domains: {obs['spatial_domain'].value_counts(dropna=False).to_dict()}", flush=True)
   for column in par["obs_columns"] or []:
-    obs[column] = obs_column(adata.obs, column).to_numpy()
+    values = obs_column(adata.obs, column)
+    if isinstance(values.dtype, pd.CategoricalDtype):
+      values = values.cat.remove_unused_categories()
+    obs[column] = values.values
   return obs
 
 

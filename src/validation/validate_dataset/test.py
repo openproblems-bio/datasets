@@ -4,6 +4,8 @@ import sys
 from pathlib import Path
 
 import anndata as ad
+from spatialdata.models import PointsModel
+from spatialdata.transformations import get_transformation
 
 ## VIASH START
 meta = {
@@ -34,6 +36,18 @@ def write_store(sdata, name):
   path = Path(meta["temp_dir"]) / f"{name}.spatialdata.zarr"
   spatialdata_utils.write(sdata, path)
   return str(path)
+
+
+def with_transcripts(sdata, transcripts):
+  """`sdata` with `transcripts` (a pandas frame) as its transcripts, in the units of the ones it has."""
+  points = sdata.points["transcripts"]
+  sdata.points["transcripts"] = PointsModel.parse(
+    transcripts,
+    coordinates={"x": "x", "y": "y"},
+    feature_key="feature_name",
+    transformations=get_transformation(points, get_all=True),
+  )
+  return sdata
 
 
 print(">> Valid raw and processed datasets pass", flush=True)
@@ -127,6 +141,24 @@ out = validate("--input_spatial_raw", write_store(sdata, "two_problems"))
 assert out.returncode != 0
 for key in ["(input_spatial_raw) has inconsistent ground truth", "attrs['segmentation_source']", "attrs['cell_type_source']"]:
   assert key in out.stderr, out.stdout + out.stderr
+
+print(">> Transcripts assigned to a cell that is not in the table fail", flush=True)
+sdata = spatialdata_test_data.imaging()
+transcripts = sdata.points["transcripts"].compute()
+# the imaging store, which passes above, has transcripts with a missing cell_id
+assert transcripts["cell_id"].isna().any()
+transcripts.loc[transcripts["cell_id"].notna().idxmax(), "cell_id"] = "not_a_cell"
+out = validate("--input_spatial_raw", write_store(with_transcripts(sdata, transcripts), "unknown_cell"))
+assert out.returncode != 0
+for key in ["(input_spatial_raw) has inconsistent ground truth", "1 transcripts", "not_a_cell"]:
+  assert key in out.stderr, out.stdout + out.stderr
+
+print(">> Transcripts without a cell_id pass", flush=True)
+sdata = spatialdata_test_data.imaging()
+transcripts = sdata.points["transcripts"].compute().drop(columns="cell_id")
+del sdata.attrs["transcript_assignment_source"]
+out = validate("--input_spatial_raw", write_store(with_transcripts(sdata, transcripts), "no_cell_id"))
+assert out.returncode == 0, out.stdout + out.stderr
 
 print(">> Passing no input fails", flush=True)
 assert validate().returncode != 0

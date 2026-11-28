@@ -10,7 +10,7 @@ from spatialdata.models import ShapesModel, TableModel
 from spatialdata.transformations import get_transformation, set_transformation
 from xarray import DataTree
 
-from spatial_ground_truth import COORDINATE_SYSTEM, TABLE, count_annotations
+from spatial_ground_truth import COORDINATE_SYSTEM, TABLE, check, count_annotations
 
 DATASET_KEYS = [
   "dataset_id", "dataset_name", "dataset_url", "dataset_reference", "dataset_summary", "dataset_description",
@@ -88,14 +88,17 @@ def write(sdata, path):
   sdata.write(path, consolidate_metadata=True)
 
 
-def read_table(path, name="table"):
-  """Read a table of a SpatialData store, without reading the other elements."""
-  table = ad.read_zarr(Path(path) / "tables" / name)
+def region_as_list(table):
+  """`table` with a list of regions in its spatialdata attrs, which anndata reads as an array, as a list again."""
   attrs = table.uns.get(TableModel.ATTRS_KEY)
-  # a list of regions comes back as an array, which `spatialdata.read_zarr` turns into a list too
   if attrs is not None and isinstance(attrs.get("region"), np.ndarray):
     attrs["region"] = attrs["region"].tolist()
   return table
+
+
+def read_table(path, name="table"):
+  """Read a table of a SpatialData store, without reading the other elements."""
+  return region_as_list(ad.read_zarr(Path(path) / "tables" / name))
 
 
 def inventory(sdata):
@@ -120,3 +123,27 @@ def inventory(sdata):
       name: list(get_transformation(element, get_all=True)) for _, name, element in sdata.gen_spatial_elements()
     },
   }
+
+
+def unknown_cell_ids(sdata):
+  """The number of transcripts per `cell_id` that is not an obs name of the table, read one partition at a time."""
+  points = sdata.points.get("transcripts")
+  if points is None or "cell_id" not in points.columns:
+    return pd.Series(dtype="int64")
+  cell_id = points["cell_id"].dropna()
+  unknown = cell_id[~cell_id.isin(list(sdata.tables[TABLE].obs_names))]
+  return unknown.value_counts().compute()
+
+
+def check_store(sdata, header):
+  """Raise a `ValueError` with `header` and one line per problem of `sdata`: what `spatial_ground_truth.check` finds,
+  and transcripts assigned to cells that are not in the table."""
+  problems = check(inventory(sdata))
+  counts = unknown_cell_ids(sdata)
+  if len(counts) > 0:
+    problems.append(
+      f"{counts.sum()} transcripts are assigned to {len(counts)} cells that are not in the table: "
+      f"{sorted(counts.index)[:5]}"
+    )
+  if problems:
+    raise ValueError("\n".join([header, *[f"  - {problem}" for problem in problems]]))

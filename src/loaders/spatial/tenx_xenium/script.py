@@ -34,7 +34,7 @@ meta = {
 
 sys.path.append(meta["resources_dir"])
 import spatialdata_utils
-from spatial_ground_truth import TABLE, check
+from spatial_ground_truth import TABLE
 
 # the images of a Xenium output, in order of preference; only one is kept
 IMAGES = ["morphology_mip", "morphology_focus"]
@@ -228,11 +228,7 @@ def make_transcripts(points, table):
 
   # the parser adds the other columns in the order of a set, which differs between runs
   first = [*axes, "feature_name", CELL_ID]
-  points = points[[*first, *sorted(set(points.columns) - set(first))]]
-
-  assigned = points[CELL_ID].dropna().isin(list(table.obs_names)).all().compute()
-  assert assigned, "Transcripts are assigned to cells that are not in the table"
-  return points
+  return points[[*first, *sorted(set(points.columns) - set(first))]]
 
 
 # extract next to the output, on the same volume, and only what the reader reads
@@ -292,9 +288,7 @@ with tempfile.TemporaryDirectory(dir=output.parent, prefix=".xenium_") as temp_d
     micrometers_per_unit=micrometers_per_unit,
   )
 
-  problems = check(spatialdata_utils.inventory(sdata))
-  if problems:
-    raise ValueError("The store is inconsistent:\n" + "\n".join(f"  - {problem}" for problem in problems))
+  spatialdata_utils.check_store(sdata, "The store is inconsistent:")
 
   print(sdata, flush=True)
   print(f">> Writing to '{par['output']}'", flush=True)

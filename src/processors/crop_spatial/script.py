@@ -22,8 +22,8 @@ meta = {
 ### VIASH END
 
 sys.path.append(meta["resources_dir"])
-from spatial_ground_truth import COORDINATE_SYSTEM, TABLE, check
-from spatialdata_utils import inventory, write
+from spatial_ground_truth import COORDINATE_SYSTEM, TABLE
+from spatialdata_utils import check_store, write
 
 TRANSCRIPTS = "transcripts"
 CELL_ID = "cell_id"
@@ -92,23 +92,18 @@ if transcripts is not None and CELL_ID in transcripts.columns:
   print(f">> Unassigning {n_transcripts} transcripts of {n_cells} cells that are not in the table", flush=True)
   cropped.points[TRANSCRIPTS] = transcripts
 
-  cell_id = transcripts[CELL_ID].dropna().unique().compute()
-  unknown = sorted(set(cell_id) - cells)
-  assert not unknown, f"Transcripts are assigned to {len(unknown)} cells that are not in the table: {unknown[:5]}"
-
 instances = table.obs[attrs["instance_key"]]
 element_instances = get_element_instances(cropped[attrs["region"]])
-assert instances.is_unique and len(instances) == len(element_instances) and instances.isin(element_instances).all(), (
-  f"The {table.n_obs} rows of the table and the {len(element_instances)} instances of '{attrs['region']}' "
-  "do not correspond one to one"
-)
+if not (instances.is_unique and len(instances) == len(element_instances) and instances.isin(element_instances).all()):
+  raise ValueError(
+    f"The {table.n_obs} rows of the table and the {len(element_instances)} instances of '{attrs['region']}' "
+    "do not correspond one to one"
+  )
 
 print(">> Updating dataset_id", flush=True)
 cropped.attrs = {**sdata.attrs, "dataset_id": sdata.attrs["dataset_id"] + "_crop"}
 
-problems = check(inventory(cropped))
-if problems:
-  raise ValueError("Cropping leaves an inconsistent dataset:\n" + "\n".join(f"  - {problem}" for problem in problems))
+check_store(cropped, "Cropping leaves an inconsistent dataset:")
 
 print(cropped, flush=True)
 

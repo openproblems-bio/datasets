@@ -4,7 +4,6 @@ import warnings
 from pathlib import Path
 
 import anndata as ad
-import numpy as np
 import spatialdata as sd
 from spatialdata.models import TableModel
 
@@ -21,21 +20,18 @@ meta = {
 
 sys.path.append(meta["resources_dir"])
 from spatial_ground_truth import TABLE
-from spatialdata_utils import read_table
+from spatialdata_utils import read_table, region_as_list
 
 TABLE_KEYS = ["region", "region_key", "instance_key"]
 
 print(">> Reading the raw and the processed table", flush=True)
 raw = read_table(par["input_raw"], TABLE)
-table = ad.read_zarr(par["input_table"])
+table = region_as_list(ad.read_zarr(par["input_table"]))
 print(table, flush=True)
 
 attrs = table.uns.get(TableModel.ATTRS_KEY)
 if attrs is None:
   raise ValueError(f"The processed table has no uns['{TableModel.ATTRS_KEY}']")
-# a list of regions comes back as an array
-if isinstance(attrs.get("region"), np.ndarray):
-  attrs["region"] = attrs["region"].tolist()
 for key in TABLE_KEYS:
   if attrs.get(key) != raw.uns[TableModel.ATTRS_KEY].get(key):
     raise ValueError(

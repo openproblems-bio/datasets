@@ -229,6 +229,15 @@ out = crop(write_store(sdata, "transcripts_left"), temp_dir / "no_transcripts.sp
 assert out.returncode != 0
 assert "transcript_assignment_source" in out.stderr, out.stdout + out.stderr
 
+print(">> A table without a row for an instance in the box fails", flush=True)
+sdata = spatialdata_test_data.imaging()
+table = sdata.tables["table"]
+label = min(intersecting(sdata, "cell_labels", BOXES["imaging"]))
+sdata.tables["table"] = table[table.obs["instance_id"] != label].copy()
+out = crop(write_store(sdata, "missing_row"), temp_dir / "missing_row_crop.spatialdata.zarr", BOXES["imaging"])
+assert out.returncode != 0
+assert "ValueError: The" in out.stderr and "do not correspond one to one" in out.stderr, out.stdout + out.stderr
+
 print(">> Transcripts without spatialdata attrs are cropped", flush=True)
 sdata = spatialdata_test_data.imaging()
 points = sdata.points["transcripts"]

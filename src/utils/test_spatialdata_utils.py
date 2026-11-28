@@ -2,12 +2,13 @@ import json
 import shutil
 
 import anndata as ad
+import dask.dataframe as dd
 import geopandas as gpd
 import numpy as np
 import pandas as pd
 import pytest
 import spatialdata as sd
-from spatialdata.models import ShapesModel
+from spatialdata.models import PointsModel, ShapesModel
 from spatialdata.transformations import Identity, Scale, get_transformation
 
 from spatial_ground_truth import check, flags
@@ -15,10 +16,12 @@ from spatialdata_test_data import cells, imaging, spots
 from spatialdata_utils import (
   add_obs_constants,
   annotate,
+  check_store,
   circles,
   dataset_attrs,
   inventory,
   read_table,
+  region_as_list,
   to_global,
   write,
 )
@@ -144,6 +147,13 @@ def _assert_same_table(table, expected):
   }
 
 
+def test_region_as_list():
+  table = annotate(_table(), "cell_labels")
+  table.uns["spatialdata_attrs"]["region"] = np.array(["cell_labels"])
+  assert region_as_list(table).uns["spatialdata_attrs"]["region"] == ["cell_labels"]
+  assert region_as_list(_table()).uns == {}
+
+
 def _shapes(**transformations):
   return ShapesModel.parse(np.array([[1.0, 2.0]]), geometry=0, radius=np.ones(1), transformations=transformations)
 
@@ -253,3 +263,52 @@ def test_inventory_counts_cell_types():
   contents = inventory(cells())
   assert contents["table"]["n_cell_types"] == 3
   assert "cell_type" in contents["table"]["obs_columns"]
+
+
+def test_check_store():
+  check_store(imaging(), "The store is inconsistent:")
+
+
+def test_check_store_lists_every_problem():
+  sdata = imaging()
+  del sdata.attrs["segmentation_source"]
+  sdata.attrs["cell_type_source"] = "author"
+  with pytest.raises(ValueError) as error:
+    check_store(sdata, "The store is inconsistent:")
+  assert str(error.value).splitlines() == [
+    "The store is inconsistent:",
+    *[f"  - {problem}" for problem in check(inventory(sdata))],
+  ]
+  assert len(str(error.value).splitlines()) == 3
+
+
+def test_check_store_finds_transcripts_of_cells_not_in_the_table():
+  sdata = imaging()
+  points = sdata.points["transcripts"]
+  transcripts = points.compute()
+  assigned = transcripts.index[transcripts["cell_id"].notna()]
+  transcripts.loc[[assigned[0], assigned[-1]], "cell_id"] = "not_a_cell"
+  sdata.points["transcripts"] = PointsModel.parse(
+    dd.from_pandas(transcripts, npartitions=4),
+    coordinates={"x": "x", "y": "y"},
+    feature_key="feature_name",
+    transformations=get_transformation(points, get_all=True),
+  )
+  message = r"2 transcripts are assigned to 1 cells that are not in the table: \['not_a_cell'\]"
+  with pytest.raises(ValueError, match=message):
+    check_store(sdata, "The store is inconsistent:")
+
+
+def test_check_store_without_cell_ids():
+  sdata = imaging()
+  points = sdata.points["transcripts"]
+  sdata.points["transcripts"] = PointsModel.parse(
+    points.compute().drop(columns="cell_id"),
+    coordinates={"x": "x", "y": "y"},
+    feature_key="feature_name",
+    transformations=get_transformation(points, get_all=True),
+  )
+  del sdata.attrs["transcript_assignment_source"]
+  check_store(sdata, "The store is inconsistent:")
+  del sdata.points["transcripts"]
+  check_store(sdata, "The store is inconsistent:")

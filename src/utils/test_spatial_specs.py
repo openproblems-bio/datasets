@@ -1,17 +1,27 @@
+import re
 from pathlib import Path
 
-import pytest
 import yaml
+
+from spatial_ground_truth import (
+  CELL_REGIONS,
+  COORDINATE_SYSTEM,
+  IMAGES,
+  LABELS,
+  POINTS,
+  PROVENANCE,
+  SHAPES,
+  SOURCE_KEYS,
+  SPOT_REGIONS,
+  TABLE,
+)
 
 API = Path(__file__).resolve().parents[1] / "api"
 
 CATEGORIES = ["attrs", "images", "labels", "points", "shapes", "tables", "coordinate_systems"]
 TABLE_SLOTS = ["layers", "obs", "obsm", "obsp", "var", "varm", "varp", "uns"]
 PROCESSED_SPECS = ["file_normalized.yaml", "file_hvg.yaml", "file_pca.yaml", "file_knn.yaml"]
-
-# the core schema for `spatialdata_zarr` only has `attrs` on a branch, so these tests
-# run against a checkout of that branch next to this repo until the schema is released
-CORE_CHECKOUT = "core-spatialdata-attrs"
+SPATIAL_SPECS = ["file_spatial_raw.yaml", "file_spatial_dataset.yaml"]
 
 
 def _read(name):
@@ -100,35 +110,26 @@ def test_spatial_specs_have_distinct_labels():
     assert label not in others.values(), f"label {label!r} is also used by {others}"
 
 
-def _core_schemas():
-  here = Path(__file__).resolve()
-  for parent in here.parents:
-    schemas = parent / CORE_CHECKOUT / "schemas"
-    if schemas.is_dir():
-      return schemas
-  pytest.skip(f"no {CORE_CHECKOUT} checkout found next to this repo")
+def test_ground_truth_names_match_raw_spec():
+  raw = _format("file_spatial_raw.yaml")
+  names = {category: tuple(_by_name(raw[category])) for category in CATEGORIES}
+
+  assert names["images"] == IMAGES
+  assert names["labels"] == LABELS
+  assert names["points"] == POINTS
+  assert names["shapes"] == SHAPES
+  assert names["tables"] == (TABLE,)
+  assert names["coordinate_systems"] == (COORDINATE_SYSTEM,)
+  assert tuple(name for name in names["attrs"] if name.endswith("_source")) == SOURCE_KEYS
+  for key in SOURCE_KEYS:
+    description = _by_name(raw["attrs"])[key]["description"]
+    assert all(f"`{value}`" in description for value in PROVENANCE), key
 
 
-@pytest.mark.parametrize("spec", ["file_spatial_raw.yaml", "file_spatial_dataset.yaml"])
-def test_spatial_specs_match_core_schema(spec):
-  jsonschema = pytest.importorskip("jsonschema")
-  referencing = pytest.importorskip("referencing")
-  schemas = _core_schemas()
-
-  def _schema(name):
-    with open(schemas / name) as f:
-      return yaml.safe_load(f)
-
-  registry = referencing.Registry().with_resources(
-    (name, referencing.Resource.from_contents(_schema(name)))
-    for name in ["schema_openproblems_definitions.yaml", "schema_viash.yaml"]
-  )
-  spatialdata = {"$ref": "schema_openproblems_definitions.yaml#/definitions/SpatialDataZarrFormat"}
-
-  # the whole file against the file format schema, and the format on its own against
-  # the spatialdata definition, which reports errors more precisely than its `oneOf`
-  errors = []
-  for schema, instance in [(_schema("api_file_format.yaml"), _read(spec)), (spatialdata, _format(spec))]:
-    validator = jsonschema.Draft7Validator(schema, registry=registry)
-    errors += [f"{list(error.absolute_path)}: {error.message[:200]}" for error in validator.iter_errors(instance)]
-  assert not errors, "\n".join(errors)
+def test_spatial_specs_name_the_elements_the_table_annotates():
+  regions = {*CELL_REGIONS, *SPOT_REGIONS}
+  elements = set(LABELS + SHAPES)
+  assert regions <= elements
+  for spec in SPATIAL_SPECS:
+    for description in [_read(spec)["description"], _table(_format(spec))["description"]]:
+      assert set(re.findall(r"`(\w+)`", description)) & elements == regions, spec

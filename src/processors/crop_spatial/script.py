@@ -1,10 +1,11 @@
 import sys
 
-import dask.array as da
+import dask.dataframe as dd
 import numpy as np
 import spatialdata as sd
-from spatialdata.models import TableModel
-from xarray import DataTree
+from spatialdata import get_element_instances
+from spatialdata.models import PointsModel, TableModel
+from spatialdata.transformations import get_transformation
 
 ### VIASH START
 par = {
@@ -24,29 +25,29 @@ sys.path.append(meta["resources_dir"])
 from spatial_ground_truth import COORDINATE_SYSTEM, TABLE, check
 from spatialdata_utils import inventory, write
 
+TRANSCRIPTS = "transcripts"
+CELL_ID = "cell_id"
+
 for axis in ["x", "y"]:
   if par[f"min_{axis}"] >= par[f"max_{axis}"]:
     raise ValueError(f"min_{axis} ({par[f'min_{axis}']}) must be smaller than max_{axis} ({par[f'max_{axis}']})")
 
 
-def inside(coords):
-  """Whether each of `coords` (an n x 2 array of x, y) lies inside the box."""
-  x, y = coords[:, 0], coords[:, 1]
-  return (x >= par["min_x"]) & (x <= par["max_x"]) & (y >= par["min_y"]) & (y <= par["max_y"])
-
-
-def keep_labels(labels, instances):
-  """`labels` with every label that is not in `instances` set to background, at every scale."""
-
-  def mask(array):
-    keep = da.isin(array.data, instances)
-    return array.copy(data=da.where(keep, array.data, np.zeros((), dtype=array.dtype)))
-
-  if isinstance(labels, DataTree):
-    return DataTree.from_dict({
-      scale: labels[scale].ds.assign(image=mask(labels[scale]["image"])) for scale in labels.children
-    })
-  return mask(labels)
+def unassign(points, cells, attrs):
+  """`points` with every `cell_id` that is not one of `cells` set to missing and the spatialdata `attrs` of the input
+  (the query drops the instance key), and the number of transcripts and of distinct cells that affected."""
+  df = points.compute()
+  lost = df[CELL_ID].notna() & ~df[CELL_ID].isin(cells)
+  n_cells = df.loc[lost, CELL_ID].nunique()
+  df[CELL_ID] = df[CELL_ID].mask(lost)
+  points = PointsModel.parse(
+    dd.from_pandas(df, npartitions=points.npartitions),
+    feature_key=attrs.get(PointsModel.FEATURE_KEY),
+    instance_key=attrs.get(PointsModel.INSTANCE_KEY),
+    transformations=get_transformation(points, get_all=True),
+  )
+  # the parser adds the other columns in the order of a set
+  return points[list(df.columns)], int(lost.sum()), n_cells
 
 
 print(">> Reading input", flush=True)
@@ -75,24 +76,32 @@ for name, points in list(cropped.points.items()):
     print(f">> Dropping '{name}', which is empty after the crop", flush=True)
     del cropped.points[name]
 
-# the query keeps the labels and shapes that overlap with the box, also those of observations
-# whose coordinates lie outside it; keep only the observations inside the box, in the table and
-# in the element it annotates (the query drops the table when none of its instances remain)
-print(">> Keeping the observations inside the box", flush=True)
-table = cropped.tables[TABLE] if TABLE in cropped.tables else None
-if table is not None:
-  table = table[inside(table.obsm["spatial"])].copy()
+# the table keeps the observations whose annotated instance intersects the box (the query
+# drops the table when none of them remains)
+table = cropped.tables.get(TABLE)
 if table is None or table.n_obs == 0:
   raise ValueError("Cropping leaves an empty table, choose a box that overlaps with the observations")
-cropped.tables[TABLE] = table
-
 attrs = table.uns[TableModel.ATTRS_KEY]
-region, instances = attrs["region"], table.obs[attrs["instance_key"]].to_numpy()
-if region in cropped.shapes:
-  shapes = cropped.shapes[region]
-  cropped.shapes[region] = shapes[shapes.index.isin(instances)]
-else:
-  cropped.labels[region] = keep_labels(cropped.labels[region], instances)
+cells = set(table.obs_names)
+
+# transcripts in the box can be assigned to a cell whose segmentation misses it
+transcripts = cropped.points.get(TRANSCRIPTS)
+if transcripts is not None and CELL_ID in transcripts.columns:
+  attrs_in = sdata.points[TRANSCRIPTS].attrs[PointsModel.ATTRS_KEY]
+  transcripts, n_transcripts, n_cells = unassign(transcripts, cells, attrs_in)
+  print(f">> Unassigning {n_transcripts} transcripts of {n_cells} cells that are not in the table", flush=True)
+  cropped.points[TRANSCRIPTS] = transcripts
+
+  cell_id = transcripts[CELL_ID].dropna().unique().compute()
+  unknown = sorted(set(cell_id) - cells)
+  assert not unknown, f"Transcripts are assigned to {len(unknown)} cells that are not in the table: {unknown[:5]}"
+
+instances = table.obs[attrs["instance_key"]]
+element_instances = get_element_instances(cropped[attrs["region"]])
+assert instances.is_unique and len(instances) == len(element_instances) and instances.isin(element_instances).all(), (
+  f"The {table.n_obs} rows of the table and the {len(element_instances)} instances of '{attrs['region']}' "
+  "do not correspond one to one"
+)
 
 print(">> Updating dataset_id", flush=True)
 cropped.attrs = {**sdata.attrs, "dataset_id": sdata.attrs["dataset_id"] + "_crop"}

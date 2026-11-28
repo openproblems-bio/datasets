@@ -2,7 +2,18 @@ name: crop_spatial
 namespace: processors
 description: |
   Crop a spatial dataset to a bounding box in the `global` coordinate system, e.g. to create
-  test resources. The table keeps the observations whose coordinates lie inside the box.
+  test resources.
+
+  The crop follows the rule of SpatialData's bounding box query: images and labels are cut at
+  the box, points are kept when they lie inside it, and polygons when they intersect it (circles
+  when their centre lies inside it). The table keeps exactly the cells or spots whose instance in
+  the element the table annotates remains. A cell on the border of the box is kept whole in the
+  table, with all of its counts, and its centroid may lie outside the box, while its pixels in the
+  image and labels and its transcripts are cut at the box.
+
+  Segmentation elements that the table does not annotate are cut by the same box. Where their
+  outlines are simplified, they can hold a few objects without a row in the table. Transcripts
+  that are assigned to a cell that is not in the table get a missing `cell_id`.
 arguments:
   - name: --input
     __merge__: /src/api/file_spatial_raw.yaml

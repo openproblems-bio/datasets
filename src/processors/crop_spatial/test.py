@@ -3,6 +3,7 @@ import sys
 from pathlib import Path
 
 import numpy as np
+import shapely
 import spatialdata as sd
 from spatialdata.models import PointsModel
 from spatialdata.transformations import get_transformation
@@ -25,6 +26,7 @@ temp_dir = Path(meta["temp_dir"])
 # boxes inside the extent of each store, with x and y ranges of different size and offset
 BOXES = {
   "imaging": {"min_x": 100, "max_x": 300, "min_y": 150, "max_y": 250},
+  "imaging_boundaries": {"min_x": 100, "max_x": 300, "min_y": 150, "max_y": 250},
   "spots": {"min_x": 50, "max_x": 250, "min_y": 100, "max_y": 200},
   "cells": {"min_x": 100, "max_x": 600, "min_y": 200, "max_y": 450},
 }
@@ -43,6 +45,12 @@ def crop(input, output, box):
   return subprocess.run(args, capture_output=True, text=True)
 
 
+def to_global(element, coords):
+  """`coords` (an n x 2 array of x, y in the units of `element`) in `global`."""
+  affine = get_transformation(element, "global").to_affine_matrix(input_axes=("x", "y"), output_axes=("x", "y"))
+  return coords @ affine[:2, :2].T + affine[:2, 2]
+
+
 def inside(coords, box):
   x, y = coords[:, 0], coords[:, 1]
   return (x >= box["min_x"]) & (x <= box["max_x"]) & (y >= box["min_y"]) & (y <= box["max_y"])
@@ -55,8 +63,19 @@ def element_names(sdata):
 def instances(sdata, region):
   """The instance ids of the element `region`: the index of a shapes element, the nonzero labels of a labels element."""
   if region in sdata.shapes:
-    return set(sdata.shapes[region].index)
+    return list(sdata.shapes[region].index)
   labels = np.asarray(sdata.labels[region]["scale0"]["image"])
+  return np.unique(labels[labels > 0]).tolist()
+
+
+def intersecting(sdata, region, box):
+  """The instances of `region` that intersect the box in `global`: polygons, circle centres or label pixels."""
+  if region in sdata.shapes:
+    shapes = sd.transform(sdata.shapes[region], to_coordinate_system="global")
+    hits = shapes.geometry.intersects(shapely.box(box["min_x"], box["min_y"], box["max_x"], box["max_y"]))
+    return set(shapes.index[hits])
+  # the rasters of the test data have the identity to global
+  labels = np.asarray(sdata.labels[region]["scale0"]["image"])[box["min_y"]:box["max_y"], box["min_x"]:box["max_x"]]
   return set(np.unique(labels[labels > 0]).tolist())
 
 
@@ -64,7 +83,36 @@ def files(path):
   return {str(file.relative_to(path)): file.read_bytes() for file in sorted(path.rglob("*")) if file.is_file()}
 
 
-for make in [spatialdata_test_data.imaging, spatialdata_test_data.spots, spatialdata_test_data.cells]:
+def imaging_boundaries():
+  """The imaging store as the Xenium loader writes it before Xenium Onboard Analysis 1.3.0: the table annotates the
+  polygons by cell id, which is the instance key of the transcripts. One transcript inside the box is assigned to a
+  cell whose polygon lies outside it."""
+  sdata = spatialdata_test_data.imaging()
+  table = sdata.tables["table"]
+  del table.uns["spatialdata_attrs"]
+  table.obs["cell_id"] = table.obs_names
+  sdata.tables["table"] = spatialdata_utils.annotate(table, "cell_boundaries", instance_key="cell_id")
+
+  box = BOXES["imaging_boundaries"]
+  outside = sorted(set(table.obs_names) - intersecting(sdata, "cell_boundaries", box), key=int)[0]
+  points = sdata.points["transcripts"]
+  transcripts = points.compute()
+  in_box = inside(to_global(points, transcripts[["x", "y"]].to_numpy()), box)
+  unassigned = transcripts.index[in_box & transcripts["cell_id"].isna().to_numpy()]
+  transcripts.loc[unassigned[0], "cell_id"] = outside
+  sdata.points["transcripts"] = PointsModel.parse(
+    transcripts,
+    coordinates={"x": "x", "y": "y"},
+    feature_key="feature_name",
+    instance_key="cell_id",
+    transformations=get_transformation(points, get_all=True),
+  )
+  return sdata
+
+
+STORES = [spatialdata_test_data.imaging, imaging_boundaries, spatialdata_test_data.spots, spatialdata_test_data.cells]
+
+for make in STORES:
   name, box = make.__name__, BOXES[make.__name__]
   input = write_store(make(), name)
   output = temp_dir / f"{name}_crop.spatialdata.zarr"
@@ -79,48 +127,67 @@ for make in [spatialdata_test_data.imaging, spatialdata_test_data.spots, spatial
   assert problems == [], problems
   assert element_names(sdata_out) == element_names(sdata_in), (element_names(sdata_out), element_names(sdata_in))
 
-  print(">> The table keeps the observations inside the box", flush=True)
+  print(">> The table keeps the observations whose annotated instance intersects the box", flush=True)
   table_in, table_out = sdata_in.tables["table"], sdata_out.tables["table"]
-  assert 0 < table_out.n_obs < table_in.n_obs, (table_out.n_obs, table_in.n_obs)
-  assert inside(table_out.obsm["spatial"], box).all()
-  expected = table_in.obs_names[inside(table_in.obsm["spatial"], box)]
-  assert list(table_out.obs_names) == list(expected)
-  assert np.array_equal(table_out.obsm["spatial"], table_in[expected].obsm["spatial"])
-
-  print(">> The annotated element keeps the instances of the table", flush=True)
   attrs = table_out.uns["spatialdata_attrs"]
-  region = attrs["region"]
-  kept = instances(sdata_out, region)
-  assert len(kept) == table_out.n_obs, (len(kept), table_out.n_obs)
-  assert kept == set(table_out.obs[attrs["instance_key"]].tolist())
+  region, instance_key = attrs["region"], attrs["instance_key"]
+  assert 0 < table_out.n_obs < table_in.n_obs, (table_out.n_obs, table_in.n_obs)
+  expected = intersecting(sdata_in, region, box)
+  kept = table_in.obs[instance_key].isin(expected).to_numpy()
+  if name.startswith("imaging"):
+    # border cells are kept whole, their centroid can lie outside the box (circles are kept by their centre)
+    assert not inside(table_in.obsm["spatial"][kept], box).all(), "expected border cells in the test data"
+  assert list(table_out.obs_names) == list(table_in.obs_names[kept])
+  assert np.array_equal(table_out.obsm["spatial"], table_in[kept].obsm["spatial"])
+
+  print(">> The table and the annotated element correspond one to one", flush=True)
+  element_instances = instances(sdata_out, region)
+  assert len(element_instances) == len(set(element_instances)) == table_out.n_obs, len(element_instances)
+  assert set(element_instances) == set(table_out.obs[instance_key].tolist())
+
+  print(">> Shapes keep the order of the input", flush=True)
+  for shapes, element in sdata_out.shapes.items():
+    order = sdata_in.shapes[shapes].index.get_indexer(element.index)
+    assert (order >= 0).all() and (np.diff(order) > 0).all(), shapes
 
   print(">> attrs are kept and the dataset id gets a suffix", flush=True)
   assert sdata_out.attrs["dataset_id"] == sdata_in.attrs["dataset_id"] + "_crop"
   assert {**sdata_out.attrs, "dataset_id": sdata_in.attrs["dataset_id"]} == sdata_in.attrs
 
-  if name == "imaging":
-    print(">> Transcripts are cropped on the right axes", flush=True)
-    transcripts_in = sdata_in.points["transcripts"].compute()
-    transcripts_out = sdata_out.points["transcripts"].compute()
+  if name.startswith("imaging"):
+    print(">> Transcripts are cropped on the right axes, in global", flush=True)
+    points_in, points_out = sdata_in.points["transcripts"], sdata_out.points["transcripts"]
+    transcripts_in, transcripts_out = points_in.compute(), points_out.compute()
+    in_box = inside(to_global(points_in, transcripts_in[["x", "y"]].to_numpy()), box)
     assert len(transcripts_out) > 0
-    assert inside(transcripts_out[["x", "y"]].to_numpy(), box).all()
-    assert len(transcripts_out) == inside(transcripts_in[["x", "y"]].to_numpy(), box).sum()
-    assert len(transcripts_out) < len(transcripts_in)
+    assert inside(to_global(points_out, transcripts_out[["x", "y"]].to_numpy()), box).all()
+    assert list(transcripts_out.index) == list(transcripts_in.index[in_box])
+    assert np.array_equal(transcripts_out[["x", "y"]], transcripts_in.loc[in_box, ["x", "y"]])
+    assert get_transformation(points_out, get_all=True) == get_transformation(points_in, get_all=True)
+    assert points_out.attrs["spatialdata_attrs"] == points_in.attrs["spatialdata_attrs"], points_out.attrs
+    assert list(points_out.columns) == list(points_in.columns)
 
-    print(">> Rasters are cropped and stay in place in global", flush=True)
+    print(">> Transcripts keep their cell when it is kept, and are unassigned otherwise", flush=True)
+    cell_in, cell_out = transcripts_in.loc[in_box, "cell_id"], transcripts_out["cell_id"]
+    assert str(cell_out.dtype) == "string", cell_out.dtype
+    assert cell_out.dropna().isin(table_out.obs_names).all()
+    assert cell_out[cell_in.isna()].isna().all(), "a missing cell_id became assigned"
+    lost = cell_in.notna() & ~cell_in.isin(table_out.obs_names)
+    assert cell_out[lost].isna().all()
+    assert cell_out[~lost].equals(cell_in[~lost])
+    if name == "imaging_boundaries":
+      assert lost.sum() > 0, "expected a transcript in the box assigned to a cell that is not kept"
+      assert f"{lost.sum()} transcripts" in out.stdout, out.stdout
+
+    print(">> Rasters are cut at the box and stay in place in global", flush=True)
     rows, cols = slice(box["min_y"], box["max_y"]), slice(box["min_x"], box["max_x"])
-    for kind, raster in [("images", "image"), ("labels", "nucleus_labels")]:
+    for kind, raster in [("images", "image"), ("labels", "cell_labels"), ("labels", "nucleus_labels")]:
       element_in, element_out = getattr(sdata_in, kind)[raster], getattr(sdata_out, kind)[raster]
       pixels_in = np.asarray(element_in["scale0"]["image"])[..., rows, cols]
       pixels_out = np.asarray(element_out["scale0"]["image"])
-      assert np.array_equal(pixels_out, pixels_in), (pixels_out.shape, pixels_in.shape)
+      assert np.array_equal(pixels_out, pixels_in), (raster, pixels_out.shape, pixels_in.shape)
       affine = get_transformation(element_out, "global").to_affine_matrix(input_axes=("x", "y"), output_axes=("x", "y"))
       assert np.allclose(affine, [[1, 0, box["min_x"]], [0, 1, box["min_y"]], [0, 0, 1]]), affine
-
-    print(">> The annotated labels lose the cells outside the box", flush=True)
-    labels_in = np.asarray(sdata_in.labels["cell_labels"]["scale0"]["image"])[rows, cols]
-    labels_out = np.asarray(sdata_out.labels["cell_labels"]["scale0"]["image"])
-    assert np.array_equal(labels_out, np.where(np.isin(labels_in, list(kept)), labels_in, 0))
 
   print(">> Cropping twice gives identical stores", flush=True)
   again = temp_dir / f"{name}_crop_again.spatialdata.zarr"
@@ -149,9 +216,15 @@ for box in [
 
 print(">> A crop that removes what a provenance key describes fails", flush=True)
 sdata = spatialdata_test_data.imaging()
-transcripts = sdata.points["transcripts"].compute()
-transcripts = transcripts[transcripts["x"] < 50].reset_index(drop=True)
-sdata.points["transcripts"] = PointsModel.parse(transcripts, coordinates={"x": "x", "y": "y"}, feature_key="feature_name")
+points = sdata.points["transcripts"]
+transcripts = points.compute()
+transcripts = transcripts[to_global(points, transcripts[["x", "y"]].to_numpy())[:, 0] < 50].reset_index(drop=True)
+sdata.points["transcripts"] = PointsModel.parse(
+  transcripts,
+  coordinates={"x": "x", "y": "y"},
+  feature_key="feature_name",
+  transformations=get_transformation(points, get_all=True),
+)
 out = crop(write_store(sdata, "transcripts_left"), temp_dir / "no_transcripts.spatialdata.zarr", BOXES["imaging"])
 assert out.returncode != 0
 assert "transcript_assignment_source" in out.stderr, out.stdout + out.stderr

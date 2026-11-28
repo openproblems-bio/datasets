@@ -107,6 +107,8 @@ def _anndata(n_obs=6, n_vars=4, slots=True):
     adata.layers["normalized"] = counts.toarray()
     adata.obsm["X_pca"] = rng.random((n_obs, 3))
     adata.obsm["X_umap"] = rng.random((n_obs, 2))
+    # mixed case, which zarr sorts by casefold rather than by code point
+    adata.obsm["spatial"] = rng.random((n_obs, 2))
     adata.obsp["knn_connectivities"] = sparse.random(n_obs, n_obs, density=0.3, format="csr", random_state=0)
     adata.varm["pca_loadings"] = rng.random((n_vars, 3))
     adata.uns["dataset_id"] = "test"
@@ -114,28 +116,51 @@ def _anndata(n_obs=6, n_vars=4, slots=True):
     adata.uns["knn"] = {"params": {"n_neighbors": 15}}
     adata.uns["pca_variance"] = np.arange(3.0)
     adata.uns["n_cells"] = 6
+    adata.uns["Organism"] = "human"
   return adata
 
 
 def _write(data, path):
   # zarr lists the members of a group in the order their metadata arrives, so the library only
-  # prints keys in a stable, sorted order for a store with consolidated metadata; the readers
-  # under test open the store without it
+  # prints keys in a stable order for a store with consolidated metadata; the readers under
+  # test open the store with and without it
   import zarr
 
   data.write_zarr(path)
   zarr.consolidate_metadata(path)
 
 
-def test_anndata_repr_matches_library(tmp_path):
+@pytest.mark.parametrize("consolidated", [True, False])
+def test_anndata_repr_matches_library(tmp_path, consolidated):
   import anndata as ad
   import zarr
 
   _write(_anndata(), tmp_path / "test.zarr")
   expected = repr(ad.read_zarr(tmp_path / "test.zarr"))
   assert "layers: 'counts', 'normalized', None (.X)" in expected
+  assert "obsm: 'spatial', 'X_pca', 'X_umap'" in expected
 
-  assert annotate_artifacts._anndata_repr(zarr.open_group(tmp_path / "test.zarr", mode="r", use_consolidated=False)) == expected
+  root = zarr.open_group(tmp_path / "test.zarr", mode="r", use_consolidated=consolidated)
+  assert annotate_artifacts._anndata_repr(root) == expected
+
+
+def test_anndata_repr_follows_consolidated_order(tmp_path):
+  # a store consolidated by another tool can list its members in another order
+  import json
+
+  import anndata as ad
+  import zarr
+
+  path = tmp_path / "test.zarr"
+  _write(_anndata(), path)
+  meta = json.loads((path / "zarr.json").read_text())
+  members = meta["consolidated_metadata"]["metadata"]
+  meta["consolidated_metadata"]["metadata"] = dict(reversed(members.items()))
+  (path / "zarr.json").write_text(json.dumps(meta))
+  expected = repr(ad.read_zarr(path))
+  assert "obsm: 'X_umap', 'X_pca', 'spatial'" in expected
+
+  assert annotate_artifacts._anndata_repr(zarr.open_group(path, mode="r")) == expected
 
 
 def test_anndata_repr_without_optional_slots(tmp_path):
@@ -149,7 +174,8 @@ def test_anndata_repr_without_optional_slots(tmp_path):
   assert annotate_artifacts._anndata_repr(zarr.open_group(tmp_path / "test.zarr", mode="r", use_consolidated=False)) == expected
 
 
-def test_mudata_repr_matches_library(tmp_path):
+@pytest.mark.parametrize("consolidated", [True, False])
+def test_mudata_repr_matches_library(tmp_path, consolidated):
   import mudata
   import numpy as np
   import zarr
@@ -161,6 +187,7 @@ def test_mudata_repr_matches_library(tmp_path):
   prot.var_names = ["CD4", "CD8"]
   prot.X = np.ones((prot.n_obs, 2))
   prot.obsm["X_svd"] = np.zeros((prot.n_obs, 2))
+  prot.obsm["gene_activity"] = np.zeros((prot.n_obs, 2))
   mdata = mudata.MuData({"rna": rna, "prot": prot})
   mdata.obs["batch"] = ["b1", "b2"] * 3
   mdata.obs["donor_id"] = rna.obs["donor_id"]
@@ -169,8 +196,10 @@ def test_mudata_repr_matches_library(tmp_path):
   _write(mdata, tmp_path / "test.mudata.zarr")
   expected = repr(mudata.read_zarr(tmp_path / "test.mudata.zarr"))
   assert "2 modalities" in expected and "batch" in expected
+  assert "obsm:\t'gene_activity', 'X_svd'" in expected
 
-  assert annotate_artifacts._mudata_repr(zarr.open_group(tmp_path / "test.mudata.zarr", mode="r", use_consolidated=False)) == expected
+  root = zarr.open_group(tmp_path / "test.mudata.zarr", mode="r", use_consolidated=consolidated)
+  assert annotate_artifacts._mudata_repr(root) == expected
 
 
 def test_repr_does_not_read_data(tmp_path):

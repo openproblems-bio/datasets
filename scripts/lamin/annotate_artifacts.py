@@ -4,6 +4,7 @@
 #   "lamindb[aws,bionty]==2.12.2",
 #   "anndata==0.13.2",
 #   "mudata==0.4.1",
+#   "zarr==3.4.2",
 #   "pyyaml",
 # ]
 # ///
@@ -38,6 +39,7 @@ and `mudata_zarr` exist, SpatialData, data frames and JSON/YAML get one later.
 
 import argparse
 import re
+import unicodedata
 from pathlib import Path
 
 import anndata as ad
@@ -357,6 +359,17 @@ def _skeleton_frame(group):
   return pd.DataFrame(np.zeros((len(index), len(columns)), dtype=bool), index=index, columns=columns)
 
 
+def _members(group):
+  """The members of a group in the order zarr lists them when the store has consolidated metadata.
+
+  Without it, zarr lists them in the order their metadata arrives, so they are sorted the way
+  zarr sorts them when it consolidates a store.
+  """
+  if group.metadata.consolidated_metadata is not None:
+    return list(group)
+  return sorted(group, key=lambda name: unicodedata.normalize("NFKC", name).casefold())
+
+
 def _skeleton_slots(group, n_obs, n_vars):
   """Every key of the mappings in a store, each holding an empty array of the right shape."""
   empty = {
@@ -367,9 +380,7 @@ def _skeleton_slots(group, n_obs, n_vars):
     "layers": sparse.csr_matrix((n_obs, n_vars)),
     "uns": {},
   }
-  # zarr lists the members of a group in the order their metadata arrives, unless the store has
-  # consolidated metadata, in which they are sorted
-  return {slot: dict.fromkeys(sorted(group[slot]), value) for slot, value in empty.items() if slot in group}
+  return {slot: dict.fromkeys(_members(group[slot]), value) for slot, value in empty.items() if slot in group}
 
 
 def _anndata_skeleton(group):
@@ -394,7 +405,7 @@ def _mudata_repr(root):
   MuData aligns the global obs and var with those of the modalities, so the skeletons have
   their actual indices.
   """
-  mods = {modality: _anndata_skeleton(root["mod"][modality]) for modality in sorted(root["mod"])}
+  mods = {modality: _anndata_skeleton(root["mod"][modality]) for modality in _members(root["mod"])}
   order = root["mod"].attrs.get("mod-order")
   if order is not None and all(modality in mods for modality in order):
     mods = {modality: mods[modality] for modality in order}

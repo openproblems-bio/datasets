@@ -1,6 +1,6 @@
 # LaminDB scripts
 
-`annotate_artifacts.py` annotates dataset artifacts in LaminDB with everything the OpenProblems website shows about a dataset: a schema with every slot of its file format in `src/api`, the ontology terms in `obs`, the `dataset_*` metadata, the structure of the store, cell counts per category, processing parameters, the modality and references with their DOI. The `repr` feature holds what printing the AnnData or MuData object shows, built from the metadata of the store without loading its data, with the keys of each slot sorted.
+`annotate_artifacts.py` annotates dataset artifacts in LaminDB with everything the OpenProblems website shows about a dataset: a schema with every slot of its file format in `src/api`, the ontology terms in `obs`, the `dataset_*` metadata, the structure of the store, cell counts per category, processing parameters, the modality and references with their DOI. The `repr` feature holds what printing the AnnData or MuData object shows, built from the metadata of the store without loading its data. Its keys follow the consolidated metadata of the store, as the libraries print them, or for a store without it the order in which zarr would consolidate them.
 
 Run it after anything that published datasets, be it a Nextflow run or a script. Its dependencies are listed in the script, so `uv` installs them:
 

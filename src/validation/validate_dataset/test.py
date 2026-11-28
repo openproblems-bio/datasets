@@ -19,6 +19,8 @@ dataset = resources / "dataset.anndata.zarr"
 
 multimodal = Path(meta["resources_dir"]) / "openproblems_neurips2021"
 
+spatial = Path(meta["resources_dir"]) / "mouse_brain_xenium"
+
 sys.path.append(meta["resources_dir"])
 import spatialdata_test_data
 import spatialdata_utils
@@ -74,6 +76,14 @@ assert ".mod['rna'] is missing slot" in out.stdout + out.stderr, out.stdout + ou
 print(">> Valid raw spatial datasets pass", flush=True)
 for make in [spatialdata_test_data.imaging, spatialdata_test_data.spots, spatialdata_test_data.cells]:
   out = validate("--input_spatial_raw", write_store(make(), make.__name__))
+  assert out.returncode == 0, out.stdout + out.stderr
+
+print(">> The raw and processed Xenium test resources pass", flush=True)
+for args in [
+  ["--input_spatial_raw", spatial / "raw.spatialdata.zarr"],
+  ["--input_spatial_dataset", spatial / "dataset.spatialdata.zarr"],
+]:
+  out = validate(*map(str, args))
   assert out.returncode == 0, out.stdout + out.stderr
 
 print(">> A raw spatial dataset is not a processed one", flush=True)

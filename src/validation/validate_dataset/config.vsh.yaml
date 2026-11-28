@@ -44,6 +44,7 @@ test_resources:
   - path: /src/utils/spatialdata_test_data.py
   - path: /resources_test/common/cxg_mouse_pancreas_atlas
   - path: /resources_test/common/openproblems_neurips2021
+  - path: /resources_test/common/mouse_brain_xenium
 engines:
   - type: docker
     image: openproblems/base_python:1

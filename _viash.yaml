@@ -39,3 +39,7 @@ info:
     - path: lamin://openproblems/data-dev/collection/PnooFh88ZnOarg4G0002
       dest: resources_test/common/openproblems_neurips2021
       strip_prefix: resources_test/datasets/openproblems_neurips2021/
+    # created by scripts/create_test_resources/mouse_brain_xenium.py
+    - path: lamin://openproblems/data-dev/collection/jdP9ZI04jewyArwg0000
+      dest: resources_test/common/mouse_brain_xenium
+      strip_prefix: resources_test/datasets/mouse_brain_xenium/

@@ -51,8 +51,6 @@ engines:
     setup:
       - type: python
         packages: ["mudata==0.4.1"]
-        # TODO: remove once the base images have attrs support in check_spatialdata
-        github: ["openproblems-bio/core@spatialdata-attrs#subdirectory=packages/python/openproblems"]
 runners:
   - type: executable
   - type: nextflow

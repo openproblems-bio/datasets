@@ -33,10 +33,6 @@ engines:
     setup:
       - type: python
         packages: ["spatialdata-io==0.7.1"]
-    test_setup:
-      - type: python
-        # TODO: remove once the base images have attrs support in check_spatialdata
-        github: ["openproblems-bio/core@spatialdata-attrs#subdirectory=packages/python/openproblems"]
 runners:
   - type: executable
   - type: nextflow

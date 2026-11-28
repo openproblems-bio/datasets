@@ -1,7 +1,7 @@
 # Packages for components that read or write SpatialData stores, merged into a docker engine
 # with `__merge__: /src/utils/setup_spatialdata.yaml`.
 #
-# Resolved with `uv pip compile` against openproblems/base_python:1 as created on 2026-11-25
+# Resolved with `uv pip compile` against openproblems/base_python:1 as created on 2026-11-28
 # (Python 3.12.16, anndata 0.13.4, zarr 3.4.2). anndata comes from the image and is not pinned.
 # The other pins are the packages that decide what is written to disk; python-dateutil is
 # pinned because spatialdata's s3 dependencies need it below the image's 4.0.0.

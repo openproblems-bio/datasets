@@ -18,6 +18,7 @@ def _imaging():
       "n_cell_types": 0,
       "n_spatial_domains": 0,
       "n_obs": 400,
+      "n_vars": 300,
     },
     "coordinate_systems": {
       name: ["global"] for name in ["image", "cell_labels", "nucleus_labels", "transcripts", "cell_boundaries"]
@@ -38,6 +39,7 @@ def _spots():
       "n_cell_types": 0,
       "n_spatial_domains": 0,
       "n_obs": 400,
+      "n_vars": 300,
     },
     "coordinate_systems": {"he_image": ["global"], "spots": ["global"]},
   }
@@ -56,6 +58,7 @@ def _cells():
       "n_cell_types": 3,
       "n_spatial_domains": 0,
       "n_obs": 500,
+      "n_vars": 300,
     },
     "coordinate_systems": {"cell_circles": ["global"]},
   }
@@ -263,3 +266,10 @@ def test_check_coordinate_systems():
   missing = _with(_imaging())
   del missing["coordinate_systems"]["cell_boundaries"]
   _one_message(missing, "cell_boundaries", "global")
+
+
+def test_check_empty_table():
+  message = _one_message(_with(_spots(), **{"table.n_obs": 0}), "table")
+  assert message == "the table has no observations"
+  message = _one_message(_with(_spots(), **{"table.n_vars": 0}), "table")
+  assert message == "the table has no genes"

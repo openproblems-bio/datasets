@@ -7,7 +7,6 @@ from pathlib import Path, PurePosixPath
 import h5py
 import numpy as np
 import pandas as pd
-import scanpy as sc
 from spatialdata.models import ShapesModel
 from spatialdata_io import visium
 
@@ -138,26 +137,6 @@ def micrometers_per_pixel(table):
   return SPOT_DISTANCE / np.mean(distances) if distances else None
 
 
-def filter_table(table):
-  """Apply the spot and gene filters one after the other, as `scanpy.pp.filter_cells` and `filter_genes` do."""
-  shape = table.shape
-  for function, key, kwarg in [
-    (sc.pp.filter_cells, "spot_filter_min_counts", "min_counts"),
-    (sc.pp.filter_cells, "spot_filter_min_genes", "min_genes"),
-    (sc.pp.filter_genes, "gene_filter_min_counts", "min_counts"),
-    (sc.pp.filter_genes, "gene_filter_min_spots", "min_cells"),
-  ]:
-    if par[key]:
-      keep, _ = function(table, **{kwarg: par[key]}, inplace=False)
-      table = table[keep] if function is sc.pp.filter_cells else table[:, keep]
-  print(f">> Removed {shape[0] - table.n_obs} spots and {shape[1] - table.n_vars} genes", flush=True)
-  if par["remove_mitochondrial"]:
-    mitochondrial = table.var["feature_name"].str.startswith(("MT-", "mt-")).to_numpy()
-    print(f">> Removing {mitochondrial.sum()} mitochondrial genes", flush=True)
-    table = table[:, ~mitochondrial]
-  return table.copy()
-
-
 def make_table(table, expression):
   attrs = table.uns["spatialdata_attrs"]
   print(f">> The reader links the table to '{attrs['region']}' by '{attrs['instance_key']}'", flush=True)
@@ -170,7 +149,7 @@ def make_table(table, expression):
   table.var = pd.DataFrame({"feature_id": feature_id, "feature_name": feature_name}, index=feature_id)
   table.uns = {"spaceranger_version": metadata["software_version"]} if "software_version" in metadata else {}
 
-  table = filter_table(table)
+  table = spatialdata_utils.filter_table(table, par, "spot")
 
   # the counts in layers
   counts = table.X

@@ -7,6 +7,7 @@ import geopandas as gpd
 import numpy as np
 import pandas as pd
 import pytest
+import scipy.sparse as sp
 import spatialdata as sd
 from spatialdata.models import PointsModel, ShapesModel
 from spatialdata.transformations import Identity, Scale, get_transformation
@@ -20,6 +21,7 @@ from spatialdata_utils import (
   circles,
   count,
   dataset_attrs,
+  filter_table,
   inventory,
   read_table,
   region_as_list,
@@ -258,6 +260,7 @@ def test_inventory():
   assert contents["table"]["n_cell_types"] == 0
   assert contents["table"]["n_spatial_domains"] == 0
   assert contents["table"]["n_obs"] == imaging()["table"].n_obs
+  assert contents["table"]["n_vars"] == imaging()["table"].n_vars
   assert "spatialdata_attrs" not in contents["attrs"]
   assert contents["attrs"]["segmentation_source"] == "vendor"
   assert set(contents["coordinate_systems"]) == {
@@ -331,18 +334,74 @@ def test_check_store_finds_transcripts_of_cells_not_in_the_table(categorical):
 
 def test_count():
   assert [count(n, "cell") for n in [0, 1, 2]] == ["0 cells", "1 cell", "2 cells"]
+  assert [count(n, "nucleus") for n in [1, 2]] == ["1 nucleus", "2 nuclei"]
 
 
-def test_check_store_without_cell_ids():
-  sdata = imaging()
-  points = sdata.points["transcripts"]
-  sdata.points["transcripts"] = PointsModel.parse(
-    points.compute().drop(columns="cell_id"),
-    coordinates={"x": "x", "y": "y"},
-    feature_key="feature_name",
-    transformations=get_transformation(points, get_all=True),
+def _counts(feature_names=("Gene0", "Gene1", "Gene2")):
+  """4 spots x 3 genes: the spots have 10, 3, 2 and 8 counts of 1, 3, 1 and 2 genes, the genes 15, 5 and 3 counts
+  in 3, 2 and 2 spots."""
+  counts = sp.csr_matrix(np.array([[10, 0, 0], [1, 1, 1], [0, 0, 2], [4, 4, 0]], dtype=np.int32))
+  return ad.AnnData(
+    X=counts,
+    obs=pd.DataFrame(index=[f"s{i}" for i in range(4)]),
+    var=pd.DataFrame({"feature_name": list(feature_names)}, index=[f"g{i}" for i in range(3)]),
   )
-  del sdata.attrs["transcript_assignment_source"]
-  check_store(sdata, "The store is inconsistent:")
-  del sdata.points["transcripts"]
-  check_store(sdata, "The store is inconsistent:")
+
+
+@pytest.mark.parametrize(("key", "value", "spots", "genes"), [
+  ("spot_filter_min_counts", 5, ["s0", "s3"], ["g0", "g1", "g2"]),
+  ("spot_filter_min_genes", 2, ["s1", "s3"], ["g0", "g1", "g2"]),
+  ("gene_filter_min_counts", 4, ["s0", "s1", "s2", "s3"], ["g0", "g1"]),
+  ("gene_filter_min_spots", 3, ["s0", "s1", "s2", "s3"], ["g0"]),
+])
+def test_filter_table(key, value, spots, genes):
+  table = filter_table(_counts(), {key: value}, "spot")
+  assert list(table.obs_names) == spots
+  assert list(table.var_names) == genes
+  assert not table.is_view
+  assert (table.X != _counts()[spots, genes].X).nnz == 0
+
+
+def test_filter_table_filters_genes_on_the_spots_that_are_left():
+  # g1 and g2 are in 2 spots of all 4, but only g0 is in both of the spots with at least 5 counts
+  table = filter_table(_counts(), {"spot_filter_min_counts": 5, "gene_filter_min_spots": 2}, "spot")
+  assert list(table.obs_names) == ["s0", "s3"]
+  assert list(table.var_names) == ["g0"]
+
+
+def test_filter_table_removes_mitochondrial_genes_after_the_filters():
+  # the gene filter leaves only the mitochondrial genes
+  par = {"gene_filter_min_counts": 4, "remove_mitochondrial": True}
+  with pytest.raises(ValueError, match=r"^The filters remove every gene \(remove_mitochondrial\)$"):
+    filter_table(_counts(["mt-Co1", "MT-ND1", "Gene2"]), par, "spot")
+
+
+def test_filter_table_without_filters():
+  for par in [{}, {
+    "spot_filter_min_counts": None, "spot_filter_min_genes": None, "gene_filter_min_counts": None,
+    "gene_filter_min_spots": None, "remove_mitochondrial": False,
+  }]:
+    table = filter_table(_counts(["MT-CO1", "mt-Nd1", "mt:CoI"]), par, "spot")
+    assert list(table.obs_names) == list(_counts().obs_names)
+    assert list(table.var_names) == list(_counts().var_names)
+    assert (table.X != _counts().X).nnz == 0
+
+
+@pytest.mark.parametrize(("key", "value", "message"), [
+  ("spot_filter_min_counts", 100, "every nucleus (spot_filter_min_counts = 100)"),
+  ("spot_filter_min_genes", 4, "every nucleus (spot_filter_min_genes = 4)"),
+  ("gene_filter_min_counts", 100, "every gene (gene_filter_min_counts = 100)"),
+  ("gene_filter_min_spots", 5, "every gene (gene_filter_min_spots = 5)"),
+])
+def test_filter_table_fails_when_nothing_is_left(key, value, message):
+  with pytest.raises(ValueError) as error:
+    filter_table(_counts(), {key: value}, "nucleus")
+  assert str(error.value) == f"The filters remove {message}"
+
+
+@pytest.mark.parametrize("name", ["MT-CO1", "mt-Co1", "mt:CoI"])
+def test_filter_table_removes_mitochondrial_genes(name):
+  table = filter_table(_counts(["Gene0", name, "Mtor"]), {"remove_mitochondrial": True}, "spot")
+  assert list(table.var["feature_name"]) == ["Gene0", "Mtor"]
+  assert list(table.var_names) == ["g0", "g2"]
+

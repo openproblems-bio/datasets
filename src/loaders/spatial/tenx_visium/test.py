@@ -148,7 +148,7 @@ def expected_filtering(counts, symbols):
   spots[spots] = n_nonzero(counts[spots], 1) >= FILTERS["spot_filter_min_genes"]
   genes = n_counts(counts[spots], 0) >= FILTERS["gene_filter_min_counts"]
   genes[genes] = n_nonzero(counts[spots][:, genes], 0) >= FILTERS["gene_filter_min_spots"]
-  genes &= ~np.array([symbol.startswith(("MT-", "mt-")) for symbol in symbols])
+  genes &= ~np.array([symbol.startswith(spatialdata_utils.MITOCHONDRIAL_PREFIXES) for symbol in symbols])
   return spots, genes
 
 
@@ -296,6 +296,12 @@ assert list(spots_filtered.index) == list(table_filtered.obs["spot_id"])
 assert list(spots_filtered.index) == list(spots.index[keep_spots])
 assert np.array_equal(table_filtered.obsm["spatial"], table[keep_spots].obsm["spatial"])
 assert spatial_ground_truth.check(spatialdata_utils.inventory(sdata_filtered)) == []
+
+print(">> Filters that remove every spot or every gene fail", flush=True)
+for key, removed in [("spot_filter_min_counts", "spot"), ("gene_filter_min_counts", "gene")]:
+  out = run(*loader_args(expression, spatial, temp_dir / "none.spatialdata.zarr", **{key: 10**9}))
+  assert out.returncode != 0
+  assert f"The filters remove every {removed} ({key} = {10**9})" in out.stderr, out.stdout + out.stderr
 
 print(">> An immunofluorescence image is stored as image, also from an extracted spatial directory", flush=True)
 extracted = temp_dir / "extracted"

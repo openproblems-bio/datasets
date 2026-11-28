@@ -19,10 +19,16 @@ DATASET_KEYS = [
 # the arguments of a spatial loader that are stored as constant columns of the table's `obs`
 OBS_CONSTANTS = ["organism", "assay", "tissue"]
 
+# the start of the names of mitochondrial genes: human, mouse and Drosophila
+MITOCHONDRIAL_PREFIXES = ("MT-", "mt-", "mt:")
+
+# the nouns whose plural does not end in s
+PLURALS = {"nucleus": "nuclei"}
+
 
 def count(n, noun):
   """`n` and `noun`, in the plural unless `n` is one."""
-  return f"{n} {noun}" if n == 1 else f"{n} {noun}s"
+  return f"{n} {noun}" if n == 1 else f"{n} {PLURALS.get(noun, noun + 's')}"
 
 
 def dataset_attrs(par, **extra):
@@ -40,6 +46,37 @@ def add_obs_constants(table, par):
     for key in [label, term_id]:
       if par.get(key) is not None:
         table.obs[key] = pd.Categorical([par[key]] * table.n_obs)
+
+
+def filter_table(table, par, noun):
+  """Apply the spot_filter_* / gene_filter_* arguments one after the other, then remove_mitochondrial;
+  raise a ValueError naming the argument when no `noun` or no gene is left."""
+  import scanpy as sc
+
+  shape = table.shape
+  for function, key, kwarg in [
+    (sc.pp.filter_cells, "spot_filter_min_counts", "min_counts"),
+    (sc.pp.filter_cells, "spot_filter_min_genes", "min_genes"),
+    (sc.pp.filter_genes, "gene_filter_min_counts", "min_counts"),
+    (sc.pp.filter_genes, "gene_filter_min_spots", "min_cells"),
+  ]:
+    if par.get(key):
+      keep, _ = function(table, **{kwarg: par[key]}, inplace=False)
+      table = table[keep] if function is sc.pp.filter_cells else table[:, keep]
+      if table.n_obs == 0:
+        raise ValueError(f"The filters remove every {noun} ({key} = {par[key]})")
+      if table.n_vars == 0:
+        raise ValueError(f"The filters remove every gene ({key} = {par[key]})")
+  print(
+    f">> Removed {count(shape[0] - table.n_obs, noun)} and {count(shape[1] - table.n_vars, 'gene')}", flush=True
+  )
+  if par.get("remove_mitochondrial"):
+    mitochondrial = table.var["feature_name"].str.startswith(MITOCHONDRIAL_PREFIXES).to_numpy()
+    print(f">> Removing {count(mitochondrial.sum(), 'mitochondrial gene')}", flush=True)
+    table = table[:, ~mitochondrial]
+    if table.n_vars == 0:
+      raise ValueError("The filters remove every gene (remove_mitochondrial)")
+  return table.copy()
 
 
 def to_global(sdata, source=None):
@@ -125,6 +162,7 @@ def inventory(sdata):
       "n_cell_types": count_annotations(obs["cell_type"].dropna()) if "cell_type" in obs else 0,
       "n_spatial_domains": count_annotations(obs["spatial_domain"].dropna()) if "spatial_domain" in obs else 0,
       "n_obs": table.n_obs,
+      "n_vars": table.n_vars,
     },
     "coordinate_systems": {
       name: list(get_transformation(element, get_all=True)) for _, name, element in sdata.gen_spatial_elements()

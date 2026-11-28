@@ -7,7 +7,6 @@ from pathlib import Path, PurePosixPath
 import anndata as ad
 import numpy as np
 import pandas as pd
-import scanpy as sc
 import scipy.io
 import scipy.sparse as sp
 import spatialdata as sd
@@ -133,28 +132,6 @@ def read_matrix(files):
   )
 
 
-def filter_table(table):
-  """Apply the nucleus and gene filters one after the other, as `scanpy.pp.filter_cells` and `filter_genes` do."""
-  shape = table.shape
-  for function, key, kwarg in [
-    (sc.pp.filter_cells, "spot_filter_min_counts", "min_counts"),
-    (sc.pp.filter_cells, "spot_filter_min_genes", "min_genes"),
-    (sc.pp.filter_genes, "gene_filter_min_counts", "min_counts"),
-    (sc.pp.filter_genes, "gene_filter_min_spots", "min_cells"),
-  ]:
-    if par[key]:
-      keep, _ = function(table, **{kwarg: par[key]}, inplace=False)
-      table = table[keep] if function is sc.pp.filter_cells else table[:, keep]
-      if table.n_obs == 0:
-        raise ValueError(f"The filters remove every nucleus ({key} = {par[key]})")
-  print(f">> Removed {shape[0] - table.n_obs} nuclei and {shape[1] - table.n_vars} genes", flush=True)
-  if par["remove_mitochondrial"]:
-    mitochondrial = table.var["feature_name"].str.startswith(("MT-", "mt-")).to_numpy()
-    print(f">> Removing {mitochondrial.sum()} mitochondrial genes", flush=True)
-    table = table[:, ~mitochondrial]
-  return table.copy()
-
-
 def make_table(table, positions):
   # the nuclei with both counts and a position, in the order of the matrix
   with_position = table.obs_names.isin(positions.index)
@@ -164,7 +141,7 @@ def make_table(table, positions):
   )
   if not with_position.any():
     raise ValueError("No barcode of the matrix has a position in spatial.csv")
-  table = filter_table(table[with_position])
+  table = spatialdata_utils.filter_table(table[with_position], par, "nucleus")
 
   # the counts in layers
   table.layers["counts"] = table.X.astype(np.int32)

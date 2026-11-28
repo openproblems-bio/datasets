@@ -48,7 +48,7 @@ argument_groups:
         required: false
       - name: --remove_mitochondrial
         type: boolean
-        description: Remove mitochondrial genes?
+        description: Remove mitochondrial genes (gene names starting with `MT-`, `mt-` or `mt:`)?
         required: false
 resources:
   - type: python_script

@@ -151,7 +151,7 @@ def expected_filtering(counts, symbols, filters):
   cells[cells] = n_nonzero(counts[cells], 1) >= filters["spot_filter_min_genes"]
   genes = n_counts(counts[cells], 0) >= filters["gene_filter_min_counts"]
   genes[genes] = n_nonzero(counts[cells][:, genes], 0) >= filters["gene_filter_min_spots"]
-  genes &= ~np.array([symbol.startswith(("MT-", "mt-")) for symbol in symbols])
+  genes &= ~np.array([symbol.startswith(spatialdata_utils.MITOCHONDRIAL_PREFIXES) for symbol in symbols])
   return cells, genes
 
 
@@ -307,10 +307,11 @@ assert np.array_equal(table_filtered.obsm["spatial"], np.c_[circles_filtered.geo
 assert list(table_filtered.obs["cell_type"]) == list(table.obs["cell_type"][keep_cells])
 assert spatial_ground_truth.check(spatialdata_utils.inventory(sdata_filtered)) == []
 
-print(">> Filters that remove every nucleus fail", flush=True)
-out = run(*loader_args(tarball, temp_dir / "none.spatialdata.zarr", spot_filter_min_counts=10**9))
-assert out.returncode != 0
-assert "The filters remove every nucleus" in out.stderr, out.stdout + out.stderr
+print(">> Filters that remove every nucleus or every gene fail", flush=True)
+for key, removed in [("spot_filter_min_counts", "nucleus"), ("gene_filter_min_counts", "gene")]:
+  out = run(*loader_args(tarball, temp_dir / "none.spatialdata.zarr", **{key: 10**9}))
+  assert out.returncode != 0
+  assert f"The filters remove every {removed} ({key} = {10**9})" in out.stderr, out.stdout + out.stderr
 
 print(">> A source whose positions match no barcode of the matrix fails", flush=True)
 unmatched = temp_dir / "unmatched.tar.gz"

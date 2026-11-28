@@ -4,7 +4,6 @@ from pathlib import Path
 import anndata as ad
 import numpy as np
 import pandas as pd
-import scanpy as sc
 import scipy.sparse as sp
 import spatialdata as sd
 from spatialdata.models import Image2DModel
@@ -202,38 +201,12 @@ def make_var(adata):
   return var
 
 
-def filter_table(table):
-  """Apply the observation and gene filters one after the other, as `scanpy.pp.filter_cells` and `filter_genes` do."""
-  shape = table.shape
-  for function, key, kwarg in [
-    (sc.pp.filter_cells, "spot_filter_min_counts", "min_counts"),
-    (sc.pp.filter_cells, "spot_filter_min_genes", "min_genes"),
-    (sc.pp.filter_genes, "gene_filter_min_counts", "min_counts"),
-    (sc.pp.filter_genes, "gene_filter_min_spots", "min_cells"),
-  ]:
-    if par[key]:
-      keep, _ = function(table, **{kwarg: par[key]}, inplace=False)
-      table = table[keep] if function is sc.pp.filter_cells else table[:, keep]
-      if table.n_obs == 0:
-        raise ValueError(f"The filters remove every observation ({key} = {par[key]})")
-      if table.n_vars == 0:
-        raise ValueError(f"The filters remove every gene ({key} = {par[key]})")
-  print(f">> Removed {shape[0] - table.n_obs} observations and {shape[1] - table.n_vars} genes", flush=True)
-  if par["remove_mitochondrial"]:
-    mitochondrial = table.var["feature_name"].str.startswith(("MT-", "mt-")).to_numpy()
-    print(f">> Removing {mitochondrial.sum()} mitochondrial genes", flush=True)
-    table = table[:, ~mitochondrial]
-    if table.n_vars == 0:
-      raise ValueError("The filters remove every gene (remove_mitochondrial)")
-  return table.copy()
-
-
 def make_table(adata):
   if adata.obs_names.duplicated().any():
     raise ValueError(f"The file has duplicated obs names: {list(adata.obs_names[adata.obs_names.duplicated()][:5])}")
   table = ad.AnnData(X=read_counts(adata), obs=make_obs(adata), var=make_var(adata))
   table.obsm["spatial"] = read_coordinates(adata)
-  table = filter_table(table)
+  table = spatialdata_utils.filter_table(table, par, "observation")
 
   # the counts in layers
   table.layers["counts"] = table.X

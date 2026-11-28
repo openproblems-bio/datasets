@@ -98,7 +98,7 @@
 
 * MINOR CHANGE: On a gene panel smaller than the number of highly variable genes `process_spatial` selects (1000), every gene is selected.
 
-* MINOR CHANGE: The spatial test resources are a Xenium mouse brain section (`scripts/create_test_resources/mouse_brain_xenium.py`) and the Visium mouse brain coronal section (`mouse_brain_coronal.py`), each a raw and a processed SpatialData store cropped to a box. The Visium one keeps every gene and about 600 spots, instead of 600 subsampled spots and 500 genes.
+* MINOR CHANGE: The spatial test resources are a Xenium mouse brain section (`scripts/create_test_resources/mouse_brain_xenium.py`) and the Visium mouse brain coronal section (`mouse_brain_coronal.py`), each a raw and a processed SpatialData store cropped to a box. The Visium one keeps about 600 spots and every gene that passes the loader's filters, instead of 600 subsampled spots and 500 genes.
 
 # datasets v0.1.0
 

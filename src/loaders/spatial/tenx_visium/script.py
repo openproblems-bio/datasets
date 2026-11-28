@@ -80,7 +80,8 @@ def find_spatial_files(names, where):
     matches = sorted(path for path in names if PurePosixPath(path).name == name)
     if len(matches) > 1:
       raise ValueError(f"Expected at most one {name} in '{where}', found {len(matches)}: {matches[:5]}")
-    found.update({name: matches[0]} if matches else {})
+    if matches:
+      found[name] = matches[0]
   positions = [name for name in POSITIONS if name in found]
   missing = [name for name in [SCALEFACTORS, HIRES_IMAGE] if name not in found]
   if missing or len(positions) != 1:

@@ -7,7 +7,6 @@ Each script in this directory creates one set of test resources: it runs a workf
 | `pancreas.py` | `resources_test/datasets/pancreas` |
 | `cxg_immune_cell_atlas.py` | `resources_test/datasets/cxg_immune_cell_atlas` |
 | `cxg_mouse_pancreas_atlas.py` | `resources_test/datasets/cxg_mouse_pancreas_atlas` |
-| `mouse_brain_coronal.py` | `resources_test/datasets/mouse_brain_coronal` |
 | `mouse_brain_xenium.py` | `resources_test/datasets/mouse_brain_xenium` |
 | `neurips2021_bmmc.py` | `resources_test/datasets/openproblems_neurips2021` |
 | `neurips2022_pbmc.py` | `resources_test/datasets/openproblems_neurips2022` |

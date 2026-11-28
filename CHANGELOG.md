@@ -24,7 +24,7 @@
 
 * MAJOR CHANGE: Raw scRNA-seq datasets must have CELLxGENE-style ontology term ids for the assay, cell type, developmental stage, disease, self-reported ethnicity, sex and tissue. The multimodal loaders use a new `file_multimodal_raw` spec, in which these stay optional.
 
-* MAJOR CHANGE: Raw scRNA-seq datasets store the organism per cell in `obs['organism_ontology_term_id']` (required, NCBI Taxonomy) and `obs['organism']`, instead of `uns['dataset_organism']`. The CELLxGENE Census loaders fill it in from `--species` or the source h5ad, and the OP3 loader sets `NCBITaxon:9606`. The NeurIPS multimodal datasets do the same in their global `obs`; spatial datasets still use `uns['dataset_organism']`.
+* MAJOR CHANGE: Raw scRNA-seq datasets store the organism per cell in `obs['organism_ontology_term_id']` (required, NCBI Taxonomy) and `obs['organism']`, instead of `uns['dataset_organism']`. The CELLxGENE Census loaders fill it in from `--species` or the source h5ad, and the OP3 loader sets `NCBITaxon:9606`. The NeurIPS multimodal datasets do the same in their global `obs`, and spatial datasets in the `obs` of their table.
 
 * BUG FIX: The loaders store `uns['dataset_reference']` and `uns['dataset_organism']` as lists, as declared in `src/api`, since a dataset can have several references and organisms. The OP3 loader takes both as arguments instead of hardcoding them.
 
@@ -42,7 +42,7 @@
 
 * MINOR CHANGE: Failed Nextflow processes are no longer ignored, so a failing dataset fails the run.
 
-* MAJOR CHANGE: All loaders, components and workflows write AnnData zarr stores instead of h5ad files, and the file formats in `src/api` are now `anndata_zarr`. Every Docker image sets `ANNDATA_ZARR_WRITE_FORMAT=3`. Spatial datasets are one AnnData store.
+* MAJOR CHANGE: All loaders, components and workflows write AnnData zarr stores instead of h5ad files, and the file formats in `src/api` are now `anndata_zarr`. Every Docker image sets `ANNDATA_ZARR_WRITE_FORMAT=3`.
 
 * NEW FUNCTIONALITY: `scripts/lamin/annotate_artifacts.py` annotates dataset artifacts (AnnData and MuData stores) in LaminDB with what the OpenProblems website shows about a dataset: a schema with every slot of the `src/api` file format, the ontology terms in `obs`, the `dataset_*` metadata, the structure of the store, cell counts per category, processing parameters, the modality and references with their DOI. Run it after a workflow published datasets; the test resource scripts call it for their artifacts and record the workflow parameters on their run.
 
@@ -87,6 +87,14 @@
 * BUG FIX: `scripts/lamin/annotate_artifacts.py` accepts `unknown` as cell type, as CELLxGENE does, and can describe dataframes whose index anndata wrote as a nullable string array.
 
 * MINOR CHANGE: The OP3 loader keeps the counts and the cell and gene metadata only, not the results of the analysis in the GEO h5ad (`.raw`, embeddings, the kNN graph, HTO and protein counts, highly variable genes, clusters, marker genes). Its test runs on a small synthetic h5ad instead of downloading the full dataset.
+
+* MAJOR CHANGE: Spatial datasets are SpatialData zarr stores (`raw.spatialdata.zarr`, `dataset.spatialdata.zarr`) instead of AnnData: an image, the segmentation as labels and polygons, the transcripts and a table of counts per cell or spot, all in one `global` coordinate system, with the dataset metadata and where each kind of ground truth comes from in the `attrs` of the store. A `load_*` workflow per source writes a raw store, which can be cropped to a box, and `process_spatial` processes its table like a scRNA-seq dataset and copies every other element. They replace `process_tenx_visium`, `process_zenodo` and `process_zenodo_slidetags`, which are removed; the spatial scripts in `scripts/create_resources` still call them until their sources get a `load_*` workflow.
+
+* NEW FUNCTIONALITY: `loaders/spatial/tenx_xenium` and `workflows/spatial/load_tenx_xenium` load the output of 10x Xenium Onboard Analysis: the morphology image, the vendor cell and nucleus segmentation, the transcripts with their assignment to cells and the counts per cell. `processors/crop_spatial` crops a store to a box, and `utils/extract_table` and `utils/replace_table` take the table out of a store as an AnnData and put a processed one back. `validate_dataset` gains `--input_spatial_raw` and `--input_spatial_dataset`.
+
+* MINOR CHANGE: On a gene panel smaller than the number of highly variable genes `process_spatial` selects (1000), every gene is selected.
+
+* MINOR CHANGE: The Xenium mouse brain test resources (`scripts/create_test_resources/mouse_brain_xenium.py`) replace the Visium mouse brain ones (`mouse_brain_coronal.py`) for now.
 
 # datasets v0.1.0
 

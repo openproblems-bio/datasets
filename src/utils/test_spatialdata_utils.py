@@ -273,8 +273,34 @@ def test_inventory_counts_cell_types():
   assert "cell_type" in contents["table"]["obs_columns"]
 
 
+def _with_cell_id(sdata, cell_id):
+  """`sdata` with `cell_id` as the cell ids of its transcripts, in 4 partitions."""
+  points = sdata.points["transcripts"]
+  transcripts = points.compute()
+  transcripts["cell_id"] = cell_id
+  sdata.points["transcripts"] = PointsModel.parse(
+    dd.from_pandas(transcripts, npartitions=4),
+    coordinates={"x": "x", "y": "y"},
+    feature_key="feature_name",
+    transformations=get_transformation(points, get_all=True),
+  )
+  return sdata
+
+
+def _categorical(cell_id, extra):
+  """`cell_id` as a categorical with every value and `extra` as categories."""
+  return pd.Categorical(cell_id, categories=sorted({*cell_id.dropna(), *extra}))
+
+
 def test_check_store():
   check_store(imaging(), "The store is inconsistent:")
+
+
+def test_check_store_with_categorical_cell_ids():
+  sdata = imaging()
+  cell_id = sdata.points["transcripts"]["cell_id"].compute()
+  # categories that no transcript has, as a subset of a categorical keeps them
+  check_store(_with_cell_id(sdata, _categorical(cell_id, ["unused"])), "The store is inconsistent:")
 
 
 def test_check_store_lists_every_problem():
@@ -290,21 +316,17 @@ def test_check_store_lists_every_problem():
   assert len(str(error.value).splitlines()) == 3
 
 
-def test_check_store_finds_transcripts_of_cells_not_in_the_table():
+@pytest.mark.parametrize("categorical", [False, True])
+def test_check_store_finds_transcripts_of_cells_not_in_the_table(categorical):
   sdata = imaging()
-  points = sdata.points["transcripts"]
-  transcripts = points.compute()
-  assigned = transcripts.index[transcripts["cell_id"].notna()]
-  transcripts.loc[[assigned[0], assigned[-1]], "cell_id"] = "not_a_cell"
-  sdata.points["transcripts"] = PointsModel.parse(
-    dd.from_pandas(transcripts, npartitions=4),
-    coordinates={"x": "x", "y": "y"},
-    feature_key="feature_name",
-    transformations=get_transformation(points, get_all=True),
-  )
-  message = r"2 transcripts assigned to 1 cell not in the table: \['not_a_cell'\]"
+  cell_id = sdata.points["transcripts"]["cell_id"].compute().reset_index(drop=True)
+  assigned = cell_id.index[cell_id.notna()]
+  cell_id[[assigned[0], assigned[-1]]] = "not_a_cell"
+  if categorical:
+    cell_id = _categorical(cell_id, ["unused"])
+  message = r"2 transcripts assigned to 1 cell not in the table: \['not_a_cell'\]$"
   with pytest.raises(ValueError, match=message):
-    check_store(sdata, "The store is inconsistent:")
+    check_store(_with_cell_id(sdata, cell_id), "The store is inconsistent:")
 
 
 def test_count():

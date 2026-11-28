@@ -256,4 +256,18 @@ assert out.returncode == 0, out.stdout + out.stderr
 cell_id = sd.read_zarr(output).points["transcripts"]["cell_id"].compute()
 assert cell_id.dropna().isin(sd.read_zarr(output).tables["table"].obs_names).all()
 
+print(">> Transcripts with a categorical cell_id are cropped", flush=True)
+sdata = spatialdata_test_data.imaging()
+points = sdata.points["transcripts"]
+transcripts = points.compute()
+transcripts["cell_id"] = transcripts["cell_id"].astype("category")
+sdata.points["transcripts"] = PointsModel.parse(
+  transcripts, coordinates={"x": "x", "y": "y"}, transformations=get_transformation(points, get_all=True)
+)
+output = temp_dir / "categorical_cell_id_crop.spatialdata.zarr"
+out = crop(write_store(sdata, "categorical_cell_id"), output, BOXES["imaging"])
+assert out.returncode == 0, out.stdout + out.stderr
+cell_id = sd.read_zarr(output).points["transcripts"]["cell_id"].compute()
+assert cell_id.dropna().isin(sd.read_zarr(output).tables["table"].obs_names).all()
+
 print(">> All tests passed", flush=True)

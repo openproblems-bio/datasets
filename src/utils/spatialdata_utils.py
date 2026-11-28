@@ -139,7 +139,9 @@ def unknown_cell_ids(sdata):
     return pd.Series(dtype="int64")
   cell_id = points["cell_id"].dropna()
   unknown = cell_id[~cell_id.isin(list(sdata.tables[TABLE].obs_names))]
-  return unknown.value_counts().compute()
+  counts = unknown.value_counts().compute()
+  # a categorical column also counts the categories that no transcript has
+  return counts[counts > 0]
 
 
 def check_store(sdata, header):

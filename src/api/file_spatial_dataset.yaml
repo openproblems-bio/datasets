@@ -5,7 +5,9 @@ summary: A spatial dataset processed by the common spatial processing pipeline.
 description: |
   A SpatialData store whose table contains raw counts, normalised values, a PCA embedding, a selection of highly variable features and a kNN graph.
 
-  All elements are in one coordinate system, `global`. The observations (cells or spots) are stored in one table, `table`, which annotates exactly one shapes or labels element. Which images, labels, points and shapes exist depends on the technology.
+  Every element stores its coordinates in its own (intrinsic) units and has exactly one transformation, to the coordinate system `global`. Positions from different elements are compared after transforming them to `global`: in a Xenium store, for example, the transcripts and polygons are in micrometers and the table's `obsm['spatial']` is in pixels of the image, which are the units of `global`.
+
+  The observations are stored in one table, `table`, which annotates exactly one of `cell_labels`, `cell_boundaries` or `cell_circles` when the observations are cells, or `spots` when they are spots. Which images, labels, points and shapes exist depends on the technology.
 
   Dataset metadata is stored in the `attrs` of the store. The format of the observation metadata is derived from the [CELLxGENE schema v4.0.0](https://github.com/chanzuckerberg/single-cell-curation/blob/main/schema/4.0.0/schema.md).
 info:
@@ -39,7 +41,7 @@ info:
         required: true
       - type: double
         name: micrometers_per_unit
-        description: Number of micrometers per unit of the `global` coordinate system. Absent when the physical scale is unknown.
+        description: Size of one unit of the `global` coordinate system, in micrometers. Absent when the physical scale is unknown.
         required: false
       - type: string
         name: cell_type_source
@@ -91,19 +93,19 @@ info:
         columns:
           - type: double
             name: x
-            description: x-coordinate of the transcript.
+            description: x-coordinate of the transcript, in the intrinsic units of the element; use its transformation to `global` to compare it with other elements.
             required: true
           - type: double
             name: y
-            description: y-coordinate of the transcript.
+            description: y-coordinate of the transcript, in the intrinsic units of the element; use its transformation to `global` to compare it with other elements.
             required: true
           - type: double
             name: z
-            description: z-coordinate of the transcript.
+            description: z-coordinate of the transcript, in the intrinsic units of the element.
             required: false
           - type: categorical
             name: feature_name
-            description: Name of the feature the transcript was detected for, as in `feature_name` of the table's `var`.
+            description: Name of the feature the transcript was detected for. Genes match `feature_name` of the table's `var`; features that are not genes (control probes, blanks) can occur in the transcripts without being in the table.
             required: true
           - type: string
             name: cell_id
@@ -130,7 +132,7 @@ info:
         columns:
           - type: object
             name: geometry
-            description: Polygon of the cell boundary.
+            description: Polygon of the cell boundary, in the intrinsic units of the element; use its transformation to `global` to compare it with other elements.
             required: true
       - type: dataframe
         name: nucleus_boundaries
@@ -139,7 +141,7 @@ info:
         columns:
           - type: object
             name: geometry
-            description: Polygon of the nucleus boundary.
+            description: Polygon of the nucleus boundary, in the intrinsic units of the element; use its transformation to `global` to compare it with other elements.
             required: true
       - type: dataframe
         name: cell_circles
@@ -148,11 +150,11 @@ info:
         columns:
           - type: object
             name: geometry
-            description: Centroid of the cell or nucleus.
+            description: Centroid of the cell or nucleus, in the intrinsic units of the element; use its transformation to `global` to compare it with other elements.
             required: true
           - type: double
             name: radius
-            description: Radius of the circle.
+            description: Radius of the circle, in the intrinsic units of the element.
             required: true
       - type: dataframe
         name: spots
@@ -161,16 +163,16 @@ info:
         columns:
           - type: object
             name: geometry
-            description: Centre of the spot.
+            description: Centre of the spot, in the intrinsic units of the element; use its transformation to `global` to compare it with other elements.
             required: true
           - type: double
             name: radius
-            description: Radius of the spot.
+            description: Radius of the spot, in the intrinsic units of the element.
             required: true
     tables:
       - type: anndata
         name: table
-        description: Raw counts, normalised values and metadata of the observations (cells or spots). Annotates exactly one shapes or labels element.
+        description: Raw counts, normalised values and metadata of the observations (cells or spots). Annotates exactly one of `cell_labels`, `cell_boundaries` or `cell_circles` when the observations are cells, or `spots` when they are spots.
         required: true
         layers:
           - type: integer
@@ -289,7 +291,7 @@ info:
         obsm:
           - type: double
             name: spatial
-            description: Spatial coordinates of the observations in the format `x, y`, in the `global` coordinate system.
+            description: Spatial coordinates of the observations in the format `x, y`, in units of the `global` coordinate system.
             required: true
           - type: double
             name: X_pca
@@ -329,5 +331,5 @@ info:
     coordinate_systems:
       - type: object
         name: global
-        description: The coordinate system of all elements.
+        description: The coordinate system that every element has its one transformation to.
         required: true

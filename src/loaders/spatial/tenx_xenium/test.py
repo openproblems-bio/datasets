@@ -8,6 +8,7 @@ import zipfile
 from pathlib import Path
 
 import numpy as np
+import pyarrow as pa
 import pyarrow.parquet as pq
 import shapely
 import spatialdata as sd
@@ -176,13 +177,13 @@ assert inside_extent(coords, image_extent, tolerance=1).all()
 print(">> Unassigned transcripts have a missing cell_id, every other one is a cell of the table", flush=True)
 cell_id = transcripts["cell_id"]
 assert cell_id.dropna().isin(table.obs_names).all()
-# the source marks unassigned transcripts with one value that is not a cell
+# the source marks unassigned transcripts with the vendor marker of Xenium Onboard Analysis 1.3.0 and later
 with zipfile.ZipFile(archive) as zf:
   member = next(name for name in zf.namelist() if Path(name).name == "transcripts.parquet")
   source = pq.read_table(io.BytesIO(zf.read(member)), columns=["cell_id"]).column("cell_id").to_pandas()
 source = source.astype(str).astype("string")
 unassigned = ~source.isin(table.obs_names)
-assert source[unassigned].nunique() == 1, source[unassigned].unique()[:5]
+assert set(source[unassigned]) == {"UNASSIGNED"}, source[unassigned].unique()[:5]
 assert len(cell_id) == len(source)
 assert 0 < cell_id.isna().sum() == unassigned.sum(), (cell_id.isna().sum(), unassigned.sum())
 
@@ -215,6 +216,22 @@ files_out, files_again = files(output), files(again)
 assert files_out.keys() == files_again.keys(), set(files_out) ^ set(files_again)
 different = [file for file in files_out if files_out[file] != files_again[file]]
 assert different == [], different
+
+print(">> Transcripts assigned to a cell that is not in the table fail", flush=True)
+unexpected = temp_dir / "unexpected"
+with zipfile.ZipFile(archive) as zf:
+  zf.extractall(unexpected)
+path = next(unexpected.rglob("transcripts.parquet"))
+parquet = pq.read_table(path)
+values = parquet.column("cell_id").to_pylist()
+values[values.index("UNASSIGNED")] = "not_a_cell"
+parquet = parquet.set_column(
+  parquet.schema.get_field_index("cell_id"), "cell_id", pa.array(values, type=parquet.schema.field("cell_id").type)
+)
+pq.write_table(parquet, path)
+out = run(*loader_args(unexpected, temp_dir / "unexpected.spatialdata.zarr"))
+assert out.returncode != 0
+assert "not in the table: ['not_a_cell']" in out.stderr, out.stdout + out.stderr
 
 print(">> A zip with a member outside the extraction directory fails", flush=True)
 evil = temp_dir / "evil.zip"

@@ -42,6 +42,10 @@ GENE_EXPRESSION = "Gene Expression"
 CELL_ID = "cell_id"
 SPECS = "experiment.xenium"
 
+# the cell id of transcripts that are not assigned to a cell: "-1" before Xenium Onboard Analysis 1.3.0, whose cell ids
+# are integers, "UNASSIGNED" from 1.3.0 on
+UNASSIGNED = ["UNASSIGNED", "-1"]
+
 # the files of a Xenium output that `spatialdata_io.xenium` 0.7.1 reads with the arguments below:
 # the morphology images are files before Xenium Onboard Analysis 2.0.0, one file per channel in
 # `morphology_focus/` from 2.0.0 on
@@ -202,18 +206,18 @@ def make_transcripts(points, table):
   }
   df = points.astype({key: value for key, value in types.items() if key in points.columns})
 
-  # the reader marks transcripts that are not assigned to a cell with one value that is not a cell
-  # ("UNASSIGNED", or "-1" in older versions), which becomes missing
+  # the vendor marks transcripts that are not assigned to a cell, which become missing
   counts = df[CELL_ID].value_counts(dropna=False).compute()
-  unknown = sorted(value for value in counts.index.dropna() if value not in table.obs_names)
-  if len(unknown) > 1:
+  markers = [value for value in UNASSIGNED if value in counts.index]
+  unknown = sorted(value for value in counts.index.dropna() if value not in table.obs_names and value not in markers)
+  if unknown:
     raise ValueError(f"Transcripts are assigned to {len(unknown)} cells that are not in the table: {unknown[:5]}")
   print(
-    f">> Transcripts not assigned to a cell have cell_id {unknown} ({counts[unknown].sum()} transcripts), "
+    f">> Transcripts not assigned to a cell have cell_id {markers} ({counts[markers].sum()} transcripts), "
     f"which becomes missing; {counts[counts.index.isna()].sum()} were missing already",
     flush=True,
   )
-  df[CELL_ID] = df[CELL_ID].mask(df[CELL_ID].isin(unknown))
+  df[CELL_ID] = df[CELL_ID].mask(df[CELL_ID].isin(markers))
 
   axes = [axis for axis in ["x", "y", "z"] if axis in df.columns]
   points = PointsModel.parse(

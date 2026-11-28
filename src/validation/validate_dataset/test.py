@@ -23,6 +23,7 @@ multimodal = Path(meta["resources_dir"]) / "openproblems_neurips2021"
 
 spatial = Path(meta["resources_dir"]) / "mouse_brain_xenium"
 visium = Path(meta["resources_dir"]) / "mouse_brain_coronal"
+slidetags = Path(meta["resources_dir"]) / "slidetags_human_cortex"
 
 sys.path.append(meta["resources_dir"])
 import spatialdata_test_data
@@ -105,6 +106,14 @@ print(">> The raw and processed Visium test resources pass", flush=True)
 for args in [
   ["--input_spatial_raw", visium / "raw.spatialdata.zarr"],
   ["--input_spatial_dataset", visium / "dataset.spatialdata.zarr"],
+]:
+  out = validate(*map(str, args))
+  assert out.returncode == 0, out.stdout + out.stderr
+
+print(">> The raw and processed Slide-tags test resources pass", flush=True)
+for args in [
+  ["--input_spatial_raw", slidetags / "raw.spatialdata.zarr"],
+  ["--input_spatial_dataset", slidetags / "dataset.spatialdata.zarr"],
 ]:
   out = validate(*map(str, args))
   assert out.returncode == 0, out.stdout + out.stderr

@@ -47,3 +47,7 @@ info:
     - path: lamin://openproblems/data-dev/collection/CawWOnTX7XllxCDD0002
       dest: resources_test/common/mouse_brain_coronal
       strip_prefix: resources_test/datasets/mouse_brain_coronal/
+    # created by scripts/create_test_resources/slidetags_human_cortex.py
+    - path: lamin://openproblems/data-dev/collection/HSBpwpjgOudom6lY0000
+      dest: resources_test/common/slidetags_human_cortex
+      strip_prefix: resources_test/datasets/slidetags_human_cortex/

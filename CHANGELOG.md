@@ -96,9 +96,13 @@
 
 * MAJOR CHANGE: `loaders/spatial/tenx_visium` writes a raw SpatialData store instead of an AnnData: the high-resolution tissue image as an element (`he_image`, or `image` with `--stain if`) instead of in `uns`, the spots as circles and a table of counts per spot, in pixels of the full-resolution image, with `micrometers_per_unit` measured on the spot grid. `--input_expression` and `--input_spatial` are files (the `filtered_feature_bc_matrix.h5` and the `spatial.tar.gz` or `spatial` directory of Space Ranger) instead of URLs it downloads itself; a Nextflow workflow downloads URLs. `--dataset_organism` is replaced by the ontology arguments of the other spatial loaders, and gene symbols are no longer made unique. `workflows/spatial/load_tenx_visium` runs it, optionally crops the store and validates it.
 
+* MAJOR CHANGE: `loaders/spatial/zenodo_slidetags` writes a raw SpatialData store instead of an AnnData: the nuclei as circles of `--radius` (5 µm by default) around their position and a table of counts per nucleus with the author cell types in `obs['cell_type']`, in micrometers. `--input` is the tarball (or the extracted directory) instead of a URL it downloads itself; a Nextflow workflow downloads URLs. `--dataset_organism` is replaced by the ontology arguments of the other spatial loaders, the positions are no longer copied into `obs`, and gene symbols are no longer made unique. `workflows/spatial/load_zenodo_slidetags` runs it, optionally crops the store and validates it.
+
+* BUG FIX: The Slide-tags loader stores the positions as (x, y). It stored them as (y, x), so the Slide-tags datasets built with the old loader have x and y swapped.
+
 * MINOR CHANGE: On a gene panel smaller than the number of highly variable genes `process_spatial` selects (1000), every gene is selected.
 
-* MINOR CHANGE: The spatial test resources are a Xenium mouse brain section (`scripts/create_test_resources/mouse_brain_xenium.py`) and the Visium mouse brain coronal section (`mouse_brain_coronal.py`), each a raw and a processed SpatialData store cropped to a box. The Visium one keeps about 600 spots and every gene that passes the loader's filters, instead of 600 subsampled spots and 500 genes.
+* MINOR CHANGE: The spatial test resources are a Xenium mouse brain section (`scripts/create_test_resources/mouse_brain_xenium.py`), the Visium mouse brain coronal section (`mouse_brain_coronal.py`) and the Slide-tags human prefrontal cortex (`slidetags_human_cortex.py`, about 600 nuclei with 7 author cell types), each a raw and a processed SpatialData store cropped to a box. The Visium one keeps about 600 spots and every gene that passes the loader's filters, instead of 600 subsampled spots and 500 genes.
 
 # datasets v0.1.0
 

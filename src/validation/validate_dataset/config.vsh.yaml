@@ -46,6 +46,7 @@ test_resources:
   - path: /resources_test/common/openproblems_neurips2021
   - path: /resources_test/common/mouse_brain_xenium
   - path: /resources_test/common/mouse_brain_coronal
+  - path: /resources_test/common/slidetags_human_cortex
 engines:
   - type: docker
     image: openproblems/base_python:1

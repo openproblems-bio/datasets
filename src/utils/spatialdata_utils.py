@@ -44,7 +44,9 @@ def to_global(sdata, source=None):
   """
   for _, name, element in sdata.gen_spatial_elements():
     transformations = get_transformation(element, get_all=True)
-    if source is None and len(transformations) != 1:
+    if not transformations:
+      raise ValueError(f"Element '{name}' has no coordinate system")
+    if source is None and len(transformations) > 1:
       raise ValueError(f"Element '{name}' has several coordinate systems ({', '.join(transformations)}), pass `source`")
     key = source or next(iter(transformations))
     if key not in transformations:

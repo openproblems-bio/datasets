@@ -175,8 +175,15 @@ def test_to_global():
 def test_to_global_requires_source():
   with pytest.raises(ValueError, match="aligned"):
     to_global(sd.SpatialData(shapes={"a": _shapes(pixels=Identity())}), source="aligned")
-  with pytest.raises(ValueError, match="pixels"):
+  with pytest.raises(ValueError, match="several coordinate systems \\(pixels, aligned\\)"):
     to_global(sd.SpatialData(shapes={"a": _shapes(pixels=Identity(), aligned=Identity())}))
+
+
+def test_to_global_without_transformations():
+  sdata = sd.SpatialData(shapes={"a": _shapes()})
+  sdata["a"].attrs["transform"] = {}
+  with pytest.raises(ValueError, match="'a' has no coordinate system"):
+    to_global(sdata)
 
 
 def test_add_obs_constants():

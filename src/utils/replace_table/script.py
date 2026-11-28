@@ -56,12 +56,12 @@ shutil.copytree(Path(par["input_raw"]).resolve(), output)
 
 print(f">> Replacing table '{TABLE}'", flush=True)
 # only the tables are read, the other elements stay on disk as they are
-sdata = sd.read_zarr(output, selection=("tables",))
-sdata.delete_element_from_disk(TABLE)
 with warnings.catch_warnings():
   # the annotated element is on disk, it just isn't read
   warnings.filterwarnings("ignore", message="The table is annotating", category=UserWarning)
-  sdata.tables[TABLE] = table
+  sdata = sd.read_zarr(output, selection=("tables",))
+sdata.delete_element_from_disk(TABLE)
+sdata.tables[TABLE] = table
 sdata.write_element(TABLE)
 # deleting and writing an element already refresh the consolidated metadata, but only when the raw store has it
 sdata.write_consolidated_metadata()

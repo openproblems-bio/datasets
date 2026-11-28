@@ -3,6 +3,7 @@ import json
 import re
 import subprocess
 import sys
+import time
 import urllib.request
 import zipfile
 from pathlib import Path
@@ -69,6 +70,21 @@ def loader_args(input, output):
   return args
 
 
+def download(url, path, timeout=60, retry_after=10):
+  """Download `url` to `path`, trying once more after `retry_after` seconds when it fails or stalls for `timeout`."""
+  request = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (compatible; generic-client)"})
+  for attempt in range(2):
+    try:
+      with urllib.request.urlopen(request, timeout=timeout) as response, open(path, "wb") as f:
+        f.write(response.read())
+      return
+    except OSError as error:
+      if attempt == 1:
+        raise
+      print(f">> Downloading failed ({error}), retrying in {retry_after} seconds", flush=True)
+      time.sleep(retry_after)
+
+
 def files(path):
   return {str(file.relative_to(path)): file.read_bytes() for file in sorted(path.rglob("*")) if file.is_file()}
 
@@ -88,9 +104,7 @@ def inside_extent(coords, extent, tolerance=0.0):
 print(">> Downloading the test dataset and reading its experiment.xenium", flush=True)
 archive = temp_dir / "download" / "outs.zip"
 archive.parent.mkdir(parents=True, exist_ok=True)
-request = urllib.request.Request(URL, headers={"User-Agent": "Mozilla/5.0 (compatible; generic-client)"})
-with urllib.request.urlopen(request) as response, open(archive, "wb") as f:
-  f.write(response.read())
+download(URL, archive)
 with zipfile.ZipFile(archive) as zf:
   member = next(name for name in zf.namelist() if Path(name).name == "experiment.xenium")
   experiment = json.loads(zf.read(member))

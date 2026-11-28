@@ -4,7 +4,8 @@ description: |
   Process a raw spatial dataset into a common spatial dataset. Only the table is processed,
   in the same way as a scRNA-seq dataset: the counts are normalised to log CP10k, highly
   variable genes are selected, a PCA is computed on those genes and a kNN graph is built on
-  the PCA embedding. Every other element of the store is copied unchanged.
+  the PCA embedding. On a panel with fewer genes than the number of highly variable genes
+  selected (1000), every gene is selected. Every other element of the store is copied unchanged.
 argument_groups:
   - name: Inputs
     arguments:

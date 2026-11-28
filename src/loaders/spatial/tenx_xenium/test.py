@@ -66,6 +66,10 @@ def loader_args(input, output):
   return args
 
 
+def files(path):
+  return {str(file.relative_to(path)): file.read_bytes() for file in sorted(path.rglob("*")) if file.is_file()}
+
+
 def to_global(element, coords):
   """`coords` (an n x 2 array of x, y in the units of `element`) in `global`."""
   affine = get_transformation(element, "global").to_affine_matrix(input_axes=("x", "y"), output_axes=("x", "y"))
@@ -78,7 +82,7 @@ def inside_extent(coords, extent, tolerance=0.0):
   return (x >= min_x - tolerance) & (x <= max_x + tolerance) & (y >= min_y - tolerance) & (y <= max_y + tolerance)
 
 
-print(">> Reading experiment.xenium of the test dataset", flush=True)
+print(">> Downloading the test dataset and reading its experiment.xenium", flush=True)
 archive = temp_dir / "download" / "outs.zip"
 archive.parent.mkdir(parents=True, exist_ok=True)
 request = urllib.request.Request(URL, headers={"User-Agent": "Mozilla/5.0 (compatible; generic-client)"})
@@ -88,9 +92,9 @@ with zipfile.ZipFile(archive) as zf:
   member = next(name for name in zf.namelist() if Path(name).name == "experiment.xenium")
   experiment = json.loads(zf.read(member))
 
-print(">> Running the loader on the URL", flush=True)
+print(">> Running the loader on the zip", flush=True)
 output = temp_dir / "output.spatialdata.zarr"
-out = run(*loader_args(URL, output))
+out = run(*loader_args(archive, output))
 print(out.stdout, out.stderr, flush=True)
 assert out.returncode == 0, out.stdout + out.stderr
 
@@ -190,6 +194,15 @@ with open(meta["config"]) as f:
 arg = next(arg for group in config["argument_groups"] for arg in group["arguments"] if arg["name"] == "--output")
 check_format({**arg, "clean_name": "output", "value": str(output)})
 
+print(">> Loading twice gives identical stores", flush=True)
+again = temp_dir / "again.spatialdata.zarr"
+out = run(*loader_args(archive, again))
+assert out.returncode == 0, out.stdout + out.stderr
+files_out, files_again = files(output), files(again)
+assert files_out.keys() == files_again.keys(), set(files_out) ^ set(files_again)
+different = [file for file in files_out if files_out[file] != files_again[file]]
+assert different == [], different
+
 print(">> A zip with a member outside the extraction directory fails", flush=True)
 evil = temp_dir / "evil.zip"
 with zipfile.ZipFile(evil, "w") as zf:
@@ -197,5 +210,16 @@ with zipfile.ZipFile(evil, "w") as zf:
 out = run(*loader_args(evil, temp_dir / "evil.spatialdata.zarr"))
 assert out.returncode != 0
 assert "outside the extraction directory" in out.stderr, out.stdout + out.stderr
+
+print(">> A file that is not a zip fails", flush=True)
+not_a_zip = temp_dir / "not_a_zip.txt"
+not_a_zip.write_text("not a zip")
+out = run(*loader_args(not_a_zip, temp_dir / "not_a_zip.spatialdata.zarr"))
+assert out.returncode != 0
+assert "Expected a Xenium output zip or a directory with experiment.xenium" in out.stderr, out.stdout + out.stderr
+
+print(">> The extracted files are removed, also after a failure", flush=True)
+leftovers = [path.name for path in temp_dir.iterdir() if path.name.startswith(".xenium_")]
+assert leftovers == [], leftovers
 
 print(">> All tests passed", flush=True)

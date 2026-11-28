@@ -9,8 +9,11 @@ argument_groups:
   - name: Inputs
     arguments:
       - name: --input
-        type: string
-        description: A URL of a Xenium output zip, or a path to the zip or to the extracted output directory.
+        type: file
+        direction: input
+        description: |
+          The output of Xenium Onboard Analysis, as a zip or as a directory containing `experiment.xenium`.
+          In a Nextflow workflow this can also be a URL of the zip, which Nextflow downloads.
         required: true
         example: https://cf.10xgenomics.com/samples/xenium/1.0.2/Xenium_V1_FF_Mouse_Brain_MultiSection_1/Xenium_V1_FF_Mouse_Brain_MultiSection_1_outs.zip
 resources:

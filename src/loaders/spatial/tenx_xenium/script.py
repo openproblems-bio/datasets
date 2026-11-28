@@ -1,10 +1,8 @@
 import json
-import shutil
 import sys
 import tempfile
-import urllib.request
 import zipfile
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 import numpy as np
 import pandas as pd
@@ -14,7 +12,7 @@ from spatialdata_io import xenium
 
 ## VIASH START
 par = {
-  "input": "https://cf.10xgenomics.com/samples/xenium/4.0.0/Xenium_V1_Human_Ovary_tiny/Xenium_V1_Human_Ovary_tiny_outs.zip",
+  "input": "Xenium_V1_Human_Ovary_tiny_outs.zip",
   "dataset_id": "tenx_xenium_ovary_tiny",
   "dataset_name": "Xenium human ovary (tiny)",
   "dataset_url": "https://www.10xgenomics.com/support/software/xenium-onboard-analysis/latest/resources/xenium-example-data",
@@ -31,7 +29,6 @@ par = {
 }
 meta = {
   "resources_dir": "src/utils",
-  "temp_dir": "/tmp",
 }
 ## VIASH END
 
@@ -43,36 +40,61 @@ from spatial_ground_truth import TABLE, check
 IMAGES = ["morphology_mip", "morphology_focus"]
 GENE_EXPRESSION = "Gene Expression"
 CELL_ID = "cell_id"
+SPECS = "experiment.xenium"
+
+# the files of a Xenium output that `spatialdata_io.xenium` 0.7.1 reads with the arguments below:
+# the morphology images are files before Xenium Onboard Analysis 2.0.0, one file per channel in
+# `morphology_focus/` from 2.0.0 on
+READER_FILES = {
+  SPECS, "cells.zarr.zip", "cells.parquet", "cell_feature_matrix.h5", "cell_boundaries.parquet",
+  "nucleus_boundaries.parquet", "transcripts.parquet", "morphology_mip.ome.tif", "morphology_focus.ome.tif",
+}
+READER_DIRS = {"morphology_focus"}
 
 
-def download(url, directory):
-  path = directory / url.rstrip("/").split("/")[-1]
-  print(f">> Downloading '{url}' to '{path}'", flush=True)
-  request = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (compatible; generic-client)"})
-  with urllib.request.urlopen(request) as response, open(path, "wb") as f:
-    shutil.copyfileobj(response, f, length=16 * 1024 * 1024)
-  return path
+def check_members(zf, directory):
+  """Refuse an archive with members that would be extracted outside `directory`."""
+  root = directory.resolve()
+  for member in zf.namelist():
+    target = (root / member).resolve()
+    if target != root and root not in target.parents:
+      raise ValueError(f"Archive member '{member}' would be extracted outside the extraction directory")
+
+
+def find_specs(names, where):
+  """The one experiment.xenium among `names`, which marks the directory of the Xenium output."""
+  specs = sorted(name for name in names if PurePosixPath(name).name == SPECS)
+  if len(specs) != 1:
+    raise ValueError(f"Expected one {SPECS} in '{where}', found {len(specs)}: {specs[:5]}")
+  return specs[0]
+
+
+def read_by_reader(member, prefix):
+  """Whether the reader reads `member` of an archive whose Xenium output is in the directory `prefix`."""
+  parts = PurePosixPath(member.filename).parts
+  if member.is_dir() or parts[: len(prefix)] != prefix:
+    return False
+  parts = parts[len(prefix):]
+  return (len(parts) == 1 and parts[0] in READER_FILES) or (len(parts) == 2 and parts[0] in READER_DIRS)
 
 
 def extract(archive, directory):
-  """Extract `archive` into `directory`, refusing members that would end up outside it."""
-  print(f">> Extracting '{archive}' to '{directory}'", flush=True)
-  root = directory.resolve()
+  """Extract the files of `archive` that the reader reads into `directory`, return the Xenium output directory."""
   with zipfile.ZipFile(archive) as zf:
-    for member in zf.namelist():
-      target = (root / member).resolve()
-      if target != root and root not in target.parents:
-        raise ValueError(f"Archive member '{member}' would be extracted outside the extraction directory")
-    zf.extractall(root)
-  return root
-
-
-def find_output_dir(directory):
-  """The directory of the Xenium output, which may be nested in an extracted archive."""
-  matches = sorted(Path(directory).rglob("experiment.xenium"))
-  if not matches:
-    raise ValueError(f"No experiment.xenium found in '{directory}'")
-  return matches[0].parent
+    check_members(zf, directory)
+    prefix = PurePosixPath(find_specs(zf.namelist(), archive)).parent.parts
+    members = [member for member in zf.infolist() if read_by_reader(member, prefix)]
+    total = sum(member.file_size for member in zf.infolist())
+    size = sum(member.file_size for member in members)
+    print(
+      f">> Extracting {len(members)} of {len(zf.infolist())} archive members "
+      f"({size / 1e6:.1f} of {total / 1e6:.1f} MB) to '{directory}':",
+      flush=True,
+    )
+    for member in members:
+      print(f"     {member.filename}", flush=True)
+      zf.extract(member, directory)
+  return directory.joinpath(*prefix)
 
 
 def to_global_coords(element, coords):
@@ -114,7 +136,7 @@ def gene_expression_only(table):
 
 
 def check_centroid_units(table, boundaries):
-  """The cell centroids lie in their cell's polygon, in the intrinsic units of the polygons."""
+  """The cell centroids lie in the bounding box of their cell's polygon, in the intrinsic units of the polygons."""
   shared = table.obs_names.intersection(boundaries.index)
   if len(shared) == 0:
     raise ValueError("The cell ids of the table and of cell_boundaries do not overlap")
@@ -178,13 +200,20 @@ def make_transcripts(points, table):
     "overlaps_nucleus": "bool", "transcript_id": "int64", CELL_ID: "string",
   }
   df = points.astype({key: value for key, value in types.items() if key in points.columns})
+  axes = [axis for axis in ["x", "y", "z"] if axis in df.columns]
   points = PointsModel.parse(
     df,
-    coordinates={axis: axis for axis in ["x", "y", "z"] if axis in df.columns},
+    coordinates={axis: axis for axis in axes},
     feature_key="feature_name",
     instance_key=CELL_ID,
     transformations=transformations,
+    # for a dask frame this only skips the check that the index is sorted, it keeps the order of the rows
+    sort=True,
   )
+
+  # the parser adds the other columns in the order of a set, which differs between runs
+  first = [*axes, "feature_name", CELL_ID]
+  points = points[[*first, *sorted(set(points.columns) - set(first))]]
 
   # a transcript is assigned to a cell of the table, or carries the reader's marker for "unassigned"
   values = points[CELL_ID].unique().compute()
@@ -195,27 +224,25 @@ def make_transcripts(points, table):
   return points
 
 
-print(">> Reading the Xenium output", flush=True)
-with tempfile.TemporaryDirectory(dir=meta["temp_dir"]) as temp_dir:
-  temp_dir = Path(temp_dir)
-  input = par["input"]
-  if input.startswith(("http://", "https://")):
-    input = download(input, temp_dir)
-  input = Path(input)
-  if zipfile.is_zipfile(input):
-    extracted = extract(input, temp_dir / "extracted")
-    # a downloaded archive is not needed once it is extracted
-    if input.parent == temp_dir:
-      input.unlink()
-    input = extracted
-  input = find_output_dir(input)
+# extract next to the output, on the same volume, and only what the reader reads
+output = Path(par["output"]).resolve()
+output.parent.mkdir(parents=True, exist_ok=True)
+with tempfile.TemporaryDirectory(dir=output.parent, prefix=".xenium_") as temp_dir:
+  source = Path(par["input"])
+  if source.is_dir():
+    xenium_dir = Path(find_specs([str(path) for path in source.rglob(SPECS)], source)).parent
+  elif zipfile.is_zipfile(source):
+    xenium_dir = extract(source, Path(temp_dir))
+  else:
+    raise ValueError(f"Expected a Xenium output zip or a directory with {SPECS}, got '{source}'")
+  print(f">> Reading the Xenium output in '{xenium_dir}'", flush=True)
 
-  with open(input / "experiment.xenium") as f:
+  with open(xenium_dir / SPECS) as f:
     experiment = json.load(f)
   print(f">> Xenium analysis software version: {experiment.get('analysis_sw_version')}", flush=True)
 
   sdata = xenium(
-    input,
+    xenium_dir,
     cells_boundaries=True,
     nucleus_boundaries=True,
     cells_as_circles=False,
@@ -260,6 +287,6 @@ with tempfile.TemporaryDirectory(dir=meta["temp_dir"]) as temp_dir:
 
   print(sdata, flush=True)
   print(f">> Writing to '{par['output']}'", flush=True)
-  spatialdata_utils.write(sdata, par["output"])
+  spatialdata_utils.write(sdata, output)
 
 print(">> Done", flush=True)

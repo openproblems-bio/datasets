@@ -211,7 +211,9 @@ def make_transcripts(points, table):
   markers = [value for value in UNASSIGNED if value in counts.index]
   unknown = sorted(value for value in counts.index.dropna() if value not in table.obs_names and value not in markers)
   if unknown:
-    raise ValueError(f"Transcripts are assigned to {len(unknown)} cells that are not in the table: {unknown[:5]}")
+    raise ValueError(
+      f"Transcripts are assigned to {spatialdata_utils.count(len(unknown), 'cell')} not in the table: {unknown[:5]}"
+    )
   print(
     f">> Transcripts not assigned to a cell have cell_id {markers} ({counts[markers].sum()} transcripts), "
     f"which becomes missing; {counts[counts.index.isna()].sum()} were missing already",

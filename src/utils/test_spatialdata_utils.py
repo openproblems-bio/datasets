@@ -18,6 +18,7 @@ from spatialdata_utils import (
   annotate,
   check_store,
   circles,
+  count,
   dataset_attrs,
   inventory,
   read_table,
@@ -301,9 +302,13 @@ def test_check_store_finds_transcripts_of_cells_not_in_the_table():
     feature_key="feature_name",
     transformations=get_transformation(points, get_all=True),
   )
-  message = r"2 transcripts are assigned to 1 cells that are not in the table: \['not_a_cell'\]"
+  message = r"2 transcripts assigned to 1 cell not in the table: \['not_a_cell'\]"
   with pytest.raises(ValueError, match=message):
     check_store(sdata, "The store is inconsistent:")
+
+
+def test_count():
+  assert [count(n, "cell") for n in [0, 1, 2]] == ["0 cells", "1 cell", "2 cells"]
 
 
 def test_check_store_without_cell_ids():

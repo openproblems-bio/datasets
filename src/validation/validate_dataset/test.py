@@ -150,7 +150,7 @@ assert transcripts["cell_id"].isna().any()
 transcripts.loc[transcripts["cell_id"].notna().idxmax(), "cell_id"] = "not_a_cell"
 out = validate("--input_spatial_raw", write_store(with_transcripts(sdata, transcripts), "unknown_cell"))
 assert out.returncode != 0
-for key in ["(input_spatial_raw) has inconsistent ground truth", "1 transcripts", "not_a_cell"]:
+for key in ["(input_spatial_raw) has inconsistent ground truth", "1 transcript assigned to 1 cell", "not_a_cell"]:
   assert key in out.stderr, out.stdout + out.stderr
 
 print(">> Transcripts without a cell_id pass", flush=True)

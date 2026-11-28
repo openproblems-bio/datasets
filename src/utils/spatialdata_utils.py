@@ -20,6 +20,11 @@ DATASET_KEYS = [
 OBS_CONSTANTS = ["organism", "assay", "tissue"]
 
 
+def count(n, noun):
+  """`n` and `noun`, in the plural unless `n` is one."""
+  return f"{n} {noun}" if n == 1 else f"{n} {noun}s"
+
+
 def dataset_attrs(par, **extra):
   """The store attrs of a loader: its `dataset_*` arguments and `extra`, leaving out unset values."""
   attrs = {key: par.get(key) for key in DATASET_KEYS} | extra
@@ -144,7 +149,7 @@ def check_store(sdata, header):
   counts = unknown_cell_ids(sdata)
   if len(counts) > 0:
     problems.append(
-      f"{counts.sum()} transcripts are assigned to {len(counts)} cells that are not in the table: "
+      f"{count(counts.sum(), 'transcript')} assigned to {count(len(counts), 'cell')} not in the table: "
       f"{sorted(counts.index)[:5]}"
     )
   if problems:

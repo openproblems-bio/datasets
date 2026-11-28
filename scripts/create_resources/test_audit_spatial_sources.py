@@ -1,4 +1,5 @@
-"""Tests for audit_spatial_sources.py, without downloading anything.
+"""Tests for audit_spatial_sources.py, without downloading anything. They need anndata and h5py and are skipped
+without them, so run them with:
 
     uv run --with pytest --with anndata --with h5py pytest scripts/create_resources/test_audit_spatial_sources.py -v
 """
@@ -6,11 +7,14 @@
 import sys
 from pathlib import Path
 
-import anndata as ad
-import h5py
-import numpy as np
-import pandas as pd
-import scipy.sparse as sp
+import pytest
+
+ad = pytest.importorskip("anndata")
+h5py = pytest.importorskip("h5py")
+
+import numpy as np  # noqa: E402
+import pandas as pd  # noqa: E402
+import scipy.sparse as sp  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).parent))
 import audit_spatial_sources as audit  # noqa: E402

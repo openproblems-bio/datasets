@@ -54,7 +54,6 @@ import mudata
 import numpy as np
 import pandas as pd
 import pyarrow.parquet as pq
-import spatialdata as sd
 import yaml
 import zarr
 from scipy import sparse
@@ -679,6 +678,9 @@ def _spatialdata_curator(store, schema, artifact):
   included. The curator gets a SpatialData with only these instead, read from the store, and
   is tied to the artifact the way lamindb ties a curator of a data frame it scanned with polars.
   """
+  # only SpatialData stores need it, so the scripts that annotate other formats can do without
+  import spatialdata as sd
+
   group = store.root["tables"][TABLE]
   table = ad.AnnData(obs=ad.io.read_elem(group["obs"]), var=ad.io.read_elem(group["var"]), uns=ad.io.read_elem(group["uns"]))
   with warnings.catch_warnings():

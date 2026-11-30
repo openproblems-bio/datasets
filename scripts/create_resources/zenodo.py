@@ -15,7 +15,8 @@ Not included: the Slide-seqV2 mouse cortex (no counts, and a part of the hippoca
 beads get its cell types) and the two STARmap datasets (their values are not counts). The seqFISH
 file holds one section imaged in two planes, so it is two datasets, one per plane.
 
-None of them is `large`. The 23 files are 2.9 GB together. The loader took at most 0.7 GB of
+None of them is `large`. The 23 h5ad files with counts are 2.67 GB together, plus 0.29 GB for the
+labels file of the hippocampus puck (2.95 GB in all). The loader took at most 0.7 GB of
 memory, and 1.3 GB for the hippocampus puck with its labels; the largest table is 53,208 beads
 before the filters. That is well within the 50 GB of the loader's `midmem` label.
 

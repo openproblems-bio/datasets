@@ -55,7 +55,8 @@ DATASETS = [
   {
     "id": "zenodo_slidetags/slidetags/human_skin_melanoma",
     "input": f"{ZENODO}/slidetag_human_skin_melanoma.tar.gz?download=1",
-    "dataset_name": "Slide-tags - Human Skin Melanoma",
+    # the id keeps "skin" from the old scripts; the sample is a lymph node metastasis
+    "dataset_name": "Slide-tags - Human Melanoma Lymph Node Metastasis",
     "dataset_description": "A metastatic melanoma sample was profiled by Slide-tags.",
     **SLIDETAGS,
     **HUMAN,

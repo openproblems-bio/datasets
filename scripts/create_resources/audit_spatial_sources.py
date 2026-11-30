@@ -54,12 +54,22 @@ TOTALS = ("total_counts", "n_counts")  # then any column starting with nCount
 
 
 def load_sources():
-  """The datasets of the Zenodo and Slide-tags launch scripts."""
+  """Every file the Zenodo and Slide-tags launch scripts read, once, as a dataset with that file as input.
+
+  A file that several datasets read (the two planes of seqFISH) is audited under the id of the
+  first; a labels file under the id of its dataset with `_labels` appended.
+  """
   sys.path.insert(0, str(HERE))
   import zenodo
   import zenodo_slidetags
 
-  return zenodo.DATASETS + zenodo_slidetags.DATASETS
+  sources = {}
+  for dataset in zenodo.DATASETS + zenodo_slidetags.DATASETS:
+    sources.setdefault(dataset["input"], dataset)
+    if "input_labels" in dataset:
+      labels = {**dataset, "id": f"{dataset['id']}_labels", "input": dataset["input_labels"]}
+      sources.setdefault(labels["input"], labels)
+  return list(sources.values())
 
 
 # --- HTTP ---------------------------------------------------------------------------------------

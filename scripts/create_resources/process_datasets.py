@@ -34,7 +34,12 @@ LARGE_IDS = {
   if dataset.get("large")
 }
 
-RAW_KEY = re.compile(r"(?P<modality>scrnaseq|multimodal|spatial)/(?P<id>.+)/raw\.(?P<format>anndata|mudata|spatialdata)\.zarr")
+# the format of the datasets of each modality
+FORMATS = {"scrnaseq": "anndata", "multimodal": "mudata", "spatial": "spatialdata"}
+
+RAW_KEY = re.compile(
+  rf"(?P<modality>{'|'.join(FORMATS)})/(?P<id>.+)/raw\.(?P<format>{'|'.join(FORMATS.values())})\.zarr"
+)
 
 
 def raw_key_to_param(key, uid, instance):
@@ -42,6 +47,11 @@ def raw_key_to_param(key, uid, instance):
   match = RAW_KEY.fullmatch(key)
   if match is None:
     raise ValueError(f"Not the key of a raw dataset: '{key}'")
+  if match["format"] != FORMATS[match["modality"]]:
+    raise ValueError(
+      f"'{key}' is a raw {match['modality']} dataset in the {match['format']} format, "
+      f"but {match['modality']} datasets are in the {FORMATS[match['modality']]} format"
+    )
   return {
     "id": match["id"],
     "input": f"lamin://{instance}/artifact/{uid}",
@@ -54,10 +64,9 @@ def latest_raw_datasets(instance, modality):
 
   datasets = []
   for artifact in ln.Artifact.connect(instance).filter(key__startswith=f"{modality}/", is_latest=True):
-    try:
+    # skip the processed datasets, but refuse a raw dataset in the format of another modality
+    if RAW_KEY.fullmatch(artifact.key) is not None:
       datasets.append(raw_key_to_param(artifact.key, artifact.uid, instance))
-    except ValueError:
-      continue
   return sorted(datasets, key=lambda dataset: dataset["id"])
 
 

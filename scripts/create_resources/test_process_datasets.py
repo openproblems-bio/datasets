@@ -46,6 +46,17 @@ def test_rejects_processed_key():
     process_datasets.raw_key_to_param("scrnaseq/cellxgene_census/hlca/dataset.anndata.zarr", UID, "openproblems/data-dev")
 
 
+@pytest.mark.parametrize("key", [
+  "spatial/tenx_xenium/xenium/mouse_brain_rep1/raw.anndata.zarr",
+  "scrnaseq/cellxgene_census/hlca/raw.spatialdata.zarr",
+  "multimodal/openproblems_neurips2021/bmmc_cite/raw.anndata.zarr",
+  "scrnaseq/cellxgene_census/hlca/raw.mudata.zarr",
+])
+def test_rejects_format_of_another_modality(key):
+  with pytest.raises(ValueError, match="format"):
+    process_datasets.raw_key_to_param(key, UID, "openproblems/data-dev")
+
+
 def test_rejects_test_resource_key():
   with pytest.raises(ValueError):
     process_datasets.raw_key_to_param("resources_test/datasets/cxg_mouse_pancreas_atlas/raw.anndata.zarr", UID, "openproblems/data-dev")

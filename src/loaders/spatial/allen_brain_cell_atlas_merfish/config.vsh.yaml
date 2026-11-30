@@ -54,6 +54,9 @@ engines:
   - type: docker
     image: openproblems/base_python:1
     __merge__: /src/utils/setup_spatialdata.yaml
+    setup:
+      - type: python
+        packages: ["scipy==1.18.1"]
 runners:
   - type: executable
   - type: nextflow

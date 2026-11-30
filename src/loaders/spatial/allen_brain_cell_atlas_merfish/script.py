@@ -3,6 +3,7 @@ import shutil
 import sys
 import tempfile
 import time
+import http.client
 import urllib.error
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
@@ -112,7 +113,15 @@ BLOCK = 8 * 2**20
 WORKERS = 4
 CHUNK = 1024
 N_CHECKED_FOVS = 8
+
+# the DAPI frames line up with the polygons when, of every orientation and shift, the frames as placed correlate best
+# with the cells, by at least the margin over any other orientation, above the minimum and within the tolerance (µm)
 ALIGNMENT_TOLERANCE = 2.0
+ALIGNMENT_MIN_CORRELATION = 0.1
+ALIGNMENT_MARGIN = 0.05
+
+# the largest share of polygons or transcripts that may lie outside the image
+EXTENT_LIMIT = 0.01
 CELL_ID = "cell_id"
 
 
@@ -125,6 +134,10 @@ def log(message):
 
 class SourceError(ValueError):
   """A file of the source that is missing or does not have the expected size; retrying does not help."""
+
+
+class NotFound(SourceError):
+  """A file the server does not have."""
 
 
 def is_remote(url):
@@ -154,31 +167,34 @@ def retry(what, fn):
       return fn()
     except urllib.error.HTTPError as error:
       if error.code == 404:
-        raise SourceError(f"'{what}' does not exist on the server") from error
+        raise NotFound(f"'{what}' does not exist on the server") from error
       problem = f"HTTP {error.code}"
-    except (urllib.error.URLError, ConnectionError, TimeoutError, OSError) as error:
-      problem = str(error)
+    except (urllib.error.URLError, http.client.HTTPException, ConnectionError, TimeoutError, OSError) as error:
+      problem = f"{type(error).__name__}: {error}"
     if attempt == RETRIES:
-      raise SourceError(f"Downloading '{what}' failed {RETRIES} times, last with: {problem}")
-    log(f"Downloading '{what}' failed ({problem}), attempt {attempt} of {RETRIES}")
+      raise SourceError(f"Reading '{what}' failed {RETRIES} times, last with {problem}")
+    log(f"Reading '{what}' failed ({problem}), attempt {attempt} of {RETRIES}")
     time.sleep(BACKOFF * attempt)
 
 
 def exists(url):
+  """Whether the file at `url` exists; only a 404 means it does not, other failures are raised."""
   if not is_remote(url):
     return local_path(url).is_file()
   try:
     retry(url, lambda: request(url, method="HEAD").close())
     return True
-  except SourceError:
+  except NotFound:
     return False
 
 
-def response_total(response):
+def response_total(response, name):
   """The size of the whole file a response is (part of), from its Content-Range or Content-Length."""
   content_range = response.headers.get("Content-Range")
   if content_range:
     return int(content_range.rsplit("/", 1)[1])
+  if response.headers.get("Content-Length") is None:
+    raise SourceError(f"'{name}' has no Content-Length or Content-Range, so its size cannot be checked")
   return int(response.headers["Content-Length"])
 
 
@@ -190,13 +206,24 @@ def fetch(url, directory):
     if not path.is_file():
       raise SourceError(f"'{url}' does not exist")
     return path
-  path = Path(directory) / url.rsplit("/", 1)[1]
-  part = path.with_name(path.name + ".part")
+  name = url.rsplit("/", 1)[1]
+  path = Path(directory) / name
+  part = path.with_name(name + ".part")
 
   def attempt():
     done = part.stat().st_size if part.exists() else 0
-    with request(url, start=done or None) as response:
-      total = response_total(response)
+    try:
+      response = request(url, start=done or None)
+    except urllib.error.HTTPError as error:
+      # a partial download that is already complete: nothing is left to send
+      if error.code != 416 or not error.headers.get("Content-Range"):
+        raise
+      total = int(error.headers["Content-Range"].rsplit("/", 1)[1])
+      if total != done:
+        raise SourceError(f"'{name}' has {total} bytes on the server, the partial download {done}") from error
+      return total
+    with response:
+      total = response_total(response, name)
       mode = "ab" if response.status == 206 else "wb"
       with open(part, mode) as f:
         shutil.copyfileobj(response, f, BLOCK)
@@ -228,7 +255,7 @@ def read_range(url, start, length, total):
 
   def attempt():
     with request(url, start=start, end=start + length - 1) as response:
-      check(response_total(response))
+      check(response_total(response, name))
       skipped = start if response.status == 206 else 0
       # a server that ignores the range sends the file from its start
       while skipped < start and (data := response.read(min(BLOCK, start - skipped))):
@@ -455,17 +482,26 @@ def assign(xy, polygons, chunk=5_000_000):
 
 
 def covered(xy, mosaic, step=16):
-  """Whether each position in global (an n x 2 array) lies in the tile of a field of view, to `step` pixels."""
+  """Whether each position in global (an n x 2 array) lies in the tile of a field of view: looked up in a grid of
+  `step` pixels, and tested against the tiles for the blocks of the grid on the edge of a tile."""
   height, width = mosaic["shape"]
-  grid = np.zeros((height // step + 1, width // step + 1), dtype=bool)
   size = mosaic["size"]
-  for ox, oy in mosaic["offsets"][["ox", "oy"]].to_numpy():
-    grid[oy // step:(oy + size) // step + 1, ox // step:(ox + size) // step + 1] = True
+  offsets = mosaic["offsets"][["ox", "oy"]].to_numpy()
+  full = np.zeros((height // step + 1, width // step + 1), dtype=bool)
+  touched = np.zeros_like(full)
+  for ox, oy in offsets:
+    full[-(-oy // step):(oy + size) // step, -(-ox // step):(ox + size) // step] = True
+    touched[oy // step:(oy + size - 1) // step + 1, ox // step:(ox + size - 1) // step + 1] = True
   col = np.floor(xy[:, 0] / step).astype(np.int64)
   row = np.floor(xy[:, 1] / step).astype(np.int64)
-  inside = (col >= 0) & (row >= 0) & (col < grid.shape[1]) & (row < grid.shape[0])
+  inside = (col >= 0) & (row >= 0) & (col < full.shape[1]) & (row < full.shape[0])
   result = np.zeros(len(xy), dtype=bool)
-  result[inside] = grid[row[inside], col[inside]]
+  result[inside] = full[row[inside], col[inside]]
+  edge = np.flatnonzero(inside & ~result)
+  edge = edge[touched[row[edge], col[edge]]]
+  for ox, oy in offsets:
+    x, y = xy[edge, 0], xy[edge, 1]
+    result[edge] |= (x >= ox) & (x < ox + size) & (y >= oy) & (y < oy + size)
   return result
 
 
@@ -540,32 +576,86 @@ def cell_mask(fov, mosaic, polygons, step, margin):
 
 
 def check_alignment(tiles, mosaic, polygons):
-  """Fail unless the DAPI tiles line up best with the cell polygons as placed: of every orientation of the tiles and
-  every shift of up to a quarter of a frame, the tiles as placed, shifted by at most `ALIGNMENT_TOLERANCE` µm,
-  correlate best with the cells."""
-  size = mosaic["size"]
+  """Fail unless the DAPI tiles line up with the cell polygons as placed: of every orientation of the tiles and every
+  shift of up to a quarter of a frame, the tiles as placed, shifted by at most `ALIGNMENT_TOLERANCE` µm, correlate
+  best with the cells, by at least `ALIGNMENT_MARGIN` over any other orientation and above
+  `ALIGNMENT_MIN_CORRELATION`."""
+  size, mpp = mosaic["size"], mosaic["mpp"]
   step = max(1, size // 128)
   margin = size // step // 4
   maps = np.mean([
     correlation_maps(binned(np.load(path), step), cell_mask(fov, mosaic, polygons, step, margin))
     for fov, path in tiles.items()
   ], axis=0)
-  best = np.unravel_index(np.argmax(maps), maps.shape)
   names = list(ORIENTATIONS)
-  shift = ((best[2] - margin) * step * mosaic["mpp"], (best[1] - margin) * step * mosaic["mpp"])
-  placed = maps[0, margin, margin]
+  scores = maps.reshape(len(names), -1).max(axis=1)
   log(
-    f"DAPI against the cell polygons in {len(tiles)} fields of view: correlation {placed:.3f} as placed, "
-    f"best {maps[best]:.3f} {names[best[0]]} and shifted by x {shift[0]:.1f}, y {shift[1]:.1f} µm"
+    f"DAPI against the cell polygons in {len(tiles)} fields of view, best correlation per orientation: "
+    + ", ".join(f"{name} {score:.3f}" for name, score in zip(names, scores))
   )
-  if best[0] != 0 or max(abs(shift[0]), abs(shift[1])) > ALIGNMENT_TOLERANCE:
+
+  # the best correlation as placed within the tolerance, and the best match of all
+  reach = int(ALIGNMENT_TOLERANCE / (step * mpp))
+  window = maps[0, margin - reach:margin + reach + 1, margin - reach:margin + reach + 1]
+  placed = float(window.max())
+  best = np.unravel_index(np.argmax(maps), maps.shape)
+  shift = ((best[2] - margin) * step * mpp, (best[1] - margin) * step * mpp)
+  other = int(np.argmax(scores[1:])) + 1
+  detail = (
+    f"they match best {names[best[0]]} and shifted by x {shift[0]:.1f}, y {shift[1]:.1f} µm "
+    f"(correlation {maps[best]:.3f}; {placed:.3f} as placed, within {ALIGNMENT_TOLERANCE} µm)"
+  )
+  log(detail[0].upper() + detail[1:])
+  header = "The DAPI frames do not line up with the cell polygons"
+  if placed < ALIGNMENT_MIN_CORRELATION:
     raise ValueError(
-      f"The DAPI frames do not line up with the cell polygons: they match best {names[best[0]]} and shifted by "
-      f"x {shift[0]:.1f}, y {shift[1]:.1f} µm (correlation {maps[best]:.3f}, {placed:.3f} as placed)"
+      f"{header}: the correlation as placed is below the minimum of {ALIGNMENT_MIN_CORRELATION}; {detail}"
     )
+  if placed - scores[other] < ALIGNMENT_MARGIN:
+    raise ValueError(
+      f"{header}: as placed is not better by {ALIGNMENT_MARGIN} than {names[other]} ({scores[other]:.3f}); {detail}"
+    )
+  if placed < maps[best]:
+    raise ValueError(f"{header}: shifted by more than {ALIGNMENT_TOLERANCE} µm; {detail}")
+
+
+def check_extent(polygons, xy, mosaic):
+  """Fail when more than `EXTENT_LIMIT` of the polygons or of the transcripts (`xy`, in micrometers) lie outside the
+  image, in global."""
+  height, width = mosaic["shape"]
+  bounds = polygons.bounds.to_numpy()
+  low, high = to_global(bounds[:, :2], mosaic), to_global(bounds[:, 2:], mosaic)
+  shares = {
+    "polygons": np.mean(~(in_image(low, width, height) & in_image(high, width, height))) if len(bounds) else 0.0,
+    "transcripts": np.mean(~in_image(to_global(xy, mosaic), width, height)) if len(xy) else 0.0,
+  }
+  log(
+    ", ".join(f"{share:.2%} of the {what}" for what, share in shares.items())
+    + f" lie outside the image of {width} x {height} pixels"
+  )
+  for what, share in shares.items():
+    if share > EXTENT_LIMIT:
+      raise ValueError(f"{share:.1%} of the {what} lie outside the image, more than {EXTENT_LIMIT:.0%}")
+
+
+def in_image(xy, width, height):
+  """Whether each position in global (an n x 2 array) lies in an image of `width` x `height` pixels."""
+  return (xy[:, 0] >= 0) & (xy[:, 1] >= 0) & (xy[:, 0] <= width) & (xy[:, 1] <= height)
 
 
 # ── the store ───────────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+def categorical_obs(obs):
+  """`obs` with its text columns as categorical columns of strings, missing values kept missing."""
+  obs = obs.copy()
+  for column in obs.columns:
+    values = obs[column]
+    text = pd.api.types.is_object_dtype(values) or pd.api.types.is_string_dtype(values)
+    if isinstance(values.dtype, pd.CategoricalDtype) or not text:
+      continue
+    obs[column] = values.map(lambda value: value if pd.isna(value) else str(value)).astype("category")
+  return obs
 
 
 def make_table(counts, annotations, polygons, genes, mosaic, par):
@@ -577,9 +667,7 @@ def make_table(counts, annotations, polygons, genes, mosaic, par):
   log(f"{counts.n_vars} genes, {n_unmapped} without an Ensembl id in the ABC gene metadata")
   if pd.Index(ids).duplicated().any():
     raise ValueError(f"Genes with the same feature id: {sorted(pd.Index(ids)[pd.Index(ids).duplicated()])[:5]}")
-  obs = counts.obs.drop(columns=[*CELL_TYPE_LEVELS, CELL_ID, "region"], errors="ignore")
-  for column in obs.columns[obs.dtypes == object]:
-    obs[column] = obs[column].astype(str).astype("category")
+  obs = categorical_obs(counts.obs.drop(columns=[*CELL_TYPE_LEVELS, CELL_ID, "region"], errors="ignore"))
   table = ad.AnnData(
     obs=pd.concat([obs, annotations.loc[counts.obs_names]], axis=1),
     var=pd.DataFrame({"feature_id": ids, "feature_name": counts.var_names.astype(str)}, index=ids),
@@ -704,6 +792,13 @@ def main(par, meta):
     log("Reading the transcripts")
     spots = read_transcripts(
       fetch(join(base, "processed_data", "decoded_spots", mouse, f"spots_{experiment_id}.csv"), work), mosaic, polygons
+    )
+
+    check_extent(polygons, spots[["x", "y"]].to_numpy(), mosaic)
+    not_genes = ~spots["feature_name"].isin(counts.var_names)
+    log(
+      f"{int(not_genes.sum())} transcripts of {spots.loc[not_genes, 'feature_name'].nunique()} features that are not "
+      "genes of the table, such as blanks"
     )
 
     # the image is global, the polygons and transcripts are in micrometers

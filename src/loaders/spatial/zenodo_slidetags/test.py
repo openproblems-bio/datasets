@@ -298,7 +298,7 @@ assert 0 < keep_cells.sum() < len(kept), keep_cells.sum()
 assert 0 < keep_genes.sum() < N_GENES - 2, keep_genes.sum()
 assert list(table_filtered.obs_names) == list(np.asarray(kept)[keep_cells])
 assert list(table_filtered.var_names) == list(np.asarray(gene_ids)[keep_genes])
-assert not table_filtered.var["feature_name"].str.match(r"^(MT|mt)-").any()
+assert not table_filtered.var["feature_name"].str.startswith(spatialdata_utils.MITOCHONDRIAL_PREFIXES).any()
 assert (table_filtered.layers["counts"] != counts[keep][keep_cells][:, keep_genes]).nnz == 0
 circles_filtered = sdata_filtered.shapes["cell_circles"]
 assert list(circles_filtered.index) == list(table_filtered.obs["cell_id"]) == list(table_filtered.obs_names)

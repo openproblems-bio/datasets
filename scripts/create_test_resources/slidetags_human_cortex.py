@@ -89,8 +89,6 @@ helpers.save_collection(
   key="resources_test/datasets/slidetags_human_cortex",
   description="Slide-tags human prefrontal cortex, cropped to about 600 nuclei",
   modality="spatial",
-  # the annotation script gets a SpatialData reader in a follow-up
-  annotate=False,
 )
 
 ln.finish()

@@ -100,8 +100,6 @@ helpers.save_collection(
   key="resources_test/datasets/mouse_brain_coronal",
   description="10x Visium CytAssist mouse brain coronal section, cropped to about 600 spots",
   modality="spatial",
-  # the annotation script gets a SpatialData reader in a follow-up
-  annotate=False,
 )
 
 ln.finish()

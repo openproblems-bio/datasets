@@ -30,7 +30,7 @@ import spatialdata_utils
 
 temp_dir = Path(meta["temp_dir"])
 
-# the smallest of the Visium datasets in scripts/create_resources/tenx_visium.sh (15.5 MB for both files)
+# the smallest of the Visium datasets in scripts/create_resources/tenx_visium.py (15.5 MB for both files)
 BASE_URL = (
   "https://cf.10xgenomics.com/samples/spatial-exp/1.3.0/Visium_Mouse_Olfactory_Bulb/Visium_Mouse_Olfactory_Bulb"
 )
@@ -289,7 +289,7 @@ assert 0 < keep_spots.sum() < len(barcodes), keep_spots.sum()
 assert 0 < keep_genes.sum() < len(gene_ids), keep_genes.sum()
 assert list(table_filtered.obs_names) == list(np.asarray(barcodes)[keep_spots])
 assert list(table_filtered.var_names) == list(np.asarray(gene_ids)[keep_genes])
-assert not table_filtered.var["feature_name"].str.match(r"^(MT|mt)-").any()
+assert not table_filtered.var["feature_name"].str.startswith(spatialdata_utils.MITOCHONDRIAL_PREFIXES).any()
 assert (table_filtered.layers["counts"] != counts[keep_spots][:, keep_genes]).nnz == 0
 spots_filtered = sdata_filtered.shapes["spots"]
 assert list(spots_filtered.index) == list(table_filtered.obs["spot_id"])

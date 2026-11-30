@@ -1,0 +1,106 @@
+name: load_allen_brain_cell_atlas_merfish
+namespace: workflows/spatial
+description: |
+  Load one experiment of the Zhuang lab whole mouse brain MERFISH atlas from the Brain Image Library and the Allen
+  Brain Cell Atlas, and store it as a raw spatial dataset.
+argument_groups:
+  - name: Input options
+    arguments:
+      - name: --mouse
+        type: string
+        description: The animal, as named on the Brain Image Library.
+        required: true
+        choices: [mouse1_coronal, mouse2_coronal, mouse3_sagittal, mouse4_sagittal]
+      - name: --experiment_id
+        type: string
+        description: The experiment (one coverslip with one or more sections), as in `experiment_metadata.csv`.
+        required: true
+        example: 220422_wb3_co1_1B_6z18R_merfish5
+      - name: --abca_version
+        type: string
+        description: The release of the Allen Brain Cell Atlas metadata to take the cell types and gene ids from.
+        default: "20231215"
+      - name: --base_url
+        type: string
+        description: |
+          The location of the Brain Image Library dataset: a URL, or a local directory (or `file://` URL) with the
+          same layout.
+        default: https://download.brainimagelibrary.org/29/3c/293cc39ceea87f6d
+      - name: --abc_url
+        type: string
+        description: |
+          The location of the Allen Brain Cell Atlas bucket: a URL, or a local directory (or `file://` URL) with the
+          same layout.
+        default: https://allen-brain-cell-atlas.s3-us-west-2.amazonaws.com
+  - name: Dataset metadata
+    description: Information about the dataset that will be stored in the `attrs` of the store.
+    arguments:
+      - name: --id
+        type: string
+        description: Unique identifier of the dataset.
+        required: true
+      - name: --dataset_name
+        type: string
+        description: Nicely formatted name.
+        required: true
+      - name: --dataset_url
+        type: string
+        description: Link to the original source of the dataset.
+        required: false
+      - name: --dataset_reference
+        type: string
+        multiple: true
+        description: Bibtex reference of the paper in which the dataset was published.
+        required: false
+      - name: --dataset_summary
+        type: string
+        description: Short description of the dataset.
+        required: true
+      - name: --dataset_description
+        type: string
+        description: Long description of the dataset.
+        required: true
+  - name: Ontology
+    description: Information about the sample that will be stored in the `obs` of the table.
+    arguments:
+      - name: --organism
+        type: string
+        description: Organism from which the sample is obtained.
+        required: false
+      - name: --organism_ontology_term_id
+        type: string
+        description: NCBI Taxonomy Ontology (`NCBITaxon:`) term identifier for the organism.
+        required: true
+      - name: --assay
+        type: string
+        description: Type of assay used to generate the data.
+        required: false
+      - name: --assay_ontology_term_id
+        type: string
+        description: Experimental Factor Ontology (`EFO:`) term identifier for the assay.
+        required: true
+      - name: --tissue
+        type: string
+        description: Tissue from which the sample is obtained.
+        required: false
+      - name: --tissue_ontology_term_id
+        type: string
+        description: Uber-anatomy ontology (`UBERON:`) term identifier for the tissue.
+        required: true
+  - __merge__: /src/workflows/spatial/arguments_crop.yaml
+  - name: Outputs
+    arguments:
+      - name: --output_raw
+        __merge__: /src/api/file_spatial_raw.yaml
+        direction: output
+        required: true
+resources:
+  - type: nextflow_script
+    path: main.nf
+    entrypoint: run_wf
+dependencies:
+  - name: loaders/spatial/allen_brain_cell_atlas_merfish
+  - name: processors/crop_spatial
+  - name: validation/validate_dataset
+runners:
+  - type: nextflow

@@ -15,9 +15,9 @@ Visium V1 (11 datasets, sections placed on the slide by hand), "Visium V4 Slide"
 is CytAssist 6.5 mm (2) and "Visium V5 Slide" with 14,336 spots is CytAssist 11 mm (7).
 
 None of them is `large`. On the mouse brain coronal section (2,310 spots, 19,465 genes in the
-matrix) the loader took 6 s and 0.8 GB of memory and wrote a 29 MB store. The inputs are 15.5 MB
-(olfactory bulb) to a few hundred MB, and an 11 mm capture area has at most 14,336 spots, well
-within the 50 GB of the loader's `midmem` label.
+matrix) the loader took 6 s and 0.8 GB of memory and wrote a 29 MB store. The two inputs of a
+dataset are 15.5 MB (olfactory bulb) to 118 MB (colorectal cancer) together, and an 11 mm capture
+area has at most 14,336 spots, well within the 50 GB of the loader's `midmem` label.
 
 Run from the root of the repository:
 

@@ -14,13 +14,17 @@ import pytest
 import yaml
 
 sys.path.insert(0, str(Path(__file__).parent))
+import allen_brain_cell_atlas_merfish  # noqa: E402
 import cellxgene_census  # noqa: E402
 import helpers  # noqa: E402
 import openproblems_neurips2021_bmmc  # noqa: E402
 import openproblems_neurips2022_pbmc  # noqa: E402
 import openproblems_op3  # noqa: E402
 import process_datasets  # noqa: E402
+import tenx_visium  # noqa: E402
 import tenx_xenium  # noqa: E402
+import zenodo  # noqa: E402
+import zenodo_slidetags  # noqa: E402
 
 UID = "abcdefghijklmnop0000"
 
@@ -40,6 +44,10 @@ def workflow_arguments(workflow):
   ("multimodal/load_openproblems_neurips2021_bmmc", openproblems_neurips2021_bmmc),
   ("multimodal/load_openproblems_neurips2022_pbmc", openproblems_neurips2022_pbmc),
   ("spatial/load_tenx_xenium", tenx_xenium),
+  ("spatial/load_tenx_visium", tenx_visium),
+  ("spatial/load_zenodo_slidetags", zenodo_slidetags),
+  ("spatial/load_zenodo", zenodo),
+  ("spatial/load_allen_brain_cell_atlas_merfish", allen_brain_cell_atlas_merfish),
 ])
 def test_load_params_are_arguments(workflow, module):
   arguments = workflow_arguments(workflow) | {"id"}

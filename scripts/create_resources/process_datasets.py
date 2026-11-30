@@ -20,19 +20,30 @@ and annotate the results once the runs have finished:
 
 import re
 
+import allen_brain_cell_atlas_merfish
 import cellxgene_census
 import helpers
 import openproblems_neurips2021_bmmc
 import openproblems_neurips2022_pbmc
 import openproblems_op3
+import tenx_visium
 import tenx_xenium
+import zenodo
+import zenodo_slidetags
 
-LARGE_IDS = {
-  dataset["id"]
-  for module in [cellxgene_census, openproblems_op3, openproblems_neurips2021_bmmc, openproblems_neurips2022_pbmc, tenx_xenium]
-  for dataset in module.DATASETS
-  if dataset.get("large")
-}
+LOAD_SCRIPTS = [
+  cellxgene_census,
+  openproblems_op3,
+  openproblems_neurips2021_bmmc,
+  openproblems_neurips2022_pbmc,
+  tenx_xenium,
+  tenx_visium,
+  zenodo_slidetags,
+  zenodo,
+  allen_brain_cell_atlas_merfish,
+]
+
+LARGE_IDS = {dataset["id"] for module in LOAD_SCRIPTS for dataset in module.DATASETS if dataset.get("large")}
 
 # the format of the datasets of each modality
 FORMATS = {"scrnaseq": "anndata", "multimodal": "mudata", "spatial": "spatialdata"}

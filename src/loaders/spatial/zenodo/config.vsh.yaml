@@ -1,69 +1,132 @@
+__merge__: /src/api/comp_spatial_loader.yaml
 name: zenodo
 namespace: loaders/spatial
 description: |
-  Download an Anndata file containing DBiT seq, MERFISH, seqFISH, Slide-seq v2, STARmap, and Stereo-seq data from Zenodo.
+  Load a spatial dataset stored as an AnnData h5ad file, as on Zenodo for DBiT-seq, MERFISH,
+  seqFISH, Slide-seqV2, Stereo-seq and Visium, as a raw spatial dataset: the observations (cells,
+  spots, beads, bins or grid pixels) as circles around their coordinates, a table of the counts
+  per observation and, when the file carries one, the high-resolution tissue image. The files
+  differ in where they keep the counts and the coordinates and in which annotations they have,
+  so the arguments say where each is. `global` is in the units of the coordinates; nothing else
+  of the file is kept.
 argument_groups:
   - name: Inputs
     arguments:
-      - name: --input_data
-        type: string
-        description: URL to the Anndata file.
-        required: true
-  - name: Outputs
-    arguments:
-      - name: --dataset
+      - name: --input
         type: file
-        direction: output
-        description: Output h5ad file
+        direction: input
+        description: |
+          The h5ad file. In a Nextflow workflow this can also be a URL, which Nextflow downloads.
         required: true
-        example: dataset.h5ad
-  - name: Metadata
+        example: https://zenodo.org/records/12785822/files/seqfish.h5ad?download=1
+      - name: --counts_layer
+        type: string
+        description: The layer that holds the raw counts. `X` when not given.
+        required: false
+        example: raw_counts
+      - name: --coordinate_key
+        type: string
+        description: The key of `obsm` that holds the x and y coordinates of the observations.
+        default: spatial
+      - name: --obs_names_pattern
+        type: string
+        description: |
+          A regular expression. Only the observations whose obs name matches it (anywhere, unless
+          it is anchored) are kept, e.g. one imaging plane of a file that holds two.
+        required: false
+        example: "_z2$"
+      - name: --stain
+        type: string
+        description: |
+          What the tissue image shows: `he` for an H&E stain, stored as `he_image`, or `if` for an
+          immunofluorescence stain, stored as `image`. Only used when the file has a tissue image,
+          in `uns['spatial'][<library>]['images']['hires']`.
+        choices: [he, if]
+        default: he
+  - name: Geometry
     arguments:
-      - name: --dataset_id
+      - name: --observation_unit
         type: string
-        description: Unique identifier of the dataset.
+        description: |
+          What the observations are: `cell` (stored as `cell_circles`) or `spot` (stored as
+          `spots`), which includes beads, bins and grid pixels.
+        choices: [cell, spot]
         required: true
-      - name: --dataset_name
-        type: string
-        description: Nicely formatted name.
+      - name: --radius
+        type: double
+        description: |
+          Radius of the circle drawn around each observation, in the units of the coordinates.
         required: true
-      - name: --dataset_url
-        type: string
-        description: Link to the original source of the dataset.
+      - name: --micrometers_per_unit
+        type: double
+        description: |
+          Size of one unit of the coordinates, in micrometers. Leave it out when it is not known.
         required: false
-      - name: --dataset_reference
+  - name: Annotations
+    arguments:
+      - name: --cell_type_column
+        type: string
+        description: The obs column that holds the cell types, stored as `obs['cell_type']`.
+        required: false
+      - name: --cell_type_source
+        type: string
+        description: |
+          Where the cell types come from: `author` (from the publication), `vendor` (from
+          instrument software) or `derived` (computed from the data by OpenProblems or a third
+          party). Required with `--cell_type_column` or `--input_labels`, and only allowed with one
+          of them.
+        choices: [author, vendor, derived]
+        required: false
+      - name: --cell_type_missing
         type: string
         multiple: true
-        description: Bibtex reference of the paper in which the dataset was published.
+        description: Values of the cell types that mean that the observation has no cell type, which become missing.
         required: false
-      - name: --dataset_summary
+        example: [Low quality]
+      - name: --input_labels
+        type: file
+        direction: input
+        description: |
+          A second h5ad file whose obs column `--labels_column` is joined onto the observations
+          by obs name and used as the cell types. Observations without a match get no cell type.
+          In a Nextflow workflow this can also be a URL, which Nextflow downloads.
+        required: false
+      - name: --labels_column
         type: string
-        description: Short description of the dataset.
-        required: true
-      - name: --dataset_description
+        description: The obs column of `--input_labels` that holds the cell types.
+        required: false
+      - name: --spatial_domain_column
         type: string
-        description: Long description of the dataset.
-        required: true
-      - name: --dataset_organism
+        description: The obs column that holds the spatial domains, stored as `obs['spatial_domain']`.
+        required: false
+      - name: --spatial_domain_source
+        type: string
+        description: |
+          Where the spatial domains come from: `author`, `vendor` or `derived`, as for
+          `--cell_type_source`. Required with `--spatial_domain_column`, and only allowed with it.
+        choices: [author, vendor, derived]
+        required: false
+      - name: --obs_columns
         type: string
         multiple: true
-        description: The organism of the dataset.
+        description: Other obs columns of the file to keep, under their own names.
         required: false
+        example: [cluster_L1, cluster_L3]
   - name: Gene or spot filtering
-    description: Arguments related to filtering cells and genes by counts.
+    description: Arguments related to filtering observations and genes by counts.
     arguments:
       - name: --spot_filter_min_genes
         type: integer
-        description: Remove spots with less than this number of genes.
+        description: Remove observations with less than this number of genes.
         required: false
         example: 200
       - name: --spot_filter_min_counts
         type: integer
-        description: Remove spots with less than this number of counts.
+        description: Remove observations with less than this number of counts.
         required: false
       - name: --gene_filter_min_spots
         type: integer
-        description: Remove genes expressed in less than this number of cells.
+        description: Remove genes expressed in less than this number of observations.
         required: false
         example: 50
       - name: --gene_filter_min_counts
@@ -72,19 +135,24 @@ argument_groups:
         required: false
       - name: --remove_mitochondrial
         type: boolean
-        description: Remove mitochondrial genes?
+        description: Remove mitochondrial genes (gene names starting with `MT-`, `mt-` or `mt:`)?
         required: false
-
 resources:
   - type: python_script
     path: script.py
+  - path: /src/utils/spatialdata_utils.py
+  - path: /src/utils/spatial_ground_truth.py
 test_resources:
   - type: python_script
     path: test.py
-
+  - path: /src/utils/spatialdata_utils.py
+  - path: /src/utils/spatial_ground_truth.py
 engines:
   - type: docker
     image: openproblems/base_python:1
+    __merge__: /src/utils/setup_spatialdata.yaml
 runners:
   - type: executable
   - type: nextflow
+    directives:
+      label: [midmem, midcpu, midtime]

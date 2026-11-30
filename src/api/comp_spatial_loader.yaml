@@ -4,8 +4,8 @@ info:
     label: Spatial dataset loader
     summary: A component which generates a "Raw spatial dataset".
     description: |
-      A spatial dataset loader will typically have one or more URLs or identifiers as input arguments,
-      which define where the script needs to download a dataset from, and converts it to a SpatialData store.
+      A spatial dataset loader takes the files of a dataset as input arguments, which a Nextflow workflow
+      stages (downloading them when they are URLs), and converts them to a SpatialData store.
 argument_groups:
   - name: Metadata
     arguments:

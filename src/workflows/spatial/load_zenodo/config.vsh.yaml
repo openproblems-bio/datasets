@@ -1,0 +1,205 @@
+name: load_zenodo
+namespace: workflows/spatial
+description: |
+  Load a spatial dataset stored as an AnnData h5ad file, as on Zenodo for DBiT-seq, MERFISH,
+  seqFISH, Slide-seqV2, Stereo-seq and Visium, and store it as a raw spatial dataset.
+argument_groups:
+  - name: Input options
+    arguments:
+      - name: --input
+        type: file
+        direction: input
+        description: |
+          The h5ad file. In a Nextflow workflow this can also be a URL, which Nextflow downloads.
+        required: true
+        example: https://zenodo.org/records/12785822/files/seqfish.h5ad?download=1
+      - name: --counts_layer
+        type: string
+        description: The layer that holds the raw counts. `X` when not given.
+        required: false
+        example: raw_counts
+      - name: --coordinate_key
+        type: string
+        description: The key of `obsm` that holds the x and y coordinates of the observations.
+        default: spatial
+      - name: --obs_names_pattern
+        type: string
+        description: |
+          A regular expression. Only the observations whose obs name matches it (anywhere, unless
+          it is anchored) are kept, e.g. one imaging plane of a file that holds two.
+        required: false
+        example: "_z2$"
+      - name: --stain
+        type: string
+        description: |
+          What the tissue image shows: `he` for an H&E stain, stored as `he_image`, or `if` for an
+          immunofluorescence stain, stored as `image`. Only used when the file has a tissue image,
+          in `uns['spatial'][<library>]['images']['hires']`.
+        choices: [he, if]
+        default: he
+  - name: Geometry
+    arguments:
+      - name: --observation_unit
+        type: string
+        description: |
+          What the observations are: `cell` (stored as `cell_circles`) or `spot` (stored as
+          `spots`), which includes beads, bins and grid pixels.
+        choices: [cell, spot]
+        required: true
+      - name: --radius
+        type: double
+        description: |
+          Radius of the circle drawn around each observation, in the units of the coordinates.
+        required: true
+      - name: --micrometers_per_unit
+        type: double
+        description: |
+          Size of one unit of the coordinates, in micrometers. Leave it out when it is not known.
+        required: false
+  - name: Annotations
+    arguments:
+      - name: --cell_type_column
+        type: string
+        description: The obs column that holds the cell types, stored as `obs['cell_type']`.
+        required: false
+      - name: --cell_type_source
+        type: string
+        description: |
+          Where the cell types come from: `author` (from the publication), `vendor` (from
+          instrument software) or `derived` (computed from the data by OpenProblems or a third
+          party). Required with `--cell_type_column` or `--input_labels`, and only allowed with one
+          of them.
+        choices: [author, vendor, derived]
+        required: false
+      - name: --cell_type_missing
+        type: string
+        multiple: true
+        description: Values of the cell types that mean that the observation has no cell type, which become missing.
+        required: false
+        example: [Low quality]
+      - name: --input_labels
+        type: file
+        direction: input
+        description: |
+          A second h5ad file whose obs column `--labels_column` is joined onto the observations
+          by obs name and used as the cell types. Observations without a match get no cell type.
+          In a Nextflow workflow this can also be a URL, which Nextflow downloads.
+        required: false
+      - name: --labels_column
+        type: string
+        description: The obs column of `--input_labels` that holds the cell types.
+        required: false
+      - name: --spatial_domain_column
+        type: string
+        description: The obs column that holds the spatial domains, stored as `obs['spatial_domain']`.
+        required: false
+      - name: --spatial_domain_source
+        type: string
+        description: |
+          Where the spatial domains come from: `author`, `vendor` or `derived`, as for
+          `--cell_type_source`. Required with `--spatial_domain_column`, and only allowed with it.
+        choices: [author, vendor, derived]
+        required: false
+      - name: --obs_columns
+        type: string
+        multiple: true
+        description: Other obs columns of the file to keep, under their own names.
+        required: false
+        example: [cluster_L1, cluster_L3]
+  - name: Dataset metadata
+    description: Information about the dataset that will be stored in the `attrs` of the store.
+    arguments:
+      - name: --id
+        type: string
+        description: Unique identifier of the dataset.
+        required: true
+      - name: --dataset_name
+        type: string
+        description: Nicely formatted name.
+        required: true
+      - name: --dataset_url
+        type: string
+        description: Link to the original source of the dataset.
+        required: false
+      - name: --dataset_reference
+        type: string
+        multiple: true
+        description: Bibtex reference of the paper in which the dataset was published.
+        required: false
+      - name: --dataset_summary
+        type: string
+        description: Short description of the dataset.
+        required: true
+      - name: --dataset_description
+        type: string
+        description: Long description of the dataset.
+        required: true
+  - name: Ontology
+    description: Information about the sample that will be stored in the `obs` of the table.
+    arguments:
+      - name: --organism
+        type: string
+        description: Organism from which the sample is obtained.
+        required: false
+      - name: --organism_ontology_term_id
+        type: string
+        description: NCBI Taxonomy Ontology (`NCBITaxon:`) term identifier for the organism.
+        required: true
+      - name: --assay
+        type: string
+        description: Type of assay used to generate the data.
+        required: false
+      - name: --assay_ontology_term_id
+        type: string
+        description: Experimental Factor Ontology (`EFO:`) term identifier for the assay.
+        required: true
+      - name: --tissue
+        type: string
+        description: Tissue from which the sample is obtained.
+        required: false
+      - name: --tissue_ontology_term_id
+        type: string
+        description: Uber-anatomy ontology (`UBERON:`) term identifier for the tissue.
+        required: true
+  - name: Gene or spot filtering
+    description: Arguments related to filtering observations and genes by counts.
+    arguments:
+      - name: --spot_filter_min_genes
+        type: integer
+        description: Remove observations with less than this number of genes.
+        required: false
+        example: 200
+      - name: --spot_filter_min_counts
+        type: integer
+        description: Remove observations with less than this number of counts.
+        required: false
+      - name: --gene_filter_min_spots
+        type: integer
+        description: Remove genes expressed in less than this number of observations.
+        required: false
+        example: 50
+      - name: --gene_filter_min_counts
+        type: integer
+        description: Remove genes with less than this number of counts.
+        required: false
+      - name: --remove_mitochondrial
+        type: boolean
+        description: Remove mitochondrial genes (gene names starting with `MT-`, `mt-` or `mt:`)?
+        required: false
+  - __merge__: /src/workflows/spatial/arguments_crop.yaml
+  - name: Outputs
+    arguments:
+      - name: --output_raw
+        __merge__: /src/api/file_spatial_raw.yaml
+        direction: output
+        required: true
+resources:
+  - type: nextflow_script
+    path: main.nf
+    entrypoint: run_wf
+dependencies:
+  - name: loaders/spatial/zenodo
+  - name: processors/crop_spatial
+  - name: validation/validate_dataset
+runners:
+  - type: nextflow

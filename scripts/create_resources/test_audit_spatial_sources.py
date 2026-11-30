@@ -19,8 +19,6 @@ import scipy.sparse as sp  # noqa: E402
 sys.path.insert(0, str(Path(__file__).parent))
 import audit_spatial_sources as audit  # noqa: E402
 
-HERE = Path(__file__).parent
-
 
 def write_h5ad(path, x, var_names, totals=None):
   n_obs = x.shape[0]
@@ -166,13 +164,13 @@ def test_summarize_h5ad_legacy_categories(tmp_path):
   assert "__categories" not in s["obs"]
 
 
-def test_parse_sources():
-  sources = audit.parse_sources(HERE / "zenodo.sh") + audit.parse_sources(HERE / "zenodo_slidetags.sh")
-  assert len(sources) == 30
+def test_load_sources():
+  sources = audit.load_sources()
+  assert len(sources) == 28
   techs = pd.Series([s["id"].split("/")[1] for s in sources]).value_counts().to_dict()
   assert techs == {
-    "visium": 2, "dbitseq": 6, "merfish": 5, "seqfish": 1, "slideseqv2": 5,
-    "starmap": 2, "stereoseq": 5, "slidetags": 4,
+    "visium": 2, "dbitseq": 6, "merfish": 5, "seqfish": 2, "slideseqv2": 4,
+    "stereoseq": 5, "slidetags": 4,
   }
-  assert all(s["input_data"].startswith("https://zenodo.org/records/") for s in sources)
-  assert all(s["dataset_organism"] for s in sources)
+  assert all(s["input"].startswith("https://zenodo.org/records/") for s in sources)
+  assert all(s["organism"] for s in sources)

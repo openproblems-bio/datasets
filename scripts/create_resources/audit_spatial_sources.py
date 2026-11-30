@@ -1,11 +1,11 @@
 # /// script
 # requires-python = ">=3.12"
-# dependencies = ["h5py", "numpy", "scipy"]
+# dependencies = ["h5py", "numpy", "scipy", "pyyaml"]
 # ///
 """Audit the spatial sources on Zenodo read by the zenodo and zenodo_slidetags loaders.
 
-Reads every h5ad listed in zenodo.sh over HTTP range requests and streams every Slide-tags
-tarball listed in zenodo_slidetags.sh, without keeping any of the data, then prints a Markdown
+Reads every h5ad listed in zenodo.py over HTTP range requests and streams every Slide-tags
+tarball listed in zenodo_slidetags.py, without keeping any of the data, then prints a Markdown
 report: the raw facts per source, followed by a summary table with one row per dataset. The
 label columns in the summary are classified by name and categories only, so review them.
 
@@ -53,16 +53,13 @@ NUMBER = re.compile(r"^-?\d+(\.\d+)?$")
 TOTALS = ("total_counts", "n_counts")  # then any column starting with nCount
 
 
-def parse_sources(path):
-  """Parse the dataset entries of a launch script, commented out or not."""
-  sources = []
-  for line in Path(path).read_text().splitlines():
-    line = re.sub(r"^#\s?", "", line)
-    if m := re.match(r"\s*-\s+id:\s*(.+)$", line):
-      sources.append({"id": m[1].strip().strip("\"'")})
-    elif sources and (m := re.match(r"\s{4,}(\w+):\s*(.*)$", line)):
-      sources[-1].setdefault(m[1], m[2].strip().strip("\"'"))
-  return sources
+def load_sources():
+  """The datasets of the Zenodo and Slide-tags launch scripts."""
+  sys.path.insert(0, str(HERE))
+  import zenodo
+  import zenodo_slidetags
+
+  return zenodo.DATASETS + zenodo_slidetags.DATASETS
 
 
 # --- HTTP ---------------------------------------------------------------------------------------
@@ -691,7 +688,7 @@ def ground_truth_level(found):
 
 def summary_row(src, s):
   tech = src["id"].split("/")[1]
-  base = [f"`{src['id']}`", tech, src.get("dataset_organism", "")]
+  base = [f"`{src['id']}`", tech, src.get("organism", "")]
   if "error" in s:
     return base + [f"ERROR: {s['error']}"] + [""] * 8
 
@@ -744,7 +741,7 @@ def main():
   parser.add_argument("--json", type=Path, help="also write the raw facts to this JSON file")
   args = parser.parse_args()
 
-  sources = parse_sources(HERE / "zenodo.sh") + parse_sources(HERE / "zenodo_slidetags.sh")
+  sources = load_sources()
   if args.only:
     sources = [s for s in sources if args.only in s["id"]]
 
@@ -753,9 +750,9 @@ def main():
     print(f"auditing {src['id']}", file=sys.stderr)
     try:
       if src["id"].startswith("zenodo_slidetags/"):
-        results[src["id"]] = audit_slidetags(src["input_data"])
+        results[src["id"]] = audit_slidetags(src["input"])
       else:
-        results[src["id"]] = audit_h5ad(src["input_data"])
+        results[src["id"]] = audit_h5ad(src["input"])
     except Exception as e:  # report and carry on with the other sources
       results[src["id"]] = {"error": f"{type(e).__name__}: {e}"}
       print(f"  failed: {results[src['id']]['error']}", file=sys.stderr)
@@ -765,8 +762,8 @@ def main():
   for src in sources:
     s = results[src["id"]]
     out += ["", f"## `{src['id']}`", "",
-            f"- {src.get('dataset_name')}; {src.get('dataset_organism')}; reference `{src.get('dataset_reference')}`",
-            f"- <{src['input_data']}>"]
+            f"- {src.get('dataset_name')}; {src.get('organism')}; reference `{src.get('dataset_reference')}`",
+            f"- <{src['input']}>"]
     if "error" in s:
       out.append(f"- **could not be read**: {s['error']}")
       continue

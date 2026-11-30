@@ -276,14 +276,14 @@ def synthetic_stores(tmp_path_factory):
 
   root = tmp_path_factory.mktemp("spatialdata")
   for name in SYNTHETIC_STORES:
-    spatialdata_utils.write(getattr(spatialdata_test_data, name)(), root / f"{name}.zarr")
+    spatialdata_utils.write(getattr(spatialdata_test_data, name)(), root / f"{name}.spatialdata.zarr")
   return root
 
 
 @pytest.fixture(params=SYNTHETIC_STORES + RESOURCE_STORES)
 def spatial_store(request, synthetic_stores):
   if request.param in SYNTHETIC_STORES:
-    return synthetic_stores / f"{request.param}.zarr"
+    return synthetic_stores / f"{request.param}.spatialdata.zarr"
   path = REPO_ROOT / request.param
   if not path.exists():
     if "mouse_brain_xenium" in request.param:
@@ -324,8 +324,8 @@ def test_spatialdata_repr_matches_library(spatial_store):
 def test_spatialdata_repr_does_not_read_data(synthetic_stores, tmp_path):
   import shutil
 
-  path = tmp_path / "imaging.zarr"
-  shutil.copytree(synthetic_stores / "imaging.zarr", path)
+  path = tmp_path / "imaging.spatialdata.zarr"
+  shutil.copytree(synthetic_stores / "imaging.spatialdata.zarr", path)
   expected = _library_repr(path)
   # corrupt the chunks of the rasters and the table, and every row group of the parquet files
   for chunk in [*(path / "images").rglob("c/**/*"), *(path / "labels").rglob("c/**/*"), *(path / "tables").rglob("c/**/*")]:
@@ -342,7 +342,7 @@ def test_spatialdata_repr_does_not_read_data(synthetic_stores, tmp_path):
 
 
 def test_spatialdata_summary(synthetic_stores):
-  store = annotate_artifacts.open_spatialdata(synthetic_stores / "imaging.zarr")
+  store = annotate_artifacts.open_spatialdata(synthetic_stores / "imaging.spatialdata.zarr")
   spec = annotate_artifacts.load_spec(REPO_ROOT / "src/api/file_spatial_raw.yaml")
   structure = annotate_artifacts._spatialdata_structure(store, spec)
   obs, summary, attrs = annotate_artifacts._spatialdata_summary(store, structure)
@@ -395,6 +395,7 @@ artifact = ln.Artifact.get(artifact.uid)
 values = artifact.features.get_values()
 print(json.dumps({
   "steps": steps,
+  "otype": artifact.otype,
   "schema": artifact.schema.name,
   "slots": sorted(artifact.schema.slots),
   "curated_slots": sorted(link.slot for link in artifact._links_schema.all()),
@@ -417,7 +418,7 @@ def test_spatialdata_curation_does_not_download(synthetic_stores, tmp_path):
   result = subprocess.run(
     [
       sys.executable, str(script), str(tmp_path / "storage"), str(Path(__file__).parent),
-      str(synthetic_stores / "cells.zarr"), "spatial/synthetic/raw.spatialdata.zarr",
+      str(synthetic_stores / "cells.spatialdata.zarr"), "spatial/synthetic/raw.spatialdata.zarr",
     ],
     cwd=tmp_path, env=env, capture_output=True, text=True,
   )
@@ -425,6 +426,7 @@ def test_spatialdata_curation_does_not_download(synthetic_stores, tmp_path):
   record = json.loads(result.stdout.strip().splitlines()[-1])
 
   assert record["steps"] == ["annotate", None]
+  assert record["otype"] == "SpatialData"
   assert record["schema"] == "Raw spatial dataset"
   assert "points:transcripts" in record["slots"] and "tables:table:layers" in record["slots"]
   assert record["curated_slots"] == ["attrs", "tables:table:obs", "tables:table:var"]
@@ -437,7 +439,7 @@ def test_spatialdata_curation_does_not_download(synthetic_stores, tmp_path):
   assert values["has_transcripts"] is False and values["has_cell_segmentation"] is False
   assert values["observation_unit"] == "cell" and values["ground_truth_level"] == "moderate"
   assert values["n_vars"] == 50 and "n_transcripts" not in values
-  assert record["repr"] == _library_repr(synthetic_stores / "cells.zarr")
+  assert record["repr"] == _library_repr(synthetic_stores / "cells.spatialdata.zarr")
 
 
 @pytest.mark.parametrize("annotated, has_repr, force, step", [

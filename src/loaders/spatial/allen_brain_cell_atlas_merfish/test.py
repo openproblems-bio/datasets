@@ -1,0 +1,593 @@
+import functools
+import math
+import re
+import subprocess
+import sys
+import threading
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+import anndata as ad
+import numpy as np
+import pandas as pd
+import shapely
+import spatialdata as sd
+import yaml
+from openproblems.project.component_tests.run_and_check_output import check_format
+from spatialdata.transformations import get_transformation
+
+## VIASH START
+meta = {
+  "executable": "target/executable/loaders/spatial/allen_brain_cell_atlas_merfish/allen_brain_cell_atlas_merfish",
+  "config": "target/executable/loaders/spatial/allen_brain_cell_atlas_merfish/.config.vsh.yaml",
+  "resources_dir": "src/loaders/spatial/allen_brain_cell_atlas_merfish",
+  "temp_dir": "/tmp",
+}
+## VIASH END
+
+sys.path.append(meta["resources_dir"])
+import script
+import spatial_ground_truth
+import spatialdata_utils
+
+temp_dir = Path(meta["temp_dir"])
+
+MOUSE = "mouse1_coronal"
+EXPERIMENT = "220422_wb3_co1_1B_6z18R_merfish5"
+ABCA = "Zhuang-ABCA-2"
+VERSION = "20231215"
+PREFIX = "Epi-750s3-635s3-473s3-408s3"
+MPP = script.MICROMETERS_PER_PIXEL
+
+PAR = {
+  "dataset_id": "allen_brain_cell_atlas/merfish/test",
+  "dataset_name": "ABC MERFISH test",
+  "dataset_url": "https://example.org",
+  "dataset_reference": ["zhang2023molecularly"],
+  "dataset_summary": "A short summary.",
+  "dataset_description": "A couple of paragraphs worth of text.",
+  "organism": "Mus musculus",
+  "organism_ontology_term_id": "NCBITaxon:10090",
+  "assay": "MERFISH",
+  "assay_ontology_term_id": "EFO:0008992",
+  "tissue": "brain",
+  "tissue_ontology_term_id": "UBERON:0000955",
+}
+
+# the mirror: 3 x 2 fields of view of 128 pixels overlapping by 16, with DAPI in frames 2, 5 and 8 of 12
+SIZE, OVERLAP, N_FRAMES, DAPI_FRAMES = 128, 16, 12, [2, 5, 8]
+STEP = (SIZE - OVERLAP) * MPP
+X0, Y0 = 1000.0, 2000.0
+FOVS = pd.DataFrame(
+  [(i + 3 * j, X0 + i * STEP, Y0 + j * STEP) for j in range(2) for i in range(3)], columns=["fov", "fov_x", "fov_y"]
+).set_index("fov")
+GENES = [f"Gene{i}" for i in range(59)] + ["Unlisted"]
+CELL_RADIUS, NUCLEUS_RADIUS, MARK = 10, 6, 60000
+UNANNOTATED, MARKED, NO_POLYGON = 0, 5, "no_polygon"
+CLASSES = ["01 IT-ET Glut", "30 Astro-Epen", "33 Vascular"]
+
+N_CASES = 0
+
+
+def case(fn):
+  """Run a unit test."""
+  global N_CASES
+  print(f">> {fn.__doc__}", flush=True)
+  fn()
+  N_CASES += 1
+
+
+# ── unit tests ──────────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+def compute_weight(location, dimensions, percent_scaling):
+  """The weight of the Fiji stitching plugin as in the upstream loader, one pixel at a time."""
+  min_distance = 1
+  for dim in range(len(location)):
+    value = max(1, min(location[dim] + 1, (dimensions[dim] - 1) - location[dim] + 1))
+    img_area_blend = round(percent_scaling * 0.5 * dimensions[dim])
+    value = value / img_area_blend if value < img_area_blend else 1
+    min_distance *= value
+  if min_distance == 1:
+    return 1
+  if min_distance <= 0:
+    return 0.0000001
+  return (math.cos((1 - min_distance) * math.pi) + 1) / 2
+
+
+@case
+def test_blend_weights():
+  """The blending weights are those of the upstream loader"""
+  size = 64
+  weights = script.blend_weights(size)
+  expected = np.array([
+    [max(0.00001, compute_weight([i, j], [size, size], 0.3)) for j in range(size)] for i in range(size)
+  ])
+  assert np.allclose(weights, expected, atol=1e-6)
+  assert weights[size // 2, size // 2] == 1 and weights[0, 0] < 0.01
+
+
+@case
+def test_frame_placement():
+  """A frame pixel lands at the global position of the micrometers the upstream loader gives it"""
+  mosaic = script.make_mosaic(FOVS, SIZE)
+  assert mosaic["shape"] == (round(STEP / MPP) + SIZE, 2 * round(STEP / MPP) + SIZE)
+  frame = np.zeros((SIZE, SIZE), dtype=np.uint16)
+  for fov, r, c in [(0, 0, 0), (4, 17, 90), (2, 127, 3)]:
+    frame[:] = 0
+    frame[r, c] = 1
+    tile = script.frame_to_tile(frame)
+    y, x = np.argwhere(tile == 1)[0] + mosaic["offsets"].loc[fov, ["oy", "ox"]].to_numpy()
+    # upstream: row r is at fov_x - r µm/px, column c at fov_y + c µm/px
+    um = [[FOVS.loc[fov, "fov_x"] - (r + 0.5) * MPP, FOVS.loc[fov, "fov_y"] + (c + 0.5) * MPP]]
+    gx, gy = script.to_global(um, mosaic)[0]
+    assert (math.floor(gx), math.floor(gy)) == (x, y), (fov, r, c, gx, gy, x, y)
+  affine = script.transformation(mosaic).to_affine_matrix(("x", "y"), ("x", "y"))
+  um = np.array([[1003.1, 2004.2], [990.0, 2010.0]])
+  assert np.allclose(um @ affine[:2, :2].T + affine[:2, 2], script.to_global(um, mosaic))
+  assert np.allclose(script.from_global(script.to_global(um, mosaic), mosaic), um)
+
+
+@case
+def test_parse_polygon():
+  """Boundaries parse into polygons, missing or degenerate ones into None"""
+  polygon = script.parse_polygon("1.0, 3.0,3.0,1.0", "1.0,1.0,4.0,4.0")
+  assert polygon.area == 6.0
+  assert script.parse_polygon(float("nan"), float("nan")) is None
+  assert script.parse_polygon("1.0,2.0", "1.0,2.0") is None
+
+
+@case
+def test_assign():
+  """Points go to the polygon they lie in, the first one where polygons overlap, -1 outside every polygon"""
+  polygons = [shapely.box(0, 0, 10, 10), shapely.box(5, 0, 15, 10), shapely.box(20, 20, 30, 30)]
+  xy = np.array([[2, 2], [7, 5], [12, 5], [25, 25], [17, 17], [50, 50], [6, 6]], dtype=float)
+  assert script.assign(xy, polygons, chunk=3).tolist() == [0, 0, 1, 2, -1, -1, 0]
+  assert script.assign(xy, polygons[::-1], chunk=100).tolist() == [2, 1, 1, 0, -1, -1, 1]
+
+
+@case
+def test_parse_inf():
+  """The .inf file gives the frame size, the number of frames and the byte order"""
+  text = (
+    "binning = 1 x 1\ndata type = 16 bit integers (binary, big endian)\n"
+    "frame dimensions = 256 x 128\nnumber of frames = 7\n"
+  )
+  assert script.parse_inf(text) == (128, 256, 7, ">")
+  assert script.parse_inf(text.replace("big", "little"))[3] == "<"
+
+
+@case
+def test_find_sample():
+  """The sample of an experiment, with the upstream corrections of the experiment metadata"""
+  experiments = pd.DataFrame({
+    "experiment_id": ["a", "220627_wb3_sa1_5_5z18R_merfish5", "220514_sa_8_merfish4_adaptor"],
+    "animal_id": ["mouse1_coronal", "mouse3_sagittal", "mouse3_sagittal"],
+    "sample_id": ["s1", "s2", "s3"],
+  })
+  assert script.find_sample(experiments, "mouse1_coronal", "a") == "s1"
+  assert script.find_sample(experiments, "mouse3_sagittal", "220627_wb3_sa1_6_5z18R_merfish6") == "s2"
+  for mouse, experiment in [("mouse3_sagittal", "220514_sa_8_merfish4_adaptor"), ("mouse2_coronal", "a")]:
+    try:
+      script.find_sample(experiments, mouse, experiment)
+      raise AssertionError("expected a failure")
+    except ValueError as error:
+      assert "is not in the experiment metadata" in str(error)
+
+
+@case
+def test_covered():
+  """Positions in the tile of a field of view are covered, others not"""
+  fovs = pd.DataFrame({"fov_x": [0.0, 100 * MPP], "fov_y": [0.0, 300 * MPP]}, index=[0, 1])
+  mosaic = script.make_mosaic(fovs, 64)
+  xy = np.array([[10, 10], [120, 320], [120, 10], [-5, 3], [10, 1000]], dtype=float)
+  assert script.covered(xy, mosaic, step=4).tolist() == [True, True, False, False, False]
+
+
+@case
+def test_feature_ids():
+  """Gene symbols map to Ensembl ids, symbols without one stay as they are"""
+  genes = pd.DataFrame({"gene_identifier": ["ENSMUSG1", "ENSMUSG2"], "gene_symbol": ["A", "B"]})
+  ids, n_unmapped = script.feature_ids(np.array(["B", "C", "A"]), genes)
+  assert ids.tolist() == ["ENSMUSG2", "C", "ENSMUSG1"] and n_unmapped == 1
+
+
+@case
+def test_correlation_maps():
+  """The orientation and shift of a tile against a mask are found"""
+  rng = np.random.default_rng(0)
+  mask = (rng.random((48, 48)) > 0.6).astype(float)
+  tile = mask[8:40, 8:40] * 100 + rng.random((32, 32))
+  maps = script.correlation_maps(tile, mask)
+  assert np.unravel_index(np.argmax(maps), maps.shape) == (0, 8, 8)
+  maps = script.correlation_maps(tile.T, mask)
+  assert np.unravel_index(np.argmax(maps), maps.shape) == (list(script.ORIENTATIONS).index("transposed"), 8, 8)
+
+
+# ── the synthetic mirror ────────────────────────────────────────────────────────────────────────────────────────────
+
+
+def make_cells(mosaic):
+  """Cells on a jittered grid inside the mosaic, as centres in global pixels."""
+  rng = np.random.default_rng(1)
+  height, width = mosaic["shape"]
+  steps_x, steps_y = np.arange(16, width - 12, 26), np.arange(16, height - 12, 26)
+  xx, yy = np.meshgrid(steps_x, steps_y)
+  centres = np.column_stack([xx.ravel(), yy.ravel()]).astype(float) + rng.uniform(-2, 2, size=(xx.size, 2))
+  ids = [str(182941331246012878296807398333956011710 + 7919 * i) for i in range(len(centres))]
+  return pd.DataFrame(centres, columns=["x", "y"], index=ids)
+
+
+def disk(centre, radius, n=24):
+  angles = np.linspace(0, 2 * np.pi, n, endpoint=False)
+  return np.column_stack([centre[0] + radius * np.cos(angles), centre[1] + radius * np.sin(angles)])
+
+
+def truth_image(mosaic, cells):
+  """The DAPI image in global: nuclei under the cells, a bright mark under one cell."""
+  height, width = mosaic["shape"]
+  yy, xx = np.mgrid[:height, :width] + 0.5
+  image = np.full((height, width), 100, dtype=np.uint16)
+  for x, y in cells[["x", "y"]].to_numpy():
+    image[(xx - x) ** 2 + (yy - y) ** 2 <= NUCLEUS_RADIUS**2] = 2000
+  x, y = cells.iloc[MARKED][["x", "y"]].astype(int)
+  image[y - 1:y + 2, x - 1:x + 2] = MARK
+  return image
+
+
+def write_dax(path, frames):
+  path.with_suffix(".inf").write_text(
+    "binning = 1 x 1\ndata type = 16 bit integers (binary, little endian)\n"
+    f"frame dimensions = {SIZE} x {SIZE}\nnumber of frames = {len(frames)}\n"
+  )
+  np.asarray(frames, dtype="<u2").tofile(path)
+
+
+def build_mirror(root, orientation=lambda frame: frame, abca=ABCA):
+  """A mirror of the Brain Image Library and ABC layouts in `root`; returns the expected output."""
+  rng = np.random.default_rng(2)
+  base, abc = root / "bil", root / "abc"
+  mosaic = script.make_mosaic(FOVS, SIZE)
+  cells = make_cells(mosaic)
+  image = truth_image(mosaic, cells)
+
+  # experiment metadata and data organization
+  (base / "additional_files" / "dataorganization" / MOUSE).mkdir(parents=True)
+  pd.DataFrame({
+    "experiment_id": [EXPERIMENT, "220301_wb3_co_11_merfish4"],
+    "animal_id": [MOUSE, MOUSE],
+    "sample_id": ["sample1", "sample0"],
+    "codebook": ["codebook_32bit_v2.csv"] * 2,
+  }).to_csv(base / "additional_files" / "experiment_metadata.csv", index=False)
+  pd.DataFrame({
+    "channelName": ["bit1", "bit2", "polyT", "DAPI"],
+    "readoutName": ["RS1", "RS2", "polyT", "DAPI"],
+    "imageType": ["Epi-750s1-635s1", "Epi-750s1-635s1", PREFIX, PREFIX],
+    "imageRegExp": [r"(?P<imageType>[\w|-]+)_(?P<fov>[0-9]+)_(?P<imagingRound>[0-9]+)"] * 4,
+    "imagingRound": [1, 1, 0, 0],
+    "color": [750, 635, 473, 408],
+    "frame": ["[0]", "[1]", "[1, 4, 7]", "[" + ", ".join(map(str, DAPI_FRAMES)) + "]"],
+    "zPos": ["[0]", "[0]", "[0, 1.5, 3]", "[0, 1.5, 3]"],
+  }).to_csv(base / "additional_files" / "dataorganization" / MOUSE / f"dataorganization_{EXPERIMENT}.csv", index=False)
+
+  # one dax file per field of view, DAPI in three z-planes whose maximum is the image
+  data = base / script.DATA_DIRS[MOUSE] / EXPERIMENT / "data"
+  data.mkdir(parents=True)
+  for fov, (ox, oy) in mosaic["offsets"][["ox", "oy"]].iterrows():
+    tile = image[oy:oy + SIZE, ox:ox + SIZE]
+    frame = orientation(tile.T[::-1])
+    frames = rng.integers(0, 3000, size=(N_FRAMES, SIZE, SIZE))
+    for k, z in enumerate(DAPI_FRAMES):
+      frames[z] = frame // (k + 1)
+    write_dax(data / f"{PREFIX}_{fov:03d}_0.dax", frames)
+
+  # the cells of the sample (one without a polygon) and of another sample, with their counts
+  polygons = {cell: script.from_global(disk((x, y), CELL_RADIUS), mosaic) for cell, (x, y) in cells.iterrows()}
+  centre_fov = [
+    int(((mosaic["offsets"]["ox"] <= x) & (mosaic["offsets"]["oy"] <= y)).to_numpy().nonzero()[0][-1])
+    for x, y in cells[["x", "y"]].to_numpy()
+  ]
+  obs = pd.DataFrame({
+    "sample_id": "sample1",
+    "fov": centre_fov,
+    "fov_x": FOVS.loc[centre_fov, "fov_x"].to_numpy(),
+    "fov_y": FOVS.loc[centre_fov, "fov_y"].to_numpy(),
+    "volume": rng.uniform(500, 1500, size=len(cells)),
+  }, index=cells.index)
+  others = pd.DataFrame(
+    {"sample_id": "sample0", "fov": 0, "fov_x": -5000.0, "fov_y": -5000.0, "volume": 1000.0},
+    index=["other1", "other2", NO_POLYGON],
+  )
+  others.loc[NO_POLYGON, ["sample_id", "fov", "fov_x", "fov_y"]] = ["sample1", 0, *FOVS.loc[0, ["fov_x", "fov_y"]]]
+  obs = pd.concat([obs, others]).astype({"fov": int})
+  counts = rng.poisson(rng.uniform(0.2, 20, size=len(GENES)), size=(len(obs), len(GENES))).astype(np.float32)
+  (base / "processed_data" / "counts_updated").mkdir(parents=True)
+  ad.AnnData(X=counts, obs=obs, var=pd.DataFrame(index=GENES)).write_h5ad(
+    base / "processed_data" / "counts_updated" / f"raw_counts_{MOUSE}.h5ad"
+  )
+
+  # boundaries in seven z-planes, missing for one cell of the sample
+  rows = {}
+  for cell, xy in [*polygons.items(), ("other1", disk((-4000, -4000), 5))]:
+    rows[cell] = {
+      **{f"boundaryX_z{z}": ", ".join(f"{v:.6f}" for v in xy[:, 0]) for z in range(7)},
+      **{f"boundaryY_z{z}": ", ".join(f"{v:.6f}" for v in xy[:, 1]) for z in range(7)},
+    }
+  rows[NO_POLYGON] = {key: np.nan for key in rows["other1"]}
+  (base / "processed_data" / "cell_boundaries_updated" / MOUSE).mkdir(parents=True)
+  pd.DataFrame.from_dict(rows, orient="index").to_csv(
+    base / "processed_data" / "cell_boundaries_updated" / MOUSE / f"{EXPERIMENT}.csv"
+  )
+
+  # three transcripts in each cell, some between the cells, some outside the fields of view
+  spots, expected = [], []
+  for cell, (x, y) in cells.iterrows():
+    for dx, dy in [(0, 0), (4, -3), (-6, 5)]:
+      spots.append(script.from_global([[x + dx, y + dy]], mosaic)[0])
+      expected.append(cell)
+  between = [(x + 13, y + 13) for x, y in cells[["x", "y"]].to_numpy()[:10]]
+  for xy in between:
+    spots.append(script.from_global([xy], mosaic)[0])
+    expected.append(None)
+  outside = [[-4000.0, -4000.0], [X0 + 500, Y0]]
+  spots += outside
+  genes = rng.choice([*GENES, "Blank-1"], size=len(spots))
+  (base / "processed_data" / "decoded_spots" / MOUSE).mkdir(parents=True)
+  pd.DataFrame({
+    "fov": 0,
+    "barcode_id": rng.integers(0, 1000, size=len(spots)),
+    "global_x": [xy[0] for xy in spots],
+    "global_y": [xy[1] for xy in spots],
+    "global_z": rng.choice([0.0, 1.5, 3.0], size=len(spots)),
+    "target_gene": genes,
+  }).to_csv(base / "processed_data" / "decoded_spots" / MOUSE / f"spots_{EXPERIMENT}.csv", index=False)
+
+  # ABC metadata: every cell of the sample but one is annotated, and cells of other animals
+  annotated = [cell for i, cell in enumerate(cells.index) if i != UNANNOTATED]
+  classes = {cell: CLASSES[i % len(CLASSES)] for i, cell in enumerate(annotated)}
+  abc_dir = abc / "metadata" / abca / VERSION
+  (abc_dir / "views").mkdir(parents=True)
+  pd.DataFrame({
+    "cell_label": [*annotated, "999"],
+    "brain_section_label": f"{abca}.001",
+    "class": [*classes.values(), "33 Vascular"],
+    "subclass": [f"{c} subclass" for c in classes.values()] + ["331 Peri NN"],
+    "supertype": [f"{c} supertype" for c in classes.values()] + ["1191 Peri NN_1"],
+    "cluster": [f"{c} cluster" for c in classes.values()] + ["5304 Peri NN_1"],
+    "x": 0.5,
+  }).to_csv(abc_dir / "views" / "cell_metadata_with_cluster_annotation.csv", index=False)
+  pd.DataFrame({
+    "gene_identifier": [f"ENSMUSG{i:011d}" for i in range(len(GENES) - 1)],
+    "gene_symbol": GENES[:-1],
+    "name": "a gene",
+    "mapped_ncbi_identifier": "NCBIGene:1",
+  }).to_csv(abc_dir / "gene.csv", index=False)
+
+  return {
+    "base": base, "abc": abc, "mosaic": mosaic, "cells": cells, "image": image, "polygons": polygons,
+    "classes": classes, "spots": spots, "expected": expected, "n_outside": len(outside), "counts": obs,
+  }
+
+
+class RangeHandler(SimpleHTTPRequestHandler):
+  """A file server that answers range requests, as the Brain Image Library does, unless `ranges` is off."""
+
+  ranges = True
+
+  def log_message(self, *args):
+    pass
+
+  def send_head(self):
+    match = re.match(r"bytes=(\d+)-(\d*)", self.headers.get("Range") or "")
+    path = Path(self.translate_path(self.path))
+    if not (self.ranges and match and path.is_file()):
+      return super().send_head()
+    total = path.stat().st_size
+    start, end = int(match.group(1)), int(match.group(2) or total - 1)
+    f = open(path, "rb")
+    f.seek(start)
+    self.send_response(206)
+    self.send_header("Content-Range", f"bytes {start}-{end}/{total}")
+    self.send_header("Content-Length", str(end - start + 1))
+    self.end_headers()
+    return f
+
+
+class QuietServer(ThreadingHTTPServer):
+  def handle_error(self, request, client_address):
+    pass
+
+
+def run(mirror, output, base_url=None):
+  args = [
+    "--mouse", MOUSE, "--experiment_id", EXPERIMENT, "--abca_version", VERSION,
+    "--base_url", base_url or str(mirror["base"]), "--abc_url", f"file://{mirror['abc']}", "--output", output,
+  ]
+  for key, value in PAR.items():
+    for item in value if isinstance(value, list) else [value]:
+      args += [f"--{key}", item]
+  return subprocess.run([meta["executable"], *map(str, args)], capture_output=True, text=True)
+
+
+def files(path):
+  return {str(file.relative_to(path)): file.read_bytes() for file in sorted(path.rglob("*")) if file.is_file()}
+
+
+def to_global(element, coords):
+  affine = get_transformation(element, "global").to_affine_matrix(input_axes=("x", "y"), output_axes=("x", "y"))
+  return np.asarray(coords) @ affine[:2, :2].T + affine[:2, 2]
+
+
+print(">> Building the synthetic mirror", flush=True)
+mirror = build_mirror(temp_dir / "mirror")
+
+print(">> Running the loader on the mirror", flush=True)
+output = temp_dir / "out" / "raw.spatialdata.zarr"
+out = run(mirror, output)
+print(out.stdout, out.stderr, flush=True)
+assert out.returncode == 0, out.stdout + out.stderr
+sdata = sd.read_zarr(output)
+N_CASES += 1
+
+print(">> The store has the elements of the spec", flush=True)
+assert {name for _, name, _ in sdata.gen_elements()} == {"image", "transcripts", "cell_boundaries", "table"}
+
+print(">> attrs hold the dataset metadata and the provenance", flush=True)
+assert sdata.attrs == {
+  **{key: PAR[key] for key in spatialdata_utils.DATASET_KEYS},
+  "cell_type_source": "author",
+  "segmentation_source": "author",
+  "transcript_assignment_source": "derived",
+  "micrometers_per_unit": MPP,
+}, sdata.attrs
+
+print(">> Every element is in global only; the image is global", flush=True)
+assert list(sdata.coordinate_systems) == ["global"], sdata.coordinate_systems
+for _, name, element in sdata.gen_spatial_elements():
+  assert list(get_transformation(element, get_all=True)) == ["global"], name
+affine = get_transformation(sdata.images["image"], "global").to_affine_matrix(("x", "y"), ("x", "y"))
+assert affine.tolist() == np.eye(3).tolist()
+
+print(">> The stitched image is the DAPI maximum projection, placed as the upstream loader places it", flush=True)
+image = np.asarray(sdata.images["image"]["scale0"]["image"])
+assert image.shape == (1, *mirror["mosaic"]["shape"]), image.shape
+assert sdata.images["image"]["scale0"]["image"].coords["c"].values.tolist() == ["DAPI"]
+assert np.array_equal(image[0], mirror["image"])
+
+print(">> The table: counts of the cells with a polygon, taxonomy levels, ontology constants, gene ids", flush=True)
+table = sdata.tables["table"]
+cells = mirror["cells"]
+assert list(table.obs_names) == list(cells.index)
+assert np.issubdtype(table.layers["counts"].dtype, np.integer)
+source = ad.read_h5ad(mirror["base"] / "processed_data" / "counts_updated" / f"raw_counts_{MOUSE}.h5ad")
+assert np.array_equal(table.layers["counts"].toarray(), source[cells.index].X)
+assert table.X is None
+assert list(table.var.columns) == ["feature_id", "feature_name"]
+assert table.var["feature_name"].tolist() == GENES
+assert table.var["feature_id"].tolist() == [f"ENSMUSG{i:011d}" for i in range(len(GENES) - 1)] + ["Unlisted"]
+assert list(table.var_names) == table.var["feature_id"].tolist()
+for column in ["cell_type", "cell_type_class", "cell_type_supertype", "cell_type_cluster"]:
+  assert isinstance(table.obs[column].dtype, pd.CategoricalDtype), column
+  assert table.obs[column].isna().tolist() == [i == UNANNOTATED for i in range(len(cells))], column
+expected_class = pd.Series(mirror["classes"]).reindex(cells.index)
+assert table.obs["cell_type_class"].astype(object).where(table.obs["cell_type_class"].notna(), None).tolist() == [
+  None if pd.isna(v) else v for v in expected_class
+]
+assert table.obs["cell_type"].dropna().astype(str).str.endswith(" subclass").all()
+assert "cell_type_ontology_term_id" not in table.obs
+for key in ["organism", "assay", "tissue"]:
+  for column in [key, f"{key}_ontology_term_id"]:
+    assert set(table.obs[column]) == {PAR[column]}, column
+attrs = table.uns["spatialdata_attrs"]
+assert (attrs["region"], attrs["instance_key"]) == ("cell_boundaries", "cell_id")
+assert table.obs["cell_id"].tolist() == list(table.obs_names)
+
+print(">> The polygons are the author polygons of the table's cells, in micrometers", flush=True)
+boundaries = sdata.shapes["cell_boundaries"]
+assert list(boundaries.index) == list(table.obs_names)
+for cell in cells.index[:5]:
+  assert np.allclose(shapely.get_coordinates(boundaries.geometry.loc[cell])[:-1], mirror["polygons"][cell], atol=1e-5)
+
+print(">> Centroids and the mark lie in their cells in global, and everything in the image", flush=True)
+height, width = mirror["mosaic"]["shape"]
+for (x, y), cell in zip(table.obsm["spatial"], table.obs_names):
+  polygon = shapely.Polygon(to_global(boundaries, shapely.get_coordinates(boundaries.geometry.loc[cell])))
+  assert polygon.contains(shapely.Point(x, y)), cell
+  assert np.allclose((x, y), cells.loc[cell, ["x", "y"]], atol=0.01)
+marked = cells.index[MARKED]
+mark_y, mark_x = np.argwhere(image[0] == MARK).mean(axis=0) + 0.5
+polygon = shapely.Polygon(to_global(boundaries, shapely.get_coordinates(boundaries.geometry.loc[marked])))
+assert polygon.contains(shapely.Point(mark_x, mark_y))
+bounds = to_global(boundaries, shapely.get_coordinates(boundaries.geometry))
+assert (bounds >= 0).all() and (bounds[:, 0] <= width).all() and (bounds[:, 1] <= height).all()
+
+print(">> Transcripts: in the fields of view only, assigned to the cell they lie in, missing outside cells", flush=True)
+transcripts = sdata.points["transcripts"]
+assert str(transcripts["cell_id"].dtype) == "string"
+assert list(transcripts.columns) == ["x", "y", "z", "feature_name", "cell_id"]
+df = transcripts.compute()
+n_kept = len(mirror["spots"]) - mirror["n_outside"]
+assert len(df) == n_kept, (len(df), n_kept)
+assert np.allclose(df[["x", "y"]].to_numpy(), np.asarray(mirror["spots"][:n_kept]))
+assert df["cell_id"].astype(object).where(df["cell_id"].notna(), None).tolist() == mirror["expected"]
+coords = to_global(transcripts, df[["x", "y"]].to_numpy())
+assert (coords >= 0).all() and (coords[:, 0] <= width).all() and (coords[:, 1] <= height).all()
+assert df["feature_name"].dtype == "category" and "Blank-1" in set(df["feature_name"])
+
+print(">> The ground truth is rich, with cells as observations", flush=True)
+inventory = spatialdata_utils.inventory(sdata)
+assert spatial_ground_truth.check(inventory) == []
+flags = spatial_ground_truth.flags(inventory)
+assert flags["ground_truth_level"] == "rich", flags
+for flag in [
+  "has_cell_types", "has_cell_segmentation", "has_transcripts", "has_transcript_assignment", "has_morphology_image",
+]:
+  assert flags[flag], flag
+assert not flags["has_cell_type_ontology"] and not flags["has_nucleus_segmentation"]
+assert flags["observation_unit"] == "cell"
+
+print(">> The output matches the raw spatial format", flush=True)
+with open(meta["config"]) as f:
+  config = yaml.safe_load(f)
+arg = next(arg for group in config["argument_groups"] for arg in group["arguments"] if arg["name"] == "--output")
+check_format({**arg, "clean_name": "output", "value": str(output)})
+N_CASES += 1
+
+print(">> Loading twice gives identical stores", flush=True)
+again = temp_dir / "out" / "again.spatialdata.zarr"
+out = run(mirror, again)
+assert out.returncode == 0, out.stdout + out.stderr
+files_out, files_again = files(output), files(again)
+assert files_out.keys() == files_again.keys(), set(files_out) ^ set(files_again)
+assert [file for file in files_out if files_out[file] != files_again[file]] == []
+N_CASES += 1
+
+print(">> Loading over HTTP, with and without range requests, gives the same store", flush=True)
+server = QuietServer(("127.0.0.1", 0), functools.partial(RangeHandler, directory=str(mirror["base"])))
+threading.Thread(target=server.serve_forever, daemon=True).start()
+for ranges in [True, False]:
+  RangeHandler.ranges = ranges
+  remote = temp_dir / "out" / f"remote_{ranges}.spatialdata.zarr"
+  out = run(mirror, remote, base_url=f"http://127.0.0.1:{server.server_address[1]}/")
+  assert out.returncode == 0, out.stdout + out.stderr
+  assert "Downloaded 'http://127.0.0.1" in out.stdout, out.stdout
+  assert files(remote) == files_out, ranges
+server.shutdown()
+N_CASES += 1
+
+print(">> A truncated dax file fails the run, naming it", flush=True)
+dax = mirror["base"] / script.DATA_DIRS[MOUSE] / EXPERIMENT / "data" / f"{PREFIX}_004_0.dax"
+original = dax.read_bytes()
+dax.write_bytes(original[: len(original) - 1000])
+out = run(mirror, temp_dir / "out" / "truncated.spatialdata.zarr")
+dax.write_bytes(original)
+assert out.returncode != 0
+message = f"'{PREFIX}_004_0.dax' has {len(original) - 1000} bytes, expected {len(original)}"
+assert message in out.stderr, out.stdout + out.stderr
+N_CASES += 1
+
+print(">> Frames in another orientation fail the run, naming the orientation that fits", flush=True)
+transposed = build_mirror(temp_dir / "transposed", orientation=lambda frame: frame.T)
+out = run(transposed, temp_dir / "out" / "transposed.spatialdata.zarr")
+assert out.returncode != 0
+message = "The DAPI frames do not line up with the cell polygons: they match best transposed and rotated by 180 degrees"
+assert message in out.stderr, out.stdout + out.stderr
+N_CASES += 1
+
+print(">> Cells without any annotation in the ABC dataset fail the run", flush=True)
+wrong = build_mirror(temp_dir / "wrong", abca="Zhuang-ABCA-1")
+(wrong["abc"] / "metadata" / ABCA / VERSION / "views").mkdir(parents=True)
+pd.DataFrame({"cell_label": ["1"], "class": ["a"], "subclass": ["b"], "supertype": ["c"], "cluster": ["d"]}).to_csv(
+  wrong["abc"] / "metadata" / ABCA / VERSION / "views" / "cell_metadata_with_cluster_annotation.csv", index=False
+)
+out = run(wrong, temp_dir / "out" / "wrong.spatialdata.zarr")
+assert out.returncode != 0
+message = f"has an annotation in {ABCA}, the mouse may be mapped to the wrong ABC dataset"
+assert message in out.stderr, out.stdout + out.stderr
+N_CASES += 1
+
+print(">> The downloads are removed, also after a failure", flush=True)
+leftovers = [path.name for path in (temp_dir / "out").iterdir() if path.name.startswith(".abc_merfish_")]
+assert leftovers == [], leftovers
+
+print(f">> All {N_CASES} tests passed", flush=True)

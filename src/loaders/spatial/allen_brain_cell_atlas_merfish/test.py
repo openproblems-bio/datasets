@@ -367,6 +367,15 @@ def test_check_transcripts():
     "of the transcripts in the bounding box of the cell polygons lie outside the fields of view",
   )
 
+  # field of view numbers that do not match those of the counts take the same path
+  tile = (xy[:, 0] >= small).astype(int) + 2 * (xy[:, 1] >= small).astype(int)
+  shifted = tile + 1000
+  script.check_transcripts(xy, shifted, script.covered(xy, three), cells, three)
+  fails_with(
+    lambda: script.check_transcripts(xy + [small, 0], shifted, script.covered(xy + [small, 0], three), cells, three),
+    "of the transcripts in the bounding box of the cell polygons lie outside the fields of view",
+  )
+
 
 @case
 def test_read_spots():

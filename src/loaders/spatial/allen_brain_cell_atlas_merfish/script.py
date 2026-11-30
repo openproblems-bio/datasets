@@ -644,18 +644,28 @@ def check_extent(polygons, mosaic):
 def check_transcripts(xy, fov, inside, polygons, mosaic):
   """Fail when more than `EXTENT_LIMIT` of the transcripts (`xy`, in global) of the fields of view of the mosaic lie
   outside the tile of their field of view (`fov`), widened by `FOV_TOLERANCE` µm, as when they are shifted against the
-  image; transcripts of other fields of view are not counted. Without `fov`, the transcripts in the bounding box of the
-  polygons that lie outside the mosaic (`inside` is False) are counted instead."""
+  image; transcripts of other fields of view are not counted. Without `fov`, or when fewer than half of the
+  transcripts in the mosaic (`inside`) have a field of view of the mosaic, as when the numbering differs from that of
+  the counts, the transcripts in the bounding box of the polygons that lie outside the mosaic are counted instead."""
   if fov is None:
     log("The transcripts have no field of view: checking those in the bounding box of the cells against the mosaic")
     check_transcripts_in_box(xy, inside, polygons, mosaic)
     return
   offsets = mosaic["offsets"]
   known = np.isin(fov, offsets.index)
+  n_inside, n_known = int(inside.sum()), int((known & inside).sum())
+  if n_known < n_inside / 2:
+    log(
+      f"Only {n_known} of the {n_inside} transcripts in the mosaic have a field of view of the mosaic: checking those "
+      "in the bounding box of the cells against the mosaic"
+    )
+    check_transcripts_in_box(xy, inside, polygons, mosaic)
+    return
   log(f"{int((~known).sum())} transcripts of fields of view without cells of the sample are not checked")
+  checked = xy[known]
   low = offsets.reindex(fov[known])[["ox", "oy"]].to_numpy() - FOV_TOLERANCE / mosaic["mpp"]
   high = low + mosaic["size"] + 2 * FOV_TOLERANCE / mosaic["mpp"]
-  own = ((xy[known] >= low) & (xy[known] < high)).all(axis=1)
+  own = ((checked >= low) & (checked < high)).all(axis=1)
   share = (~own).sum() / max(len(own), 1)
   log(f"{share:.2%} of the {len(own)} transcripts lie outside the tile of their field of view")
   if share > EXTENT_LIMIT:

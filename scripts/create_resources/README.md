@@ -13,9 +13,10 @@ Building a dataset takes two steps, each a Nextflow run of this repository launc
 | `openproblems_op3.py` | `scrnaseq/load_openproblems_op3` | OP3 |
 | `openproblems_neurips2021_bmmc.py` | `multimodal/load_openproblems_neurips2021_bmmc` | NeurIPS 2021 CITE-seq and Multiome |
 | `openproblems_neurips2022_pbmc.py` | `multimodal/load_openproblems_neurips2022_pbmc` | NeurIPS 2022 CITE-seq and Multiome |
-| `process_datasets.py` | `scrnaseq/process_scrnaseq`, `multimodal/process_multimodal` | the latest raw datasets of a modality |
+| `tenx_xenium.py` | `spatial/load_tenx_xenium` | 10x Xenium mouse brain, 3 replicates |
+| `process_datasets.py` | `scrnaseq/process_scrnaseq`, `multimodal/process_multimodal`, `spatial/process_spatial` | the latest raw datasets of a modality |
 
-The spatial scripts (`tenx_visium.sh`, `zenodo.sh`, `zenodo_slidetags.sh`) still use the old setup, and call the AnnData spatial workflows, which are removed. They will move to the `load_*` workflows and `process_spatial`.
+The other spatial scripts (`tenx_visium.sh`, `zenodo.sh`, `zenodo_slidetags.sh`) still use the old setup, and call the AnnData spatial workflows, which are removed. They will move to the `load_*` workflows and `process_spatial`.
 
 ## Running the scripts
 
@@ -27,10 +28,12 @@ uv run scripts/create_resources/cellxgene_census.py
 uv run scripts/create_resources/openproblems_op3.py
 uv run scripts/create_resources/openproblems_neurips2021_bmmc.py
 uv run scripts/create_resources/openproblems_neurips2022_pbmc.py
+uv run scripts/create_resources/tenx_xenium.py
 
 # once the load runs have finished: process
 uv run scripts/create_resources/process_datasets.py scrnaseq
 uv run scripts/create_resources/process_datasets.py multimodal
+uv run scripts/create_resources/process_datasets.py spatial
 
 # once the process runs have finished: annotate
 uv run scripts/lamin/annotate_artifacts.py --instance openproblems/data-dev --key-prefix scrnaseq/

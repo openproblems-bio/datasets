@@ -100,6 +100,8 @@
 
 * MINOR CHANGE: The Xenium mouse brain test resources (`scripts/create_test_resources/mouse_brain_xenium.py`) replace the Visium mouse brain ones (`mouse_brain_coronal.py`) for now.
 
+* NEW FUNCTIONALITY: `scripts/create_resources/tenx_xenium.py` builds the three 10x Xenium mouse brain replicates on the de.NBI cluster and publishes them to LaminDB, and `process_datasets.py spatial` processes the raw spatial datasets with `process_spatial`. nf-lamin publishes `raw.spatialdata.zarr` and `dataset.spatialdata.zarr` stores as artifacts.
+
 # datasets v0.1.0
 
 * Port dataset loaders and processors from `openproblems-bio/openproblems`.

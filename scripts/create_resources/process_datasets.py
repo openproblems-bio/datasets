@@ -4,10 +4,10 @@
 # ///
 """Process the latest raw datasets of a modality in LaminDB on de.NBI.
 
-Finds the latest version of every `<modality>/<id>/raw.{anndata,mudata}.zarr` artifact in the
-instance and launches `process_<modality>` on them, reading each raw dataset by its uid so
-LaminDB links the processed dataset to it. Datasets marked `large` in the load scripts get
-more memory and time.
+Finds the latest version of every `<modality>/<id>/raw.{anndata,mudata,spatialdata}.zarr`
+artifact in the instance and launches `process_<modality>` on them, reading each raw dataset by
+its uid so LaminDB links the processed dataset to it. Datasets marked `large` in the load
+scripts get more memory and time.
 
 Run from the root of the repository, after the load runs have finished:
 
@@ -25,15 +25,16 @@ import helpers
 import openproblems_neurips2021_bmmc
 import openproblems_neurips2022_pbmc
 import openproblems_op3
+import tenx_xenium
 
 LARGE_IDS = {
   dataset["id"]
-  for module in [cellxgene_census, openproblems_op3, openproblems_neurips2021_bmmc, openproblems_neurips2022_pbmc]
+  for module in [cellxgene_census, openproblems_op3, openproblems_neurips2021_bmmc, openproblems_neurips2022_pbmc, tenx_xenium]
   for dataset in module.DATASETS
   if dataset.get("large")
 }
 
-RAW_KEY = re.compile(r"(?P<modality>scrnaseq|multimodal)/(?P<id>.+)/raw\.(?P<format>anndata|mudata)\.zarr")
+RAW_KEY = re.compile(r"(?P<modality>scrnaseq|multimodal|spatial)/(?P<id>.+)/raw\.(?P<format>anndata|mudata|spatialdata)\.zarr")
 
 
 def raw_key_to_param(key, uid, instance):

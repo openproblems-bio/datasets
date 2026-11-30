@@ -17,6 +17,7 @@ from spatialdata_test_data import cells, imaging, spots
 from spatialdata_utils import (
   add_obs_constants,
   annotate,
+  check_members,
   check_store,
   circles,
   count,
@@ -405,3 +406,27 @@ def test_filter_table_removes_mitochondrial_genes(name):
   assert list(table.var["feature_name"]) == ["Gene0", "Mtor"]
   assert list(table.var_names) == ["g0", "g2"]
 
+
+@pytest.mark.parametrize("name", ["../escaped.txt", "a/../../escaped.txt", "/etc/escaped.txt"])
+def test_check_members_refuses_members_outside_the_directory(tmp_path, name):
+  with pytest.raises(ValueError, match=f"Archive member '{name}' would be extracted outside the extraction directory"):
+    check_members(["a/b.txt", name], tmp_path / "extracted")
+
+
+def test_check_members(tmp_path):
+  check_members([".", "a", "a/b.txt", "a/../c.txt"], tmp_path / "extracted")
+
+
+def test_check_store_without_cell_ids():
+  sdata = imaging()
+  points = sdata.points["transcripts"]
+  sdata.points["transcripts"] = PointsModel.parse(
+    points.compute().drop(columns="cell_id"),
+    coordinates={"x": "x", "y": "y"},
+    feature_key="feature_name",
+    transformations=get_transformation(points, get_all=True),
+  )
+  del sdata.attrs["transcript_assignment_source"]
+  check_store(sdata, "The store is inconsistent:")
+  del sdata.points["transcripts"]
+  check_store(sdata, "The store is inconsistent:")

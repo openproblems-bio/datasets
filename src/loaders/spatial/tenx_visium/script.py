@@ -63,15 +63,6 @@ NEIGHBOURS = [(0, 2), (1, 1), (1, -1)]
 SPOT_DIAMETER = 65
 
 
-def check_members(tf, directory):
-  """Refuse an archive with members that would be extracted outside `directory`."""
-  root = directory.resolve()
-  for member in tf.getnames():
-    target = (root / member).resolve()
-    if target != root and root not in target.parents:
-      raise ValueError(f"Archive member '{member}' would be extracted outside the extraction directory")
-
-
 def find_spatial_files(names, where):
   """The files among `names` that the reader reads, by file name; they are in one directory."""
   found = {}
@@ -95,7 +86,7 @@ def find_spatial_files(names, where):
 def extract(archive, directory):
   """Extract the files of `archive` that the reader reads into `directory`, return their paths."""
   with tarfile.open(archive) as tf:
-    check_members(tf, directory)
+    spatialdata_utils.check_members(tf.getnames(), directory)
     names = [member.name for member in tf.getmembers() if member.isfile()]
     members = find_spatial_files(names, archive)
     print(f">> Extracting {len(members)} of {len(tf.getmembers())} archive members to '{directory}':", flush=True)

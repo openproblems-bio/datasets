@@ -48,6 +48,15 @@ def add_obs_constants(table, par):
         table.obs[key] = pd.Categorical([par[key]] * table.n_obs)
 
 
+def check_members(names, directory):
+  """Refuse an archive with members `names` that would be extracted outside `directory`."""
+  root = Path(directory).resolve()
+  for member in names:
+    target = (root / member).resolve()
+    if target != root and root not in target.parents:
+      raise ValueError(f"Archive member '{member}' would be extracted outside the extraction directory")
+
+
 def filter_table(table, par, noun):
   """Apply the spot_filter_* / gene_filter_* arguments one after the other, then remove_mitochondrial;
   raise a ValueError naming the argument when no `noun` or no gene is left."""

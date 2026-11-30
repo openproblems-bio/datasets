@@ -53,15 +53,6 @@ POSITION_COLUMNS = [["NAME", "X", "Y", "cell_type"], ["TYPE", "numeric", "numeri
 CELL_ID = "cell_id"
 
 
-def check_members(tf, directory):
-  """Refuse an archive with members that would be extracted outside `directory`."""
-  root = directory.resolve()
-  for member in tf.getnames():
-    target = (root / member).resolve()
-    if target != root and root not in target.parents:
-      raise ValueError(f"Archive member '{member}' would be extracted outside the extraction directory")
-
-
 def find_source_files(names, where):
   """The files among `names` that the loader reads, by file name, in one directory. The macOS AppleDouble files
   next to them (`._spatial.csv`, ...) have other names."""
@@ -79,7 +70,7 @@ def find_source_files(names, where):
 def extract(archive, directory):
   """Extract the files of `archive` that the loader reads into `directory`, return their paths by name."""
   with tarfile.open(archive) as tf:
-    check_members(tf, directory)
+    spatialdata_utils.check_members(tf.getnames(), directory)
     names = [member.name for member in tf.getmembers() if member.isfile()]
     members = find_source_files(names, archive)
     print(f">> Extracting {len(members)} of {len(tf.getmembers())} archive members to '{directory}':", flush=True)
@@ -185,11 +176,9 @@ with tempfile.TemporaryDirectory(dir=output.parent, prefix=".slidetags_") as tem
 print(">> Making the table", flush=True)
 table = make_table(table, positions)
 
-# a circle around every position, cut to the nuclei of the table, in its order
+# a circle around every nucleus of the table, in its order
 print(f">> Making the circles, of radius {par['radius']} µm", flush=True)
-coords = positions[["X", "Y"]].to_numpy(dtype=float)
-circles = spatialdata_utils.circles(coords, positions.index.to_numpy(), par["radius"])
-circles = circles.loc[table.obs[CELL_ID].to_numpy()]
+circles = spatialdata_utils.circles(table.obsm["spatial"], table.obs_names, par["radius"])
 
 sdata = sd.SpatialData(shapes={"cell_circles": circles}, tables={TABLE: table})
 sdata.attrs = spatialdata_utils.dataset_attrs(par, cell_type_source="author", micrometers_per_unit=1.0)

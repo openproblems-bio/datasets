@@ -455,8 +455,13 @@ check_common(
 )
 
 print(">> Failures have clear messages", flush=True)
+negative = minimal.copy()
+negative.X.data[0] = -1
+negative_file = temp_dir / "negative.h5ad"
+negative.write_h5ad(negative_file)
 spot = {"observation_unit": "spot", "radius": 1}
 fails(spots_file, "The counts in X are not integers", **spot, coordinate_key="spatial_registered")
+fails(negative_file, "The counts in X have negative values", **spot)
 fails(cells_file, "--cell_type_source is given without --cell_type_column or --input_labels", **spot,
       cell_type_source="author")
 fails(cells_file, "--cell_type_column is given without --cell_type_source", **spot,
@@ -473,5 +478,15 @@ fails(minimal_file, "No obs name of the input matches one of the labels file", *
       input_labels=cells_file, labels_column="cluster_L1", cell_type_source="derived")
 fails(minimal_file, "The filters remove every observation", **spot, spot_filter_min_counts=10**9)
 fails(minimal_file, "The filters remove every gene", **spot, gene_filter_min_counts=10**9)
+
+print(">> Computed clusterings are refused as labels and as columns to keep", flush=True)
+for key, extra in [
+  ("cell_type_column", {"cell_type_source": "author"}),
+  ("spatial_domain_column", {"spatial_domain_source": "author"}),
+  ("labels_column", {"input_labels": cells_file, "cell_type_source": "derived"}),
+]:
+  fails(minimal_file, f"--{key} names leiden: computed clusterings are not kept", **spot, **{key: "leiden"}, **extra)
+fails(minimal_file, "--obs_columns names leiden, louvain: computed clusterings are not kept", **spot,
+      obs_columns=["leiden", "louvain"])
 
 print(">> All tests passed", flush=True)

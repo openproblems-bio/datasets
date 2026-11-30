@@ -65,6 +65,8 @@ RESERVED = [
   "cell_type", "spatial_domain", "region", *INSTANCE_KEYS.values(),
   *spatialdata_utils.OBS_CONSTANTS, *[f"{key}_ontology_term_id" for key in spatialdata_utils.OBS_CONSTANTS],
 ]
+# the clusterings that analyses compute, which the source files keep next to the annotations
+CLUSTERINGS = ["leiden", "louvain"]
 
 
 def check_arguments():
@@ -92,6 +94,11 @@ def check_arguments():
   reserved = sorted(set(par["obs_columns"] or []) & set(RESERVED))
   if reserved:
     raise ValueError(f"--obs_columns {reserved} would replace columns the loader writes")
+  for key in ["cell_type_column", "spatial_domain_column", "labels_column", "obs_columns"]:
+    columns = par[key] if isinstance(par[key], list) else [par[key]]
+    computed = [column for column in columns if column in CLUSTERINGS]
+    if computed:
+      raise ValueError(f"--{key} names {', '.join(computed)}: computed clusterings are not kept")
 
 
 def obs_column(obs, column, where="obs"):
@@ -156,10 +163,12 @@ def labels(values, missing=()):
 def joined_labels(obs_names):
   """The labels column of the labels file, by obs name."""
   source = ad.read_h5ad(par["input_labels"], backed="r")
-  column = obs_column(source.obs, par["labels_column"], where=f"obs of '{par['input_labels']}'")
-  if source.obs_names.duplicated().any():
-    raise ValueError(f"The labels file has duplicated obs names: {list(source.obs_names[source.obs_names.duplicated()][:5])}")
-  matches = obs_names.isin(source.obs_names)
+  obs = source.obs
+  source.file.close()
+  column = obs_column(obs, par["labels_column"], where=f"obs of '{par['input_labels']}'")
+  if obs.index.duplicated().any():
+    raise ValueError(f"The labels file has duplicated obs names: {list(obs.index[obs.index.duplicated()][:5])}")
+  matches = obs_names.isin(obs.index)
   print(f">> {matches.sum()} of {len(obs_names)} observations have a label in the labels file", flush=True)
   if not matches.any():
     raise ValueError("No obs name of the input matches one of the labels file")

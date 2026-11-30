@@ -5,7 +5,9 @@ description: |
   Load the output of 10x Space Ranger for a Visium dataset as a raw spatial dataset: the
   high-resolution tissue image, the spots as circles and a table of the gene expression counts
   per spot. `global` is in pixels of the full-resolution image, whose size in micrometers is
-  measured on the spot grid: the centres of neighbouring spots are 100 µm apart.
+  measured on the spot grid: the centres of neighbouring spots are 100 µm apart. The spots are
+  circles of Space Ranger's `spot_diameter_fullres`, which on CytAssist slides is not the
+  physical spot size.
 argument_groups:
   - name: Inputs
     arguments:

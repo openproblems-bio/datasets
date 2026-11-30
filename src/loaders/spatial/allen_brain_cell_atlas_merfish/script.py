@@ -114,13 +114,14 @@ WORKERS = 4
 CHUNK = 1024
 N_CHECKED_FOVS = 8
 
-# the DAPI frames line up with the polygons when, of every orientation and shift, the frames as placed correlate best
-# with the cells, by at least the margin over any other orientation, above the minimum and within the tolerance (µm)
+# the DAPI frames line up with the polygons when the frames as placed, shifted by at most the tolerance (µm), correlate
+# with the cells above the minimum and at least `ALIGNMENT_MARGIN` times better than any other orientation
 ALIGNMENT_TOLERANCE = 2.0
 ALIGNMENT_MIN_CORRELATION = 0.1
-ALIGNMENT_MARGIN = 0.05
+ALIGNMENT_MARGIN = 1.2
 
-# the largest share of polygons or transcripts that may lie outside the image
+# the largest share of polygons outside the image, and of transcripts in the bounding box of the polygons outside the
+# fields of view of the sample
 EXTENT_LIMIT = 0.01
 CELL_ID = "cell_id"
 
@@ -606,36 +607,49 @@ def check_alignment(tiles, mosaic, polygons):
     f"(correlation {maps[best]:.3f}; {placed:.3f} as placed, within {ALIGNMENT_TOLERANCE} µm)"
   )
   log(detail[0].upper() + detail[1:])
-  header = "The DAPI frames do not line up with the cell polygons"
+  problem = alignment_problem(placed, scores[other], shifted=placed < maps[best], other_name=names[other])
+  if problem:
+    raise ValueError(f"The DAPI frames do not line up with the cell polygons: {problem}; {detail}")
+
+
+def alignment_problem(placed, other, shifted, other_name="another orientation"):
+  """Why the correlation as placed (`placed`, within the tolerance) does not pass against the best correlation of the
+  other orientations (`other`) and whether a shift beyond the tolerance fits better (`shifted`), or None."""
   if placed < ALIGNMENT_MIN_CORRELATION:
-    raise ValueError(
-      f"{header}: the correlation as placed is below the minimum of {ALIGNMENT_MIN_CORRELATION}; {detail}"
-    )
-  if placed - scores[other] < ALIGNMENT_MARGIN:
-    raise ValueError(
-      f"{header}: as placed is not better by {ALIGNMENT_MARGIN} than {names[other]} ({scores[other]:.3f}); {detail}"
-    )
-  if placed < maps[best]:
-    raise ValueError(f"{header}: shifted by more than {ALIGNMENT_TOLERANCE} µm; {detail}")
+    return f"the correlation as placed ({placed:.3f}) is below the minimum of {ALIGNMENT_MIN_CORRELATION}"
+  if placed < ALIGNMENT_MARGIN * other:
+    return f"as placed ({placed:.3f}) is not {ALIGNMENT_MARGIN} times better than {other_name} ({other:.3f})"
+  if shifted:
+    return f"the frames fit better shifted by more than {ALIGNMENT_TOLERANCE} µm"
+  return None
 
 
-def check_extent(polygons, xy, mosaic):
-  """Fail when more than `EXTENT_LIMIT` of the polygons or of the transcripts (`xy`, in micrometers) lie outside the
-  image, in global."""
+def check_extent(polygons, mosaic):
+  """Fail when more than `EXTENT_LIMIT` of the polygons lie outside the image, in global."""
   height, width = mosaic["shape"]
   bounds = polygons.bounds.to_numpy()
   low, high = to_global(bounds[:, :2], mosaic), to_global(bounds[:, 2:], mosaic)
-  shares = {
-    "polygons": np.mean(~(in_image(low, width, height) & in_image(high, width, height))) if len(bounds) else 0.0,
-    "transcripts": np.mean(~in_image(to_global(xy, mosaic), width, height)) if len(xy) else 0.0,
-  }
+  share = np.mean(~(in_image(low, width, height) & in_image(high, width, height))) if len(bounds) else 0.0
+  log(f"{share:.2%} of the polygons lie outside the image of {width} x {height} pixels")
+  if share > EXTENT_LIMIT:
+    raise ValueError(f"{share:.1%} of the polygons lie outside the image, more than {EXTENT_LIMIT:.0%}")
+
+
+def check_transcripts(xy, inside, polygons, mosaic):
+  """Fail when more than `EXTENT_LIMIT` of the transcripts (`xy`, in global) in the bounding box of the polygons lie
+  outside the fields of view of the sample (`inside` is False), as when the transcripts are shifted against them."""
+  (x0, y0), (x1, y1) = to_global(np.reshape(polygons.total_bounds, (2, 2)), mosaic)
+  box = (xy[:, 0] >= x0) & (xy[:, 0] <= x1) & (xy[:, 1] >= y0) & (xy[:, 1] <= y1)
+  share = (box & ~inside).sum() / max(box.sum(), 1)
   log(
-    ", ".join(f"{share:.2%} of the {what}" for what, share in shares.items())
-    + f" lie outside the image of {width} x {height} pixels"
+    f"{share:.2%} of the {int(box.sum())} transcripts in the bounding box of the cell polygons lie outside the fields "
+    "of view of the sample"
   )
-  for what, share in shares.items():
-    if share > EXTENT_LIMIT:
-      raise ValueError(f"{share:.1%} of the {what} lie outside the image, more than {EXTENT_LIMIT:.0%}")
+  if share > EXTENT_LIMIT:
+    raise ValueError(
+      f"{share:.1%} of the transcripts in the bounding box of the cell polygons lie outside the fields of view of the "
+      f"sample, more than {EXTENT_LIMIT:.0%}"
+    )
 
 
 def in_image(xy, width, height):
@@ -730,6 +744,7 @@ def read_tiles(image_url, prefix, frames, fovs, polygons, order, directory):
   first = download_tiles(order[:N_CHECKED_FOVS], image_url, prefix, naming, frames, directory)
   mosaic = make_mosaic(fovs, first[0][3])
   check_alignment({fov: path for fov, path, *_ in first}, mosaic, polygons)
+  check_extent(polygons, mosaic)
   results = first + download_tiles(order[N_CHECKED_FOVS:], image_url, prefix, naming, frames, directory)
   sizes = sorted({size for *_, size in results})
   if sizes != [mosaic["size"]]:
@@ -746,6 +761,7 @@ def read_transcripts(path, mosaic, polygons):
   spots = read_spots(path)
   xy = spots[["x", "y"]].to_numpy()
   inside = covered(to_global(xy, mosaic), mosaic)
+  check_transcripts(to_global(xy, mosaic), inside, polygons, mosaic)
   log(f"{len(spots)} transcripts, {int((~inside).sum())} outside the fields of view of the sample are dropped")
   spots, xy = spots[inside].reset_index(drop=True), xy[inside]
   cell = assign(xy, polygons)
@@ -794,7 +810,6 @@ def main(par, meta):
       fetch(join(base, "processed_data", "decoded_spots", mouse, f"spots_{experiment_id}.csv"), work), mosaic, polygons
     )
 
-    check_extent(polygons, spots[["x", "y"]].to_numpy(), mosaic)
     not_genes = ~spots["feature_name"].isin(counts.var_names)
     log(
       f"{int(not_genes.sum())} transcripts of {spots.loc[not_genes, 'feature_name'].nunique()} features that are not "

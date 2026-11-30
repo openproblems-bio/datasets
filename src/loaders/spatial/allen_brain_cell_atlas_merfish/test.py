@@ -310,29 +310,49 @@ def test_check_alignment():
   symmetric = [(30, 30), (90, 90), (64, 64), (25, 70), (70, 25), (40, 100), (100, 40)]
   fails_with(
     lambda: script.check_alignment(*mosaic_with_cells(temp_dir, symmetric)),
-    f"not better by {script.ALIGNMENT_MARGIN} than",
+    f"not {script.ALIGNMENT_MARGIN} times",
   )
 
 
 @case
 def test_check_extent():
-  """Polygons and transcripts outside the image fail above the limit"""
+  """Polygons outside the image fail above the limit"""
   fovs = pd.DataFrame({"fov_x": [0.0], "fov_y": [0.0]}, index=[0])
   mosaic = script.make_mosaic(fovs, 128)
   inside = [shapely.Polygon(script.from_global(disk((64, 64), 5), mosaic))] * 99
   outside = shapely.Polygon(script.from_global(disk((126, 64), 5), mosaic))
-  xy = script.from_global(np.full((200, 2), 64.0), mosaic)
-  script.check_extent(gpd.GeoSeries([*inside, outside]), xy, mosaic)
-  fails_with(
-    lambda: script.check_extent(gpd.GeoSeries([*inside[:98], outside, outside]), xy, mosaic),
-    "2.0% of the polygons",
-  )
-  fails_with(
-    lambda: script.check_extent(
-      gpd.GeoSeries(inside), np.vstack([xy, script.from_global([[-1, 3]] * 3, mosaic)]), mosaic
-    ),
-    "1.5% of the transcripts",
-  )
+  script.check_extent(gpd.GeoSeries([*inside, outside]), mosaic)
+  polygons = gpd.GeoSeries([*inside[:98], outside, outside])
+  fails_with(lambda: script.check_extent(polygons, mosaic), "2.0% of the polygons")
+
+
+@case
+def test_check_transcripts():
+  """Transcripts shifted against the fields of view fall outside them within the cells' bounding box, which fails"""
+  # three of the four tiles of a 2 x 2 grid: the cells and transcripts of the sample avoid the missing tile
+  size = 64
+  fovs = pd.DataFrame({"fov_x": [0.0, size * MPP, 0.0], "fov_y": [0.0, 0.0, size * MPP]}, index=[0, 1, 2])
+  mosaic = script.make_mosaic(fovs, size)
+  rng = np.random.default_rng(6)
+  centres = np.array([(x, y) for x in [10, 30, 50, 75, 95, 115] for y in [10, 30, 50, 75, 95, 115] if x < 64 or y < 64])
+  polygons = gpd.GeoSeries([shapely.Polygon(script.from_global(disk(c, 8), mosaic)) for c in centres])
+  spots = np.repeat(centres, 20, axis=0) + rng.uniform(-6, 6, size=(len(centres) * 20, 2))
+  script.check_transcripts(spots, script.covered(spots, mosaic), polygons, mosaic)
+  for offset in [(size, 0), (0, size), (40, 40)]:
+    shifted = spots + offset
+    fails_with(
+      lambda: script.check_transcripts(shifted, script.covered(shifted, mosaic), polygons, mosaic),
+      "of the transcripts in the bounding box of the cell polygons lie outside the fields of view",
+    )
+
+
+@case
+def test_alignment_gate():
+  """The alignment gate takes a floor, a relative margin over the other orientations and the tolerance"""
+  assert script.alignment_problem(0.15, 0.12, shifted=False) is None
+  assert "below the minimum of 0.1" in script.alignment_problem(0.08, 0.02, shifted=False)
+  assert f"not {script.ALIGNMENT_MARGIN} times" in script.alignment_problem(0.15, 0.13, shifted=False)
+  assert "shifted by more than 2.0 µm" in script.alignment_problem(0.5, 0.1, shifted=True)
 
 
 @case

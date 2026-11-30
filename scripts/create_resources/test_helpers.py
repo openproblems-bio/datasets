@@ -3,6 +3,7 @@
     uv run --with pytest --with pyyaml pytest scripts/create_resources
 """
 
+import re
 import sys
 from pathlib import Path
 
@@ -58,6 +59,19 @@ def test_state_files_not_published():
   assert "withName: 'publishStatesProc' { publishDir = [enabled: false] }" in config
 
 
+def test_dataset_stores_published():
+  # nf-lamin registers a published file only if an include rule matches its whole path; the
+  # name of the store is what makes LaminDB record it as an AnnData, MuData or SpatialData
+  config = (helpers.REPO_ROOT / "src/config/lamin_denbi.config").read_text()
+  patterns = [re.compile(pattern.replace("\\\\", "\\")) for pattern in re.findall(r"type = 'include'; pattern = '([^']+)'", config)]
+  for modality, format in [("scrnaseq", "anndata"), ("multimodal", "mudata"), ("spatial", "spatialdata")]:
+    for file in ["raw", "dataset"]:
+      path = f"results/{modality}/source/foo/{file}.{format}.zarr"
+      assert sum(bool(pattern.fullmatch(path)) for pattern in patterns) == 1, path
+  for path in ["results/spatial/source/foo/raw.spatialdata.zarr/zarr.json", "results/foo.state.yaml"]:
+    assert not any(pattern.fullmatch(path) for pattern in patterns), path
+
+
 def test_large_config(tmp_path):
   config = launch(tmp_path, large=True).config.read_text()
   assert config.index("instance = 'openproblems/data-dev'") < config.index("450.GB")
@@ -93,9 +107,14 @@ def test_other_instance_allowed(tmp_path, monkeypatch):
   assert params["publish_dir"] == "lamin://openproblems/data?prefix=multimodal"
 
 
+def test_spatial_prefix(tmp_path):
+  params = yaml.safe_load(launch(tmp_path, workflow="spatial/load_tenx_xenium", prefix="spatial").params.read_text())
+  assert params["publish_dir"] == "lamin://openproblems/data-dev?prefix=spatial"
+
+
 def test_unknown_prefix_refused(tmp_path):
   with pytest.raises(ValueError, match="prefix"):
-    launch(tmp_path, prefix="spatial")
+    launch(tmp_path, prefix="proteomics")
 
 
 def test_select_by_id():

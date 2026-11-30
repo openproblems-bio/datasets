@@ -18,7 +18,7 @@ import yaml
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_INSTANCE = "openproblems/data-dev"
-PREFIXES = ("scrnaseq", "multimodal")
+PREFIXES = ("scrnaseq", "multimodal", "spatial")
 
 
 @dataclass

@@ -328,22 +328,55 @@ def test_check_extent():
 
 @case
 def test_check_transcripts():
-  """Transcripts shifted against the fields of view fall outside them within the cells' bounding box, which fails"""
-  # three of the four tiles of a 2 x 2 grid: the cells and transcripts of the sample avoid the missing tile
-  size = 64
-  fovs = pd.DataFrame({"fov_x": [0.0, size * MPP, 0.0], "fov_y": [0.0, 0.0, size * MPP]}, index=[0, 1, 2])
+  """Transcripts shifted against their field of view fail, those of fields of view outside the mosaic do not count"""
+  # a 2 x 2 grid of 256-pixel tiles that fills its bounding box, the transcripts spread over each tile
+  size = 256
+  fovs = pd.DataFrame(
+    {"fov_x": [0.0, size * MPP, 0.0, size * MPP], "fov_y": [0.0, 0.0, size * MPP, size * MPP]}, index=[0, 1, 2, 3]
+  )
   mosaic = script.make_mosaic(fovs, size)
   rng = np.random.default_rng(6)
-  centres = np.array([(x, y) for x in [10, 30, 50, 75, 95, 115] for y in [10, 30, 50, 75, 95, 115] if x < 64 or y < 64])
-  polygons = gpd.GeoSeries([shapely.Polygon(script.from_global(disk(c, 8), mosaic)) for c in centres])
-  spots = np.repeat(centres, 20, axis=0) + rng.uniform(-6, 6, size=(len(centres) * 20, 2))
-  script.check_transcripts(spots, script.covered(spots, mosaic), polygons, mosaic)
-  for offset in [(size, 0), (0, size), (40, 40)]:
-    shifted = spots + offset
-    fails_with(
-      lambda: script.check_transcripts(shifted, script.covered(shifted, mosaic), polygons, mosaic),
-      "of the transcripts in the bounding box of the cell polygons lie outside the fields of view",
-    )
+  fov = np.repeat(fovs.index.to_numpy(), 100)
+  spots = rng.uniform(0, size, size=(len(fov), 2)) + mosaic["offsets"].loc[fov, ["ox", "oy"]].to_numpy()
+  centres = np.array([(x, y) for x in range(40, 2 * size, 80) for y in range(40, 2 * size, 80)], dtype=float)
+  polygons = gpd.GeoSeries([shapely.Polygon(script.from_global(disk(c, 20), mosaic)) for c in centres])
+
+  def gate(xy, fov):
+    script.check_transcripts(xy, fov, script.covered(xy, mosaic), polygons, mosaic)
+
+  gate(spots, fov)
+  gate(spots + [0.9 * script.FOV_TOLERANCE / MPP, 0], fov)
+  for offset in [(size / 2, 0), (0, -size / 3), (size / 4, size / 4)]:
+    fails_with(lambda: gate(spots + offset, fov), "of the transcripts lie outside the tile of their field of view")
+
+  # spots of a field of view without cells, which is not in the mosaic, are not counted
+  away = rng.uniform(5000, 6000, size=(50, 2))
+  gate(np.vstack([spots, away]), np.r_[fov, np.full(50, 7)])
+
+  # without a fov column, the transcripts in the bounding box of the cells that lie outside the mosaic fail
+  small = 64
+  three = script.make_mosaic(
+    pd.DataFrame({"fov_x": [0.0, small * MPP, 0.0], "fov_y": [0.0, 0.0, small * MPP]}, index=[0, 1, 2]), small
+  )
+  inner = np.array([(x, y) for x in [10, 30, 50, 75, 95, 115] for y in [10, 30, 50, 75, 95, 115] if x < 64 or y < 64])
+  cells = gpd.GeoSeries([shapely.Polygon(script.from_global(disk(c, 8), three)) for c in inner])
+  xy = np.repeat(inner, 20, axis=0) + rng.uniform(-6, 6, size=(len(inner) * 20, 2))
+  script.check_transcripts(xy, None, script.covered(xy, three), cells, three)
+  fails_with(
+    lambda: script.check_transcripts(xy + [small, 0], None, script.covered(xy + [small, 0], three), cells, three),
+    "of the transcripts in the bounding box of the cell polygons lie outside the fields of view",
+  )
+
+
+@case
+def test_read_spots():
+  """Spots are read with their field of view, or without when the file has none"""
+  path = temp_dir / "spots.csv"
+  table = pd.DataFrame({"fov": [3], "global_x": [1.0], "global_y": [2.0], "global_z": [0.0], "target_gene": ["A"]})
+  table.to_csv(path, index=False)
+  assert script.read_spots(path)["fov"].tolist() == [3]
+  table.drop(columns="fov").to_csv(path, index=False)
+  assert "fov" not in script.read_spots(path).columns
 
 
 @case
@@ -535,21 +568,24 @@ def build_mirror(root, orientation=lambda frame: frame, abca=ABCA):
   )
 
   # three transcripts in each cell, some between the cells, some outside the fields of view
-  spots, expected = [], []
-  for cell, (x, y) in cells.iterrows():
+  # the field of view of each spot is the one its cell is in, and one of another section for those outside
+  spots, expected, spot_fovs = [], [], []
+  for (cell, (x, y)), fov in zip(cells.iterrows(), centre_fov):
     for dx, dy in [(0, 0), (4, -3), (-6, 5)]:
       spots.append(script.from_global([[x + dx, y + dy]], mosaic)[0])
       expected.append(cell)
-  between = [(x + 13, y + 13) for x, y in cells[["x", "y"]].to_numpy()[:10]]
-  for xy in between:
-    spots.append(script.from_global([xy], mosaic)[0])
+      spot_fovs.append(fov)
+  for (x, y), fov in list(zip(cells[["x", "y"]].to_numpy(), centre_fov))[:10]:
+    spots.append(script.from_global([(x + 13, y + 13)], mosaic)[0])
     expected.append(None)
+    spot_fovs.append(fov)
   outside = [[-4000.0, -4000.0], [X0 + 500, Y0]]
   spots += outside
+  spot_fovs += [99, 99]
   genes = rng.choice([*GENES, "Blank-1"], size=len(spots))
   (base / "processed_data" / "decoded_spots" / MOUSE).mkdir(parents=True)
   pd.DataFrame({
-    "fov": 0,
+    "fov": spot_fovs,
     "barcode_id": rng.integers(0, 1000, size=len(spots)),
     "global_x": [xy[0] for xy in spots],
     "global_y": [xy[1] for xy in spots],

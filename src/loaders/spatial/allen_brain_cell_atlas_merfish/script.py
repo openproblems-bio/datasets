@@ -120,9 +120,10 @@ ALIGNMENT_TOLERANCE = 2.0
 ALIGNMENT_MIN_CORRELATION = 0.1
 ALIGNMENT_MARGIN = 1.2
 
-# the largest share of polygons outside the image, and of transcripts in the bounding box of the polygons outside the
-# fields of view of the sample
+# the largest share of polygons outside the image, and of transcripts outside the tile of their field of view, widened
+# by the tolerance (µm)
 EXTENT_LIMIT = 0.01
+FOV_TOLERANCE = 3.0
 CELL_ID = "cell_id"
 
 
@@ -507,14 +508,19 @@ def covered(xy, mosaic, step=16):
 
 
 def read_spots(path):
-  """The decoded spots of an experiment, positions in micrometers."""
-  spots = pd.read_csv(path, usecols=["global_x", "global_y", "global_z", "target_gene"], engine="pyarrow")
-  return pd.DataFrame({
+  """The decoded spots of an experiment, positions in micrometers, with their field of view when the file has it."""
+  columns = ["fov", "global_x", "global_y", "global_z", "target_gene"]
+  header = set(pd.read_csv(path, nrows=0).columns)
+  spots = pd.read_csv(path, usecols=[column for column in columns if column in header], engine="pyarrow")
+  result = pd.DataFrame({
     "x": spots["global_x"].astype("float64"),
     "y": spots["global_y"].astype("float64"),
     "z": spots["global_z"].astype("float64"),
     "feature_name": spots["target_gene"].astype(str).astype("category"),
   })
+  if "fov" in spots.columns:
+    result["fov"] = spots["fov"].astype("int64")
+  return result
 
 
 def read_annotations(path, cells):
@@ -579,7 +585,7 @@ def cell_mask(fov, mosaic, polygons, step, margin):
 def check_alignment(tiles, mosaic, polygons):
   """Fail unless the DAPI tiles line up with the cell polygons as placed: of every orientation of the tiles and every
   shift of up to a quarter of a frame, the tiles as placed, shifted by at most `ALIGNMENT_TOLERANCE` µm, correlate
-  best with the cells, by at least `ALIGNMENT_MARGIN` over any other orientation and above
+  best with the cells, at least `ALIGNMENT_MARGIN` times better than any other orientation and above
   `ALIGNMENT_MIN_CORRELATION`."""
   size, mpp = mosaic["size"], mosaic["mpp"]
   step = max(1, size // 128)
@@ -635,9 +641,33 @@ def check_extent(polygons, mosaic):
     raise ValueError(f"{share:.1%} of the polygons lie outside the image, more than {EXTENT_LIMIT:.0%}")
 
 
-def check_transcripts(xy, inside, polygons, mosaic):
+def check_transcripts(xy, fov, inside, polygons, mosaic):
+  """Fail when more than `EXTENT_LIMIT` of the transcripts (`xy`, in global) of the fields of view of the mosaic lie
+  outside the tile of their field of view (`fov`), widened by `FOV_TOLERANCE` µm, as when they are shifted against the
+  image; transcripts of other fields of view are not counted. Without `fov`, the transcripts in the bounding box of the
+  polygons that lie outside the mosaic (`inside` is False) are counted instead."""
+  if fov is None:
+    log("The transcripts have no field of view: checking those in the bounding box of the cells against the mosaic")
+    check_transcripts_in_box(xy, inside, polygons, mosaic)
+    return
+  offsets = mosaic["offsets"]
+  known = np.isin(fov, offsets.index)
+  log(f"{int((~known).sum())} transcripts of fields of view without cells of the sample are not checked")
+  low = offsets.reindex(fov[known])[["ox", "oy"]].to_numpy() - FOV_TOLERANCE / mosaic["mpp"]
+  high = low + mosaic["size"] + 2 * FOV_TOLERANCE / mosaic["mpp"]
+  own = ((xy[known] >= low) & (xy[known] < high)).all(axis=1)
+  share = (~own).sum() / max(len(own), 1)
+  log(f"{share:.2%} of the {len(own)} transcripts lie outside the tile of their field of view")
+  if share > EXTENT_LIMIT:
+    raise ValueError(
+      f"{share:.1%} of the transcripts lie outside the tile of their field of view (widened by {FOV_TOLERANCE} µm), "
+      f"more than {EXTENT_LIMIT:.0%}"
+    )
+
+
+def check_transcripts_in_box(xy, inside, polygons, mosaic):
   """Fail when more than `EXTENT_LIMIT` of the transcripts (`xy`, in global) in the bounding box of the polygons lie
-  outside the fields of view of the sample (`inside` is False), as when the transcripts are shifted against them."""
+  outside the fields of view of the sample (`inside` is False)."""
   (x0, y0), (x1, y1) = to_global(np.reshape(polygons.total_bounds, (2, 2)), mosaic)
   box = (xy[:, 0] >= x0) & (xy[:, 0] <= x1) & (xy[:, 1] >= y0) & (xy[:, 1] <= y1)
   share = (box & ~inside).sum() / max(box.sum(), 1)
@@ -737,14 +767,19 @@ def read_cells(base, mouse, experiment_id, work):
   return counts, polygons.loc[counts.obs_names], fovs, prefix, frames
 
 
-def read_tiles(image_url, prefix, frames, fovs, polygons, order, directory):
-  """The DAPI tile of each field of view in `directory`, and the mosaic they make up; the fields of view first in
-  `order` are read first and checked against the polygons before the others are read."""
+def place_tiles(image_url, prefix, frames, fovs, polygons, order, directory):
+  """The DAPI tiles of the fields of view first in `order` in `directory`, and the mosaic of all fields of view,
+  checked against the polygons."""
   naming = find_naming(image_url, prefix, int(fovs.index[0]))
   first = download_tiles(order[:N_CHECKED_FOVS], image_url, prefix, naming, frames, directory)
   mosaic = make_mosaic(fovs, first[0][3])
   check_alignment({fov: path for fov, path, *_ in first}, mosaic, polygons)
   check_extent(polygons, mosaic)
+  return naming, first, mosaic
+
+
+def read_other_tiles(image_url, prefix, naming, frames, order, directory, first, mosaic):
+  """The DAPI tile of each field of view in `directory`, reading those not in `first`."""
   results = first + download_tiles(order[N_CHECKED_FOVS:], image_url, prefix, naming, frames, directory)
   sizes = sorted({size for *_, size in results})
   if sizes != [mosaic["size"]]:
@@ -753,17 +788,18 @@ def read_tiles(image_url, prefix, frames, fovs, polygons, order, directory):
     f"{len(results)} fields of view, {len(results) * len(frames)} frames, "
     f"{sum(n for _, _, n, _ in results) / 1e6:.1f} MB; image of {mosaic['shape'][1]} x {mosaic['shape'][0]} pixels"
   )
-  return {fov: path for fov, path, *_ in results}, mosaic
+  return {fov: path for fov, path, *_ in results}
 
 
 def read_transcripts(path, mosaic, polygons):
   """The transcripts in the fields of view of the sample, each with the cell it lies in."""
   spots = read_spots(path)
   xy = spots[["x", "y"]].to_numpy()
-  inside = covered(to_global(xy, mosaic), mosaic)
-  check_transcripts(to_global(xy, mosaic), inside, polygons, mosaic)
+  xy_global = to_global(xy, mosaic)
+  inside = covered(xy_global, mosaic)
+  check_transcripts(xy_global, spots["fov"].to_numpy() if "fov" in spots else None, inside, polygons, mosaic)
   log(f"{len(spots)} transcripts, {int((~inside).sum())} outside the fields of view of the sample are dropped")
-  spots, xy = spots[inside].reset_index(drop=True), xy[inside]
+  spots, xy = spots[inside].drop(columns="fov", errors="ignore").reset_index(drop=True), xy[inside]
   cell = assign(xy, polygons)
   spots[CELL_ID] = pd.array(np.where(cell >= 0, polygons.index.to_numpy()[np.maximum(cell, 0)], None), dtype="string")
   log(f"{int((cell >= 0).sum())} of {len(spots)} transcripts ({(cell >= 0).mean():.1%}) lie in a cell")
@@ -797,18 +833,22 @@ def main(par, meta):
     genes = pd.read_csv(fetch(join(abc_dir, "gene.csv"), work))
 
     # the fields of view with the most cells first, for the check of the placement
-    log("Reading the DAPI frames")
+    log("Reading the DAPI frames of the fields of view with the most cells")
     order = counts.obs["fov"].astype(int).value_counts().reindex(fovs.index).fillna(0)
     order = order.sort_values(ascending=False, kind="stable").index.tolist()
     tile_dir = Path(work) / "tiles"
     tile_dir.mkdir()
     image_url = join(base, DATA_DIRS[mouse], experiment_id, "data")
-    tiles, mosaic = read_tiles(image_url, prefix, frames, fovs, polygons, order, tile_dir)
+    naming, first, mosaic = place_tiles(image_url, prefix, frames, fovs, polygons, order, tile_dir)
 
+    # the transcripts are checked against the mosaic before the bulk of the frames is read
     log("Reading the transcripts")
     spots = read_transcripts(
       fetch(join(base, "processed_data", "decoded_spots", mouse, f"spots_{experiment_id}.csv"), work), mosaic, polygons
     )
+
+    log("Reading the other DAPI frames")
+    tiles = read_other_tiles(image_url, prefix, naming, frames, order, tile_dir, first, mosaic)
 
     not_genes = ~spots["feature_name"].isin(counts.var_names)
     log(

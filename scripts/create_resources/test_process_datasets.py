@@ -62,6 +62,47 @@ def test_rejects_test_resource_key():
     process_datasets.raw_key_to_param("resources_test/datasets/cxg_mouse_pancreas_atlas/raw.anndata.zarr", UID, "openproblems/data-dev")
 
 
+class FakeArtifact:
+  """`ln.Artifact.connect(instance).filter(...)`, returning artifacts with these keys."""
+
+  def __init__(self, keys):
+    self.keys = keys
+
+  def connect(self, instance):
+    return self
+
+  def filter(self, key__startswith, is_latest):
+    assert is_latest
+    return [
+      type("Artifact", (), {"key": key, "uid": f"uid{i:017d}"})
+      for i, key in enumerate(self.keys)
+      if key.startswith(key__startswith)
+    ]
+
+
+def fake_lamindb(monkeypatch, keys):
+  monkeypatch.setitem(sys.modules, "lamindb", type(sys)("lamindb"))
+  sys.modules["lamindb"].Artifact = FakeArtifact(keys)
+
+
+def test_latest_raw_datasets_skips_other_keys(monkeypatch):
+  fake_lamindb(monkeypatch, [
+    "spatial/b/raw.spatialdata.zarr",
+    "spatial/b/dataset.spatialdata.zarr",
+    "spatial/a/raw.spatialdata.zarr",
+    "scrnaseq/c/raw.anndata.zarr",
+  ])
+  datasets = process_datasets.latest_raw_datasets("openproblems/data-dev", "spatial")
+  assert [dataset["id"] for dataset in datasets] == ["a", "b"]
+  assert datasets[0]["input"] == "lamin://openproblems/data-dev/artifact/uid00000000000000002"
+
+
+def test_latest_raw_datasets_refuses_the_format_of_another_modality(monkeypatch):
+  fake_lamindb(monkeypatch, ["spatial/a/raw.spatialdata.zarr", "spatial/b/raw.anndata.zarr"])
+  with pytest.raises(ValueError, match="spatial/b/raw.anndata.zarr"):
+    process_datasets.latest_raw_datasets("openproblems/data-dev", "spatial")
+
+
 def test_large_ids_come_from_the_load_scripts():
   assert process_datasets.LARGE_IDS == {
     "cellxgene_census/tabula_sapiens",

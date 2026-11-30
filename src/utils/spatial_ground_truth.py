@@ -101,6 +101,11 @@ def check(inventory):
     if not present and attrs.get(key) is not None:
       messages.append(f"attrs['{key}'] is set, but the dataset has no {what}")
 
+  if table["n_obs"] == 0:
+    messages.append("the table has no observations")
+  if table["n_vars"] == 0:
+    messages.append("the table has no genes")
+
   regions = table["regions"]
   if len(regions) != 1:
     messages.append(f"the table annotates {len(regions)} regions ({', '.join(regions)}), expected exactly one")

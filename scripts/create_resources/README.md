@@ -18,6 +18,8 @@ Building a dataset takes two steps, each a Nextflow run of this repository launc
 
 The other spatial scripts (`tenx_visium.sh`, `zenodo.sh`, `zenodo_slidetags.sh`) still use the old setup, and call the AnnData spatial workflows, which are removed. They will move to the `load_*` workflows and `process_spatial`.
 
+`audit_spatial_sources.py` reads the Zenodo and Slide-tags sources over HTTP range requests and reports what they contain, as a Markdown report of the raw facts per source and a summary table per dataset. It is not part of a build; it reads its list of sources from `zenodo.sh` and `zenodo_slidetags.sh`.
+
 ## Running the scripts
 
 Run them from the root of the repository. Each script lists its dependencies, so `uv` installs them:

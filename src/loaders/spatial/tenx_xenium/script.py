@@ -56,15 +56,6 @@ READER_FILES = {
 READER_DIRS = {"morphology_focus"}
 
 
-def check_members(zf, directory):
-  """Refuse an archive with members that would be extracted outside `directory`."""
-  root = directory.resolve()
-  for member in zf.namelist():
-    target = (root / member).resolve()
-    if target != root and root not in target.parents:
-      raise ValueError(f"Archive member '{member}' would be extracted outside the extraction directory")
-
-
 def find_specs(names, where):
   """The one experiment.xenium among `names`, which marks the directory of the Xenium output."""
   specs = sorted(name for name in names if PurePosixPath(name).name == SPECS)
@@ -85,7 +76,7 @@ def read_by_reader(member, prefix):
 def extract(archive, directory):
   """Extract the files of `archive` that the reader reads into `directory`, return the Xenium output directory."""
   with zipfile.ZipFile(archive) as zf:
-    check_members(zf, directory)
+    spatialdata_utils.check_members(zf.namelist(), directory)
     prefix = PurePosixPath(find_specs(zf.namelist(), archive)).parent.parts
     members = [member for member in zf.infolist() if read_by_reader(member, prefix)]
     total = sum(member.file_size for member in zf.infolist())

@@ -1,103 +1,192 @@
-import subprocess
-import pandas as pd
+import csv
+import sys
+import tarfile
 import tempfile
-import scanpy as sc
+from pathlib import Path, PurePosixPath
 
-# VIASH START
+import anndata as ad
+import numpy as np
+import pandas as pd
+import scipy.io
+import scipy.sparse as sp
+import spatialdata as sd
+
+## VIASH START
 par = {
-    "input_data": "https://zenodo.org/records/12785822/files/slidetag_human_cortex.tar.gz?download=1",
-    "dataset_id": "zenodo_slidetags/human_cortex_slidetags",
-    "dataset_name": "slidetag_human_cortex",
-    "dataset_url": "https://www.nature.com/articles/s41586-023-06837-4",
-    "dataset_summary": "Slide-tags enables single-nucleus barcoding for multimodal spatial genomics",
-    "dataset_organism": "Homo sapiens",
-    "dataset": "dataset.zarr",
-    "spot_filter_min_genes": 200,
-    "gene_filter_min_spots": 50,
-    "remove_mitochondrial": True
+  "input": "slidetag_human_cortex.tar.gz",
+  "radius": 5.0,
+  "dataset_id": "zenodo_slidetags/slidetags/human_cortex",
+  "dataset_name": "Slide-tags - Human Cortex",
+  "dataset_url": "https://www.nature.com/articles/s41586-023-06837-4",
+  "dataset_reference": ["russell2023slide"],
+  "dataset_summary": "Slide-tags enables single-nucleus barcoding for multimodal spatial genomics.",
+  "dataset_description": "A 100 mm2 region of the human prefrontal cortex from a neurotypical donor aged 78 years was profiled by Slide-tags.",
+  "organism": "Homo sapiens",
+  "organism_ontology_term_id": "NCBITaxon:9606",
+  "assay": "spatial transcriptomics by high-throughput sequencing",
+  "assay_ontology_term_id": "EFO:0030005",
+  "tissue": "prefrontal cortex",
+  "tissue_ontology_term_id": "UBERON:0000451",
+  "spot_filter_min_genes": 200,
+  "spot_filter_min_counts": None,
+  "gene_filter_min_spots": 50,
+  "gene_filter_min_counts": None,
+  "remove_mitochondrial": True,
+  "output": "raw.spatialdata.zarr",
 }
 meta = {
-    "name": "zenodo_slidetags"
+  "resources_dir": "src/utils",
 }
-# VIASH END
+## VIASH END
 
-print(f"Downloading data", flush=True)
-with tempfile.TemporaryDirectory() as tempdir:
-    input_data = "input_data.tar.gz"
-    dataset_name = par['dataset_name']
-    epx_data = subprocess.run(
-        ["wget", "-O", f"{tempdir}/{input_data}", par['input_data']], stderr=subprocess.STDOUT)
-    extract_spatial = subprocess.run(
-        ["tar", "-xzf", f"{tempdir}/{input_data}", "-C", tempdir, "--strip-components=1"], stderr=subprocess.STDOUT)
+sys.path.append(meta["resources_dir"])
+import spatialdata_utils
+from spatial_ground_truth import TABLE
 
-    # Read gene expression and create anndata object
-    adata = sc.read_10x_mtx(path=tempdir)
-
-    # Read spatial locations
-    df = pd.read_csv(f"{tempdir}/spatial.csv", skiprows=1)
-    df = df.set_index('TYPE')
-    df.columns = ['spatial1', 'spatial2', 'cell_type']
-
-    # add spatial locations to anndata object
-    sel_cells = list(set(df.index) & set(adata.obs_names))
-
-    df = df.loc[sel_cells, ]
-    adata = adata[sel_cells, ]
-
-    adata.obs = df
-    adata.obsm['spatial'] = df[['spatial2', 'spatial1']].values
-
-# Make variable names unique
-adata.var_names_make_unique()
-
-sc.pp.calculate_qc_metrics(adata, inplace=True)
-
-print("Filtering spots or genes")
-t0 = adata.shape
-# remove cells with few counts
-if par["spot_filter_min_counts"]:
-    sc.pp.filter_cells(
-        adata, min_counts=par["spot_filter_min_counts"], inplace=True)
-# remove cells with few genes
-if par["spot_filter_min_genes"]:
-    sc.pp.filter_cells(
-        adata, min_genes=par["spot_filter_min_genes"], inplace=True)
-# remove genes that have few counts
-if par["gene_filter_min_counts"]:
-    sc.pp.filter_genes(
-        adata, min_counts=par["gene_filter_min_counts"], inplace=True)
-# remove genes that are found in few cells
-if par["gene_filter_min_spots"]:
-    sc.pp.filter_genes(
-        adata, min_cells=par["gene_filter_min_spots"], inplace=True)
-t1 = adata.shape
-print(f"Removed {t0[0] - t1[0]} cells and {(t0[1] - t1[1])} genes.")
-
-if par["remove_mitochondrial"]:
-    print("Removing mitochondrial genes")
-    non_mito_genes_list = [name for name in adata.var_names if not (
-        name.startswith('MT-') or name.startswith('mt-'))]
-    adata = adata[:, non_mito_genes_list]
+MATRIX = "matrix.mtx.gz"
+BARCODES = "barcodes.tsv.gz"
+FEATURES = "features.tsv.gz"
+POSITIONS = "spatial.csv"
+SOURCE_FILES = [MATRIX, BARCODES, FEATURES, POSITIONS]
+# spatial.csv is in the format of the Single Cell Portal: a second header row gives the type of each column
+POSITION_COLUMNS = [["NAME", "X", "Y", "cell_type"], ["TYPE", "numeric", "numeric", "group"]]
+CELL_ID = "cell_id"
 
 
-# Rename .var columns
-adata.var['feature_name'] = adata.var_names
-adata.var.set_index(adata.var['gene_ids'], inplace=True)
-adata.var.rename(columns={"gene_ids": "feature_id"}, inplace=True)
+def find_source_files(names, where):
+  """The files among `names` that the loader reads, by file name, in one directory. The macOS AppleDouble files
+  next to them (`._spatial.csv`, ...) have other names."""
+  found = {}
+  for name in SOURCE_FILES:
+    matches = sorted(path for path in names if PurePosixPath(path).name == name)
+    if len(matches) != 1:
+      raise ValueError(f"Expected one {name} in '{where}', found {len(matches)}: {matches[:5]}")
+    found[name] = matches[0]
+  if len({PurePosixPath(path).parent for path in found.values()}) != 1:
+    raise ValueError(f"The source files in '{where}' are in different directories: {sorted(found.values())}")
+  return found
 
-# Move counts to .layers
-print("Add metadata to uns", flush=True)
-adata.layers["counts"] = adata.X
-adata.X = None
 
-# Add metadata
-print("Add metadata to uns", flush=True)
-metadata_fields = ["dataset_id", "dataset_name", "dataset_url",
-                   "dataset_reference", "dataset_summary", "dataset_description", "dataset_organism"]
-for key in metadata_fields:
-    if key in par:
-        print(f"Setting .uns['{key}']", flush=True)
-        adata.uns[key] = par[key]
+def extract(archive, directory):
+  """Extract the files of `archive` that the loader reads into `directory`, return their paths by name."""
+  with tarfile.open(archive) as tf:
+    spatialdata_utils.check_members(tf.getnames(), directory)
+    names = [member.name for member in tf.getmembers() if member.isfile()]
+    members = find_source_files(names, archive)
+    print(f">> Extracting {len(members)} of {len(tf.getmembers())} archive members to '{directory}':", flush=True)
+    for member in members.values():
+      print(f"     {member}", flush=True)
+      tf.extract(member, directory, filter="data")
+  return {name: directory / member for name, member in members.items()}
 
-print("Writing adata to file", flush=True)
-adata.write_zarr(par["dataset"])
+
+def read_positions(path):
+  """The position and cell type of each nucleus, by barcode."""
+  with open(path, newline="") as f:
+    reader = csv.reader(f)
+    header = [next(reader, None), next(reader, None)]
+  if header != POSITION_COLUMNS:
+    raise ValueError(f"Expected the header rows {POSITION_COLUMNS} in '{path}', found {header}")
+  positions = pd.read_csv(
+    path,
+    skiprows=[1],
+    dtype={"NAME": str, "X": float, "Y": float, "cell_type": str},
+  )
+  duplicated = positions["NAME"][positions["NAME"].duplicated()]
+  if len(duplicated) > 0:
+    raise ValueError(f"Duplicated barcodes in '{path}': {sorted(duplicated)[:5]}")
+  if positions[["X", "Y"]].isna().any().any():
+    raise ValueError(f"Positions without coordinates in '{path}'")
+  return positions.set_index("NAME")
+
+
+def read_matrix(files):
+  """The counts as a nuclei x genes AnnData, with the gene ids as var names and the gene symbols as in the source."""
+  counts = scipy.io.mmread(files[MATRIX], spmatrix=False)
+  if not np.issubdtype(counts.dtype, np.integer):
+    raise ValueError(f"The matrix has non-integer counts ({counts.dtype})")
+  barcodes = pd.read_csv(files[BARCODES], header=None, sep="\t", dtype=str)[0]
+  features = pd.read_csv(files[FEATURES], header=None, sep="\t", dtype=str)
+  if counts.shape != (len(features), len(barcodes)):
+    raise ValueError(
+      f"The matrix is {counts.shape[0]} x {counts.shape[1]}, but there are {len(features)} features "
+      f"and {len(barcodes)} barcodes"
+    )
+  for what, values in [("barcodes", barcodes), ("gene ids", features[0])]:
+    if values.duplicated().any():
+      raise ValueError(f"Duplicated {what} in the matrix: {sorted(values[values.duplicated()])[:5]}")
+  feature_id = features[0].to_numpy()
+  return ad.AnnData(
+    X=sp.csr_matrix(counts.T),
+    obs=pd.DataFrame(index=barcodes.to_numpy()),
+    var=pd.DataFrame({"feature_id": feature_id, "feature_name": features[1].to_numpy()}, index=feature_id),
+  )
+
+
+def make_table(table, positions):
+  # the nuclei with both counts and a position, in the order of the matrix
+  with_position = table.obs_names.isin(positions.index)
+  print(
+    f">> {table.n_obs} barcodes in the matrix, {len(positions)} positions, {with_position.sum()} nuclei with both",
+    flush=True,
+  )
+  if not with_position.any():
+    raise ValueError("No barcode of the matrix has a position in spatial.csv")
+  table = spatialdata_utils.filter_table(table[with_position], par, "nucleus")
+
+  # the counts in layers
+  table.layers["counts"] = table.X.astype(np.int32)
+  table.X = None
+
+  # the author cell types and the positions, which are in micrometers, the units of global
+  nuclei = positions.loc[table.obs_names]
+  table.obs["cell_type"] = pd.Categorical(nuclei["cell_type"])
+  table.obsm["spatial"] = nuclei[["X", "Y"]].to_numpy(dtype=float)
+  print(f">> Cell types: {table.obs['cell_type'].value_counts().to_dict()}", flush=True)
+  print(
+    f">> x from {table.obsm['spatial'][:, 0].min()} to {table.obsm['spatial'][:, 0].max()}, "
+    f"y from {table.obsm['spatial'][:, 1].min()} to {table.obsm['spatial'][:, 1].max()}",
+    flush=True,
+  )
+
+  spatialdata_utils.add_obs_constants(table, par)
+  return spatialdata_utils.annotate(table, "cell_circles", instance_key=CELL_ID)
+
+
+if par["radius"] <= 0:
+  raise ValueError(f"radius must be positive, got {par['radius']}")
+
+# extract next to the output, on the same volume, and only what the loader reads
+output = Path(par["output"]).resolve()
+output.parent.mkdir(parents=True, exist_ok=True)
+with tempfile.TemporaryDirectory(dir=output.parent, prefix=".slidetags_") as temp_dir:
+  source = Path(par["input"])
+  if source.is_dir():
+    names = [str(path) for path in source.rglob("*") if path.is_file()]
+    files = {name: Path(path) for name, path in find_source_files(names, source).items()}
+  elif tarfile.is_tarfile(source):
+    files = extract(source, Path(temp_dir) / "extracted")
+  else:
+    raise ValueError(f"Expected a Slide-tags tarball or directory, got '{source}'")
+
+  print(">> Reading the positions and the matrix", flush=True)
+  positions = read_positions(files[POSITIONS])
+  table = read_matrix(files)
+
+print(">> Making the table", flush=True)
+table = make_table(table, positions)
+
+# a circle around every nucleus of the table, in its order
+print(f">> Making the circles, of radius {par['radius']} µm", flush=True)
+circles = spatialdata_utils.circles(table.obsm["spatial"], table.obs_names, par["radius"])
+
+sdata = sd.SpatialData(shapes={"cell_circles": circles}, tables={TABLE: table})
+sdata.attrs = spatialdata_utils.dataset_attrs(par, cell_type_source="author", micrometers_per_unit=1.0)
+
+spatialdata_utils.check_store(sdata, "The store is inconsistent:")
+
+print(sdata, flush=True)
+print(f">> Writing to '{par['output']}'", flush=True)
+spatialdata_utils.write(sdata, output)
+
+print(">> Done", flush=True)

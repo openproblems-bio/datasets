@@ -100,6 +100,10 @@
 
 * MINOR CHANGE: The Xenium mouse brain test resources (`scripts/create_test_resources/mouse_brain_xenium.py`) replace the Visium mouse brain ones (`mouse_brain_coronal.py`) for now.
 
+* NEW FUNCTIONALITY: `scripts/create_resources/tenx_xenium.py` builds the three 10x Xenium mouse brain replicates on the de.NBI cluster and publishes them to LaminDB, and `process_datasets.py spatial` processes the raw spatial datasets with `process_spatial`. nf-lamin publishes `raw.spatialdata.zarr` and `dataset.spatialdata.zarr` stores as artifacts.
+
+* NEW FUNCTIONALITY: `scripts/lamin/annotate_artifacts.py` annotates SpatialData stores too, from their metadata and the footers of their parquet files, without reading their images, transcripts or counts. Besides the attrs, the ontology terms of the table's `obs`, the structure, the summary of the table and the `repr`, it stores what ground truth a dataset carries, as computed by `src/utils/spatial_ground_truth.py` (`has_cell_types`, `has_cell_segmentation`, `has_transcript_assignment`, ..., the `observation_unit` and the `ground_truth_level`), so datasets with little ground truth stand out, as well as `n_transcripts` and the size of each image. The Xenium mouse brain test resources are annotated as well.
+
 # datasets v0.1.0
 
 * Port dataset loaders and processors from `openproblems-bio/openproblems`.

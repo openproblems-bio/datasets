@@ -28,6 +28,14 @@ def test_mudata_key():
   assert param["output_dataset"] == "$id/dataset.mudata.zarr"
 
 
+def test_spatialdata_key():
+  assert process_datasets.raw_key_to_param("spatial/tenx_xenium/xenium/mouse_brain_rep1/raw.spatialdata.zarr", UID, "openproblems/data-dev") == {
+    "id": "tenx_xenium/xenium/mouse_brain_rep1",
+    "input": f"lamin://openproblems/data-dev/artifact/{UID}",
+    "output_dataset": "$id/dataset.spatialdata.zarr",
+  }
+
+
 def test_op3_key():
   param = process_datasets.raw_key_to_param("scrnaseq/openproblems_op3/raw.anndata.zarr", UID, "openproblems/data-dev")
   assert param["id"] == "openproblems_op3"
@@ -50,3 +58,18 @@ def test_large_ids_come_from_the_load_scripts():
     "openproblems_op3",
     "openproblems_neurips2022/pbmc_multiome",
   }
+
+
+@pytest.mark.parametrize("modality,workflow", [
+  ("scrnaseq", "scrnaseq/process_scrnaseq"),
+  ("multimodal", "multimodal/process_multimodal"),
+  ("spatial", "spatial/process_spatial"),
+])
+def test_process_workflow(modality, workflow, monkeypatch):
+  launched = []
+  monkeypatch.delenv("LAMIN_INSTANCE", raising=False)
+  monkeypatch.setattr(sys, "argv", ["process_datasets.py", modality, "--dry-run"])
+  monkeypatch.setattr(process_datasets, "latest_raw_datasets", lambda instance, modality: [{"id": "foo"}])
+  monkeypatch.setattr(process_datasets.helpers, "launch_datasets", lambda *args: launched.append(args[:4]))
+  process_datasets.main()
+  assert launched == [(workflow, [{"id": "foo", "large": False}], {}, modality)]

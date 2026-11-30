@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.12"
-# dependencies = ["lamindb[aws,bionty]==2.12.2", "anndata==0.13.2", "spatialdata==0.8.0", "pyyaml"]
+# dependencies = ["lamindb[aws,bionty]==2.12.2", "anndata==0.13.2", "mudata==0.4.1", "spatialdata==0.8.0", "pyyaml"]
 # ///
 """Test resources: Xenium mouse brain.
 
@@ -95,8 +95,6 @@ helpers.save_collection(
   key="resources_test/datasets/mouse_brain_xenium",
   description="10x Xenium mouse brain replicate 1, cropped to about 650 cells",
   modality="spatial",
-  # the annotation script gets a SpatialData reader in a follow-up
-  annotate=False,
 )
 
 ln.finish()

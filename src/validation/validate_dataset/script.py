@@ -46,6 +46,6 @@ for arg in inputs:
 
   if arg.get("info", {}).get("format", {}).get("type") == "spatialdata_zarr":
     print(f">> Checking the ground truth of {clean_name}", flush=True)
-    check_ground_truth(par[clean_name], f"File '{par[clean_name]}' ({clean_name}) has inconsistent ground truth:")
+    check_ground_truth(par[clean_name], f"File '{par[clean_name]}' ({clean_name}) does not pass the ground truth checks:")
 
 print(">> All inputs match their format", flush=True)

@@ -12,7 +12,7 @@ from spatialdata.models import PointsModel, ShapesModel
 from spatialdata.transformations import Identity, Scale, get_transformation
 
 from spatial_ground_truth import check, flags
-from spatialdata_test_data import cells, imaging, spots
+from spatialdata_test_data import cells, imaging, spots, unannotated, vendor_only
 from spatialdata_utils import (
   add_obs_constants,
   annotate,
@@ -50,11 +50,20 @@ def _table(n_obs=3):
   return ad.AnnData(obs=pd.DataFrame(index=[f"c{i}" for i in range(n_obs)]))
 
 
-@pytest.mark.parametrize(("make", "level"), [(imaging, "moderate"), (spots, "minimal"), (cells, "moderate")])
+@pytest.mark.parametrize(("make", "level"), [(imaging, "moderate"), (spots, "moderate"), (cells, "moderate")])
 def test_test_data_is_consistent(make, level):
   contents = inventory(make())
   assert check(contents) == []
   assert flags(contents)["ground_truth_level"] == level
+
+
+@pytest.mark.parametrize("make", [vendor_only, unannotated])
+def test_test_data_without_ground_truth(make):
+  sdata = make()
+  assert flags(inventory(sdata))["ground_truth_level"] is None
+  with pytest.raises(ValueError, match="no ground truth"):
+    check_store(sdata, "The store is inconsistent:")
+  check_store(sdata, "The store is inconsistent:", require_ground_truth=False)
 
 
 def test_imaging_transcripts_are_assigned_to_cells_of_the_table():
@@ -255,7 +264,7 @@ def test_inventory():
   assert contents["shapes"] == ["cell_boundaries"]
   assert contents["points"] == {"transcripts": ["x", "y", "feature_name", "cell_id"]}
   assert contents["table"]["regions"] == ["cell_labels"]
-  assert contents["table"]["n_cell_types"] == 0
+  assert contents["table"]["n_cell_types"] == 3
   assert contents["table"]["n_spatial_domains"] == 0
   assert contents["table"]["n_obs"] == imaging()["table"].n_obs
   assert "spatialdata_attrs" not in contents["attrs"]
@@ -271,6 +280,12 @@ def test_inventory_counts_cell_types():
   contents = inventory(cells())
   assert contents["table"]["n_cell_types"] == 3
   assert "cell_type" in contents["table"]["obs_columns"]
+
+
+def test_inventory_counts_spatial_domains():
+  contents = inventory(spots())
+  assert contents["table"]["n_spatial_domains"] == 3
+  assert contents["table"]["n_cell_types"] == 0
 
 
 def _with_cell_id(sdata, cell_id):
@@ -306,7 +321,7 @@ def test_check_store_with_categorical_cell_ids():
 def test_check_store_lists_every_problem():
   sdata = imaging()
   del sdata.attrs["segmentation_source"]
-  sdata.attrs["cell_type_source"] = "author"
+  sdata.attrs["spatial_domain_source"] = "author"
   with pytest.raises(ValueError) as error:
     check_store(sdata, "The store is inconsistent:")
   assert str(error.value).splitlines() == [

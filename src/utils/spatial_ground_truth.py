@@ -18,8 +18,14 @@ TABLE = "table"
 CELL_REGIONS = ("cell_labels", "cell_boundaries", "cell_circles")
 SPOT_REGIONS = ("spots",)
 
-PROVENANCE = ("author", "vendor", "derived")
-SOURCE_KEYS = ("cell_type_source", "segmentation_source", "transcript_assignment_source", "spatial_domain_source")
+# The values each provenance key can have. `author` is provided or verified by people: the authors, or the curators of
+# a vendor. `vendor` is the output of an automated vendor pipeline, which can be stored but is not ground truth.
+SOURCES = {
+  "cell_type_source": ("author",),
+  "segmentation_source": ("author", "vendor"),
+  "transcript_assignment_source": ("author", "vendor"),
+  "spatial_domain_source": ("author",),
+}
 COORDINATE_SYSTEM = "global"
 
 
@@ -46,17 +52,31 @@ def _observation_unit(region):
   return None
 
 
-def flags(inventory):
-  """What ground truth a dataset carries, derived from its inventory."""
+def _content(inventory):
+  """What a dataset contains, whichever source it has."""
   labels, shapes, table = inventory["labels"], inventory["shapes"], inventory["table"]
+  return {
+    "cell_types": table["n_cell_types"] > 0,
+    "cell_type_ontology": table["n_cell_types"] > 0 and "cell_type_ontology_term_id" in table["obs_columns"],
+    "cell_segmentation": "cell_labels" in labels or "cell_boundaries" in shapes,
+    "nucleus_segmentation": "nucleus_labels" in labels or "nucleus_boundaries" in shapes,
+    "transcript_assignment": "cell_id" in inventory["points"].get("transcripts", []),
+    "spatial_domains": table["n_spatial_domains"] > 0,
+  }
+
+
+def flags(inventory):
+  """What a dataset contains, and which of its annotations are ground truth (those with source `author`)."""
+  content = _content(inventory)
+  author = {key: inventory["attrs"].get(key) == "author" for key in SOURCES}
   result = {
-    "has_cell_types": table["n_cell_types"] > 0,
-    "has_cell_type_ontology": "cell_type_ontology_term_id" in table["obs_columns"],
-    "has_cell_segmentation": "cell_labels" in labels or "cell_boundaries" in shapes,
-    "has_nucleus_segmentation": "nucleus_labels" in labels or "nucleus_boundaries" in shapes,
+    "has_cell_types": content["cell_types"] and author["cell_type_source"],
+    "has_cell_type_ontology": content["cell_type_ontology"] and author["cell_type_source"],
+    "has_cell_segmentation": content["cell_segmentation"] and author["segmentation_source"],
+    "has_nucleus_segmentation": content["nucleus_segmentation"] and author["segmentation_source"],
     "has_transcripts": "transcripts" in inventory["points"],
-    "has_transcript_assignment": "cell_id" in inventory["points"].get("transcripts", []),
-    "has_spatial_domains": table["n_spatial_domains"] > 0,
+    "has_transcript_assignment": content["transcript_assignment"] and author["transcript_assignment_source"],
+    "has_spatial_domains": content["spatial_domains"] and author["spatial_domain_source"],
     "has_he_image": "he_image" in inventory["images"],
     "has_morphology_image": "image" in inventory["images"],
     "observation_unit": _observation_unit(_region(inventory)),
@@ -66,24 +86,34 @@ def flags(inventory):
     result["has_cell_segmentation"] or result["has_nucleus_segmentation"],
     result["has_spatial_domains"],
   ])
-  result["ground_truth_level"] = "rich" if n >= 2 else "moderate" if n == 1 else "minimal"
+  # a dataset without ground truth has no level, `check` reports it
+  result["ground_truth_level"] = "rich" if n >= 2 else "moderate" if n == 1 else None
   return result
 
 
-def check(inventory):
-  """Problems with the provenance, table and coordinate systems of a dataset, one message each."""
+def _missing_ground_truth(attrs, name, key, present, absent):
+  """Why a dataset has no ground truth of one kind."""
+  if not present:
+    return f"{name} ({absent})"
+  return f"{name} ({key} is missing)" if attrs.get(key) is None else f"{name} ({key} is '{attrs[key]}')"
+
+
+def check(inventory, require_ground_truth=True):
+  """Problems with the provenance, table and coordinate systems of a dataset, one message each.
+
+  `require_ground_truth` is False for the output of a loader that can't add the annotations itself."""
   attrs, table = inventory["attrs"], inventory["table"]
-  flag = flags(inventory)
+  content, flag = _content(inventory), flags(inventory)
+  has_segmentation = content["cell_segmentation"] or content["nucleus_segmentation"]
   messages = []
 
-  for key in SOURCE_KEYS:
-    if attrs.get(key) is not None and attrs[key] not in PROVENANCE:
-      messages.append(f"attrs['{key}'] is '{attrs[key]}', expected one of {', '.join(PROVENANCE)}")
+  for key, values in SOURCES.items():
+    if attrs.get(key) is not None and attrs[key] not in values:
+      messages.append(f"attrs['{key}'] is '{attrs[key]}', expected {' or '.join(values)}")
 
   # a source is declared exactly when there is something it is the source of
-  has_segmentation = flag["has_cell_segmentation"] or flag["has_nucleus_segmentation"]
   for key, present, what in [
-    ("cell_type_source", flag["has_cell_types"], "cell_type annotations in the table"),
+    ("cell_type_source", content["cell_types"], "cell_type annotations in the table"),
     (
       "segmentation_source",
       has_segmentation,
@@ -91,15 +121,29 @@ def check(inventory):
     ),
     (
       "transcript_assignment_source",
-      flag["has_transcript_assignment"],
+      content["transcript_assignment"],
       "transcripts assigned to cells (a cell_id column in transcripts)",
     ),
-    ("spatial_domain_source", flag["has_spatial_domains"], "spatial_domain annotations in the table"),
+    ("spatial_domain_source", content["spatial_domains"], "spatial_domain annotations in the table"),
   ]:
     if present and attrs.get(key) is None:
       messages.append(f"attrs['{key}'] is missing, but the dataset has {what}")
     if not present and attrs.get(key) is not None:
       messages.append(f"attrs['{key}'] is set, but the dataset has no {what}")
+
+  if require_ground_truth and flag["ground_truth_level"] is None:
+    missing = [
+      _missing_ground_truth(attrs, name, key, present, absent)
+      for name, key, present, absent in [
+        ("cell types", "cell_type_source", content["cell_types"], "there are none"),
+        ("a cell or nucleus segmentation", "segmentation_source", has_segmentation, "there is none"),
+        ("spatial domains", "spatial_domain_source", content["spatial_domains"], "there are none"),
+      ]
+    ]
+    messages.append(
+      "the dataset has no ground truth, at least one of these must be provided or verified by people "
+      f"(source 'author'): {', '.join(missing)}"
+    )
 
   regions = table["regions"]
   if len(regions) != 1:

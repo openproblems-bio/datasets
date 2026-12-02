@@ -294,7 +294,8 @@ with tempfile.TemporaryDirectory(dir=output.parent, prefix=".xenium_") as temp_d
     micrometers_per_unit=micrometers_per_unit,
   )
 
-  spatialdata_utils.check_store(sdata, "The store is inconsistent:")
+  # the segmentation and assignment are not ground truth, so `validate_dataset` refuses a dataset with nothing else
+  spatialdata_utils.check_store(sdata, "The store is inconsistent:", require_ground_truth=False)
 
   print(sdata, flush=True)
   print(f">> Writing to '{par['output']}'", flush=True)

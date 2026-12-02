@@ -1,4 +1,7 @@
-"""Small synthetic SpatialData stores in the format of `file_spatial_raw.yaml`, for tests."""
+"""Small synthetic SpatialData stores in the format of `file_spatial_raw.yaml`, for tests.
+
+`imaging`, `spots` and `cells` have ground truth, so they pass as a dataset; `vendor_only` and `unannotated` don't.
+"""
 
 import anndata as ad
 import geopandas as gpd
@@ -40,6 +43,12 @@ def _table(n_obs, n_vars, obs_names, coords, rng, assay, assay_ontology_term_id)
   return table
 
 
+def _add_cell_types(table, rng):
+  cell_type = rng.choice(list(CELL_TYPES), size=table.n_obs)
+  table.obs["cell_type"] = pd.Categorical(cell_type)
+  table.obs["cell_type_ontology_term_id"] = pd.Categorical([CELL_TYPES[name] for name in cell_type])
+
+
 def _grid(size, spacing, rng):
   """Jittered centres on a square grid covering a `size` x `size` field."""
   steps = np.arange(spacing / 2, size, spacing)
@@ -58,7 +67,8 @@ def _disks(centres, radius, size):
 
 
 def imaging():
-  """An imaging-based store: morphology image, segmentation masks and boundaries, and transcripts."""
+  """An imaging-based store: morphology image, segmentation masks and boundaries, transcripts and author cell types.
+  As in Xenium, the segmentation and the assignment of the transcripts are the vendor's."""
   rng = np.random.default_rng(SEED)
   size, n_vars, n_transcripts = 512, 248, 20000
   genes = [f"Gene{i}" for i in range(n_vars)]
@@ -86,6 +96,7 @@ def imaging():
 
   table = _table(len(ids), n_vars, ids.astype(str), centres, rng, "10x Xenium", "EFO:0022615")
   table.obs["instance_id"] = ids
+  _add_cell_types(table, rng)
 
   image = Image2DModel.parse(image[None].astype(np.uint16), dims=("c", "y", "x"), c_coords=["DAPI"], scale_factors=[2, 2])
   transcripts = PointsModel.parse(
@@ -103,13 +114,17 @@ def imaging():
     tables={"table": annotate(table, "cell_labels")},
   )
   sdata.attrs = dataset_attrs(
-    PAR, segmentation_source="vendor", transcript_assignment_source="vendor", micrometers_per_unit=MICROMETERS_PER_UNIT
+    PAR,
+    cell_type_source="author",
+    segmentation_source="vendor",
+    transcript_assignment_source="vendor",
+    micrometers_per_unit=MICROMETERS_PER_UNIT,
   )
   return sdata
 
 
 def spots():
-  """A spot-based store: an H&E image and spots, without provenance."""
+  """A spot-based store: an H&E image and spots with author spatial domains."""
   rng = np.random.default_rng(SEED)
   size, n_vars = 400, 100
   centres = _grid(size, 20, rng)
@@ -117,13 +132,16 @@ def spots():
 
   he_image = rng.integers(0, 256, size=(3, size, size), dtype=np.uint8)
   table = _table(len(names), n_vars, names, centres, rng, "Visium Spatial Gene Expression", "EFO:0010961")
+  # three layers, from top to bottom
+  layer = np.minimum(centres[:, 1] * 3 // size, 2).astype(int) + 1
+  table.obs["spatial_domain"] = pd.Categorical([f"layer {i}" for i in layer])
 
   sdata = sd.SpatialData(
     images={"he_image": Image2DModel.parse(he_image, dims=("c", "y", "x"), c_coords=["r", "g", "b"])},
     shapes={"spots": circles(centres, names, radius=5.0)},
     tables={"table": annotate(table, "spots")},
   )
-  sdata.attrs = dataset_attrs(PAR)
+  sdata.attrs = dataset_attrs(PAR, spatial_domain_source="author")
   return sdata
 
 
@@ -137,13 +155,29 @@ def cells():
   table = _table(
     len(names), n_vars, names, centres, rng, "spatial transcriptomics by high-throughput sequencing", "EFO:0030005"
   )
-  cell_type = rng.choice(list(CELL_TYPES), size=len(names))
-  table.obs["cell_type"] = pd.Categorical(cell_type)
-  table.obs["cell_type_ontology_term_id"] = pd.Categorical([CELL_TYPES[name] for name in cell_type])
+  _add_cell_types(table, rng)
 
   sdata = sd.SpatialData(
     shapes={"cell_circles": circles(centres, names, radius=5.0)},
     tables={"table": annotate(table, "cell_circles")},
   )
   sdata.attrs = dataset_attrs(PAR, cell_type_source="author")
+  return sdata
+
+
+def vendor_only():
+  """The imaging store without cell types: it only has the segmentation and assignment of the vendor."""
+  sdata = imaging()
+  table = sdata.tables["table"]
+  table.obs = table.obs.drop(columns=["cell_type", "cell_type_ontology_term_id"])
+  del sdata.attrs["cell_type_source"]
+  return sdata
+
+
+def unannotated():
+  """The spots store without spatial domains: it has no annotations at all."""
+  sdata = spots()
+  table = sdata.tables["table"]
+  table.obs = table.obs.drop(columns="spatial_domain")
+  del sdata.attrs["spatial_domain_source"]
   return sdata

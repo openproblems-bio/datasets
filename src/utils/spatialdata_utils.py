@@ -144,10 +144,10 @@ def unknown_cell_ids(sdata):
   return counts[counts > 0]
 
 
-def check_store(sdata, header):
+def check_store(sdata, header, require_ground_truth=True):
   """Raise a `ValueError` with `header` and one line per problem of `sdata`: what `spatial_ground_truth.check` finds,
   and transcripts assigned to cells that are not in the table."""
-  problems = check(inventory(sdata))
+  problems = check(inventory(sdata), require_ground_truth)
   counts = unknown_cell_ids(sdata)
   if len(counts) > 0:
     problems.append(

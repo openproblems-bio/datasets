@@ -235,6 +235,12 @@ out = crop(write_store(sdata, "transcripts_left"), temp_dir / "no_transcripts.sp
 assert out.returncode != 0
 assert "transcript_assignment_source" in out.stderr, out.stdout + out.stderr
 
+print(">> Cropping a store without ground truth fails", flush=True)
+sdata = spatialdata_test_data.vendor_only()
+out = crop(write_store(sdata, "vendor_only"), temp_dir / "vendor_only_crop.spatialdata.zarr", BOXES["imaging"])
+assert out.returncode != 0
+assert "the dataset has no ground truth" in out.stderr, out.stdout + out.stderr
+
 print(">> A table without a row for an instance in the box fails", flush=True)
 sdata = spatialdata_test_data.imaging()
 table = sdata.tables["table"]

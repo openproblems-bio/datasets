@@ -9,6 +9,8 @@ description: |
 
   The observations are stored in one table, `table`, which annotates exactly one of `cell_labels`, `cell_boundaries` or `cell_circles` when the observations are cells, or `spots` when they are spots. Which images, labels, points and shapes exist depends on the technology.
 
+  Where the annotations and the segmentation come from is stored in the `*_source` attrs, and decides what counts as ground truth. `author` means provided or verified by people: the authors of the dataset, or the curators of a vendor. `vendor` means the output of an automated vendor pipeline, such as Xenium Onboard Analysis. It can be stored for the segmentation and the assignment of transcripts to cells, but it is not ground truth. A dataset must have at least one of these from `author`: cell types, a cell or nucleus segmentation, or spatial domains.
+
   Dataset metadata is stored in the `attrs` of the store. The format of the observation metadata is derived from the [CELLxGENE schema v4.0.0](https://github.com/chanzuckerberg/single-cell-curation/blob/main/schema/4.0.0/schema.md).
 info:
   format:
@@ -46,25 +48,25 @@ info:
       - type: string
         name: cell_type_source
         description: |
-          Where the `cell_type` annotations of the table come from: `author` (from the publication), `vendor` (from instrument software, e.g. Xenium Onboard Analysis) or `derived` (computed from the data by OpenProblems or a third party).
+          Where the `cell_type` annotations of the table come from: `author`.
           Only present when the table has cell type annotations.
         required: false
       - type: string
         name: segmentation_source
         description: |
-          Where the cell or nucleus segmentation comes from: `author` (from the publication), `vendor` (from instrument software, e.g. Xenium Onboard Analysis) or `derived` (computed from the data by OpenProblems or a third party).
+          Where the cell or nucleus segmentation comes from: `author` or `vendor`.
           Only present when the dataset has a segmentation.
         required: false
       - type: string
         name: transcript_assignment_source
         description: |
-          Where the assignment of transcripts to cells (`cell_id` of the `transcripts` points) comes from: `author` (from the publication), `vendor` (from instrument software, e.g. Xenium Onboard Analysis) or `derived` (computed from the data by OpenProblems or a third party).
+          Where the assignment of transcripts to cells (`cell_id` of the `transcripts` points) comes from: `author` or `vendor`.
           Only present when transcripts are assigned to cells.
         required: false
       - type: string
         name: spatial_domain_source
         description: |
-          Where the `spatial_domain` annotations of the table come from: `author` (from the publication), `vendor` (from instrument software, e.g. Xenium Onboard Analysis) or `derived` (computed from the data by OpenProblems or a third party).
+          Where the `spatial_domain` annotations of the table come from: `author`.
           Only present when the table has spatial domain annotations.
         required: false
     images:

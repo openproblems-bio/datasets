@@ -206,15 +206,19 @@ not_genes = set(transcripts.loc[~transcripts["is_gene"], "feature_name"].astype(
 assert not_genes, "expected non-gene features in the transcripts of the test dataset"
 assert not not_genes & set(table.var["feature_name"])
 
-print(">> The ground truth is moderate, with cells as observations", flush=True)
+print(">> The store is consistent, with cells as observations", flush=True)
 inventory = spatialdata_utils.inventory(sdata)
-assert spatial_ground_truth.check(inventory) == []
+assert spatial_ground_truth.check(inventory, require_ground_truth=False) == []
 flags = spatial_ground_truth.flags(inventory)
-assert flags["ground_truth_level"] == "moderate", flags
-assert flags["has_cell_segmentation"] and flags["has_nucleus_segmentation"], flags
-assert flags["has_transcript_assignment"], flags
-assert not flags["has_cell_types"], flags
+assert flags["has_transcripts"] and flags["has_morphology_image"], flags
 assert flags["observation_unit"] == "cell", flags
+
+print(">> The vendor segmentation and assignment are not ground truth, so validate_dataset refuses the store", flush=True)
+assert flags["ground_truth_level"] is None, flags
+for key in ["has_cell_types", "has_cell_segmentation", "has_nucleus_segmentation", "has_transcript_assignment"]:
+  assert flags[key] is False, (key, flags)
+problems = spatial_ground_truth.check(inventory)
+assert len(problems) == 1 and "no ground truth" in problems[0], problems
 
 print(">> The output matches the raw spatial format", flush=True)
 with open(meta["config"]) as f:

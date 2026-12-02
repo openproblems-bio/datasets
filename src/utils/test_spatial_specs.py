@@ -9,9 +9,8 @@ from spatial_ground_truth import (
   IMAGES,
   LABELS,
   POINTS,
-  PROVENANCE,
   SHAPES,
-  SOURCE_KEYS,
+  SOURCES,
   SPOT_REGIONS,
   TABLE,
 )
@@ -120,10 +119,28 @@ def test_ground_truth_names_match_raw_spec():
   assert names["shapes"] == SHAPES
   assert names["tables"] == (TABLE,)
   assert names["coordinate_systems"] == (COORDINATE_SYSTEM,)
-  assert tuple(name for name in names["attrs"] if name.endswith("_source")) == SOURCE_KEYS
-  for key in SOURCE_KEYS:
-    description = _by_name(raw["attrs"])[key]["description"]
-    assert all(f"`{value}`" in description for value in PROVENANCE), key
+  assert tuple(name for name in names["attrs"] if name.endswith("_source")) == tuple(SOURCES)
+
+
+def test_spatial_specs_name_the_values_of_each_source():
+  for spec in SPATIAL_SPECS:
+    attrs = _by_name(_format(spec)["attrs"])
+    for key, values in SOURCES.items():
+      stated = [value for value in ["author", "vendor", "derived"] if f"`{value}`" in attrs[key]["description"]]
+      assert tuple(stated) == values, (spec, key)
+
+
+def test_spatial_specs_say_what_counts_as_ground_truth():
+  rules = []
+  for spec in [*SPATIAL_SPECS, "comp_spatial_loader.yaml"]:
+    content = _read(spec)
+    description = content["description"] if spec in SPATIAL_SPECS else content["info"]["type_info"]["description"]
+    paragraphs = [paragraph for paragraph in description.split("\n\n") if "ground truth" in paragraph]
+    assert len(paragraphs) == 1, (spec, paragraphs)
+    rules += paragraphs
+  for rule in rules:
+    assert "provided or verified by people" in rule and "`author`" in rule and "`vendor`" in rule, rule
+  assert rules[0].strip() == rules[1].strip()
 
 
 def test_spatial_specs_name_the_elements_the_table_annotates():

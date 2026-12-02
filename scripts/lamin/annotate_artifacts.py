@@ -404,7 +404,7 @@ def _mudata_repr(root):
   MuData aligns the global obs and var with those of the modalities, so the skeletons have
   their actual indices.
   """
-  import mudata  # only needed for MuData stores; the AnnData test resource scripts don't install it
+  import mudata
 
   mods = {modality: _anndata_skeleton(root["mod"][modality]) for modality in _members(root["mod"])}
   order = root["mod"].attrs.get("mod-order")

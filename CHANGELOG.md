@@ -18,7 +18,7 @@
 
 * MAJOR CHANGE: The NeurIPS 2021 and 2022 multimodal datasets are MuData stores (`raw.mudata.zarr`, `dataset.mudata.zarr`) with modalities `rna`, `prot` and `atac`, and the cell metadata once, in the global `obs`. `load_openproblems_neurips2021_bmmc` and `load_openproblems_neurips2022_pbmc` (optionally subsample and) write a raw dataset, and `process_multimodal` normalises each modality, computes an SVD embedding and selects highly variable features. They replace `process_openproblems_neurips2021_bmmc` and `process_openproblems_neurips2022_pbmc`. The file formats `file_multimodal_raw` and `file_multimodal_dataset` are now `mudata_zarr`; the deprecated v1 multimodal workflow keeps its two AnnData stores (`file_multimodal_v1_*`).
 
-* NEW FUNCTIONALITY: `utils/split_mudata` and `utils/combine_mudata` split a MuData store into one AnnData per modality and back, so the single-modality components can process multimodal datasets. `validate_dataset` gains `--input_multimodal_raw` and `--input_multimodal_dataset`.
+* NEW FUNCTIONALITY: `processors/split_mudata` and `processors/combine_mudata` split a MuData store into one AnnData per modality and back, so the single-modality components can process multimodal datasets. `validate_dataset` gains `--input_multimodal_raw` and `--input_multimodal_dataset`.
 
 * BUG FIX: `processors/subsample` picks `--n_vars` features in each modality separately, so the gene expression of a CITE-seq dataset is no longer cut down to the number of proteins. The NeurIPS 2022 loader uses the Ensembl id as feature name when the source has no gene symbol, as in the Multiome data.
 
@@ -99,8 +99,6 @@
 * MINOR CHANGE: On a gene panel smaller than the number of highly variable genes `process_spatial` selects (1000), every gene is selected.
 
 * MINOR CHANGE: The Xenium mouse brain test resources (`scripts/create_test_resources/mouse_brain_xenium.py`) replace the Visium mouse brain ones (`mouse_brain_coronal.py`) for now.
-
-* MINOR CHANGE: `utils/split_mudata` and `utils/combine_mudata` move to `processors/split_mudata` and `processors/combine_mudata`, so that `src/utils` holds only the Python helpers that components include.
 
 # datasets v0.1.0
 

@@ -12,7 +12,7 @@ import zarr
 
 ## VIASH START
 meta = {
-  "executable": "target/executable/utils/replace_table/replace_table",
+  "executable": "target/executable/processors/replace_table/replace_table",
   "resources_dir": "src/utils",
   "temp_dir": "/tmp",
 }

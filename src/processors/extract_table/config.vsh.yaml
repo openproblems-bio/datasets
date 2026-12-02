@@ -1,5 +1,5 @@
 name: extract_table
-namespace: utils
+namespace: processors
 description: |
   Extract the table of a spatial SpatialData store as an AnnData zarr, so that the components
   for AnnData can process it. The table is written as it is, including its

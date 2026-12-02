@@ -10,7 +10,7 @@ import spatialdata as sd
 
 ## VIASH START
 meta = {
-  "executable": "target/executable/utils/extract_table/extract_table",
+  "executable": "target/executable/processors/extract_table/extract_table",
   "resources_dir": "src/utils",
   "temp_dir": "/tmp",
 }

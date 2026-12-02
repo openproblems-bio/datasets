@@ -1,5 +1,5 @@
 name: replace_table
-namespace: utils
+namespace: processors
 description: |
   Put a processed table back into a spatial SpatialData store. The raw store is copied as it is,
   and only its table is replaced, so images, labels, points and shapes are not read and stay

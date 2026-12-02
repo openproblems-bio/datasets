@@ -24,12 +24,12 @@ resources:
     path: main.nf
     entrypoint: run_wf
 dependencies:
-  - name: utils/extract_table
+  - name: processors/extract_table
   - name: normalization/log_cp
   - name: processors/hvg
   - name: processors/pca
   - name: processors/knn
-  - name: utils/replace_table
+  - name: processors/replace_table
   - name: validation/validate_dataset
 runners:
   - type: nextflow

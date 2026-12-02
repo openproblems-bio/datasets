@@ -3897,7 +3897,7 @@ meta = [
     "engine" : "native",
     "output" : "target/nextflow/workflows/multimodal/process_multimodal",
     "viash_version" : "0.9.7",
-    "git_commit" : "9e539e6839d8facb7c50b2c4013931b6098b232e",
+    "git_commit" : "184ab3827eb10fda945c3644f670c63651b9c90c",
     "git_remote" : "https://github.com/openproblems-bio/datasets"
   },
   "package_config" : {

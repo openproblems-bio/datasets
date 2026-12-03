@@ -13,6 +13,8 @@ from spatial_ground_truth import (
   SOURCES,
   SPOT_REGIONS,
   TABLE,
+  present_items,
+  source_attrs,
 )
 
 API = Path(__file__).resolve().parents[1] / "api"
@@ -119,16 +121,34 @@ def test_ground_truth_names_match_raw_spec():
   assert names["shapes"] == SHAPES
   assert names["tables"] == (TABLE,)
   assert names["coordinate_systems"] == (COORDINATE_SYSTEM,)
-  assert tuple(name for name in names["attrs"] if name.endswith("_source")) == tuple(SOURCES)
+  sources = tuple(name for name in names["attrs"] if name.endswith(("_source", "_source_description")))
+  assert sources == tuple(key for item in SOURCES for key in source_attrs(item))
 
 
 def test_spatial_specs_name_the_values_of_each_source():
   for spec in SPATIAL_SPECS:
     attrs = _by_name(_format(spec)["attrs"])
-    for key, values in SOURCES.items():
-      stated = [value for value in ["author", "vendor", "derived"] if f"`{value}`" in attrs[key]["description"]]
-      assert tuple(stated) == values, (spec, key)
-      assert ("Always `author`" in attrs[key]["description"]) is (values == ("author",)), (spec, key)
+    for item, source in SOURCES.items():
+      description = attrs[f"{item}_source"]["description"]
+      stated = [value for value in ["author", "vendor", "derived"] if f"`{value}`" in description]
+      assert tuple(stated) == source.values, (spec, item)
+      assert ("Always `author`" in description) is (source.values == ("author",)), (spec, item)
+
+
+def test_spatial_specs_require_the_sources_of_what_every_dataset_has():
+  empty = {
+    "images": [], "labels": [], "points": {}, "shapes": [],
+    "table": {"n_cell_types": 0, "n_cell_type_ontology_terms": 0, "n_spatial_domains": 0},
+  }
+  always = present_items(empty)
+  assert always == ["counts"]
+  for spec in SPATIAL_SPECS:
+    attrs = _by_name(_format(spec)["attrs"])
+    for item in SOURCES:
+      for key in source_attrs(item):
+        assert attrs[key]["type"] == "string", (spec, key)
+        assert attrs[key]["required"] is (item in always), (spec, key)
+        assert ("Only present when" in attrs[key]["description"]) is (item not in always), (spec, key)
 
 
 def test_spatial_specs_say_what_counts_as_ground_truth():
@@ -141,7 +161,10 @@ def test_spatial_specs_say_what_counts_as_ground_truth():
     rules += paragraphs
   for rule in rules:
     assert "provided or verified by people" in rule and "`author`" in rule and "`vendor`" in rule, rule
-    assert "the curators of a vendor" in rule, rule
+    assert "the curators of a vendor" in rule and "the output of an automated vendor pipeline" in rule, rule
+    assert "or of the instrument" in rule and "_source_description`" in rule, rule
+    # what is measured has a source too, but is not ground truth
+    assert "Only cell types, segmentations and spatial domains" in rule, rule
   assert rules[0].strip() == rules[1].strip()
 
 

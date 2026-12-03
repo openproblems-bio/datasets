@@ -27,6 +27,43 @@ argument_groups:
         description: The name of the sample in the Seurat object, which is the one in the name of its Xenium archive.
         required: true
         example: VUHD116A
+  - name: Source descriptions
+    description: |
+      Who made each item of the dataset and how, in one or two sentences. Stored in the `attrs` of the store.
+      For the items that come from the output of the vendor, the default names the software and its version.
+    arguments:
+      - name: --cell_type_source_description
+        type: string
+        description: Who made the cell types, and how. The default holds for every sample.
+        default: >-
+          The authors clustered the nuclei of all 45 samples with the Leiden algorithm, on the transcripts that lie in
+          a nucleus, and clustered again within each lineage and, for epithelial and immune cells, each sublineage.
+          They labelled the clusters using marker genes and spatial information, including cell morphology and
+          histological features, and revised the labels as they split the lineages.
+      - name: --image_source_description
+        type: string
+        description: Who made the morphology image, and how.
+        required: false
+      - name: --transcripts_source_description
+        type: string
+        description: Who made the transcripts, and how.
+        required: false
+      - name: --nucleus_segmentation_source_description
+        type: string
+        description: Who made the nucleus outlines, and how.
+        required: false
+      - name: --cell_segmentation_source_description
+        type: string
+        description: Who made the cell outlines, and how.
+        required: false
+      - name: --transcript_assignment_source_description
+        type: string
+        description: Who made the assignment of transcripts to cells, and how.
+        required: false
+      - name: --counts_source_description
+        type: string
+        description: Who made the counts, and how.
+        required: false
   - name: Dataset metadata
     description: Information about the dataset that will be stored in the `attrs` of the store.
     arguments:

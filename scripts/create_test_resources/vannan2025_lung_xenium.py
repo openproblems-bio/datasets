@@ -63,17 +63,28 @@ output_dir = helpers.run_workflow("spatial/load_vannan2025_xenium", {
     "Sample VUHD116A of 'Spatial transcriptomics identifies molecular niche dysregulation associated with distal lung "
     "remodeling in pulmonary fibrosis' (Vannan et al., Nature Genetics, 2025): lung tissue of an unaffected donor, "
     "profiled with 10x Genomics Xenium and a panel of 343 genes (GEO GSE250346, sample GSM7990540). The authors made "
-    "the cell type labels. They clustered the nuclei of all 45 samples with the Leiden algorithm, on the transcripts "
-    "that lie in a nucleus, and clustered again within each lineage and, for epithelial and immune cells, each "
-    "sublineage. They labelled the clusters using marker genes and spatial information, including cell morphology and "
-    "histological features, and revised the labels as they split the lineages. The authors removed nuclei that did "
-    "not pass their quality filters, and low-quality clusters. Cells that are not in their final object have no "
-    "label. The cells come from the nuclear segmentation of the vendor: Xenium Onboard Analysis segmented the nuclei "
-    "in the DAPI image and expanded them by up to 15 µm to approximate the cells. The counts are those of whole cells, "
-    "so they are not the counts of nuclei that the labels are based on. Some gene names were swapped in the data of "
-    "the preprint: "
-    "according to the README in GEO this is corrected in the current files, and according to its own log the Xenium "
-    "output was relabelled with an updated gene panel (Xenium Ranger 1.7.0.2). No licence for the data was found."
+    "the cell type labels, for nuclei. They removed nuclei that did not pass their quality filters, and low-quality "
+    "clusters; cells that are not in their final object have no label. The counts are those of whole cells, so they "
+    "are not the counts of nuclei that the labels are based on. Some gene names were swapped in the data of the "
+    "preprint: according to the README in GEO this is corrected in the current files. No licence for the data was found."
+  ),
+  # who made each item and how; the one of the cell types is the default of the workflow
+  "image_source_description": "DAPI morphology image of the Xenium instrument.",
+  "transcripts_source_description": (
+    "Detected by Xenium Onboard Analysis 1.1.0.2, and relabelled with an updated gene panel with Xenium Ranger 1.7.0.2."
+  ),
+  "nucleus_segmentation_source_description": (
+    "Xenium Onboard Analysis 1.1.0.2 outlined the nuclei in the DAPI image."
+  ),
+  "cell_segmentation_source_description": (
+    "Xenium Onboard Analysis 1.1.0.2 expanded the outlines of the nuclei by up to 15 µm, to approximate the cells."
+  ),
+  "transcript_assignment_source_description": (
+    "Made by the software of the vendor: Xenium Onboard Analysis 1.1.0.2 and Xenium Ranger 1.7.0.2."
+  ),
+  "counts_source_description": (
+    "Counts of whole cells, made by the software of the vendor: Xenium Onboard Analysis 1.1.0.2 and Xenium Ranger "
+    "1.7.0.2. They depend on the cell outlines."
   ),
   "organism": "Homo sapiens",
   "organism_ontology_term_id": "NCBITaxon:9606",

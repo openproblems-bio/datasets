@@ -24,6 +24,7 @@ dataset = resources / "dataset.anndata.zarr"
 multimodal = Path(meta["resources_dir"]) / "openproblems_neurips2021"
 
 sys.path.append(meta["resources_dir"])
+import spatial_ground_truth
 import spatialdata_test_data
 import spatialdata_utils
 
@@ -67,7 +68,7 @@ def processed(sdata):
   return sdata
 
 
-VENDOR = "segmentation_source is 'vendor'"
+VENDOR = "nucleus_segmentation_source is 'vendor', cell_segmentation_source is 'vendor'"
 
 print(">> Valid raw and processed datasets pass", flush=True)
 for args in [
@@ -116,10 +117,11 @@ out = validate("--input_spatial_dataset", write_store(processed(spatialdata_test
 assert out.returncode == 0, out.stdout + out.stderr
 
 print(">> A spatial dataset with an author segmentation and no other annotations passes", flush=True)
-sdata = spatialdata_test_data.vendor_only()
-sdata.attrs["segmentation_source"] = "author"
-out = validate("--input_spatial_raw", write_store(sdata, "author_segmentation"))
-assert out.returncode == 0, out.stdout + out.stderr
+for item in ["cell_segmentation", "nucleus_segmentation"]:
+  sdata = spatialdata_test_data.vendor_only()
+  sdata.attrs[f"{item}_source"] = "author"
+  out = validate("--input_spatial_raw", write_store(sdata, f"author_{item}"))
+  assert out.returncode == 0, out.stdout + out.stderr
 
 print(">> A spatial dataset without annotations provided by people fails", flush=True)
 for args, segmentation in [
@@ -160,20 +162,28 @@ out = validate("--input_spatial_raw", write_store(sdata, "no_cell_type"))
 assert out.returncode != 0
 assert "cell_type_source" in out.stdout + out.stderr, out.stdout + out.stderr
 
-print(">> A segmentation without a segmentation source fails", flush=True)
-sdata = spatialdata_test_data.imaging()
-del sdata.attrs["segmentation_source"]
-out = validate("--input_spatial_raw", write_store(sdata, "no_segmentation_source"))
-assert out.returncode != 0
-assert "segmentation_source" in out.stdout + out.stderr, out.stdout + out.stderr
+print(">> Something without a source or a description of it fails", flush=True)
+for key in ["counts_source", "counts_source_description", "image_source_description", "cell_segmentation_source"]:
+  sdata = spatialdata_test_data.imaging()
+  del sdata.attrs[key]
+  out = validate("--input_spatial_raw", write_store(sdata, f"no_{key}"))
+  assert out.returncode != 0
+  assert f"attrs['{key}']" in out.stdout + out.stderr, out.stdout + out.stderr
 
-print(">> Every ground truth problem of a spatial dataset is reported", flush=True)
+print(">> A blank description of a source fails", flush=True)
 sdata = spatialdata_test_data.imaging()
-del sdata.attrs["segmentation_source"]
+sdata.attrs["transcripts_source_description"] = " "
+out = validate("--input_spatial_raw", write_store(sdata, "blank_description"))
+assert out.returncode != 0
+assert "attrs['transcripts_source_description'] is ' '" in out.stderr, out.stdout + out.stderr
+
+print(">> Every problem with the sources of a spatial dataset is reported", flush=True)
+sdata = spatialdata_test_data.imaging()
+del sdata.attrs["cell_segmentation_source"]
 sdata.attrs["spatial_domain_source"] = "author"
 out = validate("--input_spatial_raw", write_store(sdata, "two_problems"))
 assert out.returncode != 0
-for key in ["(input_spatial_raw) does not pass the ground truth checks", "attrs['segmentation_source']", "attrs['spatial_domain_source']"]:
+for key in ["(input_spatial_raw) does not pass the ground truth checks", "attrs['cell_segmentation_source']", "attrs['spatial_domain_source']"]:
   assert key in out.stderr, out.stdout + out.stderr
 
 print(">> Transcripts assigned to a cell that is not in the table fail", flush=True)
@@ -190,7 +200,8 @@ for key in ["(input_spatial_raw) does not pass the ground truth checks", "1 tran
 print(">> Transcripts without a cell_id pass", flush=True)
 sdata = spatialdata_test_data.imaging()
 transcripts = sdata.points["transcripts"].compute().drop(columns="cell_id")
-del sdata.attrs["transcript_assignment_source"]
+for key in spatial_ground_truth.source_attrs("transcript_assignment"):
+  del sdata.attrs[key]
 out = validate("--input_spatial_raw", write_store(with_transcripts(sdata, transcripts), "no_cell_id"))
 assert out.returncode == 0, out.stdout + out.stderr
 

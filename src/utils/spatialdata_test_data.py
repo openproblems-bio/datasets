@@ -13,6 +13,7 @@ import spatialdata as sd
 from spatialdata.models import Image2DModel, Labels2DModel, PointsModel, ShapesModel
 from spatialdata.transformations import Scale
 
+from spatial_ground_truth import source_attrs
 from spatialdata_utils import add_obs_constants, annotate, circles, dataset_attrs
 
 SEED = 0
@@ -30,6 +31,10 @@ PAR = {
 }
 
 CELL_TYPES = {"neuron": "CL:0000540", "astrocyte": "CL:0000127", "microglial cell": "CL:0000129"}
+
+
+AUTHOR = ("author", "Made up for tests, as if by the authors.")
+VENDOR = ("vendor", "Made up for tests, as if by the software of a vendor.")
 
 
 def _table(n_obs, n_vars, obs_names, coords, rng, assay, assay_ontology_term_id):
@@ -68,7 +73,7 @@ def _disks(centres, radius, size):
 
 def imaging():
   """An imaging-based store: morphology image, segmentation masks and boundaries, transcripts and author cell types.
-  As in Xenium, the segmentation and the assignment of the transcripts are the vendor's."""
+  As in Xenium, everything but the cell types is the vendor's."""
   rng = np.random.default_rng(SEED)
   size, n_vars, n_transcripts = 512, 248, 20000
   genes = [f"Gene{i}" for i in range(n_vars)]
@@ -115,9 +120,15 @@ def imaging():
   )
   sdata.attrs = dataset_attrs(
     PAR,
-    cell_type_source="author",
-    segmentation_source="vendor",
-    transcript_assignment_source="vendor",
+    {
+      "image": VENDOR,
+      "transcripts": VENDOR,
+      "nucleus_segmentation": VENDOR,
+      "cell_segmentation": VENDOR,
+      "transcript_assignment": VENDOR,
+      "counts": VENDOR,
+      "cell_type": AUTHOR,
+    },
     micrometers_per_unit=MICROMETERS_PER_UNIT,
   )
   return sdata
@@ -141,7 +152,9 @@ def spots():
     shapes={"spots": circles(centres, names, radius=5.0)},
     tables={"table": annotate(table, "spots")},
   )
-  sdata.attrs = dataset_attrs(PAR, spatial_domain_source="author")
+  sdata.attrs = dataset_attrs(
+    PAR, {"he_image": AUTHOR, "positions": VENDOR, "counts": VENDOR, "spatial_domain": AUTHOR}
+  )
   return sdata
 
 
@@ -161,16 +174,17 @@ def cells():
     shapes={"cell_circles": circles(centres, names, radius=5.0)},
     tables={"table": annotate(table, "cell_circles")},
   )
-  sdata.attrs = dataset_attrs(PAR, cell_type_source="author")
+  sdata.attrs = dataset_attrs(PAR, {"positions": AUTHOR, "counts": AUTHOR, "cell_type": AUTHOR})
   return sdata
 
 
 def vendor_only():
-  """The imaging store without cell types: it only has the segmentation and assignment of the vendor."""
+  """The imaging store without cell types: it only has what is the vendor's."""
   sdata = imaging()
   table = sdata.tables["table"]
   table.obs = table.obs.drop(columns=["cell_type", "cell_type_ontology_term_id"])
-  del sdata.attrs["cell_type_source"]
+  for key in source_attrs("cell_type"):
+    del sdata.attrs[key]
   return sdata
 
 
@@ -179,5 +193,6 @@ def unannotated():
   sdata = spots()
   table = sdata.tables["table"]
   table.obs = table.obs.drop(columns="spatial_domain")
-  del sdata.attrs["spatial_domain_source"]
+  for key in source_attrs("spatial_domain"):
+    del sdata.attrs[key]
   return sdata

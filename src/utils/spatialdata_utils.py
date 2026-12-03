@@ -10,7 +10,7 @@ from spatialdata.models import ShapesModel, TableModel
 from spatialdata.transformations import get_transformation, set_transformation
 from xarray import DataTree
 
-from spatial_ground_truth import COORDINATE_SYSTEM, TABLE, check, count_annotations
+from spatial_ground_truth import COORDINATE_SYSTEM, SOURCES, TABLE, check, count_annotations, source_attrs
 
 DATASET_KEYS = [
   "dataset_id", "dataset_name", "dataset_url", "dataset_reference", "dataset_summary", "dataset_description",
@@ -25,9 +25,15 @@ def count(n, noun):
   return f"{n} {noun}" if n == 1 else f"{n} {noun}s"
 
 
-def dataset_attrs(par, **extra):
-  """The store attrs of a loader: its `dataset_*` arguments and `extra`, leaving out unset values."""
-  attrs = {key: par.get(key) for key in DATASET_KEYS} | extra
+def dataset_attrs(par, sources, **extra):
+  """The store attrs of a loader: its `dataset_*` arguments, `sources` (the source and the description of the source
+  by item) and `extra`, leaving out unset values."""
+  attrs = {key: par.get(key) for key in DATASET_KEYS}
+  for item, values in sources.items():
+    if item not in SOURCES:
+      raise ValueError(f"A dataset has no item '{item}', expected one of {', '.join(SOURCES)}")
+    attrs |= dict(zip(source_attrs(item), values, strict=True))
+  attrs |= extra
   return {key: value for key, value in attrs.items() if value is not None}
 
 

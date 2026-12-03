@@ -20,6 +20,13 @@ par = {
   "cell_type_column": "final_CT",
   "cell_type_missing": ["Low quality"],
   "obs_columns": ["final_lineage"],
+  "cell_type_source_description": "The authors labelled the cells.",
+  "image_source_description": None,
+  "transcripts_source_description": None,
+  "nucleus_segmentation_source_description": None,
+  "cell_segmentation_source_description": None,
+  "transcript_assignment_source_description": None,
+  "counts_source_description": None,
   "dataset_id": "tenx_xenium_ovary_tiny",
   "dataset_name": "Xenium human ovary (tiny)",
   "dataset_url": "https://www.10xgenomics.com/support/software/xenium-onboard-analysis/latest/resources/xenium-example-data",
@@ -41,7 +48,7 @@ meta = {
 
 sys.path.append(meta["resources_dir"])
 import spatialdata_utils
-from spatial_ground_truth import NOT_LABELS, TABLE
+from spatial_ground_truth import NOT_LABELS, TABLE, source_attrs
 
 # the images of a Xenium output, in order of preference; only one is kept
 IMAGES = ["morphology_mip", "morphology_focus"]
@@ -49,6 +56,8 @@ GENE_EXPRESSION = "Gene Expression"
 CELL_ID = "cell_id"
 CELL_TYPE = "cell_type"
 SPATIAL_DOMAIN = "spatial_domain"
+# what comes from the output of the vendor
+VENDOR_ITEMS = ["image", "transcripts", "nucleus_segmentation", "cell_segmentation", "transcript_assignment", "counts"]
 # the values of the annotations that are missing, in any case and with or without spaces around them, as in
 # `NOT_LABELS`: R writes a missing value as NA
 MISSING = ["", "na"]
@@ -154,6 +163,10 @@ def check_arguments():
       raise ValueError(f"--{key} names {', '.join(computed)}: computed clusterings are not kept")
   if SPATIAL_DOMAIN in (par["obs_columns"] or []):
     raise ValueError(f"--obs_columns names {SPATIAL_DOMAIN}, which this loader does not store")
+  for item in [CELL_TYPE, *VENDOR_ITEMS]:
+    key = source_attrs(item)[1]
+    if par[key] is not None and not par[key].strip():
+      raise ValueError(f"--{key} is blank")
 
 
 def read_annotations(path):
@@ -207,6 +220,28 @@ def add_annotations(table, annotations):
     f"{n_labelled} of {table.n_obs} cells have a cell type",
     flush=True,
   )
+
+
+def vendor_description(experiment):
+  """A sentence on where the items of the vendor come from, that is true for any Xenium output."""
+  def software(name, version):
+    return f"{name} {version.removeprefix('xenium-')}" if version else name
+
+  sentence = f"Taken from the output of {software('Xenium Onboard Analysis', experiment.get('analysis_sw_version'))}"
+  ranger = experiment.get("xenium_ranger")
+  if ranger:
+    sentence += f", later processed with {software('Xenium Ranger', ranger.get('version'))}"
+  return f"{sentence}."
+
+
+def make_sources(experiment):
+  """The source of each item, and the description of that source: what the arguments say, or the same for all items."""
+  sources = {}
+  for item in VENDOR_ITEMS:
+    description = par[source_attrs(item)[1]]
+    sources[item] = ("vendor", vendor_description(experiment) if description is None else description)
+  sources[CELL_TYPE] = ("author", par[source_attrs(CELL_TYPE)[1]])
+  return sources
 
 
 def to_global_coords(element, coords):
@@ -408,11 +443,7 @@ with tempfile.TemporaryDirectory(dir=output.parent, prefix=".xenium_") as temp_d
     raise ValueError(f"cell_boundaries are not scaled by 1 / pixel_size ({micrometers_per_unit}) to global: {scale}")
 
   sdata.attrs = spatialdata_utils.dataset_attrs(
-    par,
-    cell_type_source="author",
-    segmentation_source="vendor",
-    transcript_assignment_source="vendor",
-    micrometers_per_unit=micrometers_per_unit,
+    par, make_sources(experiment), micrometers_per_unit=micrometers_per_unit
   )
 
   spatialdata_utils.check_store(sdata, "The store is inconsistent:")

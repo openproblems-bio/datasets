@@ -11,7 +11,7 @@ import spatialdata as sd
 from spatialdata.models import PointsModel, ShapesModel
 from spatialdata.transformations import Identity, Scale, get_transformation
 
-from spatial_ground_truth import check, flags
+from spatial_ground_truth import check, flags, source_attrs
 from spatialdata_test_data import cells, imaging, spots, unannotated, vendor_only
 from spatialdata_utils import (
   add_obs_constants,
@@ -211,16 +211,25 @@ def test_add_obs_constants_requires_ontology_ids():
 
 
 def test_dataset_attrs():
-  attrs = dataset_attrs(PAR, cell_type_source="author", spatial_domain_source=None, micrometers_per_unit=0.2125)
+  sources = {"counts": ("vendor", "Made by a pipeline."), "cell_type": ("author", "Made by people.")}
+  attrs = dataset_attrs(PAR, sources, micrometers_per_unit=0.2125, other=None)
   assert attrs == {
     "dataset_id": "x",
     "dataset_name": "X",
     "dataset_reference": ["@article{a}", "@article{b}"],
     "dataset_summary": "Summary.",
     "dataset_description": "Description.",
+    "counts_source": "vendor",
+    "counts_source_description": "Made by a pipeline.",
     "cell_type_source": "author",
+    "cell_type_source_description": "Made by people.",
     "micrometers_per_unit": 0.2125,
   }
+
+
+def test_dataset_attrs_refuses_unknown_items():
+  with pytest.raises(ValueError, match="'segmentation'.*expected .*cell_segmentation"):
+    dataset_attrs(PAR, {"segmentation": ("vendor", "Made by a pipeline.")})
 
 
 def test_circles():
@@ -267,7 +276,7 @@ def test_inventory():
   assert contents["table"]["n_spatial_domains"] == 0
   assert contents["table"]["n_obs"] == imaging()["table"].n_obs
   assert "spatialdata_attrs" not in contents["attrs"]
-  assert contents["attrs"]["segmentation_source"] == "vendor"
+  assert contents["attrs"]["cell_segmentation_source"] == "vendor"
   assert set(contents["coordinate_systems"]) == {
     "image", "cell_labels", "nucleus_labels", "transcripts", "cell_boundaries",
   }
@@ -348,7 +357,7 @@ def test_check_store_with_categorical_cell_ids():
 
 def test_check_store_lists_every_problem():
   sdata = imaging()
-  del sdata.attrs["segmentation_source"]
+  del sdata.attrs["cell_segmentation_source"]
   sdata.attrs["spatial_domain_source"] = "author"
   with pytest.raises(ValueError) as error:
     check_store(sdata, "The store is inconsistent:")
@@ -385,7 +394,10 @@ def test_check_store_without_cell_ids():
     feature_key="feature_name",
     transformations=get_transformation(points, get_all=True),
   )
-  del sdata.attrs["transcript_assignment_source"]
+  for key in source_attrs("transcript_assignment"):
+    del sdata.attrs[key]
   check_store(sdata, "The store is inconsistent:")
   del sdata.points["transcripts"]
+  for key in source_attrs("transcripts"):
+    del sdata.attrs[key]
   check_store(sdata, "The store is inconsistent:")

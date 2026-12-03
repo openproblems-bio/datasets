@@ -16,6 +16,9 @@ description: |
   the box, polygons are kept whole when they intersect it. Where outlines are simplified, they can
   hold a few objects without a row in the table. Transcripts that are assigned to a cell that is
   not in the table get a missing `cell_id`.
+
+  A box that removes an item of the dataset entirely (e.g. every transcript, or every cell type) is
+  an error that names the `<item>_source` attrs it leaves without content.
 arguments:
   - name: --input
     __merge__: /src/api/file_spatial_raw.yaml

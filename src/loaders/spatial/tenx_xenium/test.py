@@ -45,6 +45,7 @@ PAR = {
   "dataset_reference": ["foo2000bar"],
   "dataset_summary": "A short summary.",
   "dataset_description": "A couple of paragraphs worth of text.",
+  "cell_type_source_description": "Made up for this test. These are not cell types.",
   "organism": "Homo sapiens",
   "organism_ontology_term_id": "NCBITaxon:9606",
   "assay": "10x Xenium",
@@ -60,6 +61,9 @@ ANNOTATIONS = [
   "--cell_type_column", "final_CT", "--cell_type_missing", "Low quality;Unclear", "--obs_columns", "lineage;sample;plate",
 ]
 
+# the items that the loader takes from the output of the vendor
+VENDOR_ITEMS = ["image", "transcripts", "nucleus_segmentation", "cell_segmentation", "transcript_assignment", "counts"]
+
 # feature names of the control probes, codewords and blanks of a Xenium panel
 NOT_GENES = re.compile(r"^(NegControl|BLANK|Blank|UnassignedCodeword|DeprecatedCodeword|GenomicControl|Intergenic)")
 
@@ -74,6 +78,8 @@ def loader_args(input, output, annotations=None, annotation_args=ANNOTATIONS):
   annotations = csv if annotations is None else annotations
   args = ["--input", input, "--output", output, "--input_annotations", annotations, *annotation_args]
   for key, value in PAR.items():
+    if f"--{key}" in annotation_args:
+      continue
     for item in value if isinstance(value, list) else [value]:
       args += [f"--{key}", item]
   return args
@@ -184,12 +190,17 @@ names = {name for _, name, _ in sdata.gen_elements()}
 assert names == ELEMENTS, names
 assert spatialdata_utils.inventory(sdata)["images"] == ["image"]
 
-print(">> attrs hold the dataset metadata and the provenance", flush=True)
+print(">> attrs hold the dataset metadata and where each item comes from", flush=True)
+software = f"Xenium Onboard Analysis {experiment['analysis_sw_version'].removeprefix('xenium-')}"
+taken = f"Taken from the output of {software}."
+assert re.fullmatch(r"Taken from the output of Xenium Onboard Analysis [0-9.]+\.", taken), taken
+assert "xenium_ranger" not in experiment
 assert sdata.attrs == {
   **{key: PAR[key] for key in spatialdata_utils.DATASET_KEYS},
+  **{f"{item}_source": "vendor" for item in VENDOR_ITEMS},
+  **{f"{item}_source_description": taken for item in VENDOR_ITEMS},
   "cell_type_source": "author",
-  "segmentation_source": "vendor",
-  "transcript_assignment_source": "vendor",
+  "cell_type_source_description": PAR["cell_type_source_description"],
   "micrometers_per_unit": experiment["pixel_size"],
 }, sdata.attrs
 
@@ -322,6 +333,26 @@ assert files_out.keys() == files_again.keys(), set(files_out) ^ set(files_again)
 different = [file for file in files_out if files_out[file] != files_again[file]]
 assert different == [], different
 
+print(">> Descriptions of the sources replace the sentences of the loader, which names Xenium Ranger when it was used", flush=True)
+ranger = temp_dir / "ranger"
+with zipfile.ZipFile(archive) as zf:
+  zf.extractall(ranger)
+# the reader takes the version of Xenium Ranger for that of the output
+specs_file = next(ranger.rglob("experiment.xenium"))
+specs_file.write_text(json.dumps({**experiment, "xenium_ranger": {"version": experiment["analysis_sw_version"]}}))
+described = {item: f"The {item}, as 'described' by someone (5 µm)." for item in VENDOR_ITEMS if item != "image"}
+args = [*ANNOTATIONS]
+for item, description in described.items():
+  args += [f"--{item}_source_description", description]
+with_descriptions = temp_dir / "descriptions.spatialdata.zarr"
+out = run(*loader_args(ranger, with_descriptions, csv, args))
+assert out.returncode == 0, out.stdout + out.stderr
+assert sd.read_zarr(with_descriptions).attrs == {
+  **sdata.attrs,
+  **{f"{item}_source_description": description for item, description in described.items()},
+  "image_source_description": f"{taken[:-1]}, later processed with {software.replace('Onboard Analysis', 'Ranger')}.",
+}, sd.read_zarr(with_descriptions).attrs
+
 print(">> The id column can be kept under its own name", flush=True)
 kept = temp_dir / "kept.spatialdata.zarr"
 args = ["--cell_type_column", "final_CT", "--cell_id_column", "barcode", "--obs_columns", "barcode"]
@@ -364,6 +395,13 @@ for args, message in [
   (["--cell_type_column", "final_CT", "--obs_columns", "lineage;spatial_domain"], "--obs_columns names spatial_domain"),
 ]:
   out = assert_fails(message, archive, computed, args)
+  assert ">> Reading" not in out.stdout, out.stdout
+
+print(">> Blank descriptions of a source are refused before anything is read", flush=True)
+for item in ["cell_type", *VENDOR_ITEMS]:
+  out = assert_fails(
+    f"--{item}_source_description is blank", archive, csv, [*ANNOTATIONS, f"--{item}_source_description", " "],
+  )
   assert ">> Reading" not in out.stdout, out.stdout
 
 print(">> Columns to keep that would replace a column of the table fail", flush=True)
@@ -426,12 +464,13 @@ not_an_archive = temp_dir / "not_an_archive.txt"
 not_an_archive.write_text("not an archive")
 assert_fails("Expected a Xenium output zip, .tar.gz or directory with experiment.xenium", not_an_archive)
 
-print(">> The annotations are required", flush=True)
-args = loader_args(archive, temp_dir / "no_annotations.spatialdata.zarr")
-i = args.index("--input_annotations")
-out = run(*args[:i], *args[i + 2:])
-assert out.returncode != 0
-assert "--input_annotations" in out.stdout + out.stderr, out.stdout + out.stderr
+print(">> The annotations and the description of their source are required", flush=True)
+args = loader_args(archive, temp_dir / "not_written.spatialdata.zarr")
+for argument in ["--input_annotations", "--cell_type_source_description"]:
+  i = args.index(argument)
+  out = run(*args[:i], *args[i + 2:])
+  assert out.returncode != 0
+  assert argument in out.stdout + out.stderr, out.stdout + out.stderr
 
 print(">> The extracted files are removed, also after a failure", flush=True)
 leftovers = [path.name for path in temp_dir.iterdir() if path.name.startswith(".xenium_")]

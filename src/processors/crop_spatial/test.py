@@ -6,7 +6,7 @@ import numpy as np
 import shapely
 import spatialdata as sd
 from spatialdata.models import PointsModel
-from spatialdata.transformations import get_transformation
+from spatialdata.transformations import Translation, get_transformation, set_transformation
 
 ## VIASH START
 meta = {
@@ -220,7 +220,7 @@ for box in [
   assert out.returncode != 0
   assert "must be smaller than" in out.stderr, out.stdout + out.stderr
 
-print(">> A crop that removes what a provenance key describes fails", flush=True)
+print(">> A crop that removes an item entirely fails, and names the attrs of what is gone", flush=True)
 sdata = spatialdata_test_data.imaging()
 points = sdata.points["transcripts"]
 transcripts = points.compute()
@@ -231,9 +231,18 @@ sdata.points["transcripts"] = PointsModel.parse(
   feature_key="feature_name",
   transformations=get_transformation(points, get_all=True),
 )
-out = crop(write_store(sdata, "transcripts_left"), temp_dir / "no_transcripts.spatialdata.zarr", BOXES["imaging"])
-assert out.returncode != 0
-assert "transcript_assignment_source" in out.stderr, out.stdout + out.stderr
+no_image = spatialdata_test_data.imaging()
+set_transformation(no_image.images["image"], {"global": Translation([2000, 2000], axes=("x", "y"))}, set_all=True)
+for name, store, items in [("no_transcripts", sdata, ["transcripts", "transcript_assignment"]), ("no_image", no_image, ["image"])]:
+  output = temp_dir / f"{name}_crop.spatialdata.zarr"
+  out = crop(write_store(store, name), output, BOXES["imaging"])
+  assert out.returncode != 0 and not output.exists()
+  assert "Cropping leaves an inconsistent dataset:" in out.stderr, out.stdout + out.stderr
+  problems = [line for line in out.stderr.splitlines() if line.startswith("  - ")]
+  expected = [key for item in items for key in spatial_ground_truth.source_attrs(item)]
+  assert len(problems) == len(expected), out.stdout + out.stderr
+  for problem, key in zip(problems, expected):
+    assert problem.startswith(f"  - attrs['{key}'] is set, but the dataset has no "), problem
 
 print(">> Cropping a store without ground truth fails, and does not blame the crop", flush=True)
 sdata = spatialdata_test_data.vendor_only()
@@ -245,7 +254,7 @@ assert "Cropping leaves" not in out.stderr, out.stdout + out.stderr
 
 print(">> Cropping a store with another problem than its ground truth has the same header", flush=True)
 sdata = spatialdata_test_data.imaging()
-sdata.attrs["spatial_domain_source"] = "author"
+sdata.attrs |= {"spatial_domain_source": "author", "spatial_domain_source_description": "Made by someone."}
 out = crop(write_store(sdata, "no_domains"), temp_dir / "no_domains_crop.spatialdata.zarr", BOXES["imaging"])
 assert out.returncode != 0
 assert "The input does not follow the rules for a spatial dataset:" in out.stderr, out.stdout + out.stderr

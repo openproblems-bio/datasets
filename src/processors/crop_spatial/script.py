@@ -56,7 +56,7 @@ sdata = sd.read_zarr(par["input"])
 print(sdata, flush=True)
 
 # so that what is wrong with the input is not blamed on the crop
-raise_problems(check(inventory(sdata)), "The input does not pass the ground truth checks:")
+raise_problems(check(inventory(sdata)), "The input does not follow the rules for a spatial dataset:")
 
 print(
   f">> Cropping to x in [{par['min_x']}, {par['max_x']}] and y in [{par['min_y']}, {par['max_y']}] of '{COORDINATE_SYSTEM}'",

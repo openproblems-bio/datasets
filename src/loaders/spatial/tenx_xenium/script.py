@@ -48,6 +48,11 @@ IMAGES = ["morphology_mip", "morphology_focus"]
 GENE_EXPRESSION = "Gene Expression"
 CELL_ID = "cell_id"
 CELL_TYPE = "cell_type"
+SPATIAL_DOMAIN = "spatial_domain"
+# the values of the annotations that are missing: R writes a missing value as NA
+MISSING = ["", "NA"]
+# the clusterings that analyses compute, which are not annotations
+CLUSTERINGS = ["leiden", "louvain"]
 SPECS = "experiment.xenium"
 
 # the cell id of transcripts that are not assigned to a cell: "-1" before Xenium Onboard Analysis 1.3.0, whose cell ids
@@ -140,11 +145,21 @@ def extract(archive, where, directory):
   return directory.joinpath(*prefix)
 
 
+def check_arguments():
+  for key in ["cell_type_column", "obs_columns"]:
+    columns = par[key] if isinstance(par[key], list) else [par[key]]
+    computed = [column for column in columns if column in CLUSTERINGS]
+    if computed:
+      raise ValueError(f"--{key} names {', '.join(computed)}: computed clusterings are not kept")
+  if SPATIAL_DOMAIN in (par["obs_columns"] or []):
+    raise ValueError(f"--obs_columns names {SPATIAL_DOMAIN}, which this loader does not store")
+
+
 def read_annotations(path):
-  """The annotations that are used, as text, by cell id; only empty values are missing."""
+  """The annotations by cell id, as text; empty values and NA are missing."""
   with open(path, "rb") as f:
     compression = "gzip" if f.read(2) == b"\x1f\x8b" else None
-  annotations = pd.read_csv(path, dtype=str, keep_default_na=False, na_values=[""], compression=compression)
+  annotations = pd.read_csv(path, dtype=str, keep_default_na=False, na_values=MISSING, compression=compression)
   cell_id = par["cell_id_column"]
   columns = [cell_id, par["cell_type_column"], *(par["obs_columns"] or [])]
   absent = [column for column in columns if column not in annotations]
@@ -178,6 +193,7 @@ def add_annotations(table, annotations):
   cell_types = joined[par["cell_type_column"]]
   cell_types = cell_types.mask(cell_types.isin(par["cell_type_missing"] or []))
   table.obs[CELL_TYPE] = pd.Categorical(cell_types)
+  print(f">> Cell types: {table.obs[CELL_TYPE].value_counts(dropna=False).to_dict()}", flush=True)
   for column in obs_columns:
     table.obs[column] = pd.Categorical(joined[column])
 
@@ -330,6 +346,8 @@ def make_transcripts(points, table):
   first = [*axes, "feature_name", CELL_ID]
   return points[[*first, *sorted(set(points.columns) - set(first))]]
 
+
+check_arguments()
 
 # first, so that a mistake in the annotations file fails before the slow steps
 print(f">> Reading the annotations in '{par['input_annotations']}'", flush=True)

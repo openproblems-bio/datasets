@@ -27,11 +27,11 @@ SOURCES = {
 COORDINATE_SYSTEM = "global"
 
 # not a label, in any case; loaders map the other markers of their source to missing
-NOT_LABELS = ("", "nan", "unknown")
+NOT_LABELS = ("", "na", "nan", "unknown")
 
 
 def count_annotations(values):
-  """Number of distinct annotations in `values`, not counting nulls, blank strings, 'nan' and 'unknown'."""
+  """Number of distinct annotations in `values`, not counting nulls, blank strings, 'NA', 'nan' and 'unknown'."""
   return len({value for value in values if value is not None and str(value).strip().lower() not in NOT_LABELS})
 
 

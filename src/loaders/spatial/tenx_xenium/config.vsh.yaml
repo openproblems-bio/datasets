@@ -30,7 +30,7 @@ argument_groups:
         example: annotations.csv.gz
   - name: Annotations
     description: |
-      Which columns of `--input_annotations` to use. Values are copied as text; an empty value is missing.
+      Which columns of `--input_annotations` to use. Values are copied as text; an empty value or `NA` is missing.
     arguments:
       - name: --cell_id_column
         type: string
@@ -40,7 +40,7 @@ argument_groups:
         type: string
         description: |
           The column that holds the cell types, stored as `obs['cell_type']`. They must be provided or verified by
-          people, so they get source `author`.
+          people, so they get source `author`. Computed clusterings (`leiden`, `louvain`) are refused.
         required: true
         example: final_CT
       - name: --cell_type_missing
@@ -52,7 +52,7 @@ argument_groups:
       - name: --obs_columns
         type: string
         multiple: true
-        description: Other columns to keep, under their own names, as categoricals.
+        description: Other columns to keep, under their own names, as categoricals. Computed clusterings (`leiden`, `louvain`) are refused.
         required: false
         example: [final_lineage]
 resources:

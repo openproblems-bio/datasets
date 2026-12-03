@@ -112,8 +112,9 @@ def test_flags_returns_exactly_the_documented_keys():
   (["unknown", "Unknown", "UNKNOWN", None], 0),
   ([None, float("nan")], 0),
   (["nan", "NaN", "NAN", " nan "], 0),
+  (["NA", "na", " NA "], 0),
   (["", " ", "\t\n", " unknown "], 0),
-  (["nan", "", "neuron", "unassigned", "Nanog+ cell"], 3),
+  (["nan", "", "neuron", "unassigned", "Nanog+ cell", "NA cell"], 4),
   ([0, 1, 1], 2),
   ([], 0),
 ])

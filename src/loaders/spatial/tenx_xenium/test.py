@@ -57,7 +57,7 @@ ELEMENTS = {"image", "cell_labels", "nucleus_labels", "transcripts", "cell_bound
 
 # how the annotations file of the test is read
 ANNOTATIONS = [
-  "--cell_type_column", "final_CT", "--cell_type_missing", "Low quality;Unclear", "--obs_columns", "lineage;sample",
+  "--cell_type_column", "final_CT", "--cell_type_missing", "Low quality;Unclear", "--obs_columns", "lineage;sample;plate",
 ]
 
 # feature names of the control probes, codewords and blanks of a Xenium panel
@@ -101,6 +101,7 @@ def assert_fails(message, *args):
   assert out.returncode != 0, out.stdout + out.stderr
   assert message in out.stderr, out.stdout + out.stderr
   assert not output.exists()
+  return out
 
 
 def make_tar(path, contents):
@@ -162,8 +163,10 @@ annotations = pd.DataFrame({"cell_id": cell_ids[5:].sample(frac=1, random_state=
 rows = np.arange(len(annotations))
 annotations["final_CT"] = np.array(["T cell", "Fibroblast, resting", "Low quality", "Unclear", "", "NA"])[rows % 6]
 # text that a reader could take for a number or a missing value is copied as it is
-annotations["lineage"] = np.array(["01", "None", "", "1e3"])[rows % 4]
+annotations["lineage"] = np.array(["01", "None", "", "1e3", "NA"])[rows % 5]
 annotations["sample"] = "S1"
+# only digits: a reader that guesses types would make these 1 and 2
+annotations["plate"] = np.array(["01", "02"])[rows % 2]
 annotations["cluster"] = rows
 csv = write_annotations("annotations.csv", annotations)
 
@@ -214,19 +217,22 @@ assert table.uns["xenium_analysis_sw_version"] == experiment["analysis_sw_versio
 
 print(">> Every cell has the annotations of its row, or missing values", flush=True)
 expected = annotations.set_index("cell_id").reindex(table.obs_names).astype(object)
-expected = expected.where(expected.notna() & (expected != ""))
+expected = expected.where(expected.notna() & (expected != "") & (expected != "NA"))
 expected["final_CT"] = expected["final_CT"].mask(expected["final_CT"].isin(["Low quality", "Unclear"]))
-for column, source in [("cell_type", "final_CT"), ("lineage", "lineage"), ("sample", "sample")]:
+for column, source in [("cell_type", "final_CT"), ("lineage", "lineage"), ("sample", "sample"), ("plate", "plate")]:
   assert isinstance(table.obs[column].dtype, pd.CategoricalDtype), (column, table.obs[column].dtype)
   values = table.obs[column].astype(object)
   assert (values.isna() == expected[source].isna()).all(), column
   assert (values.dropna() == expected[source].dropna()).all(), column
 assert table.obs["cell_type"].isna().any() and table.obs["sample"].isna().sum() == 5
-assert set(table.obs["cell_type"].cat.categories) == {"T cell", "Fibroblast, resting", "NA"}
+assert set(table.obs["cell_type"].cat.categories) == {"T cell", "Fibroblast, resting"}
 assert set(table.obs["lineage"].cat.categories) == {"01", "None", "1e3"}
+assert set(table.obs["plate"].cat.categories) == {"01", "02"}
 assert not {"final_CT", "cluster"} & set(table.obs.columns), list(table.obs.columns)
 n_labelled = table.obs["cell_type"].notna().sum()
 assert f"{n_labelled} of {table.n_obs} cells have a cell type" in out.stdout, out.stdout
+counts = table.obs["cell_type"].value_counts(dropna=False).to_dict()
+assert f">> Cell types: {counts}" in out.stdout, out.stdout
 
 print(">> The table annotates the cell segmentation", flush=True)
 attrs = table.uns["spatialdata_attrs"]
@@ -331,7 +337,9 @@ for name, data, message in [
   # the id is read as text: it keeps its zeros
   ("not_in_data.csv", pd.concat([annotations, extra]), "1 annotated cell not in the data: ['0012']"),
   ("twice.csv", pd.concat([annotations, annotations.iloc[[3]]]), f"occurs more than once: ['{annotations['cell_id'][3]}']"),
+  ("digits.csv", annotations.iloc[:2].assign(cell_id=["0012", "0013"]), "2 annotated cells not in the data: ['0012', '0013']"),
   ("no_id.csv", pd.concat([annotations, extra.assign(cell_id="")]), "1 row without a 'cell_id'"),
+  ("na_id.csv", pd.concat([annotations, extra.assign(cell_id="NA")]), "1 row without a 'cell_id'"),
   ("no_labels.csv", annotations.assign(final_CT="Unclear"), "the dataset has no ground truth"),
 ]:
   assert_fails(message, archive, write_annotations(name, data))
@@ -343,6 +351,19 @@ for args in [
   ["--cell_type_column", "final_CT", "--obs_columns", "lineage;nope"],
 ]:
   assert_fails("has no column ['nope']", archive, csv, args)
+
+print(">> Computed clusterings and spatial domains are refused before anything is read", flush=True)
+computed = write_annotations("computed.csv", annotations.assign(leiden="1", louvain="2", spatial_domain="cortex"))
+for args, message in [
+  (["--cell_type_column", "leiden"], "--cell_type_column names leiden: computed clusterings are not kept"),
+  (
+    ["--cell_type_column", "final_CT", "--obs_columns", "lineage;louvain;leiden"],
+    "--obs_columns names louvain, leiden: computed clusterings are not kept",
+  ),
+  (["--cell_type_column", "final_CT", "--obs_columns", "lineage;spatial_domain"], "--obs_columns names spatial_domain"),
+]:
+  out = assert_fails(message, archive, computed, args)
+  assert ">> Reading" not in out.stdout, out.stdout
 
 print(">> Columns to keep that would replace a column of the table fail", flush=True)
 for column in ["cell_type", "cell_id", "region", "tissue"]:

@@ -240,8 +240,16 @@ sdata = spatialdata_test_data.vendor_only()
 out = crop(write_store(sdata, "vendor_only"), temp_dir / "vendor_only_crop.spatialdata.zarr", BOXES["imaging"])
 assert out.returncode != 0
 assert "the dataset has no ground truth" in out.stderr, out.stdout + out.stderr
-assert "The input does not pass the ground truth checks" in out.stderr, out.stdout + out.stderr
+assert "The input does not follow the rules for a spatial dataset:" in out.stderr, out.stdout + out.stderr
 assert "Cropping leaves" not in out.stderr, out.stdout + out.stderr
+
+print(">> Cropping a store with another problem than its ground truth has the same header", flush=True)
+sdata = spatialdata_test_data.imaging()
+sdata.attrs["spatial_domain_source"] = "author"
+out = crop(write_store(sdata, "no_domains"), temp_dir / "no_domains_crop.spatialdata.zarr", BOXES["imaging"])
+assert out.returncode != 0
+assert "The input does not follow the rules for a spatial dataset:" in out.stderr, out.stdout + out.stderr
+assert "spatial_domain_source" in out.stderr and "ground truth" not in out.stderr, out.stdout + out.stderr
 
 print(">> A crop that removes all ground truth fails, and blames the crop", flush=True)
 sdata = spatialdata_test_data.imaging()
@@ -252,7 +260,7 @@ out = crop(write_store(sdata, "labels_left"), temp_dir / "no_labels.spatialdata.
 assert out.returncode != 0
 assert "the dataset has no ground truth" in out.stderr, out.stdout + out.stderr
 assert "Cropping leaves an inconsistent dataset" in out.stderr, out.stdout + out.stderr
-assert "The input does not pass" not in out.stderr, out.stdout + out.stderr
+assert "The input does not follow" not in out.stderr, out.stdout + out.stderr
 
 print(">> A table without a row for an instance in the box fails", flush=True)
 sdata = spatialdata_test_data.imaging()

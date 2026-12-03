@@ -13,7 +13,7 @@ from pathlib import Path
 
 import lamindb as ln
 
-INSTANCE = "openproblems/data-dev"
+INSTANCE = "openproblems-bio/openproblems-staging"
 PROJECT = "openproblems-bio/datasets"
 REPO_URL = "https://github.com/openproblems-bio/datasets"
 
@@ -50,7 +50,7 @@ def link_to_github(script):
   transform.save()
 
 
-def fetch_private(key, instance="openproblems/private"):
+def fetch_private(key, instance="openproblems-bio/private"):
   """Download an artifact from a private instance, return its local path.
 
   Tracking it as a run input would copy its record into this public instance, so its

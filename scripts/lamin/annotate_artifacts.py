@@ -12,9 +12,9 @@
 
 Run it after anything that published datasets to LaminDB, be it a Nextflow run or a script:
 
-    uv run scripts/lamin/annotate_artifacts.py --instance openproblems/data-dev --run <run uid>
-    uv run scripts/lamin/annotate_artifacts.py --instance openproblems/data-dev --key-prefix scrnaseq/
-    uv run scripts/lamin/annotate_artifacts.py --instance openproblems/data-dev --artifact <uid> --spec src/api/file_raw.yaml
+    uv run scripts/lamin/annotate_artifacts.py --instance openproblems-bio/openproblems-staging --run <run uid>
+    uv run scripts/lamin/annotate_artifacts.py --instance openproblems-bio/openproblems-staging --key-prefix scrnaseq/
+    uv run scripts/lamin/annotate_artifacts.py --instance openproblems-bio/openproblems-staging --artifact <uid> --spec src/api/file_raw.yaml
 
 Validation stays in OpenProblems (`validate_dataset`); this records the result in LaminDB, so
 the hub page and the website can be rendered from the instance alone:
@@ -45,7 +45,6 @@ from pathlib import Path
 import anndata as ad
 import bionty as bt
 import lamindb as ln
-import mudata
 import numpy as np
 import pandas as pd
 import yaml
@@ -405,6 +404,8 @@ def _mudata_repr(root):
   MuData aligns the global obs and var with those of the modalities, so the skeletons have
   their actual indices.
   """
+  import mudata
+
   mods = {modality: _anndata_skeleton(root["mod"][modality]) for modality in _members(root["mod"])}
   order = root["mod"].attrs.get("mod-order")
   if order is not None and all(modality in mods for modality in order):
@@ -672,7 +673,7 @@ def select_artifacts(run=None, key_prefix=None, uids=None):
 
 def main():
   parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-  parser.add_argument("--instance", required=True, help="LaminDB instance, e.g. openproblems/data-dev")
+  parser.add_argument("--instance", required=True, help="LaminDB instance, e.g. openproblems-bio/openproblems-staging")
   which = parser.add_mutually_exclusive_group(required=True)
   which.add_argument("--run", help="annotate the artifacts created by this run (uid)")
   which.add_argument("--key-prefix", help="annotate the latest artifacts with keys starting with this prefix")

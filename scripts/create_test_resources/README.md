@@ -1,6 +1,6 @@
 # Test resources
 
-Each script in this directory creates one set of test resources: it runs a workflow of this repository on a small subset of a dataset and stores the outputs in the public LaminDB instance [`openproblems/data-dev`](https://lamin.ai/openproblems/data-dev), as one artifact per file grouped in a collection.
+Each script in this directory creates one set of test resources: it runs a workflow of this repository on a small subset of a dataset and stores the outputs in the public LaminDB instance [`openproblems-bio/openproblems-staging`](https://lamin.ai/openproblems-bio/openproblems-staging), as one artifact per file grouped in a collection.
 
 | Script | Collection |
 |---|---|
@@ -12,13 +12,13 @@ Each script in this directory creates one set of test resources: it runs a workf
 | `openproblems_op3.py` | `resources_test/datasets/openproblems_op3` |
 | `scicar_cell_lines.py` | `resources_test/datasets/scicar_cell_lines` |
 
-The source files of `neurips2022_pbmc.py` are not public. They are stored in the private instance [`openproblems/private`](https://lamin.ai/openproblems/private), and `helpers.fetch_private()` records them in the parameters of the run rather than as its inputs, so that their records are not copied into the public instance.
+The source files of `neurips2022_pbmc.py` are not public. They are stored in the private instance [`openproblems-bio/private`](https://lamin.ai/openproblems-bio/private), and `helpers.fetch_private()` records them in the parameters of the run rather than as its inputs, so that their records are not copied into the public instance.
 
 `pancreas.py` and `scicar_cell_lines.py` use the deprecated openproblems v1 datasets. Their collections stay available, but new tests should use the CELLxGENE and NeurIPS test resources instead.
 
 ## Running a script
 
-You need Docker, Nextflow, the components built with `viash ns build --setup cachedbuild`, and write access to `openproblems/data-dev`. The `.lamin` directory in the root of this repository connects it to that instance, so run the scripts from there. Each script lists its dependencies, so `uv` installs them:
+You need Docker, Nextflow, the components built with `viash ns build --setup cachedbuild`, and write access to `openproblems-bio/openproblems-staging`. The `.lamin` directory in the root of this repository connects it to that instance, so run the scripts from there. Each script lists its dependencies, so `uv` installs them:
 
 ```bash
 uv run scripts/create_test_resources/cxg_mouse_pancreas_atlas.py

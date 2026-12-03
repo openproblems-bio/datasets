@@ -69,7 +69,7 @@ output_dir = helpers.run_workflow("spatial/load_vannan2025_xenium", {
     "preprint: according to the README in GEO this is corrected in the current files. No licence for the data was found."
   ),
   # who made each item and how; the one of the cell types is the default of the workflow
-  "image_source_description": "DAPI morphology image of the Xenium instrument.",
+  "image_source_description": "DAPI morphology image (`morphology_mip`) in the output of the Xenium instrument.",
   "transcripts_source_description": (
     "Detected by Xenium Onboard Analysis 1.1.0.2, and relabelled with an updated gene panel with Xenium Ranger 1.7.0.2."
   ),
@@ -80,11 +80,12 @@ output_dir = helpers.run_workflow("spatial/load_vannan2025_xenium", {
     "Xenium Onboard Analysis 1.1.0.2 expanded the outlines of the nuclei by up to 15 µm, to approximate the cells."
   ),
   "transcript_assignment_source_description": (
-    "Made by the software of the vendor: Xenium Onboard Analysis 1.1.0.2 and Xenium Ranger 1.7.0.2."
+    "Xenium Ranger 1.7.0.2 assigned the relabelled transcripts to cells, using the cell outlines of Xenium Onboard "
+    "Analysis 1.1.0.2."
   ),
   "counts_source_description": (
-    "Counts of whole cells, made by the software of the vendor: Xenium Onboard Analysis 1.1.0.2 and Xenium Ranger "
-    "1.7.0.2. They depend on the cell outlines."
+    "Xenium Ranger 1.7.0.2 counted the transcripts with a quality of 20 or more in each whole cell. The counts depend "
+    "on the cell outlines of Xenium Onboard Analysis 1.1.0.2."
   ),
   "organism": "Homo sapiens",
   "organism_ontology_term_id": "NCBITaxon:9606",

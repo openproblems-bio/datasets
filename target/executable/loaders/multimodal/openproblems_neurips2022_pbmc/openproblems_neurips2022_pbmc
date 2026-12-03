@@ -454,9 +454,9 @@ ENV OPENBLAS_NUM_THREADS=4
 ENV MKL_NUM_THREADS=4
 ENV NUMBA_NUM_THREADS=4
 LABEL org.opencontainers.image.description="Companion container for running component loaders/multimodal openproblems_neurips2022_pbmc"
-LABEL org.opencontainers.image.created="2026-12-02T09:07:55Z"
+LABEL org.opencontainers.image.created="2026-12-03T14:22:41Z"
 LABEL org.opencontainers.image.source="https://github.com/openproblems-bio/datasets"
-LABEL org.opencontainers.image.revision="184ab3827eb10fda945c3644f670c63651b9c90c"
+LABEL org.opencontainers.image.revision="1a77f2afab37c5fba67b521df310791c839a98c0"
 LABEL org.opencontainers.image.version="build_main"
 
 VIASHDOCKER

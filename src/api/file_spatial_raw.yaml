@@ -1,5 +1,5 @@
 type: file
-example: "resources_test/common/mouse_brain_xenium/raw.spatialdata.zarr"
+example: "raw.spatialdata.zarr"
 label: "Raw spatial dataset"
 summary: An unprocessed spatial dataset as output by a spatial dataset loader.
 description: |

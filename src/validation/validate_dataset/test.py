@@ -23,8 +23,6 @@ dataset = resources / "dataset.anndata.zarr"
 
 multimodal = Path(meta["resources_dir"]) / "openproblems_neurips2021"
 
-spatial = Path(meta["resources_dir"]) / "mouse_brain_xenium"
-
 sys.path.append(meta["resources_dir"])
 import spatialdata_test_data
 import spatialdata_utils
@@ -128,9 +126,6 @@ for args, segmentation in [
   (["--input_spatial_raw", write_store(spatialdata_test_data.unannotated(), "unannotated")], "there is none"),
   (["--input_spatial_raw", write_store(spatialdata_test_data.vendor_only(), "vendor_only")], VENDOR),
   (["--input_spatial_dataset", write_store(processed(spatialdata_test_data.vendor_only()), "vendor_dataset")], VENDOR),
-  # the 10x demo data only has the segmentation of Xenium Onboard Analysis
-  (["--input_spatial_raw", str(spatial / "raw.spatialdata.zarr")], VENDOR),
-  (["--input_spatial_dataset", str(spatial / "dataset.spatialdata.zarr")], VENDOR),
 ]:
   out = validate(*args)
   assert out.returncode != 0, args

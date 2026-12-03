@@ -2,7 +2,7 @@ import sys
 
 ### VIASH START
 par = {
-  "input": "resources_test/common/mouse_brain_xenium/raw.spatialdata.zarr",
+  "input": "raw.spatialdata.zarr",
   "output": "table.anndata.zarr",
 }
 meta = {

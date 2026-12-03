@@ -1,5 +1,5 @@
 type: file
-example: "resources_test/common/mouse_brain_xenium/dataset.spatialdata.zarr"
+example: "dataset.spatialdata.zarr"
 label: "Common spatial dataset"
 summary: A spatial dataset processed by the common spatial processing pipeline.
 description: |

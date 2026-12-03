@@ -9,7 +9,7 @@ from spatialdata.models import TableModel
 
 ### VIASH START
 par = {
-  "input_raw": "resources_test/common/mouse_brain_xenium/raw.spatialdata.zarr",
+  "input_raw": "raw.spatialdata.zarr",
   "input_table": "table.anndata.zarr",
   "output": "dataset.spatialdata.zarr",
 }

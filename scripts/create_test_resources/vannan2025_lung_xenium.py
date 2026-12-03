@@ -10,6 +10,10 @@ a panel of 343 genes. The output of Xenium Onboard Analysis 1.1.0.2 comes with a
 image, the vendor cell and nucleus segmentation and the decoded transcripts with their assignment
 to cells. The cell types are those of the authors, from the Seurat object in GEO.
 
+Some gene names were swapped in the data of the preprint. According to the README in GEO this is
+corrected in the current files, and according to its own log the Xenium output was relabelled with an
+updated gene panel (Xenium Ranger 1.7.0.2).
+
 The test resources are a crop of 671 cells, as a raw and a processed SpatialData store.
 
 Run from the root of the repository:
@@ -36,9 +40,9 @@ helpers.link_to_github("scripts/create_test_resources/vannan2025_lung_xenium.py"
 
 # load the morphology image, the segmentation, the transcripts, the counts per cell and the cell
 # types of the authors, and crop them to a box. Global is in pixels of the morphology image
-# (0.2125 µm). The box is 425 x 340 µm, and was chosen for its number of cell types: it keeps 671 of
-# the 12,915 cells, 635 of them with one of 33 cell types. Reading the Seurat object peaks at about
-# 16 GB of memory, the loader at about 6 GB.
+# (0.2125 µm). The box is 425 x 340 µm, and was chosen for its number of cell types with at least 15
+# cells: it keeps 671 of the 12,915 cells, 635 of them with one of 33 cell types. Reading the Seurat
+# object peaks at about 16 GB of memory, the loader at about 6 GB.
 output_dir = helpers.run_workflow("spatial/load_vannan2025_xenium", {
   "id": DATASET_ID,
   "input": (
@@ -60,11 +64,16 @@ output_dir = helpers.run_workflow("spatial/load_vannan2025_xenium", {
     "remodeling in pulmonary fibrosis' (Vannan et al., Nature Genetics, 2025): lung tissue of an unaffected donor, "
     "profiled with 10x Genomics Xenium and a panel of 343 genes (GEO GSE250346, sample GSM7990540). The authors made "
     "the cell type labels. They clustered the nuclei of all 45 samples with the Leiden algorithm, on the transcripts "
-    "that lie in a nucleus, and then named the clusters by hand, from marker genes, cell morphology and histological "
-    "features. Nuclei that did not pass their quality filters and clusters of low quality have no label. The cells "
-    "come from the nuclear segmentation of the vendor: Xenium Onboard Analysis segmented the nuclei in the DAPI image "
-    "and expanded them by up to 15 µm to approximate the cells. The counts are those of whole cells, so they are not "
-    "the counts of nuclei that the labels are based on. No licence for the data was found."
+    "that lie in a nucleus, and clustered again within each lineage and, for epithelial and immune cells, each "
+    "sublineage. They labelled the clusters using marker genes and spatial information, including cell morphology and "
+    "histological features, and revised the labels as they split the lineages. The authors removed nuclei that did "
+    "not pass their quality filters, and low-quality clusters. Cells that are not in their final object have no "
+    "label. The cells come from the nuclear segmentation of the vendor: Xenium Onboard Analysis segmented the nuclei "
+    "in the DAPI image and expanded them by up to 15 µm to approximate the cells. The counts are those of whole cells, "
+    "so they are not the counts of nuclei that the labels are based on. Some gene names were swapped in the data of "
+    "the preprint: "
+    "according to the README in GEO this is corrected in the current files, and according to its own log the Xenium "
+    "output was relabelled with an updated gene panel (Xenium Ranger 1.7.0.2). No licence for the data was found."
   ),
   "organism": "Homo sapiens",
   "organism_ontology_term_id": "NCBITaxon:9606",

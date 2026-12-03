@@ -3646,7 +3646,7 @@ meta = [
     "engine" : "native",
     "output" : "target/nextflow/workflows/multimodal/load_openproblems_neurips2022_pbmc",
     "viash_version" : "0.9.7",
-    "git_commit" : "1a77f2afab37c5fba67b521df310791c839a98c0",
+    "git_commit" : "2bb9ca440a9f32b8435ba6f91a165edbfa040710",
     "git_remote" : "https://github.com/openproblems-bio/datasets"
   },
   "package_config" : {

@@ -11,7 +11,8 @@ argument_groups:
         direction: input
         description: |
           The output of Xenium Onboard Analysis, as a zip, a `.tar.gz` or a directory. It must have
-          exactly one folder with an `experiment.xenium`, at any depth.
+          exactly one folder with an `experiment.xenium`, at any depth. An output in which Xenium Ranger imported
+          outlines (`import-segmentation`) is refused, since they may not be from the vendor.
           In a Nextflow workflow this can also be a URL of the zip or `.tar.gz`, which Nextflow downloads.
         required: true
         example: https://cf.10xgenomics.com/samples/xenium/4.0.0/Xenium_V1_Human_Ovary_tiny/Xenium_V1_Human_Ovary_tiny_outs.zip

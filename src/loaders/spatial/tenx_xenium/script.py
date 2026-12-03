@@ -48,7 +48,7 @@ meta = {
 
 sys.path.append(meta["resources_dir"])
 import spatialdata_utils
-from spatial_ground_truth import NOT_LABELS, TABLE, source_attrs
+from spatial_ground_truth import NOT_LABELS, TABLE, is_blank, source_attrs
 
 # the images of a Xenium output, in order of preference; only one is kept
 IMAGES = ["morphology_mip", "morphology_focus"]
@@ -64,6 +64,8 @@ MISSING = ["", "na"]
 # the clusterings that analyses compute, which are not annotations
 CLUSTERINGS = ["leiden", "louvain"]
 SPECS = "experiment.xenium"
+# the command of Xenium Ranger that replaces the outlines with ones from elsewhere, which people may have made
+IMPORT_SEGMENTATION = "import-segmentation"
 
 # the cell id of transcripts that are not assigned to a cell: "-1" before Xenium Onboard Analysis 1.3.0, whose cell ids
 # are integers, "UNASSIGNED" from 1.3.0 on
@@ -165,7 +167,7 @@ def check_arguments():
     raise ValueError(f"--obs_columns names {SPATIAL_DOMAIN}, which this loader does not store")
   for item in [CELL_TYPE, *VENDOR_ITEMS]:
     key = source_attrs(item)[1]
-    if par[key] is not None and not par[key].strip():
+    if par[key] is not None and is_blank(par[key]):
       raise ValueError(f"--{key} is blank")
 
 
@@ -220,6 +222,16 @@ def add_annotations(table, annotations):
     f"{n_labelled} of {table.n_obs} cells have a cell type",
     flush=True,
   )
+
+
+def check_outlines(experiment):
+  """Refuse outlines that were imported: the loader says that they are from the vendor."""
+  command = (experiment.get("xenium_ranger") or {}).get("command_line") or ""
+  if IMPORT_SEGMENTATION in command.split():
+    raise ValueError(
+      f"The cell or nucleus outlines were imported with 'xeniumranger {IMPORT_SEGMENTATION}', so they may not be from "
+      "the vendor; this loader only takes outlines that the software of the vendor made"
+    )
 
 
 def vendor_description(experiment):
@@ -408,6 +420,8 @@ with tempfile.TemporaryDirectory(dir=output.parent, prefix=".xenium_") as temp_d
   with open(xenium_dir / SPECS) as f:
     experiment = json.load(f)
   print(f">> Xenium analysis software version: {experiment.get('analysis_sw_version')}", flush=True)
+
+  check_outlines(experiment)
 
   sdata = xenium(
     xenium_dir,

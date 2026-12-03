@@ -339,8 +339,10 @@ with zipfile.ZipFile(archive) as zf:
   zf.extractall(ranger)
 # the reader takes the version of Xenium Ranger for that of the output
 specs_file = next(ranger.rglob("experiment.xenium"))
-specs_file.write_text(json.dumps({**experiment, "xenium_ranger": {"version": experiment["analysis_sw_version"]}}))
-described = {item: f"The {item}, as 'described' by someone (5 µm)." for item in VENDOR_ITEMS if item != "image"}
+specs_file.write_text(json.dumps({**experiment, "xenium_ranger": {
+  "version": "xenium-9.8.7.6", "command_line": "xeniumranger relabel --id not_import-segmentation",
+}}))
+described = {item: f"The {item}, as 'described' by someone (5 µm)." for item in VENDOR_ITEMS if item != "counts"}
 args = [*ANNOTATIONS]
 for item, description in described.items():
   args += [f"--{item}_source_description", description]
@@ -350,15 +352,22 @@ assert out.returncode == 0, out.stdout + out.stderr
 assert sd.read_zarr(with_descriptions).attrs == {
   **sdata.attrs,
   **{f"{item}_source_description": description for item, description in described.items()},
-  "image_source_description": f"{taken[:-1]}, later processed with {software.replace('Onboard Analysis', 'Ranger')}.",
+  "counts_source_description": f"{taken[:-1]}, later processed with Xenium Ranger 9.8.7.6.",
 }, sd.read_zarr(with_descriptions).attrs
+
+print(">> An output with outlines that were imported into it fails, before it is read", flush=True)
+for command in ["xeniumranger import-segmentation --id x --nuclei outlines.geojson", "/opt/bin/xeniumranger  import-segmentation"]:
+  specs_file.write_text(json.dumps({**experiment, "xenium_ranger": {"version": "xenium-9.8.7.6", "command_line": command}}))
+  out = assert_fails("outlines were imported with 'xeniumranger import-segmentation'", ranger)
+  assert "SpatialData object" not in out.stdout, out.stdout
 
 print(">> The id column can be kept under its own name", flush=True)
 kept = temp_dir / "kept.spatialdata.zarr"
 args = ["--cell_type_column", "final_CT", "--cell_id_column", "barcode", "--obs_columns", "barcode"]
-out = run(*loader_args(archive, kept, gzipped, args))
+out = run(*loader_args(archive, kept, gzipped, [*args, "--counts_source_description", "Counted by someone."]))
 assert out.returncode == 0, out.stdout + out.stderr
 obs = sd.read_zarr(kept).tables["table"].obs
+assert sd.read_zarr(kept).attrs == {**sdata.attrs, "counts_source_description": "Counted by someone."}
 barcodes = obs["barcode"].astype(object).dropna()
 assert len(barcodes) == len(annotations) and (barcodes == barcodes.index).all()
 
@@ -398,9 +407,9 @@ for args, message in [
   assert ">> Reading" not in out.stdout, out.stdout
 
 print(">> Blank descriptions of a source are refused before anything is read", flush=True)
-for item in ["cell_type", *VENDOR_ITEMS]:
+for item, blank in [*[(item, " ") for item in ["cell_type", *VENDOR_ITEMS]], ("cell_type", "\u200b"), ("counts", "\u200b ")]:
   out = assert_fails(
-    f"--{item}_source_description is blank", archive, csv, [*ANNOTATIONS, f"--{item}_source_description", " "],
+    f"--{item}_source_description is blank", archive, csv, [*ANNOTATIONS, f"--{item}_source_description", blank],
   )
   assert ">> Reading" not in out.stdout, out.stdout
 

@@ -422,13 +422,18 @@ def test_check_source_without_content(item):
     assert messages == [f"attrs['{key}'] is set, but the dataset has no {SOURCES[item].what}" for key in keys]
 
 
-@pytest.mark.parametrize("value", ["", " ", "\t\n", 3, ["Made by someone."]])
+@pytest.mark.parametrize("value", ["", " ", "\t\n", "\u200b", " \u200b\ufeff\n", 3, ["Made by someone."]])
 @pytest.mark.parametrize("item", SOURCES)
 def test_check_description_is_text(item, value):
   make = next(make for make in [_imaging, _spots, _cells] if _has(make(), item))
   key = f"{item}_source_description"
   message = _one_message(_with(make(), **{f"attrs.{key}": value}))
   assert message == f"attrs['{key}'] is {value!r}, expected one or two sentences"
+
+
+@pytest.mark.parametrize("value", ["Made by someone.", "x", "Made\u200bby someone", "5 µm", "作者"])
+def test_check_description_with_printable_characters(value):
+  assert check(_with(_cells(), **{"attrs.counts_source_description": value})) == []
 
 
 def test_check_annotations_without_a_source_are_not_ground_truth():

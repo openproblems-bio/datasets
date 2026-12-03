@@ -90,6 +90,11 @@ def present_items(inventory):
   return [item for item, source in SOURCES.items() if source.present(inventory)]
 
 
+def is_blank(text):
+  """Whether `text` has no visible characters; a zero-width space, for example, is not printable."""
+  return not any(character.isprintable() and not character.isspace() for character in text)
+
+
 def _region(inventory):
   regions = inventory["table"]["regions"]
   return regions[0] if len(regions) == 1 else None
@@ -160,7 +165,7 @@ def _check_sources(inventory):
       continue
     if value is not None and value not in source.values:
       messages.append(f"attrs['{key}'] is '{value}', expected {' or '.join(source.values)}")
-    if description is not None and not (isinstance(description, str) and description.strip()):
+    if description is not None and (not isinstance(description, str) or is_blank(description)):
       messages.append(f"attrs['{description_key}'] is {description!r}, expected one or two sentences")
   return messages
 

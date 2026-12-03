@@ -1,8 +1,10 @@
 import json
 import sys
+import tarfile
 import tempfile
 import zipfile
 from pathlib import Path, PurePosixPath
+from typing import Any, NamedTuple
 
 import numpy as np
 import pandas as pd
@@ -13,6 +15,11 @@ from spatialdata_io import xenium
 ## VIASH START
 par = {
   "input": "Xenium_V1_Human_Ovary_tiny_outs.zip",
+  "input_annotations": "annotations.csv.gz",
+  "cell_id_column": "cell_id",
+  "cell_type_column": "final_CT",
+  "cell_type_missing": ["Low quality"],
+  "obs_columns": ["final_lineage"],
   "dataset_id": "tenx_xenium_ovary_tiny",
   "dataset_name": "Xenium human ovary (tiny)",
   "dataset_url": "https://www.10xgenomics.com/support/software/xenium-onboard-analysis/latest/resources/xenium-example-data",
@@ -34,12 +41,13 @@ meta = {
 
 sys.path.append(meta["resources_dir"])
 import spatialdata_utils
-from spatial_ground_truth import TABLE
+from spatial_ground_truth import NOT_LABELS, TABLE
 
 # the images of a Xenium output, in order of preference; only one is kept
 IMAGES = ["morphology_mip", "morphology_focus"]
 GENE_EXPRESSION = "Gene Expression"
 CELL_ID = "cell_id"
+CELL_TYPE = "cell_type"
 SPECS = "experiment.xenium"
 
 # the cell id of transcripts that are not assigned to a cell: "-1" before Xenium Onboard Analysis 1.3.0, whose cell ids
@@ -56,49 +64,131 @@ READER_FILES = {
 READER_DIRS = {"morphology_focus"}
 
 
-def check_members(zf, directory):
+class Member(NamedTuple):
+  """A member of a zip or of a tar, and the object its archive knows it by."""
+
+  name: str
+  size: int
+  is_dir: bool
+  is_file: bool
+  info: Any
+
+
+def open_archive(path):
+  """The zip or (compressed) tar at `path`, or None when it is neither."""
+  if tarfile.is_tarfile(path):
+    return tarfile.open(path)
+  return zipfile.ZipFile(path) if zipfile.is_zipfile(path) else None
+
+
+def list_members(archive):
+  if isinstance(archive, tarfile.TarFile):
+    return [Member(info.name, info.size, info.isdir(), info.isfile(), info) for info in archive.getmembers()]
+  return [
+    Member(info.filename, info.file_size, info.is_dir(), not info.is_dir(), info) for info in archive.infolist()
+  ]
+
+
+def check_members(members, directory):
   """Refuse an archive with members that would be extracted outside `directory`."""
   root = directory.resolve()
-  for member in zf.namelist():
-    target = (root / member).resolve()
+  for member in members:
+    target = (root / member.name).resolve()
     if target != root and root not in target.parents:
-      raise ValueError(f"Archive member '{member}' would be extracted outside the extraction directory")
+      raise ValueError(f"Archive member '{member.name}' would be extracted outside the extraction directory")
 
 
-def find_specs(names, where):
-  """The one experiment.xenium among `names`, which marks the directory of the Xenium output."""
-  specs = sorted(name for name in names if PurePosixPath(name).name == SPECS)
-  if len(specs) != 1:
-    raise ValueError(f"Expected one {SPECS} in '{where}', found {len(specs)}: {specs[:5]}")
-  return specs[0]
+def find_outs(names, where):
+  """The one folder of the Xenium output, which has an experiment.xenium, given the `names` of the files in `where`."""
+  folders = sorted({str(PurePosixPath(name).parent) for name in names if PurePosixPath(name).name == SPECS})
+  if not folders:
+    raise ValueError(f"'{where}' has no {SPECS}")
+  if len(folders) > 1:
+    raise ValueError(f"'{where}' has {len(folders)} folders with an {SPECS}, expected one: {', '.join(folders)}")
+  return PurePosixPath(folders[0])
 
 
 def read_by_reader(member, prefix):
   """Whether the reader reads `member` of an archive whose Xenium output is in the directory `prefix`."""
-  parts = PurePosixPath(member.filename).parts
-  if member.is_dir() or parts[: len(prefix)] != prefix:
+  parts = PurePosixPath(member.name).parts
+  if member.is_dir or parts[: len(prefix)] != prefix:
     return False
   parts = parts[len(prefix):]
-  return (len(parts) == 1 and parts[0] in READER_FILES) or (len(parts) == 2 and parts[0] in READER_DIRS)
+  # something named as one of the directories, but that isn't one, is a link
+  return (len(parts) == 1 and parts[0] in READER_FILES | READER_DIRS) or (len(parts) == 2 and parts[0] in READER_DIRS)
 
 
-def extract(archive, directory):
+def extract(archive, where, directory):
   """Extract the files of `archive` that the reader reads into `directory`, return the Xenium output directory."""
-  with zipfile.ZipFile(archive) as zf:
-    check_members(zf, directory)
-    prefix = PurePosixPath(find_specs(zf.namelist(), archive)).parent.parts
-    members = [member for member in zf.infolist() if read_by_reader(member, prefix)]
-    total = sum(member.file_size for member in zf.infolist())
-    size = sum(member.file_size for member in members)
-    print(
-      f">> Extracting {len(members)} of {len(zf.infolist())} archive members "
-      f"({size / 1e6:.1f} of {total / 1e6:.1f} MB) to '{directory}':",
-      flush=True,
-    )
-    for member in members:
-      print(f"     {member.filename}", flush=True)
-      zf.extract(member, directory)
+  members = list_members(archive)
+  check_members(members, directory)
+  prefix = find_outs([member.name for member in members if not member.is_dir], where).parts
+  selected = [member for member in members if read_by_reader(member, prefix)]
+  for member in selected:
+    if not member.is_file:
+      raise ValueError(f"Archive member '{member.name}' is not a regular file")
+  total, size = [sum(member.size for member in some) for some in [members, selected]]
+  print(
+    f">> Extracting {len(selected)} of {len(members)} archive members "
+    f"({size / 1e6:.1f} of {total / 1e6:.1f} MB) to '{directory}':",
+    flush=True,
+  )
+  kwargs = {"filter": "data"} if isinstance(archive, tarfile.TarFile) else {}
+  for member in selected:
+    print(f"     {member.name}", flush=True)
+    archive.extract(member.info, directory, **kwargs)
   return directory.joinpath(*prefix)
+
+
+def read_annotations(path):
+  """The annotations that are used, as text, by cell id; only empty values are missing."""
+  with open(path, "rb") as f:
+    compression = "gzip" if f.read(2) == b"\x1f\x8b" else None
+  annotations = pd.read_csv(path, dtype=str, keep_default_na=False, na_values=[""], compression=compression)
+  cell_id = par["cell_id_column"]
+  columns = [cell_id, par["cell_type_column"], *(par["obs_columns"] or [])]
+  absent = [column for column in columns if column not in annotations]
+  if absent:
+    raise ValueError(f"The annotations file has no column {absent}; it has {list(annotations.columns)}")
+  n_missing = annotations[cell_id].isna().sum()
+  if n_missing > 0:
+    raise ValueError(f"The annotations file has {spatialdata_utils.count(n_missing, 'row')} without a '{cell_id}'")
+  duplicated = annotations.loc[annotations[cell_id].duplicated(), cell_id].unique()
+  if len(duplicated) > 0:
+    raise ValueError(
+      f"The annotations file has {spatialdata_utils.count(len(duplicated), 'cell')} that "
+      f"occurs more than once: {sorted(duplicated)[:5]}"
+    )
+  return annotations.set_index(cell_id, drop=False)
+
+
+def add_annotations(table, annotations):
+  """Copy the annotations to `obs`, missing for the cells that have none."""
+  unknown = sorted(set(annotations.index) - set(table.obs_names))
+  if unknown:
+    raise ValueError(
+      f"The annotations file has {spatialdata_utils.count(len(unknown), 'annotated cell')} not in the data: {unknown[:5]}"
+    )
+  obs_columns = par["obs_columns"] or []
+  replaced = [column for column in obs_columns if column == CELL_TYPE or column in table.obs]
+  if replaced:
+    raise ValueError(f"--obs_columns {replaced} would replace columns the loader writes")
+
+  joined = annotations.reindex(table.obs_names).astype(object)
+  cell_types = joined[par["cell_type_column"]]
+  cell_types = cell_types.mask(cell_types.isin(par["cell_type_missing"] or []))
+  table.obs[CELL_TYPE] = pd.Categorical(cell_types)
+  for column in obs_columns:
+    table.obs[column] = pd.Categorical(joined[column])
+
+  # the same rule as the ground truth checks
+  labelled = cell_types.dropna()
+  n_labelled = (~labelled.str.strip().str.lower().isin(NOT_LABELS)).sum() if len(labelled) > 0 else 0
+  print(
+    f">> {len(annotations)} of {table.n_obs} cells have a row in the annotations file, "
+    f"{n_labelled} of {table.n_obs} cells have a cell type",
+    flush=True,
+  )
 
 
 def to_global_coords(element, coords):
@@ -156,7 +246,7 @@ def check_centroid_units(table, boundaries):
     raise ValueError("The cell centroids of the table are not in the units of cell_boundaries")
 
 
-def make_table(sdata, experiment):
+def make_table(sdata, experiment, annotations):
   table = sdata.tables[TABLE]
   attrs = table.uns["spatialdata_attrs"]
   print(f">> The reader links the table to '{attrs['region']}' by '{attrs['instance_key']}'", flush=True)
@@ -191,7 +281,11 @@ def make_table(sdata, experiment):
     region, instance_key = "cell_boundaries", CELL_ID
   del table.uns["spatialdata_attrs"]
   print(f">> Linking the table to '{region}' by '{instance_key}'", flush=True)
-  return spatialdata_utils.annotate(table, region, instance_key=instance_key)
+  table = spatialdata_utils.annotate(table, region, instance_key=instance_key)
+
+  # last, so that no column is replaced
+  add_annotations(table, annotations)
+  return table
 
 
 def make_transcripts(points, table):
@@ -237,17 +331,23 @@ def make_transcripts(points, table):
   return points[[*first, *sorted(set(points.columns) - set(first))]]
 
 
+# first, so that a mistake in the annotations file fails before the slow steps
+print(f">> Reading the annotations in '{par['input_annotations']}'", flush=True)
+annotations = read_annotations(par["input_annotations"])
+
 # extract next to the output, on the same volume, and only what the reader reads
 output = Path(par["output"]).resolve()
 output.parent.mkdir(parents=True, exist_ok=True)
 with tempfile.TemporaryDirectory(dir=output.parent, prefix=".xenium_") as temp_dir:
   source = Path(par["input"])
   if source.is_dir():
-    xenium_dir = Path(find_specs([str(path) for path in source.rglob(SPECS)], source)).parent
-  elif zipfile.is_zipfile(source):
-    xenium_dir = extract(source, Path(temp_dir))
+    xenium_dir = Path(find_outs([str(path) for path in source.rglob(SPECS)], source))
   else:
-    raise ValueError(f"Expected a Xenium output zip or a directory with {SPECS}, got '{source}'")
+    archive = open_archive(source)
+    if archive is None:
+      raise ValueError(f"Expected a Xenium output zip, .tar.gz or directory with {SPECS}, got '{source}'")
+    with archive:
+      xenium_dir = extract(archive, source, Path(temp_dir))
   print(f">> Reading the Xenium output in '{xenium_dir}'", flush=True)
 
   with open(xenium_dir / SPECS) as f:
@@ -273,7 +373,7 @@ with tempfile.TemporaryDirectory(dir=output.parent, prefix=".xenium_") as temp_d
   keep_one_image(sdata)
 
   print(">> Making the table", flush=True)
-  sdata.tables[TABLE] = make_table(sdata, experiment)
+  sdata.tables[TABLE] = make_table(sdata, experiment, annotations)
 
   print(">> Making the transcripts", flush=True)
   sdata.points["transcripts"] = make_transcripts(sdata.points["transcripts"], sdata.tables[TABLE])
@@ -289,13 +389,13 @@ with tempfile.TemporaryDirectory(dir=output.parent, prefix=".xenium_") as temp_d
 
   sdata.attrs = spatialdata_utils.dataset_attrs(
     par,
+    cell_type_source="author",
     segmentation_source="vendor",
     transcript_assignment_source="vendor",
     micrometers_per_unit=micrometers_per_unit,
   )
 
-  # the segmentation and assignment are not ground truth, so `validate_dataset` refuses a dataset with nothing else
-  spatialdata_utils.check_store(sdata, "The store is inconsistent:", require_ground_truth=False)
+  spatialdata_utils.check_store(sdata, "The store is inconsistent:")
 
   print(sdata, flush=True)
   print(f">> Writing to '{par['output']}'", flush=True)

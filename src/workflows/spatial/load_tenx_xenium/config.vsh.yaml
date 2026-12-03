@@ -1,7 +1,8 @@
 name: load_tenx_xenium
 namespace: workflows/spatial
 description: |
-  Load the output of 10x Xenium Onboard Analysis and store it as a raw spatial dataset.
+  Load the output of 10x Xenium Onboard Analysis, with cell types from a file with annotations,
+  and store it as a raw spatial dataset.
 argument_groups:
   - name: Input options
     arguments:
@@ -9,10 +10,47 @@ argument_groups:
         type: file
         direction: input
         description: |
-          The output of Xenium Onboard Analysis, as a zip or as a directory containing `experiment.xenium`.
-          In a Nextflow workflow this can also be a URL of the zip, which Nextflow downloads.
+          The output of Xenium Onboard Analysis, as a zip, a `.tar.gz` or a directory. It must have
+          exactly one folder with an `experiment.xenium`, at any depth.
+          In a Nextflow workflow this can also be a URL of the zip or `.tar.gz`, which Nextflow downloads.
         required: true
-        example: https://cf.10xgenomics.com/samples/xenium/1.0.2/Xenium_V1_FF_Mouse_Brain_MultiSection_1/Xenium_V1_FF_Mouse_Brain_MultiSection_1_outs.zip
+        example: https://cf.10xgenomics.com/samples/xenium/4.0.0/Xenium_V1_Human_Ovary_tiny/Xenium_V1_Human_Ovary_tiny_outs.zip
+      - name: --input_annotations
+        type: file
+        direction: input
+        description: |
+          A CSV file, optionally gzipped, with one row per annotated cell. The rows are joined to the cells by
+          cell id. Cells without a row get missing values; a row whose cell is not in the data is an error.
+          In a Nextflow workflow this can also be a URL, which Nextflow downloads.
+        required: true
+        example: annotations.csv.gz
+  - name: Annotations
+    description: |
+      Which columns of `--input_annotations` to use. Values are copied as text; an empty value is missing.
+    arguments:
+      - name: --cell_id_column
+        type: string
+        description: The column that holds the cell ids.
+        default: cell_id
+      - name: --cell_type_column
+        type: string
+        description: |
+          The column that holds the cell types, stored as `obs['cell_type']`. They must be provided or verified by
+          people, so they get source `author`.
+        required: true
+        example: final_CT
+      - name: --cell_type_missing
+        type: string
+        multiple: true
+        description: Values of the cell types that mean that the cell has no cell type, which become missing.
+        required: false
+        example: [Low quality]
+      - name: --obs_columns
+        type: string
+        multiple: true
+        description: Other columns to keep, under their own names, as categoricals.
+        required: false
+        example: [final_lineage]
   - name: Dataset metadata
     description: Information about the dataset that will be stored in the `attrs` of the store.
     arguments:

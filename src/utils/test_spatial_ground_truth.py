@@ -301,13 +301,6 @@ def test_check_vendor_only():
   ]
 
 
-@pytest.mark.parametrize("inventory", [_unannotated(), _vendor_only()], ids=["no annotations", "vendor only"])
-def test_check_without_requiring_ground_truth(inventory):
-  assert check(inventory, require_ground_truth=False) == []
-  # the other checks still run
-  assert check(_with(inventory, **{"table.regions": ["cell_circles"]}), require_ground_truth=False) != []
-
-
 @pytest.mark.parametrize(("key", "value", "expected"), [
   ("cell_type_source", "vendor", "author"),
   ("cell_type_source", "derived", "author"),

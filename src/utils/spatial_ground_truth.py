@@ -94,10 +94,8 @@ def _missing_ground_truth(attrs, name, key, present, absent):
   return f"{name} ({key} is missing)" if attrs.get(key) is None else f"{name} ({key} is '{attrs[key]}')"
 
 
-def check(inventory, require_ground_truth=True):
-  """Problems with the provenance, table and coordinate systems of a dataset, one message each.
-
-  `require_ground_truth` is False for the output of a loader that can't add the annotations itself."""
+def check(inventory):
+  """Problems with the provenance, table and coordinate systems of a dataset, one message each."""
   attrs, table = inventory["attrs"], inventory["table"]
   content, flag = _content(inventory), flags(inventory)
   has_segmentation = content["cell_segmentation"] or content["nucleus_segmentation"]
@@ -127,7 +125,7 @@ def check(inventory, require_ground_truth=True):
     if not present and attrs.get(key) is not None:
       messages.append(f"attrs['{key}'] is set, but the dataset has no {what}")
 
-  if require_ground_truth and flag["ground_truth_level"] is None:
+  if flag["ground_truth_level"] is None:
     missing = [
       _missing_ground_truth(attrs, name, key, present, absent)
       for name, key, present, absent in [

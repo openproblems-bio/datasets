@@ -9,7 +9,7 @@ from spatialdata.transformations import get_transformation
 
 ### VIASH START
 par = {
-  "input": "resources_test/common/mouse_brain_xenium/raw.spatialdata.zarr",
+  "input": "raw.spatialdata.zarr",
   "output": "crop.spatialdata.zarr",
   "min_x": 1000.0,
   "max_x": 1500.0,
@@ -22,8 +22,8 @@ meta = {
 ### VIASH END
 
 sys.path.append(meta["resources_dir"])
-from spatial_ground_truth import COORDINATE_SYSTEM, TABLE
-from spatialdata_utils import check_store, write
+from spatial_ground_truth import COORDINATE_SYSTEM, TABLE, check
+from spatialdata_utils import check_store, inventory, raise_problems, write
 
 TRANSCRIPTS = "transcripts"
 CELL_ID = "cell_id"
@@ -54,6 +54,9 @@ def unassign(points, cells, attrs):
 print(">> Reading input", flush=True)
 sdata = sd.read_zarr(par["input"])
 print(sdata, flush=True)
+
+# so that what is wrong with the input is not blamed on the crop
+raise_problems(check(inventory(sdata)), "The input does not pass the ground truth checks:")
 
 print(
   f">> Cropping to x in [{par['min_x']}, {par['max_x']}] and y in [{par['min_y']}, {par['max_y']}] of '{COORDINATE_SYSTEM}'",

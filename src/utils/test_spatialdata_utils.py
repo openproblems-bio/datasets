@@ -63,7 +63,6 @@ def test_test_data_without_ground_truth(make):
   assert flags(inventory(sdata))["ground_truth_level"] is None
   with pytest.raises(ValueError, match="no ground truth"):
     check_store(sdata, "The store is inconsistent:")
-  check_store(sdata, "The store is inconsistent:", require_ground_truth=False)
 
 
 def test_imaging_transcripts_are_assigned_to_cells_of_the_table():

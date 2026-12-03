@@ -1,14 +1,17 @@
+import gzip
 import io
 import json
 import re
 import subprocess
 import sys
+import tarfile
 import time
 import urllib.request
 import zipfile
 from pathlib import Path
 
 import numpy as np
+import pandas as pd
 import pyarrow as pa
 import pyarrow.parquet as pq
 import shapely
@@ -52,6 +55,11 @@ PAR = {
 
 ELEMENTS = {"image", "cell_labels", "nucleus_labels", "transcripts", "cell_boundaries", "nucleus_boundaries", "table"}
 
+# how the annotations file of the test is read
+ANNOTATIONS = [
+  "--cell_type_column", "final_CT", "--cell_type_missing", "Low quality;Unclear", "--obs_columns", "lineage;sample",
+]
+
 # feature names of the control probes, codewords and blanks of a Xenium panel
 NOT_GENES = re.compile(r"^(NegControl|BLANK|Blank|UnassignedCodeword|DeprecatedCodeword|GenomicControl|Intergenic)")
 
@@ -62,8 +70,9 @@ def run(*args):
   return subprocess.run([meta["executable"], *map(str, args)], capture_output=True, text=True)
 
 
-def loader_args(input, output):
-  args = ["--input", input, "--output", output]
+def loader_args(input, output, annotations=None, annotation_args=ANNOTATIONS):
+  annotations = csv if annotations is None else annotations
+  args = ["--input", input, "--output", output, "--input_annotations", annotations, *annotation_args]
   for key, value in PAR.items():
     for item in value if isinstance(value, list) else [value]:
       args += [f"--{key}", item]
@@ -83,6 +92,40 @@ def download(url, path, timeout=60, retry_after=10):
         raise
       print(f">> Downloading failed ({error}), retrying in {retry_after} seconds", flush=True)
       time.sleep(retry_after)
+
+
+def assert_fails(message, *args):
+  """The loader fails with `message`, and does not write a store."""
+  output = temp_dir / "fails.spatialdata.zarr"
+  out = run(*loader_args(*args[:1], output, *args[1:]))
+  assert out.returncode != 0, out.stdout + out.stderr
+  assert message in out.stderr, out.stdout + out.stderr
+  assert not output.exists()
+
+
+def make_tar(path, contents):
+  """A `.tar.gz` of `contents`: the data of each file by name, or a `TarInfo` for a member that is not a file."""
+  with tarfile.open(path, "w:gz") as tar:
+    for name, data in contents.items():
+      if isinstance(data, tarfile.TarInfo):
+        tar.addfile(data)
+      else:
+        info = tarfile.TarInfo(name)
+        info.size = len(data)
+        tar.addfile(info, io.BytesIO(data))
+  return path
+
+
+def link(name, target, type=tarfile.SYMTYPE):
+  info = tarfile.TarInfo(name)
+  info.type, info.linkname = type, target
+  return info
+
+
+def write_annotations(name, data):
+  path = temp_dir / name
+  data.to_csv(path, index=False)
+  return path
 
 
 def files(path):
@@ -109,6 +152,21 @@ with zipfile.ZipFile(archive) as zf:
   member = next(name for name in zf.namelist() if Path(name).name == "experiment.xenium")
   experiment = json.loads(zf.read(member))
 
+print(">> Making annotations for some of the cells", flush=True)
+unpacked = temp_dir / "unpacked"
+with zipfile.ZipFile(archive) as zf:
+  zf.extractall(unpacked)
+cell_ids = pq.read_table(next(unpacked.rglob("cells.parquet"))).column("cell_id").to_pandas().astype(str)
+# in another order than the cells, and without the first five
+annotations = pd.DataFrame({"cell_id": cell_ids[5:].sample(frac=1, random_state=0).to_numpy()})
+rows = np.arange(len(annotations))
+annotations["final_CT"] = np.array(["T cell", "Fibroblast, resting", "Low quality", "Unclear", "", "NA"])[rows % 6]
+# text that a reader could take for a number or a missing value is copied as it is
+annotations["lineage"] = np.array(["01", "None", "", "1e3"])[rows % 4]
+annotations["sample"] = "S1"
+annotations["cluster"] = rows
+csv = write_annotations("annotations.csv", annotations)
+
 print(">> Running the loader on the zip", flush=True)
 output = temp_dir / "output.spatialdata.zarr"
 out = run(*loader_args(archive, output))
@@ -126,6 +184,7 @@ assert spatialdata_utils.inventory(sdata)["images"] == ["image"]
 print(">> attrs hold the dataset metadata and the provenance", flush=True)
 assert sdata.attrs == {
   **{key: PAR[key] for key in spatialdata_utils.DATASET_KEYS},
+  "cell_type_source": "author",
   "segmentation_source": "vendor",
   "transcript_assignment_source": "vendor",
   "micrometers_per_unit": experiment["pixel_size"],
@@ -152,6 +211,22 @@ for key in ["organism", "assay", "tissue"]:
   for column in [key, f"{key}_ontology_term_id"]:
     assert set(table.obs[column]) == {PAR[column]}, (column, set(table.obs[column]))
 assert table.uns["xenium_analysis_sw_version"] == experiment["analysis_sw_version"]
+
+print(">> Every cell has the annotations of its row, or missing values", flush=True)
+expected = annotations.set_index("cell_id").reindex(table.obs_names).astype(object)
+expected = expected.where(expected.notna() & (expected != ""))
+expected["final_CT"] = expected["final_CT"].mask(expected["final_CT"].isin(["Low quality", "Unclear"]))
+for column, source in [("cell_type", "final_CT"), ("lineage", "lineage"), ("sample", "sample")]:
+  assert isinstance(table.obs[column].dtype, pd.CategoricalDtype), (column, table.obs[column].dtype)
+  values = table.obs[column].astype(object)
+  assert (values.isna() == expected[source].isna()).all(), column
+  assert (values.dropna() == expected[source].dropna()).all(), column
+assert table.obs["cell_type"].isna().any() and table.obs["sample"].isna().sum() == 5
+assert set(table.obs["cell_type"].cat.categories) == {"T cell", "Fibroblast, resting", "NA"}
+assert set(table.obs["lineage"].cat.categories) == {"01", "None", "1e3"}
+assert not {"final_CT", "cluster"} & set(table.obs.columns), list(table.obs.columns)
+n_labelled = table.obs["cell_type"].notna().sum()
+assert f"{n_labelled} of {table.n_obs} cells have a cell type" in out.stdout, out.stdout
 
 print(">> The table annotates the cell segmentation", flush=True)
 attrs = table.uns["spatialdata_attrs"]
@@ -208,17 +283,15 @@ assert not not_genes & set(table.var["feature_name"])
 
 print(">> The store is consistent, with cells as observations", flush=True)
 inventory = spatialdata_utils.inventory(sdata)
-assert spatial_ground_truth.check(inventory, require_ground_truth=False) == []
+assert spatial_ground_truth.check(inventory) == []
 flags = spatial_ground_truth.flags(inventory)
 assert flags["has_transcripts"] and flags["has_morphology_image"], flags
 assert flags["observation_unit"] == "cell", flags
 
-print(">> The vendor segmentation and assignment are not ground truth, so validate_dataset refuses the store", flush=True)
-assert flags["ground_truth_level"] is None, flags
-for key in ["has_cell_types", "has_cell_segmentation", "has_nucleus_segmentation", "has_transcript_assignment"]:
+print(">> The cell types are ground truth, the vendor segmentation and assignment are not", flush=True)
+assert flags["has_cell_types"] and flags["ground_truth_level"] == "moderate", flags
+for key in ["has_cell_segmentation", "has_nucleus_segmentation", "has_transcript_assignment"]:
   assert flags[key] is False, (key, flags)
-problems = spatial_ground_truth.check(inventory)
-assert len(problems) == 1 and "no ground truth" in problems[0], problems
 
 print(">> The output matches the raw spatial format", flush=True)
 with open(meta["config"]) as f:
@@ -226,20 +299,61 @@ with open(meta["config"]) as f:
 arg = next(arg for group in config["argument_groups"] for arg in group["arguments"] if arg["name"] == "--output")
 check_format({**arg, "clean_name": "output", "value": str(output)})
 
-print(">> Loading twice gives identical stores", flush=True)
+print(">> A .tar.gz with nested outs and gzipped annotations with another id column give the same store", flush=True)
+nested = temp_dir / "nested.tar.gz"
+with tarfile.open(nested, "w:gz") as tar:
+  tar.add(next(unpacked.rglob("experiment.xenium")).parent, "GSM1_sample/outs")
+  tar.addfile(tarfile.TarInfo("GSM1_sample/work/cells.parquet"))
+# without the extension, as a download can be named after its URL
+gzipped = temp_dir / "annotations_gz"
+gzipped.write_bytes(gzip.compress(annotations.rename(columns={"cell_id": "barcode"}).to_csv(index=False).encode()))
 again = temp_dir / "again.spatialdata.zarr"
-out = run(*loader_args(archive, again))
+out = run(*loader_args(nested, again, gzipped, [*ANNOTATIONS, "--cell_id_column", "barcode"]))
 assert out.returncode == 0, out.stdout + out.stderr
+assert "work/cells.parquet" not in out.stdout, out.stdout
 files_out, files_again = files(output), files(again)
 assert files_out.keys() == files_again.keys(), set(files_out) ^ set(files_again)
 different = [file for file in files_out if files_out[file] != files_again[file]]
 assert different == [], different
 
+print(">> The id column can be kept under its own name", flush=True)
+kept = temp_dir / "kept.spatialdata.zarr"
+args = ["--cell_type_column", "final_CT", "--cell_id_column", "barcode", "--obs_columns", "barcode"]
+out = run(*loader_args(archive, kept, gzipped, args))
+assert out.returncode == 0, out.stdout + out.stderr
+obs = sd.read_zarr(kept).tables["table"].obs
+barcodes = obs["barcode"].astype(object).dropna()
+assert len(barcodes) == len(annotations) and (barcodes == barcodes.index).all()
+
+print(">> Annotations that do not match the cells fail", flush=True)
+extra = annotations.iloc[[0]].assign(cell_id="0012")
+for name, data, message in [
+  # the id is read as text: it keeps its zeros
+  ("not_in_data.csv", pd.concat([annotations, extra]), "1 annotated cell not in the data: ['0012']"),
+  ("twice.csv", pd.concat([annotations, annotations.iloc[[3]]]), f"occurs more than once: ['{annotations['cell_id'][3]}']"),
+  ("no_id.csv", pd.concat([annotations, extra.assign(cell_id="")]), "1 row without a 'cell_id'"),
+  ("no_labels.csv", annotations.assign(final_CT="Unclear"), "the dataset has no ground truth"),
+]:
+  assert_fails(message, archive, write_annotations(name, data))
+
+print(">> Columns that the annotations do not have fail", flush=True)
+for args in [
+  ["--cell_type_column", "nope"],
+  ["--cell_type_column", "final_CT", "--cell_id_column", "nope"],
+  ["--cell_type_column", "final_CT", "--obs_columns", "lineage;nope"],
+]:
+  assert_fails("has no column ['nope']", archive, csv, args)
+
+print(">> Columns to keep that would replace a column of the table fail", flush=True)
+for column in ["cell_type", "cell_id", "region", "tissue"]:
+  data = annotations.assign(**{column: annotations["cell_id"]})
+  assert_fails(
+    f"--obs_columns ['{column}'] would replace", archive, write_annotations(f"replaces_{column}.csv", data),
+    ["--cell_type_column", "final_CT", "--obs_columns", column],
+  )
+
 print(">> Transcripts assigned to a cell that is not in the table fail", flush=True)
-unexpected = temp_dir / "unexpected"
-with zipfile.ZipFile(archive) as zf:
-  zf.extractall(unexpected)
-path = next(unexpected.rglob("transcripts.parquet"))
+path = next(unpacked.rglob("transcripts.parquet"))
 parquet = pq.read_table(path)
 values = parquet.column("cell_id").to_pylist()
 values[values.index("UNASSIGNED")] = "not_a_cell"
@@ -247,24 +361,55 @@ parquet = parquet.set_column(
   parquet.schema.get_field_index("cell_id"), "cell_id", pa.array(values, type=parquet.schema.field("cell_id").type)
 )
 pq.write_table(parquet, path)
-out = run(*loader_args(unexpected, temp_dir / "unexpected.spatialdata.zarr"))
-assert out.returncode != 0
-assert "not in the table: ['not_a_cell']" in out.stderr, out.stdout + out.stderr
+assert_fails("not in the table: ['not_a_cell']", unpacked)
 
-print(">> A zip with a member outside the extraction directory fails", flush=True)
+print(">> An archive with a member outside the extraction directory fails", flush=True)
 evil = temp_dir / "evil.zip"
 with zipfile.ZipFile(evil, "w") as zf:
   zf.writestr("../escaped.txt", "data")
-out = run(*loader_args(evil, temp_dir / "evil.spatialdata.zarr"))
-assert out.returncode != 0
-assert "outside the extraction directory" in out.stderr, out.stdout + out.stderr
+assert_fails("outside the extraction directory", evil)
+for i, name in enumerate(["../escaped.txt", "outs/../../escaped.txt", "/escaped.txt"]):
+  evil = make_tar(temp_dir / f"evil_{i}.tar.gz", {"outs/experiment.xenium": b"{}", name: b"data"})
+  assert_fails(f"'{name}' would be extracted outside the extraction directory", evil)
+assert not list(temp_dir.rglob("escaped.txt"))
 
-print(">> A file that is not a zip fails", flush=True)
-not_a_zip = temp_dir / "not_a_zip.txt"
-not_a_zip.write_text("not a zip")
-out = run(*loader_args(not_a_zip, temp_dir / "not_a_zip.spatialdata.zarr"))
+print(">> A .tar.gz with a link in the place of a file that the loader reads fails", flush=True)
+for i, member in enumerate([
+  link("outs/cells.parquet", "/etc/passwd"),
+  link("outs/morphology_focus", "/etc"),
+  link("outs/cells.parquet", "../../secret", tarfile.LNKTYPE),
+]):
+  evil = make_tar(temp_dir / f"link_{i}.tar.gz", {"outs/experiment.xenium": b"{}", member.name: member})
+  assert_fails(f"'{member.name}' is not a regular file", evil)
+
+print(">> Several Xenium outputs fail, and are named", flush=True)
+specs = {f"{name}/outs/experiment.xenium": b"{}" for name in ["a", "b"]}
+several_dir = temp_dir / "several"
+several_zip = temp_dir / "several.zip"
+with zipfile.ZipFile(several_zip, "w") as zf:
+  for name, data in specs.items():
+    zf.writestr(name, data)
+    (several_dir / name).parent.mkdir(parents=True)
+    (several_dir / name).write_bytes(data)
+several_tar = make_tar(temp_dir / "several.tar.gz", specs)
+assert_fails("2 folders with an experiment.xenium, expected one: a/outs, b/outs", several_zip)
+assert_fails("2 folders with an experiment.xenium, expected one: a/outs, b/outs", several_tar)
+assert_fails(f"expected one: {several_dir}/a/outs, {several_dir}/b/outs", several_dir)
+
+print(">> An archive without a Xenium output fails", flush=True)
+assert_fails("no experiment.xenium", make_tar(temp_dir / "empty.tar.gz", {"readme.txt": b"nothing"}))
+
+print(">> A file that is not an archive fails", flush=True)
+not_an_archive = temp_dir / "not_an_archive.txt"
+not_an_archive.write_text("not an archive")
+assert_fails("Expected a Xenium output zip, .tar.gz or directory with experiment.xenium", not_an_archive)
+
+print(">> The annotations are required", flush=True)
+args = loader_args(archive, temp_dir / "no_annotations.spatialdata.zarr")
+i = args.index("--input_annotations")
+out = run(*args[:i], *args[i + 2:])
 assert out.returncode != 0
-assert "Expected a Xenium output zip or a directory with experiment.xenium" in out.stderr, out.stdout + out.stderr
+assert "--input_annotations" in out.stdout + out.stderr, out.stdout + out.stderr
 
 print(">> The extracted files are removed, also after a failure", flush=True)
 leftovers = [path.name for path in temp_dir.iterdir() if path.name.startswith(".xenium_")]

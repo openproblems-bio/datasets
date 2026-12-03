@@ -16,6 +16,11 @@ workflow run_wf {
     | tenx_xenium.run(
       fromState: [
         "input": "input",
+        "input_annotations": "input_annotations",
+        "cell_id_column": "cell_id_column",
+        "cell_type_column": "cell_type_column",
+        "cell_type_missing": "cell_type_missing",
+        "obs_columns": "obs_columns",
         "dataset_id": "id",
         "dataset_name": "dataset_name",
         "dataset_url": "dataset_url",

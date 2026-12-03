@@ -235,11 +235,24 @@ out = crop(write_store(sdata, "transcripts_left"), temp_dir / "no_transcripts.sp
 assert out.returncode != 0
 assert "transcript_assignment_source" in out.stderr, out.stdout + out.stderr
 
-print(">> Cropping a store without ground truth fails", flush=True)
+print(">> Cropping a store without ground truth fails, and does not blame the crop", flush=True)
 sdata = spatialdata_test_data.vendor_only()
 out = crop(write_store(sdata, "vendor_only"), temp_dir / "vendor_only_crop.spatialdata.zarr", BOXES["imaging"])
 assert out.returncode != 0
 assert "the dataset has no ground truth" in out.stderr, out.stdout + out.stderr
+assert "The input does not pass the ground truth checks" in out.stderr, out.stdout + out.stderr
+assert "Cropping leaves" not in out.stderr, out.stdout + out.stderr
+
+print(">> A crop that removes all ground truth fails, and blames the crop", flush=True)
+sdata = spatialdata_test_data.imaging()
+table = sdata.tables["table"]
+in_box = table.obs["instance_id"].isin(intersecting(sdata, "cell_labels", BOXES["imaging"]))
+table.obs["cell_type"] = table.obs["cell_type"].where(~in_box)
+out = crop(write_store(sdata, "labels_left"), temp_dir / "no_labels.spatialdata.zarr", BOXES["imaging"])
+assert out.returncode != 0
+assert "the dataset has no ground truth" in out.stderr, out.stdout + out.stderr
+assert "Cropping leaves an inconsistent dataset" in out.stderr, out.stdout + out.stderr
+assert "The input does not pass" not in out.stderr, out.stdout + out.stderr
 
 print(">> A table without a row for an instance in the box fails", flush=True)
 sdata = spatialdata_test_data.imaging()

@@ -21,6 +21,7 @@ def _imaging():
       "obs_columns": ["instance_id", "region", "cell_type", "cell_type_ontology_term_id"],
       "regions": ["cell_labels"],
       "n_cell_types": 3,
+      "n_cell_type_ontology_terms": 3,
       "n_spatial_domains": 0,
       "n_obs": 400,
     },
@@ -41,6 +42,7 @@ def _spots():
       "obs_columns": ["instance_id", "region", "spatial_domain"],
       "regions": ["spots"],
       "n_cell_types": 0,
+      "n_cell_type_ontology_terms": 0,
       "n_spatial_domains": 4,
       "n_obs": 400,
     },
@@ -59,6 +61,7 @@ def _cells():
       "obs_columns": ["instance_id", "region", "cell_type", "cell_type_ontology_term_id"],
       "regions": ["cell_circles"],
       "n_cell_types": 3,
+      "n_cell_type_ontology_terms": 3,
       "n_spatial_domains": 0,
       "n_obs": 500,
     },
@@ -108,9 +111,13 @@ def test_flags_returns_exactly_the_documented_keys():
   (["neuron", "Neuron"], 2),
   (["unknown", "Unknown", "UNKNOWN", None], 0),
   ([None, float("nan")], 0),
+  (["nan", "NaN", "NAN", " nan "], 0),
+  (["", " ", "\t\n", " unknown "], 0),
+  (["nan", "", "neuron", "unassigned", "Nanog+ cell"], 3),
+  ([0, 1, 1], 2),
   ([], 0),
 ])
-def test_count_annotations_skips_null_and_unknown(values, expected):
+def test_count_annotations_skips_values_that_are_not_labels(values, expected):
   assert count_annotations(values) == expected
 
 
@@ -127,7 +134,9 @@ def test_has_cell_types_is_false_when_only_unknown():
 
 def test_has_cell_type_ontology():
   assert flags(_cells())["has_cell_type_ontology"] is True
-  assert flags(_with(_cells(), **{"table.obs_columns": ["cell_type"]}))["has_cell_type_ontology"] is False
+  # without a real term (the column can be missing, or only hold missing, empty or unknown terms)
+  assert flags(_with(_cells(), **{"table.n_cell_type_ontology_terms": 0}))["has_cell_type_ontology"] is False
+  assert flags(_with(_cells(), **{"table.n_cell_type_ontology_terms": 1}))["has_cell_type_ontology"] is True
   assert flags(_with(_cells(), **{"table.n_cell_types": 0}))["has_cell_type_ontology"] is False
 
 

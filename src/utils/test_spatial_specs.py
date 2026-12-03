@@ -128,6 +128,7 @@ def test_spatial_specs_name_the_values_of_each_source():
     for key, values in SOURCES.items():
       stated = [value for value in ["author", "vendor", "derived"] if f"`{value}`" in attrs[key]["description"]]
       assert tuple(stated) == values, (spec, key)
+      assert ("Always `author`" in attrs[key]["description"]) is (values == ("author",)), (spec, key)
 
 
 def test_spatial_specs_say_what_counts_as_ground_truth():
@@ -140,6 +141,7 @@ def test_spatial_specs_say_what_counts_as_ground_truth():
     rules += paragraphs
   for rule in rules:
     assert "provided or verified by people" in rule and "`author`" in rule and "`vendor`" in rule, rule
+    assert "the curators of a vendor" in rule, rule
   assert rules[0].strip() == rules[1].strip()
 
 

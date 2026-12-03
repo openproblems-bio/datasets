@@ -282,6 +282,35 @@ def test_inventory_counts_cell_types():
   assert "cell_type" in contents["table"]["obs_columns"]
 
 
+@pytest.mark.parametrize(("terms", "expected"), [
+  (["CL:0000540"], 1),
+  (["CL:0000540", "unknown", "", None], 1),
+  (["unknown", "", " ", "nan", None], 0),
+  ([None], 0),
+])
+def test_inventory_counts_cell_type_ontology_terms(terms, expected):
+  sdata = cells()
+  table = sdata["table"]
+  table.obs["cell_type_ontology_term_id"] = pd.Categorical([terms[i % len(terms)] for i in range(table.n_obs)])
+  contents = inventory(sdata)
+  assert contents["table"]["n_cell_type_ontology_terms"] == expected
+  assert flags(contents)["has_cell_types"] is True
+  assert flags(contents)["has_cell_type_ontology"] is (expected > 0)
+
+
+def test_inventory_without_cell_type_ontology_terms():
+  contents = inventory(spots())
+  assert contents["table"]["n_cell_type_ontology_terms"] == 0
+
+
+@pytest.mark.parametrize("label", ["", " ", "nan", "Unknown"])
+def test_check_store_without_real_cell_types(label):
+  sdata = cells()
+  sdata["table"].obs["cell_type"] = pd.Categorical([label] * sdata["table"].n_obs)
+  with pytest.raises(ValueError, match="no cell_type annotations in the table"):
+    check_store(sdata, "The store is inconsistent:")
+
+
 def test_inventory_counts_spatial_domains():
   contents = inventory(spots())
   assert contents["table"]["n_spatial_domains"] == 3

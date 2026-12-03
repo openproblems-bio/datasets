@@ -48,7 +48,7 @@ info:
       - type: string
         name: cell_type_source
         description: |
-          Where the `cell_type` annotations of the table come from: `author`.
+          Where the `cell_type` annotations of the table come from. Always `author`.
           Only present when the table has cell type annotations.
         required: false
       - type: string
@@ -66,7 +66,7 @@ info:
       - type: string
         name: spatial_domain_source
         description: |
-          Where the `spatial_domain` annotations of the table come from: `author`.
+          Where the `spatial_domain` annotations of the table come from. Always `author`.
           Only present when the table has spatial domain annotations.
         required: false
     images:

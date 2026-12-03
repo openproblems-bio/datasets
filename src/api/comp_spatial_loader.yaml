@@ -8,7 +8,7 @@ info:
       which define where the script needs to download a dataset from, and converts it to a SpatialData store.
 
       A loader never generates annotations or segmentations, it only stores what came with the data and says where that comes from in the `*_source` attrs.
-      Only what was provided or verified by people (`author`) is ground truth, the output of an automated vendor pipeline (`vendor`) is not.
+      Only what was provided or verified by people (`author`: the authors of the dataset, or the curators of a vendor) is ground truth, the output of an automated vendor pipeline (`vendor`) is not.
       A dataset without cell types, a segmentation or spatial domains from `author` is not added to OpenProblems.
 argument_groups:
   - name: Metadata

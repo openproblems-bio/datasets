@@ -5,8 +5,6 @@ Both work on an inventory: a plain dict listing what a SpatialData store contain
 also be computed from the metadata of a store without loading it.
 """
 
-import math
-
 # element names of `file_spatial_raw.yaml`
 IMAGES = ("image", "he_image")
 LABELS = ("cell_labels", "nucleus_labels")
@@ -28,15 +26,13 @@ SOURCES = {
 }
 COORDINATE_SYSTEM = "global"
 
+# not a label, in any case; loaders map the other markers of their source to missing
+NOT_LABELS = ("", "nan", "unknown")
+
 
 def count_annotations(values):
-  """Number of distinct annotations in `values`, not counting nulls and 'unknown' in any case."""
-  return len({
-    value for value in values
-    if value is not None
-    and not (isinstance(value, float) and math.isnan(value))
-    and str(value).lower() != "unknown"
-  })
+  """Number of distinct annotations in `values`, not counting nulls, blank strings, 'nan' and 'unknown'."""
+  return len({value for value in values if value is not None and str(value).strip().lower() not in NOT_LABELS})
 
 
 def _region(inventory):
@@ -57,7 +53,7 @@ def _content(inventory):
   labels, shapes, table = inventory["labels"], inventory["shapes"], inventory["table"]
   return {
     "cell_types": table["n_cell_types"] > 0,
-    "cell_type_ontology": table["n_cell_types"] > 0 and "cell_type_ontology_term_id" in table["obs_columns"],
+    "cell_type_ontology": table["n_cell_types"] > 0 and table["n_cell_type_ontology_terms"] > 0,
     "cell_segmentation": "cell_labels" in labels or "cell_boundaries" in shapes,
     "nucleus_segmentation": "nucleus_labels" in labels or "nucleus_boundaries" in shapes,
     "transcript_assignment": "cell_id" in inventory["points"].get("transcripts", []),

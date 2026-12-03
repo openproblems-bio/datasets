@@ -108,6 +108,10 @@ def read_table(path, name="table"):
   return region_as_list(ad.read_zarr(Path(path) / "tables" / name))
 
 
+def _n_annotations(obs, column):
+  return count_annotations(obs[column].dropna()) if column in obs else 0
+
+
 def inventory(sdata):
   """What a SpatialData object contains, as the plain dict that `spatial_ground_truth` works on."""
   table = sdata.tables[TABLE]
@@ -122,8 +126,9 @@ def inventory(sdata):
     "table": {
       "obs_columns": list(obs.columns),
       "regions": [region] if isinstance(region, str) else list(region),
-      "n_cell_types": count_annotations(obs["cell_type"].dropna()) if "cell_type" in obs else 0,
-      "n_spatial_domains": count_annotations(obs["spatial_domain"].dropna()) if "spatial_domain" in obs else 0,
+      "n_cell_types": _n_annotations(obs, "cell_type"),
+      "n_cell_type_ontology_terms": _n_annotations(obs, "cell_type_ontology_term_id"),
+      "n_spatial_domains": _n_annotations(obs, "spatial_domain"),
       "n_obs": table.n_obs,
     },
     "coordinate_systems": {

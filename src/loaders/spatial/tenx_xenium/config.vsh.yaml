@@ -30,7 +30,7 @@ argument_groups:
         example: annotations.csv.gz
   - name: Annotations
     description: |
-      Which columns of `--input_annotations` to use. Values are copied as text; an empty value or `NA` is missing.
+      Which columns of `--input_annotations` to use. Values are copied as text; an empty value or `NA` (in any case) is missing.
     arguments:
       - name: --cell_id_column
         type: string

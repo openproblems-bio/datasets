@@ -49,8 +49,9 @@ GENE_EXPRESSION = "Gene Expression"
 CELL_ID = "cell_id"
 CELL_TYPE = "cell_type"
 SPATIAL_DOMAIN = "spatial_domain"
-# the values of the annotations that are missing: R writes a missing value as NA
-MISSING = ["", "NA"]
+# the values of the annotations that are missing, in any case and with or without spaces around them, as in
+# `NOT_LABELS`: R writes a missing value as NA
+MISSING = ["", "na"]
 # the clusterings that analyses compute, which are not annotations
 CLUSTERINGS = ["leiden", "louvain"]
 SPECS = "experiment.xenium"
@@ -159,7 +160,8 @@ def read_annotations(path):
   """The annotations by cell id, as text; empty values and NA are missing."""
   with open(path, "rb") as f:
     compression = "gzip" if f.read(2) == b"\x1f\x8b" else None
-  annotations = pd.read_csv(path, dtype=str, keep_default_na=False, na_values=MISSING, compression=compression)
+  annotations = pd.read_csv(path, dtype=str, keep_default_na=False, compression=compression)
+  annotations = annotations.mask(annotations.apply(lambda column: column.str.strip().str.lower().isin(MISSING)))
   cell_id = par["cell_id_column"]
   columns = [cell_id, par["cell_type_column"], *(par["obs_columns"] or [])]
   absent = [column for column in columns if column not in annotations]

@@ -161,9 +161,9 @@ cell_ids = pq.read_table(next(unpacked.rglob("cells.parquet"))).column("cell_id"
 # in another order than the cells, and without the first five
 annotations = pd.DataFrame({"cell_id": cell_ids[5:].sample(frac=1, random_state=0).to_numpy()})
 rows = np.arange(len(annotations))
-annotations["final_CT"] = np.array(["T cell", "Fibroblast, resting", "Low quality", "Unclear", "", "NA"])[rows % 6]
+annotations["final_CT"] = np.array(["T cell", "Fibroblast, resting", "Low quality", "Unclear", "", "NA", "na"])[rows % 7]
 # text that a reader could take for a number or a missing value is copied as it is
-annotations["lineage"] = np.array(["01", "None", "", "1e3", "NA"])[rows % 5]
+annotations["lineage"] = np.array(["01", "None", "", "1e3", "NA", " nA "])[rows % 6]
 annotations["sample"] = "S1"
 # only digits: a reader that guesses types would make these 1 and 2
 annotations["plate"] = np.array(["01", "02"])[rows % 2]
@@ -217,7 +217,7 @@ assert table.uns["xenium_analysis_sw_version"] == experiment["analysis_sw_versio
 
 print(">> Every cell has the annotations of its row, or missing values", flush=True)
 expected = annotations.set_index("cell_id").reindex(table.obs_names).astype(object)
-expected = expected.where(expected.notna() & (expected != "") & (expected != "NA"))
+expected = expected.where(expected.notna() & ~expected.isin(["", "NA", "na", " nA "]))
 expected["final_CT"] = expected["final_CT"].mask(expected["final_CT"].isin(["Low quality", "Unclear"]))
 for column, source in [("cell_type", "final_CT"), ("lineage", "lineage"), ("sample", "sample"), ("plate", "plate")]:
   assert isinstance(table.obs[column].dtype, pd.CategoricalDtype), (column, table.obs[column].dtype)
@@ -340,6 +340,7 @@ for name, data, message in [
   ("digits.csv", annotations.iloc[:2].assign(cell_id=["0012", "0013"]), "2 annotated cells not in the data: ['0012', '0013']"),
   ("no_id.csv", pd.concat([annotations, extra.assign(cell_id="")]), "1 row without a 'cell_id'"),
   ("na_id.csv", pd.concat([annotations, extra.assign(cell_id="NA")]), "1 row without a 'cell_id'"),
+  ("lower_na_id.csv", pd.concat([annotations, extra.assign(cell_id="na")]), "1 row without a 'cell_id'"),
   ("no_labels.csv", annotations.assign(final_CT="Unclear"), "the dataset has no ground truth"),
 ]:
   assert_fails(message, archive, write_annotations(name, data))

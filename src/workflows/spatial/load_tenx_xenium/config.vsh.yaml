@@ -25,68 +25,8 @@ argument_groups:
           In a Nextflow workflow this can also be a URL, which Nextflow downloads.
         required: true
         example: annotations.csv.gz
-  - name: Annotations
-    description: |
-      Which columns of `--input_annotations` to use. Values are copied as text; an empty value or `NA` (in any case) is missing.
-    arguments:
-      - name: --cell_id_column
-        type: string
-        description: The column that holds the cell ids.
-        default: cell_id
-      - name: --cell_type_column
-        type: string
-        description: |
-          The column that holds the cell types, stored as `obs['cell_type']`. They must be provided or verified by
-          people, so they get source `author`. Computed clusterings (`leiden`, `louvain`) are refused.
-        required: true
-        example: final_CT
-      - name: --cell_type_missing
-        type: string
-        multiple: true
-        description: Values of the cell types that mean that the cell has no cell type, which become missing.
-        required: false
-        example: [Low quality]
-      - name: --obs_columns
-        type: string
-        multiple: true
-        description: Other columns to keep, under their own names, as categoricals. Computed clusterings (`leiden`, `louvain`) are refused.
-        required: false
-        example: [final_lineage]
-      - name: --cell_type_source_description
-        type: string
-        description: |
-          Who made the cell types and how, in one or two sentences. Stored in the `attrs` of the store.
-        required: true
-        example: The authors clustered the cells and labelled the clusters using marker genes.
-  - name: Source descriptions
-    description: |
-      Who made each item that comes from the output of the vendor, and how, in one or two sentences. Stored in the `attrs` of the store.
-      Without one, the description names the software and its version.
-    arguments:
-      - name: --image_source_description
-        type: string
-        description: Who made the morphology image, and how.
-        required: false
-      - name: --transcripts_source_description
-        type: string
-        description: Who made the transcripts, and how.
-        required: false
-      - name: --nucleus_segmentation_source_description
-        type: string
-        description: Who made the nucleus outlines, and how.
-        required: false
-      - name: --cell_segmentation_source_description
-        type: string
-        description: Who made the cell outlines, and how.
-        required: false
-      - name: --transcript_assignment_source_description
-        type: string
-        description: Who made the assignment of transcripts to cells, and how.
-        required: false
-      - name: --counts_source_description
-        type: string
-        description: Who made the counts, and how.
-        required: false
+  - __merge__: /src/api/arguments_xenium_annotations.yaml
+  - __merge__: /src/api/arguments_xenium_source_descriptions.yaml
   - name: Dataset metadata
     description: Information about the dataset that will be stored in the `attrs` of the store.
     arguments:
@@ -115,33 +55,7 @@ argument_groups:
         type: string
         description: Long description of the dataset.
         required: true
-  - name: Ontology
-    description: Information about the sample that will be stored in the `obs` of the table.
-    arguments:
-      - name: --organism
-        type: string
-        description: Organism from which the sample is obtained.
-        required: false
-      - name: --organism_ontology_term_id
-        type: string
-        description: NCBI Taxonomy Ontology (`NCBITaxon:`) term identifier for the organism.
-        required: true
-      - name: --assay
-        type: string
-        description: Type of assay used to generate the data.
-        required: false
-      - name: --assay_ontology_term_id
-        type: string
-        description: Experimental Factor Ontology (`EFO:`) term identifier for the assay.
-        required: true
-      - name: --tissue
-        type: string
-        description: Tissue from which the sample is obtained.
-        required: false
-      - name: --tissue_ontology_term_id
-        type: string
-        description: Uber-anatomy ontology (`UBERON:`) term identifier for the tissue.
-        required: true
+  - __merge__: /src/api/arguments_spatial_ontology.yaml
   - __merge__: /src/workflows/spatial/arguments_crop.yaml
   - name: Outputs
     arguments:

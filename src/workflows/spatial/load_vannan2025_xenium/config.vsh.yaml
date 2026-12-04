@@ -27,7 +27,7 @@ argument_groups:
         description: The name of the sample in the Seurat object, which is the one in the name of its Xenium archive.
         required: true
         example: VUHD116A
-  - name: Source descriptions
+  - __merge__: /src/api/arguments_xenium_source_descriptions.yaml
     description: |
       Who made each item of the dataset and how, in one or two sentences. Stored in the `attrs` of the store.
       For the items that come from the output of the vendor, the default names the software and its version.
@@ -40,30 +40,6 @@ argument_groups:
           a nucleus, and clustered again within each lineage and, for epithelial and immune cells, each sublineage.
           They labelled the clusters using marker genes and spatial information, including cell morphology and
           histological features, and revised the labels as they split the lineages.
-      - name: --image_source_description
-        type: string
-        description: Who made the morphology image, and how.
-        required: false
-      - name: --transcripts_source_description
-        type: string
-        description: Who made the transcripts, and how.
-        required: false
-      - name: --nucleus_segmentation_source_description
-        type: string
-        description: Who made the nucleus outlines, and how.
-        required: false
-      - name: --cell_segmentation_source_description
-        type: string
-        description: Who made the cell outlines, and how.
-        required: false
-      - name: --transcript_assignment_source_description
-        type: string
-        description: Who made the assignment of transcripts to cells, and how.
-        required: false
-      - name: --counts_source_description
-        type: string
-        description: Who made the counts, and how.
-        required: false
   - name: Dataset metadata
     description: Information about the dataset that will be stored in the `attrs` of the store.
     arguments:
@@ -92,33 +68,7 @@ argument_groups:
         type: string
         description: Long description of the dataset.
         required: true
-  - name: Ontology
-    description: Information about the sample that will be stored in the `obs` of the table.
-    arguments:
-      - name: --organism
-        type: string
-        description: Organism from which the sample is obtained.
-        required: false
-      - name: --organism_ontology_term_id
-        type: string
-        description: NCBI Taxonomy Ontology (`NCBITaxon:`) term identifier for the organism.
-        required: true
-      - name: --assay
-        type: string
-        description: Type of assay used to generate the data.
-        required: false
-      - name: --assay_ontology_term_id
-        type: string
-        description: Experimental Factor Ontology (`EFO:`) term identifier for the assay.
-        required: true
-      - name: --tissue
-        type: string
-        description: Tissue from which the sample is obtained.
-        required: false
-      - name: --tissue_ontology_term_id
-        type: string
-        description: Uber-anatomy ontology (`UBERON:`) term identifier for the tissue.
-        required: true
+  - __merge__: /src/api/arguments_spatial_ontology.yaml
   - __merge__: /src/workflows/spatial/arguments_crop.yaml
   - name: Outputs
     arguments:

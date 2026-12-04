@@ -20,12 +20,21 @@ SPOT_REGIONS = ("spots",)
 
 
 
+# the kinds of ground truth, and what `check` says when a dataset has nothing of a kind
+GROUND_TRUTH = {
+  "cell types": "there are none",
+  "a cell or nucleus segmentation": "there is none",
+  "spatial domains": "there are none",
+}
+
+
 class Source(NamedTuple):
   """The source of one item of a dataset, stored as the attrs `source_attrs(item)`."""
 
   values: tuple[str, ...]  # what it can be
   what: str  # what it is the source of
   present: Callable[[dict], bool]  # whether the dataset with this inventory has the item
+  ground_truth: str | None = None  # the kind of ground truth (a key of `GROUND_TRUTH`) it is, from `author`
 
 
 # `author` is provided or verified by people: the authors, or the curators of a vendor. `vendor` is the output of an
@@ -44,11 +53,13 @@ SOURCES = {
     AUTHOR_OR_VENDOR,
     "nucleus segmentation (labels/nucleus_labels or shapes/nucleus_boundaries)",
     lambda inventory: "nucleus_labels" in inventory["labels"] or "nucleus_boundaries" in inventory["shapes"],
+    "a cell or nucleus segmentation",
   ),
   "cell_segmentation": Source(
     AUTHOR_OR_VENDOR,
     "cell segmentation (labels/cell_labels or shapes/cell_boundaries)",
     lambda inventory: "cell_labels" in inventory["labels"] or "cell_boundaries" in inventory["shapes"],
+    "a cell or nucleus segmentation",
   ),
   "transcript_assignment": Source(
     AUTHOR_OR_VENDOR,
@@ -62,10 +73,16 @@ SOURCES = {
   ),
   "counts": Source(AUTHOR_OR_VENDOR, "counts in the table", lambda inventory: True),
   "cell_type": Source(
-    AUTHOR, "cell_type annotations in the table", lambda inventory: inventory["table"]["n_cell_types"] > 0
+    AUTHOR,
+    "cell_type annotations in the table",
+    lambda inventory: inventory["table"]["n_cell_types"] > 0,
+    "cell types",
   ),
   "spatial_domain": Source(
-    AUTHOR, "spatial_domain annotations in the table", lambda inventory: inventory["table"]["n_spatial_domains"] > 0
+    AUTHOR,
+    "spatial_domain annotations in the table",
+    lambda inventory: inventory["table"]["n_spatial_domains"] > 0,
+    "spatial domains",
   ),
 }
 
@@ -75,9 +92,14 @@ COORDINATE_SYSTEM = "global"
 NOT_LABELS = ("", "na", "nan", "unknown")
 
 
+def is_label(value):
+  """Whether `value` is a label: not null, blank, 'NA', 'nan' or 'unknown', in any case and with any spaces around."""
+  return value is not None and str(value).strip().lower() not in NOT_LABELS
+
+
 def count_annotations(values):
-  """Number of distinct annotations in `values`, not counting nulls, blank strings, 'NA', 'nan' and 'unknown'."""
-  return len({value for value in values if value is not None and str(value).strip().lower() not in NOT_LABELS})
+  """Number of distinct labels in `values`; pass the unique values of a large column."""
+  return len({value for value in values if is_label(value)})
 
 
 def source_attrs(item):
@@ -114,7 +136,10 @@ def _source(inventory, item):
 
 def flags(inventory):
   """What a dataset contains, and which of its annotations are ground truth (those with source `author`)."""
-  present = present_items(inventory)
+  return _flags(inventory, present_items(inventory))
+
+
+def _flags(inventory, present):
   author = {item: item in present and _source(inventory, item) == "author" for item in SOURCES}
   result = {
     "has_cell_types": author["cell_type"],
@@ -128,41 +153,41 @@ def flags(inventory):
     "has_morphology_image": "image" in present,
     "observation_unit": _observation_unit(_region(inventory)),
   }
-  n = sum([
-    result["has_cell_types"],
-    result["has_cell_segmentation"] or result["has_nucleus_segmentation"],
-    result["has_spatial_domains"],
-  ])
+  # a cell and a nucleus segmentation are one kind
+  n = len({source.ground_truth for item, source in SOURCES.items() if source.ground_truth and author[item]})
   # a dataset without ground truth has no level, `check` reports it
   result["ground_truth_level"] = "rich" if n >= 2 else "moderate" if n == 1 else None
   return result
 
 
-def _missing_ground_truth(inventory, name, items, absent):
-  """Why a dataset has no ground truth of one kind, which can be in any of `items`."""
+def _missing_ground_truth(inventory, present, kind):
+  """Why a dataset has no ground truth of `kind`: the sources of the items of that kind it has, or that it has none."""
   reasons = []
-  for item in present_items(inventory):
-    if item in items:
+  for item in present:
+    if SOURCES[item].ground_truth == kind:
       key, value = source_attrs(item)[0], _source(inventory, item)
       reasons.append(f"{key} is missing" if value is None else f"{key} is '{value}'")
-  return f"{name} ({', '.join(reasons) or absent})"
+  return f"{kind} ({', '.join(reasons) or GROUND_TRUTH[kind]})"
 
 
-def _check_sources(inventory):
+def _check_sources(inventory, present):
   """Problems with the attrs that say where the items of a dataset come from."""
-  attrs, present = inventory["attrs"], present_items(inventory)
+  attrs = inventory["attrs"]
   messages = []
   for item, source in SOURCES.items():
     key, description_key = source_attrs(item)
-    value, description = attrs.get(key), attrs.get(description_key)
     # an item has both attrs exactly when the dataset has the item
-    for attr in [key, description_key]:
-      if item in present and attrs.get(attr) is None:
-        messages.append(f"attrs['{attr}'] is missing, but the dataset has {source.what}")
-      if item not in present and attrs.get(attr) is not None:
-        messages.append(f"attrs['{attr}'] is set, but the dataset has no {source.what}")
     if item not in present:
+      messages += [
+        f"attrs['{attr}'] is set, but the dataset has no {source.what}"
+        for attr in [key, description_key] if attrs.get(attr) is not None
+      ]
       continue
+    messages += [
+      f"attrs['{attr}'] is missing, but the dataset has {source.what}"
+      for attr in [key, description_key] if attrs.get(attr) is None
+    ]
+    value, description = attrs.get(key), attrs.get(description_key)
     if value is not None and value not in source.values:
       messages.append(f"attrs['{key}'] is '{value}', expected {' or '.join(source.values)}")
     if description is not None and (not isinstance(description, str) or is_blank(description)):
@@ -172,18 +197,12 @@ def _check_sources(inventory):
 
 def check(inventory):
   """Problems with the sources, table and coordinate systems of a dataset, one message each."""
-  table, flag = inventory["table"], flags(inventory)
-  messages = _check_sources(inventory)
+  present = present_items(inventory)
+  table, flag = inventory["table"], _flags(inventory, present)
+  messages = _check_sources(inventory, present)
 
   if flag["ground_truth_level"] is None:
-    missing = [
-      _missing_ground_truth(inventory, name, items, absent)
-      for name, items, absent in [
-        ("cell types", ["cell_type"], "there are none"),
-        ("a cell or nucleus segmentation", ["cell_segmentation", "nucleus_segmentation"], "there is none"),
-        ("spatial domains", ["spatial_domain"], "there are none"),
-      ]
-    ]
+    missing = [_missing_ground_truth(inventory, present, kind) for kind in GROUND_TRUTH]
     messages.append(
       "the dataset has no ground truth, at least one of these must be provided or verified by people "
       f"(source 'author'): {', '.join(missing)}"

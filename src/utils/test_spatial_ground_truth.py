@@ -2,7 +2,16 @@ import copy
 
 import pytest
 
-from spatial_ground_truth import SOURCES, check, count_annotations, flags, present_items, source_attrs
+from spatial_ground_truth import (
+  GROUND_TRUTH,
+  SOURCES,
+  check,
+  count_annotations,
+  flags,
+  is_label,
+  present_items,
+  source_attrs,
+)
 
 DESCRIPTION = "Made by someone."
 VENDOR_ITEMS = ["image", "transcripts", "nucleus_segmentation", "cell_segmentation", "transcript_assignment", "counts"]
@@ -136,6 +145,24 @@ def test_flags_returns_exactly_the_documented_keys():
 ])
 def test_count_annotations_skips_values_that_are_not_labels(values, expected):
   assert count_annotations(values) == expected
+
+
+@pytest.mark.parametrize(("value", "expected"), [
+  ("neuron", True),
+  ("NA cell", True),
+  ("Nanog+ cell", True),
+  ("unassigned", True),
+  (0, True),
+  (None, False),
+  (float("nan"), False),
+  ("", False),
+  (" \t", False),
+  (" NA ", False),
+  ("NaN", False),
+  ("Unknown", False),
+])
+def test_is_label(value, expected):
+  assert is_label(value) is expected
 
 
 @pytest.mark.parametrize(("n_cell_types", "expected"), [(0, False), (1, True), (12, True)])
@@ -344,6 +371,17 @@ def test_items():
   assert {item for item, source in SOURCES.items() if source.values == ("author",)} == {"cell_type", "spatial_domain"}
   assert {source.values for source in SOURCES.values()} == {("author",), ("author", "vendor")}
   assert source_attrs("he_image") == ("he_image_source", "he_image_source_description")
+
+
+def test_items_by_kind_of_ground_truth():
+  kinds = {item: source.ground_truth for item, source in SOURCES.items() if source.ground_truth is not None}
+  assert kinds == {
+    "nucleus_segmentation": "a cell or nucleus segmentation",
+    "cell_segmentation": "a cell or nucleus segmentation",
+    "cell_type": "cell types",
+    "spatial_domain": "spatial domains",
+  }
+  assert list(GROUND_TRUTH) == ["cell types", "a cell or nucleus segmentation", "spatial domains"]
 
 
 EMPTY = {

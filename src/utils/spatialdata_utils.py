@@ -4,9 +4,10 @@ import shutil
 from pathlib import Path
 
 import anndata as ad
+import dask.dataframe as dd
 import numpy as np
 import pandas as pd
-from spatialdata.models import ShapesModel, TableModel
+from spatialdata.models import PointsModel, ShapesModel, TableModel
 from spatialdata.transformations import get_transformation, set_transformation
 from xarray import DataTree
 
@@ -65,6 +66,32 @@ def to_global(sdata, source=None):
     set_transformation(element, {COORDINATE_SYSTEM: transformations[key]}, set_all=True)
 
 
+def coords_to_global(element, coords):
+  """`coords` (an n x 2 array of x, y in the intrinsic units of `element`) in `global`."""
+  affine = get_transformation(element, COORDINATE_SYSTEM).to_affine_matrix(
+    input_axes=("x", "y"), output_axes=("x", "y")
+  )
+  return coords @ affine[:2, :2].T + affine[:2, 2]
+
+
+def replace_points(points, df):
+  """`df` as a points element, with the transformations and the feature and instance keys of `points`, and the
+  columns in the order of `df`. A pandas `df` gets as many partitions as `points`."""
+  if isinstance(df, pd.DataFrame):
+    df = dd.from_pandas(df, npartitions=points.npartitions)
+  keys = points.attrs.get(PointsModel.ATTRS_KEY, {})
+  parsed = PointsModel.parse(
+    df,
+    feature_key=keys.get(PointsModel.FEATURE_KEY),
+    instance_key=keys.get(PointsModel.INSTANCE_KEY),
+    transformations=get_transformation(points, get_all=True),
+    # for a dask frame this only skips the check that the index is sorted, which reads all the data
+    sort=True,
+  )
+  # the parser adds the other columns in the order of a set, which differs between runs
+  return parsed[list(df.columns)]
+
+
 def circles(coords, index, radius):
   """A shapes element of circles of `radius` around `coords` (an n x 2 array of x, y), in `global`."""
   return ShapesModel.parse(
@@ -92,11 +119,16 @@ def rechunk_rasters(sdata, size=1024):
       rasters[name] = element.chunk({dim: -1 if dim == "c" else size for dim in dims})
 
 
-def write(sdata, path):
-  """Write `sdata` to `path`, replacing any existing store, with consolidated metadata."""
+def remove_store(path):
+  """Delete the store at `path`, if there is one."""
   path = Path(path)
   if path.exists():
     shutil.rmtree(path)
+
+
+def write(sdata, path):
+  """Write `sdata` to `path`, replacing any existing store, with consolidated metadata."""
+  remove_store(path)
   rechunk_rasters(sdata)
   sdata.write(path, consolidate_metadata=True)
 
@@ -115,7 +147,7 @@ def read_table(path, name="table"):
 
 
 def _n_annotations(obs, column):
-  return count_annotations(obs[column].dropna()) if column in obs else 0
+  return count_annotations(obs[column].dropna().unique()) if column in obs else 0
 
 
 def inventory(sdata):

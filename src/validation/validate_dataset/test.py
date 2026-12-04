@@ -6,8 +6,6 @@ from pathlib import Path
 import anndata as ad
 import numpy as np
 import scipy.sparse as sp
-from spatialdata.models import PointsModel
-from spatialdata.transformations import get_transformation
 
 ## VIASH START
 meta = {
@@ -34,20 +32,12 @@ def validate(*args):
 
 
 def write_store(sdata, name):
-  path = Path(meta["temp_dir"]) / f"{name}.spatialdata.zarr"
-  spatialdata_utils.write(sdata, path)
-  return str(path)
+  return spatialdata_test_data.write_store(sdata, meta["temp_dir"], name)
 
 
 def with_transcripts(sdata, transcripts):
   """`sdata` with `transcripts` (a pandas frame) as its transcripts, in the units of the ones it has."""
-  points = sdata.points["transcripts"]
-  sdata.points["transcripts"] = PointsModel.parse(
-    transcripts,
-    coordinates={"x": "x", "y": "y"},
-    feature_key="feature_name",
-    transformations=get_transformation(points, get_all=True),
-  )
+  sdata.points["transcripts"] = spatialdata_utils.replace_points(sdata.points["transcripts"], transcripts)
   return sdata
 
 

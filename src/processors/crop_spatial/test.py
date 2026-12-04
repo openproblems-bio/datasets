@@ -33,9 +33,7 @@ BOXES = {
 
 
 def write_store(sdata, name):
-  path = temp_dir / f"{name}.spatialdata.zarr"
-  spatialdata_utils.write(sdata, path)
-  return path
+  return spatialdata_test_data.write_store(sdata, temp_dir, name)
 
 
 def crop(input, output, box):
@@ -45,19 +43,9 @@ def crop(input, output, box):
   return subprocess.run(args, capture_output=True, text=True)
 
 
-def to_global(element, coords):
-  """`coords` (an n x 2 array of x, y in the units of `element`) in `global`."""
-  affine = get_transformation(element, "global").to_affine_matrix(input_axes=("x", "y"), output_axes=("x", "y"))
-  return coords @ affine[:2, :2].T + affine[:2, 2]
-
-
 def inside(coords, box):
   x, y = coords[:, 0], coords[:, 1]
   return (x >= box["min_x"]) & (x <= box["max_x"]) & (y >= box["min_y"]) & (y <= box["max_y"])
-
-
-def element_names(sdata):
-  return {kind: sorted(getattr(sdata, kind)) for kind in ["images", "labels", "points", "shapes", "tables"]}
 
 
 def instances(sdata, region):
@@ -79,10 +67,6 @@ def intersecting(sdata, region, box):
   return set(np.unique(labels[labels > 0]).tolist())
 
 
-def files(path):
-  return {str(file.relative_to(path)): file.read_bytes() for file in sorted(path.rglob("*")) if file.is_file()}
-
-
 def imaging_boundaries():
   """The imaging store as the Xenium loader writes it before Xenium Onboard Analysis 1.3.0: the table annotates the
   polygons by cell id, which is the instance key of the transcripts. One transcript inside the box is assigned to a
@@ -97,7 +81,7 @@ def imaging_boundaries():
   outside = sorted(set(table.obs_names) - intersecting(sdata, "cell_boundaries", box), key=int)[0]
   points = sdata.points["transcripts"]
   transcripts = points.compute()
-  in_box = inside(to_global(points, transcripts[["x", "y"]].to_numpy()), box)
+  in_box = inside(spatialdata_utils.coords_to_global(points, transcripts[["x", "y"]].to_numpy()), box)
   unassigned = transcripts.index[in_box & transcripts["cell_id"].isna().to_numpy()]
   transcripts.loc[unassigned[0], "cell_id"] = outside
   sdata.points["transcripts"] = PointsModel.parse(
@@ -125,7 +109,7 @@ for make in STORES:
   print(">> The crop is a consistent store with the same elements", flush=True)
   problems = spatial_ground_truth.check(spatialdata_utils.inventory(sdata_out))
   assert problems == [], problems
-  assert element_names(sdata_out) == element_names(sdata_in), (element_names(sdata_out), element_names(sdata_in))
+  assert spatialdata_test_data.element_names(sdata_out) == spatialdata_test_data.element_names(sdata_in)
 
   print(">> The table keeps the observations whose annotated instance intersects the box", flush=True)
   table_in, table_out = sdata_in.tables["table"], sdata_out.tables["table"]
@@ -158,9 +142,9 @@ for make in STORES:
     print(">> Transcripts are cropped on the right axes, in global", flush=True)
     points_in, points_out = sdata_in.points["transcripts"], sdata_out.points["transcripts"]
     transcripts_in, transcripts_out = points_in.compute(), points_out.compute()
-    in_box = inside(to_global(points_in, transcripts_in[["x", "y"]].to_numpy()), box)
+    in_box = inside(spatialdata_utils.coords_to_global(points_in, transcripts_in[["x", "y"]].to_numpy()), box)
     assert len(transcripts_out) > 0
-    assert inside(to_global(points_out, transcripts_out[["x", "y"]].to_numpy()), box).all()
+    assert inside(spatialdata_utils.coords_to_global(points_out, transcripts_out[["x", "y"]].to_numpy()), box).all()
     assert list(transcripts_out.index) == list(transcripts_in.index[in_box])
     assert np.array_equal(transcripts_out[["x", "y"]], transcripts_in.loc[in_box, ["x", "y"]])
     assert get_transformation(points_out, get_all=True) == get_transformation(points_in, get_all=True)
@@ -193,7 +177,7 @@ for make in STORES:
   again = temp_dir / f"{name}_crop_again.spatialdata.zarr"
   out = crop(input, again, box)
   assert out.returncode == 0, out.stdout + out.stderr
-  files_out, files_again = files(output), files(again)
+  files_out, files_again = spatialdata_test_data.files(output), spatialdata_test_data.files(again)
   assert files_out.keys() == files_again.keys(), set(files_out) ^ set(files_again)
   different = [file for file in files_out if files_out[file] != files_again[file]]
   assert different == [], different
@@ -224,13 +208,8 @@ print(">> A crop that removes an item entirely fails, and names the attrs of wha
 sdata = spatialdata_test_data.imaging()
 points = sdata.points["transcripts"]
 transcripts = points.compute()
-transcripts = transcripts[to_global(points, transcripts[["x", "y"]].to_numpy())[:, 0] < 50].reset_index(drop=True)
-sdata.points["transcripts"] = PointsModel.parse(
-  transcripts,
-  coordinates={"x": "x", "y": "y"},
-  feature_key="feature_name",
-  transformations=get_transformation(points, get_all=True),
-)
+transcripts = transcripts[spatialdata_utils.coords_to_global(points, transcripts[["x", "y"]].to_numpy())[:, 0] < 50]
+sdata.points["transcripts"] = spatialdata_utils.replace_points(points, transcripts.reset_index(drop=True))
 no_image = spatialdata_test_data.imaging()
 set_transformation(no_image.images["image"], {"global": Translation([2000, 2000], axes=("x", "y"))}, set_all=True)
 for name, store, items in [("no_transcripts", sdata, ["transcripts", "transcript_assignment"]), ("no_image", no_image, ["image"])]:

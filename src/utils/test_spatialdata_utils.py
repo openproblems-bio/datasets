@@ -9,7 +9,7 @@ import pandas as pd
 import pytest
 import spatialdata as sd
 from spatialdata.models import PointsModel, ShapesModel
-from spatialdata.transformations import Identity, Scale, get_transformation
+from spatialdata.transformations import Identity, Scale, Sequence, Translation, get_transformation
 
 from spatial_ground_truth import check, flags, source_attrs
 from spatialdata_test_data import cells, imaging, spots, unannotated, vendor_only
@@ -18,11 +18,14 @@ from spatialdata_utils import (
   annotate,
   check_store,
   circles,
+  coords_to_global,
   count,
   dataset_attrs,
   inventory,
   read_table,
   region_as_list,
+  remove_store,
+  replace_points,
   to_global,
   write,
 )
@@ -128,6 +131,57 @@ def test_write_replaces_existing_store(tmp_path):
   write(cells(), path)
   write(spots(), path)
   assert sorted(sd.read_zarr(path).shapes) == ["spots"]
+
+
+def test_remove_store(tmp_path):
+  path = tmp_path / "raw.spatialdata.zarr"
+  write(cells(), path)
+  remove_store(path)
+  assert not path.exists()
+  # a path that does not exist is fine, also as a string
+  remove_store(str(path))
+  assert list(tmp_path.iterdir()) == []
+
+
+def test_coords_to_global():
+  coords = np.array([[1.0, 1.0], [0.5, 2.0]])
+  scale = _shapes(**{"global": Scale([2.0, 4.0], axes=("x", "y"))})
+  assert np.allclose(coords_to_global(scale, coords), [[2.0, 4.0], [1.0, 8.0]])
+  # first scaled, then moved
+  both = Sequence([Scale([2.0, 4.0], axes=("x", "y")), Translation([10.0, 20.0], axes=("x", "y"))])
+  assert np.allclose(coords_to_global(_shapes(**{"global": both}), coords), [[12.0, 24.0], [11.0, 28.0]])
+
+
+def _points(df, **kwargs):
+  return PointsModel.parse(
+    dd.from_pandas(df, npartitions=2), transformations={"global": Scale([2.0, 2.0], axes=("x", "y"))}, **kwargs
+  )
+
+
+def test_replace_points():
+  df = pd.DataFrame({
+    "x": [1.0, 2.0, 3.0], "y": [4.0, 5.0, 6.0], "gene": pd.Categorical(["a", "b", "a"]),
+    "cell_id": pd.array(["c1", None, "c2"], dtype="string"), "qv": [30.0, 20.0, 10.0],
+  })
+  points = _points(df, feature_key="gene", instance_key="cell_id")
+  # another frame, with the columns in another order
+  new = df.iloc[:2][["qv", "cell_id", "gene", "y", "x"]]
+  replaced = replace_points(points, new)
+
+  assert list(replaced.columns) == ["qv", "cell_id", "gene", "y", "x"]
+  assert replaced.attrs["spatialdata_attrs"] == {"feature_key": "gene", "instance_key": "cell_id"}
+  assert get_transformation(replaced, get_all=True) == get_transformation(points, get_all=True)
+  assert replaced.npartitions == points.npartitions
+  pd.testing.assert_frame_equal(replaced.compute(), new)
+
+
+def test_replace_points_keeps_points_without_keys():
+  df = pd.DataFrame({"x": [1.0, 2.0], "y": [3.0, 4.0], "qv": [1.0, 2.0]})
+  points = _points(df)
+  replaced = replace_points(points, dd.from_pandas(df, npartitions=1))
+  assert "spatialdata_attrs" not in replaced.attrs
+  assert replaced.npartitions == 1
+  pd.testing.assert_frame_equal(replaced.compute(), df)
 
 
 def test_read_table_reads_group(tmp_path):

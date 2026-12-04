@@ -1,7 +1,10 @@
 """Small synthetic SpatialData stores in the format of `file_spatial_raw.yaml`, for tests.
 
 `imaging`, `spots` and `cells` have ground truth, so they pass as a dataset; `vendor_only` and `unannotated` don't.
+The functions at the end help the tests of the components to write and compare stores.
 """
+
+from pathlib import Path
 
 import anndata as ad
 import geopandas as gpd
@@ -14,7 +17,7 @@ from spatialdata.models import Image2DModel, Labels2DModel, PointsModel, ShapesM
 from spatialdata.transformations import Scale
 
 from spatial_ground_truth import source_attrs
-from spatialdata_utils import add_obs_constants, annotate, circles, dataset_attrs
+from spatialdata_utils import add_obs_constants, annotate, circles, dataset_attrs, write
 
 SEED = 0
 MICROMETERS_PER_UNIT = 0.2125
@@ -196,3 +199,31 @@ def unannotated():
   for key in source_attrs("spatial_domain"):
     del sdata.attrs[key]
   return sdata
+
+
+ELEMENT_TYPES = ["images", "labels", "points", "shapes", "tables"]
+
+
+def write_store(sdata, directory, name):
+  """Write `sdata` as `<name>.spatialdata.zarr` in `directory`, return its path."""
+  path = Path(directory) / f"{name}.spatialdata.zarr"
+  write(sdata, path)
+  return path
+
+
+def element_names(sdata):
+  """The names of the elements of `sdata`, by type."""
+  return {kind: sorted(getattr(sdata, kind)) for kind in ELEMENT_TYPES}
+
+
+def files(path):
+  """The content of every file of the store at `path`, by relative path."""
+  return {str(file.relative_to(path)): file.read_bytes() for file in sorted(path.rglob("*")) if file.is_file()}
+
+
+def garble(path):
+  """Overwrite the data of the images, labels, points and shapes of a store, keeping their metadata."""
+  for kind in ["images", "labels", "points", "shapes"]:
+    for file in (path / kind).rglob("*"):
+      if file.is_file() and file.name != "zarr.json":
+        file.write_bytes(b"not the data")

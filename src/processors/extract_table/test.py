@@ -27,14 +27,6 @@ def extract(input, output):
   return subprocess.run([meta["executable"], "--input", str(input), "--output", str(output)], capture_output=True, text=True)
 
 
-def garble(path):
-  """Overwrite the data of the images, labels, points and shapes of a store, keeping their metadata."""
-  for kind in ["images", "labels", "points", "shapes"]:
-    for file in (path / kind).rglob("*"):
-      if file.is_file() and file.name != "zarr.json":
-        file.write_bytes(b"not the data")
-
-
 def assert_tables_equal(actual, expected):
   assert list(actual.obs_names) == list(expected.obs_names)
   assert list(actual.var_names) == list(expected.var_names)
@@ -70,7 +62,7 @@ assert_tables_equal(actual, expected)
 print(">> Only the table is read", flush=True)
 garbled = temp_dir / "garbled.spatialdata.zarr"
 shutil.copytree(input, garbled)
-garble(garbled)
+spatialdata_test_data.garble(garbled)
 try:
   sd.read_zarr(garbled)
 except Exception:

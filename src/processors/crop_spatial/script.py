@@ -4,8 +4,7 @@ import dask.dataframe as dd
 import numpy as np
 import spatialdata as sd
 from spatialdata import get_element_instances
-from spatialdata.models import PointsModel, TableModel
-from spatialdata.transformations import get_transformation
+from spatialdata.models import TableModel
 
 ### VIASH START
 par = {
@@ -23,7 +22,7 @@ meta = {
 
 sys.path.append(meta["resources_dir"])
 from spatial_ground_truth import COORDINATE_SYSTEM, TABLE, check
-from spatialdata_utils import check_store, inventory, raise_problems, write
+from spatialdata_utils import check_store, inventory, raise_problems, replace_points, write
 
 TRANSCRIPTS = "transcripts"
 CELL_ID = "cell_id"
@@ -34,21 +33,15 @@ for axis in ["x", "y"]:
     raise ValueError(f"min_{axis} ({par[f'min_{axis}']}) must be smaller than max_{axis} ({par[f'max_{axis}']})")
 
 
-def unassign(points, cells, attrs):
-  """`points` with every `cell_id` that is not one of `cells` set to missing and the spatialdata `attrs` of the input
-  (the query drops the instance key), and the number of transcripts and of distinct cells that affected."""
+def unassign(points, cells, original):
+  """`points` with every `cell_id` that is not one of `cells` set to missing, and with the feature and instance keys
+  of the `original` points (the query drops the instance key); and the number of transcripts and of distinct cells
+  that affected."""
   df = points.compute()
   lost = df[CELL_ID].notna() & ~df[CELL_ID].isin(cells)
   n_cells = df.loc[lost, CELL_ID].nunique()
   df[CELL_ID] = df[CELL_ID].mask(lost)
-  points = PointsModel.parse(
-    dd.from_pandas(df, npartitions=points.npartitions),
-    feature_key=attrs.get(PointsModel.FEATURE_KEY),
-    instance_key=attrs.get(PointsModel.INSTANCE_KEY),
-    transformations=get_transformation(points, get_all=True),
-  )
-  # the parser adds the other columns in the order of a set
-  return points[list(df.columns)], int(lost.sum()), n_cells
+  return replace_points(original, dd.from_pandas(df, npartitions=points.npartitions)), int(lost.sum()), n_cells
 
 
 print(">> Reading input", flush=True)
@@ -96,8 +89,7 @@ cells = set(table.obs_names)
 # transcripts in the box can be assigned to a cell whose segmentation misses it
 transcripts = cropped.points.get(TRANSCRIPTS)
 if transcripts is not None and CELL_ID in transcripts.columns:
-  attrs_in = sdata.points[TRANSCRIPTS].attrs.get(PointsModel.ATTRS_KEY, {})
-  transcripts, n_transcripts, n_cells = unassign(transcripts, cells, attrs_in)
+  transcripts, n_transcripts, n_cells = unassign(transcripts, cells, sdata.points[TRANSCRIPTS])
   print(f">> Unassigning {n_transcripts} transcripts of {n_cells} cells that are not in the table", flush=True)
   cropped.points[TRANSCRIPTS] = transcripts
 

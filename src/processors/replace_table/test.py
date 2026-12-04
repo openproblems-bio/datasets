@@ -23,7 +23,6 @@ import spatialdata_test_data
 import spatialdata_utils
 
 temp_dir = Path(meta["temp_dir"])
-ELEMENT_TYPES = ["images", "labels", "points", "shapes", "tables"]
 
 
 def replace(input_raw, input_table, output):
@@ -40,14 +39,6 @@ def hashes(path, kinds=None):
   return result
 
 
-def garble(path):
-  """Overwrite the data of the images, labels, points and shapes of a store, keeping their metadata."""
-  for kind in ["images", "labels", "points", "shapes"]:
-    for file in (path / kind).rglob("*"):
-      if file.is_file() and file.name != "zarr.json":
-        file.write_bytes(b"not the data")
-
-
 def consolidated(path):
   """The consolidated metadata of the root of a store, as written on disk."""
   return json.loads((path / "zarr.json").read_text())["consolidated_metadata"]["metadata"]
@@ -57,10 +48,6 @@ def write_table(table, name):
   path = temp_dir / f"{name}.anndata.zarr"
   table.write_zarr(path)
   return path
-
-
-def element_names(sdata):
-  return {kind: sorted(getattr(sdata, kind)) for kind in ELEMENT_TYPES}
 
 
 rng = np.random.default_rng(0)
@@ -97,7 +84,7 @@ with warnings.catch_warnings(record=True) as caught:
   warnings.simplefilter("always")
   sdata_out = sd.read_zarr(output)
 sdata_raw = sd.read_zarr(raw)
-assert element_names(sdata_out) == element_names(sdata_raw), (element_names(sdata_out), element_names(sdata_raw))
+assert spatialdata_test_data.element_names(sdata_out) == spatialdata_test_data.element_names(sdata_raw)
 assert sdata_out.attrs == sdata_raw.attrs, (sdata_out.attrs, sdata_raw.attrs)
 table = sdata_out.tables["table"]
 assert table.uns["spatialdata_attrs"] == sdata_raw.tables["table"].uns["spatialdata_attrs"]
@@ -160,7 +147,7 @@ assert different == [], different
 print(">> Only the table is read", flush=True)
 garbled = temp_dir / "garbled.spatialdata.zarr"
 shutil.copytree(raw, garbled)
-garble(garbled)
+spatialdata_test_data.garble(garbled)
 try:
   sd.read_zarr(garbled)
 except Exception:

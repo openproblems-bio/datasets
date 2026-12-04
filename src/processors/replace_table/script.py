@@ -5,6 +5,7 @@ from pathlib import Path
 
 import anndata as ad
 import spatialdata as sd
+import zarr
 from spatialdata.models import TableModel
 
 ### VIASH START
@@ -20,12 +21,17 @@ meta = {
 
 sys.path.append(meta["resources_dir"])
 from spatial_ground_truth import TABLE
-from spatialdata_utils import read_table, region_as_list
+from spatialdata_utils import region_as_list, remove_store
 
 TABLE_KEYS = ["region", "region_key", "instance_key"]
 
-print(">> Reading the raw and the processed table", flush=True)
-raw = read_table(par["input_raw"], TABLE)
+# nextflow stages the input as a symlink to the store
+raw_store = Path(par["input_raw"]).resolve()
+raw_table = raw_store / "tables" / TABLE
+
+print(">> Reading the obs and uns of the raw table, and the processed table", flush=True)
+group = zarr.open_group(raw_table, mode="r")
+raw = region_as_list(ad.AnnData(obs=ad.io.read_elem(group["obs"]), uns=ad.io.read_elem(group["uns"])))
 table = region_as_list(ad.read_zarr(par["input_table"]))
 print(table, flush=True)
 
@@ -47,21 +53,18 @@ if not table.obs_names.equals(raw.obs_names):
     f"{table.n_obs} instead of {raw.n_obs} observations"
   )
 
-print(">> Copying the raw store", flush=True)
+print(">> Copying the raw store, without its table", flush=True)
 output = Path(par["output"])
-if output.exists():
-  shutil.rmtree(output)
-# nextflow stages the input as a symlink to the store, copy what it points to
-shutil.copytree(Path(par["input_raw"]).resolve(), output)
+remove_store(output)
+shutil.copytree(raw_store, output, ignore=lambda directory, names: [TABLE] if Path(directory) == raw_table.parent else [])
 
-print(f">> Replacing table '{TABLE}'", flush=True)
-# only the tables are read, the other elements stay on disk as they are
+print(f">> Writing table '{TABLE}'", flush=True)
+# a store with only the table, backed by the copy: the other elements stay on disk as they are
 with warnings.catch_warnings():
-  # the annotated element is on disk, it just isn't read
+  # the annotated element is on disk, it just isn't in this object
   warnings.filterwarnings("ignore", message="The table is annotating", category=UserWarning)
-  sdata = sd.read_zarr(output, selection=("tables",))
-sdata.delete_element_from_disk(TABLE)
-sdata.tables[TABLE] = table
+  sdata = sd.SpatialData(tables={TABLE: table})
+sdata.path = output
 sdata.write_element(TABLE)
-# deleting and writing an element already refresh the consolidated metadata, but only when the raw store has it
+# the copied consolidated metadata lists the old table, and writing an element only refreshes it when it is there
 sdata.write_consolidated_metadata()

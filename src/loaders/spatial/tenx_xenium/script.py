@@ -6,11 +6,13 @@ import zipfile
 from pathlib import Path, PurePosixPath
 from typing import Any, NamedTuple
 
+import dask
 import numpy as np
 import pandas as pd
-from spatialdata.models import PointsModel
-from spatialdata.transformations import get_transformation
+from packaging.version import Version
 from spatialdata_io import xenium
+# the version that `xenium` takes to decide which images to read
+from spatialdata_io.readers.xenium import _parse_version_of_xenium_analyzer
 
 ## VIASH START
 par = {
@@ -48,7 +50,7 @@ meta = {
 
 sys.path.append(meta["resources_dir"])
 import spatialdata_utils
-from spatial_ground_truth import NOT_LABELS, TABLE, is_blank, source_attrs
+from spatial_ground_truth import SOURCES, TABLE, check, is_blank, is_label, present_items, source_attrs
 
 # the images of a Xenium output, in order of preference; only one is kept
 IMAGES = ["morphology_mip", "morphology_focus"]
@@ -56,8 +58,6 @@ GENE_EXPRESSION = "Gene Expression"
 CELL_ID = "cell_id"
 CELL_TYPE = "cell_type"
 SPATIAL_DOMAIN = "spatial_domain"
-# what comes from the output of the vendor
-VENDOR_ITEMS = ["image", "transcripts", "nucleus_segmentation", "cell_segmentation", "transcript_assignment", "counts"]
 # the values of the annotations that are missing, in any case and with or without spaces around them, as in
 # `NOT_LABELS`: R writes a missing value as NA
 MISSING = ["", "na"]
@@ -157,17 +157,21 @@ def extract(archive, where, directory):
   return directory.joinpath(*prefix)
 
 
+# the columns of the annotations file that hold labels: the cell types first
+LABEL_COLUMNS = [par["cell_type_column"], *(par["obs_columns"] or [])]
+
+
 def check_arguments():
-  for key in ["cell_type_column", "obs_columns"]:
-    columns = par[key] if isinstance(par[key], list) else [par[key]]
-    computed = [column for column in columns if column in CLUSTERINGS]
-    if computed:
-      raise ValueError(f"--{key} names {', '.join(computed)}: computed clusterings are not kept")
+  computed = [column for column in LABEL_COLUMNS if column in CLUSTERINGS]
+  if computed:
+    raise ValueError(
+      f"--cell_type_column or --obs_columns names {', '.join(computed)}: computed clusterings are not kept"
+    )
   if SPATIAL_DOMAIN in (par["obs_columns"] or []):
     raise ValueError(f"--obs_columns names {SPATIAL_DOMAIN}, which this loader does not store")
-  for item in [CELL_TYPE, *VENDOR_ITEMS]:
+  for item in SOURCES:
     key = source_attrs(item)[1]
-    if par[key] is not None and is_blank(par[key]):
+    if par.get(key) is not None and is_blank(par[key]):
       raise ValueError(f"--{key} is blank")
 
 
@@ -178,8 +182,7 @@ def read_annotations(path):
   annotations = pd.read_csv(path, dtype=str, keep_default_na=False, compression=compression)
   annotations = annotations.mask(annotations.apply(lambda column: column.str.strip().str.lower().isin(MISSING)))
   cell_id = par["cell_id_column"]
-  columns = [cell_id, par["cell_type_column"], *(par["obs_columns"] or [])]
-  absent = [column for column in columns if column not in annotations]
+  absent = [column for column in [cell_id, *LABEL_COLUMNS] if column not in annotations]
   if absent:
     raise ValueError(f"The annotations file has no column {absent}; it has {list(annotations.columns)}")
   n_missing = annotations[cell_id].isna().sum()
@@ -215,8 +218,7 @@ def add_annotations(table, annotations):
     table.obs[column] = pd.Categorical(joined[column])
 
   # the same rule as the ground truth checks
-  labelled = cell_types.dropna()
-  n_labelled = (~labelled.str.strip().str.lower().isin(NOT_LABELS)).sum() if len(labelled) > 0 else 0
+  n_labelled = cell_types.dropna().map(is_label).sum()
   print(
     f">> {len(annotations)} of {table.n_obs} cells have a row in the annotations file, "
     f"{n_labelled} of {table.n_obs} cells have a cell type",
@@ -246,20 +248,22 @@ def vendor_description(experiment):
   return f"{sentence}."
 
 
-def make_sources(experiment):
-  """The source of each item, and the description of that source: what the arguments say, or the same for all items."""
+def make_sources(sdata, experiment):
+  """The source of each item of `sdata`, and the description of that source: the cell types are from people, the
+  rest from the vendor, described by the arguments or by the same sentence for all items."""
   sources = {}
-  for item in VENDOR_ITEMS:
-    description = par[source_attrs(item)[1]]
-    sources[item] = ("vendor", vendor_description(experiment) if description is None else description)
+  for item in present_items(spatialdata_utils.inventory(sdata)):
+    if item != CELL_TYPE:
+      description = par.get(source_attrs(item)[1])
+      sources[item] = ("vendor", vendor_description(experiment) if description is None else description)
   sources[CELL_TYPE] = ("author", par[source_attrs(CELL_TYPE)[1]])
   return sources
 
 
-def to_global_coords(element, coords):
-  """`coords` (an n x 2 array of x, y in the intrinsic units of `element`) in `global`."""
-  affine = get_transformation(element, "global").to_affine_matrix(input_axes=("x", "y"), output_axes=("x", "y"))
-  return coords @ affine[:2, :2].T + affine[:2, 2]
+def reads_mip(experiment):
+  """Whether the reader reads `morphology_mip`, which `keep_one_image` prefers: only before version 2.0.0."""
+  version = _parse_version_of_xenium_analyzer(experiment)
+  return version is None or version < Version("2.0.0")
 
 
 def keep_one_image(sdata):
@@ -332,7 +336,7 @@ def make_table(sdata, experiment, annotations):
   # centroids are in micrometers, like the polygons: give them the polygons' transformation to global
   boundaries = sdata.shapes["cell_boundaries"]
   check_centroid_units(table, boundaries)
-  table.obsm["spatial"] = to_global_coords(boundaries, np.asarray(table.obsm["spatial"], dtype=float))
+  table.obsm["spatial"] = spatialdata_utils.coords_to_global(boundaries, np.asarray(table.obsm["spatial"], dtype=float))
 
   spatialdata_utils.add_obs_constants(table, par)
   if experiment.get("analysis_sw_version"):
@@ -356,22 +360,25 @@ def make_table(sdata, experiment, annotations):
 def make_transcripts(points, table):
   """Spec types for the transcripts, and their cell ids as strings that join on the table's obs names, missing for
   transcripts that are not assigned to a cell."""
-  transformations = get_transformation(points, get_all=True)
-  if "transcript_id" in points.columns and points["transcript_id"].max().compute() > np.iinfo(np.int64).max:
-    raise ValueError("transcript_id does not fit in a long")
   types = {
     "x": "float64", "y": "float64", "z": "float64", "qv": "float64",
     "overlaps_nucleus": "bool", "transcript_id": "int64", CELL_ID: "string",
   }
   df = points.astype({key: value for key, value in types.items() if key in points.columns})
 
+  # one pass over the transcripts
+  max_id = points["transcript_id"].max() if "transcript_id" in points.columns else None
+  max_id, counts = dask.compute(max_id, df[CELL_ID].value_counts(dropna=False))
+  if max_id is not None and max_id > np.iinfo(np.int64).max:
+    raise ValueError("transcript_id does not fit in a long")
+
   # the vendor marks transcripts that are not assigned to a cell, which become missing
-  counts = df[CELL_ID].value_counts(dropna=False).compute()
   markers = [value for value in UNASSIGNED if value in counts.index]
-  unknown = sorted(value for value in counts.index.dropna() if value not in table.obs_names and value not in markers)
-  if unknown:
+  unknown = counts.index.dropna().difference(table.obs_names).difference(markers)
+  if len(unknown) > 0:
     raise ValueError(
-      f"Transcripts are assigned to {spatialdata_utils.count(len(unknown), 'cell')} not in the table: {unknown[:5]}"
+      f"Transcripts are assigned to {spatialdata_utils.count(len(unknown), 'cell')} not in the table: "
+      f"{list(unknown[:5])}"
     )
   print(
     f">> Transcripts not assigned to a cell have cell_id {markers} ({counts[markers].sum()} transcripts), "
@@ -380,20 +387,8 @@ def make_transcripts(points, table):
   )
   df[CELL_ID] = df[CELL_ID].mask(df[CELL_ID].isin(markers))
 
-  axes = [axis for axis in ["x", "y", "z"] if axis in df.columns]
-  points = PointsModel.parse(
-    df,
-    coordinates={axis: axis for axis in axes},
-    feature_key="feature_name",
-    instance_key=CELL_ID,
-    transformations=transformations,
-    # for a dask frame this only skips the check that the index is sorted, it keeps the order of the rows
-    sort=True,
-  )
-
-  # the parser adds the other columns in the order of a set, which differs between runs
-  first = [*axes, "feature_name", CELL_ID]
-  return points[[*first, *sorted(set(points.columns) - set(first))]]
+  first = [axis for axis in ["x", "y", "z"] if axis in df.columns] + ["feature_name", CELL_ID]
+  return spatialdata_utils.replace_points(points, df[[*first, *sorted(set(df.columns) - set(first))]])
 
 
 check_arguments()
@@ -423,6 +418,8 @@ with tempfile.TemporaryDirectory(dir=output.parent, prefix=".xenium_") as temp_d
 
   check_outlines(experiment)
 
+  # only the image that is kept
+  mip = reads_mip(experiment)
   sdata = xenium(
     xenium_dir,
     cells_boundaries=True,
@@ -431,8 +428,8 @@ with tempfile.TemporaryDirectory(dir=output.parent, prefix=".xenium_") as temp_d
     cells_labels=True,
     nucleus_labels=True,
     transcripts=True,
-    morphology_mip=True,
-    morphology_focus=True,
+    morphology_mip=mip,
+    morphology_focus=not mip,
     aligned_images=False,
     gex_only=False,
   )
@@ -452,15 +449,19 @@ with tempfile.TemporaryDirectory(dir=output.parent, prefix=".xenium_") as temp_d
 
   # global is in pixels of the image, the polygons and transcripts are scaled from micrometers to it
   micrometers_per_unit = experiment["pixel_size"]
-  scale = get_transformation(sdata.shapes["cell_boundaries"], "global").to_affine_matrix(("x", "y"), ("x", "y"))
-  if not np.allclose(np.diag(scale)[:2], 1 / micrometers_per_unit):
+  boundaries = sdata.shapes["cell_boundaries"]
+  # where a step of one along x and along y ends up in global, from where the origin ends up
+  origin, steps = [spatialdata_utils.coords_to_global(boundaries, coords) for coords in [np.zeros((1, 2)), np.eye(2)]]
+  scale = steps - origin
+  if not np.allclose(np.diag(scale), 1 / micrometers_per_unit):
     raise ValueError(f"cell_boundaries are not scaled by 1 / pixel_size ({micrometers_per_unit}) to global: {scale}")
 
   sdata.attrs = spatialdata_utils.dataset_attrs(
-    par, make_sources(experiment), micrometers_per_unit=micrometers_per_unit
+    par, make_sources(sdata, experiment), micrometers_per_unit=micrometers_per_unit
   )
 
-  spatialdata_utils.check_store(sdata, "The store is inconsistent:")
+  # transcripts of cells that are not in the table were refused by make_transcripts
+  spatialdata_utils.raise_problems(check(spatialdata_utils.inventory(sdata)), "The store is inconsistent:")
 
   print(sdata, flush=True)
   print(f">> Writing to '{par['output']}'", flush=True)

@@ -101,6 +101,7 @@ test_resources:
     path: test.py
   - path: /src/utils/spatialdata_utils.py
   - path: /src/utils/spatial_ground_truth.py
+  - path: /src/utils/spatialdata_test_data.py
 engines:
   - type: docker
     image: openproblems/base_python:1

@@ -31,6 +31,7 @@ meta = {
 
 sys.path.append(meta["resources_dir"])
 import spatial_ground_truth
+import spatialdata_test_data
 import spatialdata_utils
 
 temp_dir = Path(meta["temp_dir"])
@@ -133,16 +134,6 @@ def write_annotations(name, data):
   path = temp_dir / name
   data.to_csv(path, index=False)
   return path
-
-
-def files(path):
-  return {str(file.relative_to(path)): file.read_bytes() for file in sorted(path.rglob("*")) if file.is_file()}
-
-
-def to_global(element, coords):
-  """`coords` (an n x 2 array of x, y in the units of `element`) in `global`."""
-  affine = get_transformation(element, "global").to_affine_matrix(input_axes=("x", "y"), output_axes=("x", "y"))
-  return coords @ affine[:2, :2].T + affine[:2, 2]
 
 
 def inside_extent(coords, extent, tolerance=0.0):
@@ -265,7 +256,7 @@ sample = rng.choice(table.n_obs, size=min(N_SAMPLE, table.n_obs), replace=False)
 centroids = table.obsm["spatial"][sample]
 assert inside_extent(centroids, image_extent).all()
 for (x, y), cell_id in zip(centroids, table.obs_names[sample]):
-  polygon = shapely.transform(boundaries.geometry.loc[cell_id], lambda xy: to_global(boundaries, xy))
+  polygon = shapely.transform(boundaries.geometry.loc[cell_id], lambda xy: spatialdata_utils.coords_to_global(boundaries, xy))
   distance = polygon.distance(shapely.Point(x, y))
   assert distance < 3, (cell_id, distance)
 
@@ -277,7 +268,7 @@ assert {"x", "y", "feature_name", "cell_id"} <= set(transcripts.columns)
 sample = transcripts.sample(n=min(10_000, len(transcripts)), random_state=0)
 assigned = sample["cell_id"].isin(table.obs_names)
 assert assigned.mean() > 0.5, assigned.mean()
-coords = to_global(sdata.points["transcripts"], sample[["x", "y"]].to_numpy())
+coords = spatialdata_utils.coords_to_global(sdata.points["transcripts"], sample[["x", "y"]].to_numpy())
 assert inside_extent(coords, image_extent, tolerance=1).all()
 
 print(">> Unassigned transcripts have a missing cell_id, every other one is a cell of the table", flush=True)
@@ -299,9 +290,8 @@ assert not_genes, "expected non-gene features in the transcripts of the test dat
 assert not not_genes & set(table.var["feature_name"])
 
 print(">> The store is consistent, with cells as observations", flush=True)
-inventory = spatialdata_utils.inventory(sdata)
-assert spatial_ground_truth.check(inventory) == []
-flags = spatial_ground_truth.flags(inventory)
+spatialdata_utils.check_store(sdata, "The store is inconsistent:")
+flags = spatial_ground_truth.flags(spatialdata_utils.inventory(sdata))
 assert flags["has_transcripts"] and flags["has_morphology_image"], flags
 assert flags["observation_unit"] == "cell", flags
 
@@ -328,7 +318,7 @@ again = temp_dir / "again.spatialdata.zarr"
 out = run(*loader_args(nested, again, gzipped, [*ANNOTATIONS, "--cell_id_column", "barcode"]))
 assert out.returncode == 0, out.stdout + out.stderr
 assert "work/cells.parquet" not in out.stdout, out.stdout
-files_out, files_again = files(output), files(again)
+files_out, files_again = spatialdata_test_data.files(output), spatialdata_test_data.files(again)
 assert files_out.keys() == files_again.keys(), set(files_out) ^ set(files_again)
 different = [file for file in files_out if files_out[file] != files_again[file]]
 assert different == [], different
@@ -396,7 +386,7 @@ for args in [
 print(">> Computed clusterings and spatial domains are refused before anything is read", flush=True)
 computed = write_annotations("computed.csv", annotations.assign(leiden="1", louvain="2", spatial_domain="cortex"))
 for args, message in [
-  (["--cell_type_column", "leiden"], "--cell_type_column names leiden: computed clusterings are not kept"),
+  (["--cell_type_column", "leiden"], "--obs_columns names leiden: computed clusterings are not kept"),
   (
     ["--cell_type_column", "final_CT", "--obs_columns", "lineage;louvain;leiden"],
     "--obs_columns names louvain, leiden: computed clusterings are not kept",

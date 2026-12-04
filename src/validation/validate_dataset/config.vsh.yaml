@@ -46,8 +46,7 @@ test_resources:
   - path: /resources_test/common/openproblems_neurips2021
 engines:
   - type: docker
-    image: openproblems/base_python:1
-    __merge__: /src/utils/setup_spatialdata.yaml
+    image: openproblems/base_python_spatial:1
     setup:
       - type: python
         packages: ["mudata==0.4.1"]

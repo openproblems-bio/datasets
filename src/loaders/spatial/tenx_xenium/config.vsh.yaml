@@ -44,8 +44,7 @@ test_resources:
   - path: /src/utils/spatialdata_test_data.py
 engines:
   - type: docker
-    image: openproblems/base_python:1
-    __merge__: /src/utils/setup_spatialdata.yaml
+    image: openproblems/base_python_spatial:1
     setup:
       - type: python
         packages: ["spatialdata-io==0.7.1"]

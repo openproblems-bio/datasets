@@ -3726,7 +3726,7 @@ meta = [
     "engine" : "docker",
     "output" : "target/nextflow/normalization/prot_clr",
     "viash_version" : "0.9.7",
-    "git_commit" : "2bb9ca440a9f32b8435ba6f91a165edbfa040710",
+    "git_commit" : "c9f52dc915f15186a3ff8f2ffb2242171c98ce99",
     "git_remote" : "https://github.com/openproblems-bio/datasets"
   },
   "package_config" : {

@@ -443,7 +443,7 @@ function ViashDockerfile {
 
   if [[ "$engine_id" == "docker" ]]; then
     cat << 'VIASHDOCKER'
-FROM openproblems/base_python:1
+FROM openproblems/base_python_spatial:1
 ENTRYPOINT []
 RUN pip install --upgrade pip && \
   pip install --upgrade --no-cache-dir "mudata==0.4.1"
@@ -454,9 +454,9 @@ ENV OPENBLAS_NUM_THREADS=4
 ENV MKL_NUM_THREADS=4
 ENV NUMBA_NUM_THREADS=4
 LABEL org.opencontainers.image.description="Companion container for running component validation validate_dataset"
-LABEL org.opencontainers.image.created="2026-12-04T14:23:16Z"
+LABEL org.opencontainers.image.created="2026-12-05T08:11:07Z"
 LABEL org.opencontainers.image.source="https://github.com/openproblems-bio/datasets"
-LABEL org.opencontainers.image.revision="c9f52dc915f15186a3ff8f2ffb2242171c98ce99"
+LABEL org.opencontainers.image.revision="6bc6a59c4685c48255fbd188a410c994b0fc03ed"
 LABEL org.opencontainers.image.version="build_main"
 
 VIASHDOCKER
@@ -626,6 +626,67 @@ function ViashHelp {
   echo "       "
   echo "v4.0.0](https://github.com/chanzuckerberg/single-cell-curation/blob/main/schema/4.0.0/schema.md)."
   echo ""
+  echo "    --input_spatial_raw"
+  echo "        type: file, file must exist"
+  echo "        example: raw.spatialdata.zarr"
+  echo "        A SpatialData store with raw counts and metadata as output by a spatial"
+  echo "        dataset loader."
+  echo "        Every element stores its coordinates in its own (intrinsic) units and"
+  echo "        has exactly one transformation, to the coordinate system \`global\`."
+  echo "        Positions from different elements are compared after transforming them"
+  echo "        to \`global\`: in a Xenium store, for example, the transcripts and"
+  echo "        polygons are in micrometers and the table's \`obsm['spatial']\` is in"
+  echo "        pixels of the image, which are the units of \`global\`."
+  echo "        The observations are stored in one table, \`table\`, which annotates"
+  echo "        exactly one of \`cell_labels\`, \`cell_boundaries\` or \`cell_circles\` when"
+  echo "        the observations are cells, or \`spots\` when they are spots. Which"
+  echo "        images, labels, points and shapes exist depends on the technology."
+  echo "        Two attrs say where each item of a dataset comes from: \`<item>_source\`,"
+  echo "        and \`<item>_source_description\` (one or two sentences: who made it and"
+  echo "        how). \`author\` means provided or verified by people: the authors of the"
+  echo "        dataset, or the curators of a vendor. For something that is measured,"
+  echo "        such as an image or the counts, it means that the authors provided their"
+  echo "        own. \`vendor\` means the output of an automated vendor pipeline, such as"
+  echo "        Xenium Onboard Analysis, or of the instrument. Only cell types,"
+  echo "        segmentations and spatial domains are ground truth, and only when they"
+  echo "        are from \`author\`. A dataset must have at least one of these three from"
+  echo "        \`author\`."
+  echo "        Dataset metadata is stored in the \`attrs\` of the store. The format of"
+  echo "        the observation metadata is derived from the [CELLxGENE schema"
+  echo "       "
+  echo "v4.0.0](https://github.com/chanzuckerberg/single-cell-curation/blob/main/schema/4.0.0/schema.md)."
+  echo ""
+  echo "    --input_spatial_dataset"
+  echo "        type: file, file must exist"
+  echo "        example: dataset.spatialdata.zarr"
+  echo "        A SpatialData store whose table contains raw counts, normalised values,"
+  echo "        a PCA embedding, a selection of highly variable features and a kNN"
+  echo "        graph."
+  echo "        Every element stores its coordinates in its own (intrinsic) units and"
+  echo "        has exactly one transformation, to the coordinate system \`global\`."
+  echo "        Positions from different elements are compared after transforming them"
+  echo "        to \`global\`: in a Xenium store, for example, the transcripts and"
+  echo "        polygons are in micrometers and the table's \`obsm['spatial']\` is in"
+  echo "        pixels of the image, which are the units of \`global\`."
+  echo "        The observations are stored in one table, \`table\`, which annotates"
+  echo "        exactly one of \`cell_labels\`, \`cell_boundaries\` or \`cell_circles\` when"
+  echo "        the observations are cells, or \`spots\` when they are spots. Which"
+  echo "        images, labels, points and shapes exist depends on the technology."
+  echo "        Two attrs say where each item of a dataset comes from: \`<item>_source\`,"
+  echo "        and \`<item>_source_description\` (one or two sentences: who made it and"
+  echo "        how). \`author\` means provided or verified by people: the authors of the"
+  echo "        dataset, or the curators of a vendor. For something that is measured,"
+  echo "        such as an image or the counts, it means that the authors provided their"
+  echo "        own. \`vendor\` means the output of an automated vendor pipeline, such as"
+  echo "        Xenium Onboard Analysis, or of the instrument. Only cell types,"
+  echo "        segmentations and spatial domains are ground truth, and only when they"
+  echo "        are from \`author\`. A dataset must have at least one of these three from"
+  echo "        \`author\`."
+  echo "        Dataset metadata is stored in the \`attrs\` of the store. The format of"
+  echo "        the observation metadata is derived from the [CELLxGENE schema"
+  echo "       "
+  echo "v4.0.0](https://github.com/chanzuckerberg/single-cell-curation/blob/main/schema/4.0.0/schema.md)."
+  echo ""
   echo "Viash built in Computational Requirements:"
   echo "    ---cpus=INT"
   echo "        Number of CPUs to use"
@@ -718,6 +779,28 @@ while [[ $# -gt 0 ]]; do
         --input_multimodal_dataset=*)
             [ -n "$VIASH_PAR_INPUT_MULTIMODAL_DATASET" ] && ViashError Bad arguments for option \'--input_multimodal_dataset=*\': \'$VIASH_PAR_INPUT_MULTIMODAL_DATASET\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
             VIASH_PAR_INPUT_MULTIMODAL_DATASET=$(ViashRemoveFlags "$1")
+            shift 1
+            ;;
+        --input_spatial_raw)
+            [ -n "$VIASH_PAR_INPUT_SPATIAL_RAW" ] && ViashError Bad arguments for option \'--input_spatial_raw\': \'$VIASH_PAR_INPUT_SPATIAL_RAW\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_INPUT_SPATIAL_RAW="$2"
+            [ $# -lt 2 ] && ViashError Not enough arguments passed to --input_spatial_raw. Use "--help" to get more information on the parameters. && exit 1
+            shift 2
+            ;;
+        --input_spatial_raw=*)
+            [ -n "$VIASH_PAR_INPUT_SPATIAL_RAW" ] && ViashError Bad arguments for option \'--input_spatial_raw=*\': \'$VIASH_PAR_INPUT_SPATIAL_RAW\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_INPUT_SPATIAL_RAW=$(ViashRemoveFlags "$1")
+            shift 1
+            ;;
+        --input_spatial_dataset)
+            [ -n "$VIASH_PAR_INPUT_SPATIAL_DATASET" ] && ViashError Bad arguments for option \'--input_spatial_dataset\': \'$VIASH_PAR_INPUT_SPATIAL_DATASET\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_INPUT_SPATIAL_DATASET="$2"
+            [ $# -lt 2 ] && ViashError Not enough arguments passed to --input_spatial_dataset. Use "--help" to get more information on the parameters. && exit 1
+            shift 2
+            ;;
+        --input_spatial_dataset=*)
+            [ -n "$VIASH_PAR_INPUT_SPATIAL_DATASET" ] && ViashError Bad arguments for option \'--input_spatial_dataset=*\': \'$VIASH_PAR_INPUT_SPATIAL_DATASET\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_INPUT_SPATIAL_DATASET=$(ViashRemoveFlags "$1")
             shift 1
             ;;
         ---engine)
@@ -932,6 +1015,14 @@ if [ ! -z "$VIASH_PAR_INPUT_MULTIMODAL_DATASET" ] && [ ! -e "$VIASH_PAR_INPUT_MU
   ViashError "Input file '$VIASH_PAR_INPUT_MULTIMODAL_DATASET' does not exist."
   exit 1
 fi
+if [ ! -z "$VIASH_PAR_INPUT_SPATIAL_RAW" ] && [ ! -e "$VIASH_PAR_INPUT_SPATIAL_RAW" ]; then
+  ViashError "Input file '$VIASH_PAR_INPUT_SPATIAL_RAW' does not exist."
+  exit 1
+fi
+if [ ! -z "$VIASH_PAR_INPUT_SPATIAL_DATASET" ] && [ ! -e "$VIASH_PAR_INPUT_SPATIAL_DATASET" ]; then
+  ViashError "Input file '$VIASH_PAR_INPUT_SPATIAL_DATASET' does not exist."
+  exit 1
+fi
 
 # check whether parameters values are of the right type
 if [[ -n "$VIASH_META_CPUS" ]]; then
@@ -1026,6 +1117,14 @@ if [ ! -z "$VIASH_PAR_INPUT_MULTIMODAL_DATASET" ]; then
   VIASH_DIRECTORY_MOUNTS+=( "$(ViashDockerAutodetectMountArg "$VIASH_PAR_INPUT_MULTIMODAL_DATASET")" )
   VIASH_PAR_INPUT_MULTIMODAL_DATASET=$(ViashDockerAutodetectMount "$VIASH_PAR_INPUT_MULTIMODAL_DATASET")
 fi
+if [ ! -z "$VIASH_PAR_INPUT_SPATIAL_RAW" ]; then
+  VIASH_DIRECTORY_MOUNTS+=( "$(ViashDockerAutodetectMountArg "$VIASH_PAR_INPUT_SPATIAL_RAW")" )
+  VIASH_PAR_INPUT_SPATIAL_RAW=$(ViashDockerAutodetectMount "$VIASH_PAR_INPUT_SPATIAL_RAW")
+fi
+if [ ! -z "$VIASH_PAR_INPUT_SPATIAL_DATASET" ]; then
+  VIASH_DIRECTORY_MOUNTS+=( "$(ViashDockerAutodetectMountArg "$VIASH_PAR_INPUT_SPATIAL_DATASET")" )
+  VIASH_PAR_INPUT_SPATIAL_DATASET=$(ViashDockerAutodetectMount "$VIASH_PAR_INPUT_SPATIAL_DATASET")
+fi
 if [ ! -z "$VIASH_META_RESOURCES_DIR" ]; then
   VIASH_DIRECTORY_MOUNTS+=( "$(ViashDockerAutodetectMountArg "$VIASH_META_RESOURCES_DIR")" )
   VIASH_META_RESOURCES_DIR=$(ViashDockerAutodetectMount "$VIASH_META_RESOURCES_DIR")
@@ -1093,6 +1192,8 @@ function interrupt {
 trap clean_up EXIT
 trap interrupt INT SIGINT
 cat > "\$tempscript" << 'VIASHMAIN'
+import sys
+
 import yaml
 from openproblems.project.component_tests.run_and_check_output import check_format
 
@@ -1102,7 +1203,9 @@ par = {
   'input_raw': $( if [ ! -z ${VIASH_PAR_INPUT_RAW+x} ]; then echo "r'${VIASH_PAR_INPUT_RAW//\'/\'\"\'\"r\'}'"; else echo None; fi ),
   'input_dataset': $( if [ ! -z ${VIASH_PAR_INPUT_DATASET+x} ]; then echo "r'${VIASH_PAR_INPUT_DATASET//\'/\'\"\'\"r\'}'"; else echo None; fi ),
   'input_multimodal_raw': $( if [ ! -z ${VIASH_PAR_INPUT_MULTIMODAL_RAW+x} ]; then echo "r'${VIASH_PAR_INPUT_MULTIMODAL_RAW//\'/\'\"\'\"r\'}'"; else echo None; fi ),
-  'input_multimodal_dataset': $( if [ ! -z ${VIASH_PAR_INPUT_MULTIMODAL_DATASET+x} ]; then echo "r'${VIASH_PAR_INPUT_MULTIMODAL_DATASET//\'/\'\"\'\"r\'}'"; else echo None; fi )
+  'input_multimodal_dataset': $( if [ ! -z ${VIASH_PAR_INPUT_MULTIMODAL_DATASET+x} ]; then echo "r'${VIASH_PAR_INPUT_MULTIMODAL_DATASET//\'/\'\"\'\"r\'}'"; else echo None; fi ),
+  'input_spatial_raw': $( if [ ! -z ${VIASH_PAR_INPUT_SPATIAL_RAW+x} ]; then echo "r'${VIASH_PAR_INPUT_SPATIAL_RAW//\'/\'\"\'\"r\'}'"; else echo None; fi ),
+  'input_spatial_dataset': $( if [ ! -z ${VIASH_PAR_INPUT_SPATIAL_DATASET+x} ]; then echo "r'${VIASH_PAR_INPUT_SPATIAL_DATASET//\'/\'\"\'\"r\'}'"; else echo None; fi )
 }
 meta = {
   'name': $( if [ ! -z ${VIASH_META_NAME+x} ]; then echo "r'${VIASH_META_NAME//\'/\'\"\'\"r\'}'"; else echo None; fi ),
@@ -1143,10 +1246,26 @@ arguments = [
 inputs = [arg for arg in arguments if par.get(arg["name"].lstrip("-")) is not None]
 assert inputs, "Pass at least one of " + ", ".join(arg["name"] for arg in arguments)
 
+
+def check_ground_truth(path, header):
+  """Fail with \`header\` and the problems with the ground truth of a spatial dataset, one line each."""
+  # only spatial inputs need spatialdata, so the other inputs don't pay for importing it
+  import spatialdata as sd
+
+  sys.path.append(meta["resources_dir"])
+  import spatialdata_utils
+
+  spatialdata_utils.check_store(sd.read_zarr(path), header)
+
+
 for arg in inputs:
   clean_name = arg["name"].lstrip("-")
   print(f">> Checking {clean_name} against '{arg['label']}'", flush=True)
   check_format({**arg, "clean_name": clean_name, "value": par[clean_name]})
+
+  if arg.get("info", {}).get("format", {}).get("type") == "spatialdata_zarr":
+    print(f">> Checking the ground truth of {clean_name}", flush=True)
+    check_ground_truth(par[clean_name], f"File '{par[clean_name]}' ({clean_name}) does not pass the ground truth checks:")
 
 print(">> All inputs match their format", flush=True)
 VIASHMAIN
@@ -1170,6 +1289,12 @@ if [[ "$VIASH_ENGINE_TYPE" == "docker" ]]; then
   fi
   if [ ! -z "$VIASH_PAR_INPUT_MULTIMODAL_DATASET" ]; then
     VIASH_PAR_INPUT_MULTIMODAL_DATASET=$(ViashDockerStripAutomount "$VIASH_PAR_INPUT_MULTIMODAL_DATASET")
+  fi
+  if [ ! -z "$VIASH_PAR_INPUT_SPATIAL_RAW" ]; then
+    VIASH_PAR_INPUT_SPATIAL_RAW=$(ViashDockerStripAutomount "$VIASH_PAR_INPUT_SPATIAL_RAW")
+  fi
+  if [ ! -z "$VIASH_PAR_INPUT_SPATIAL_DATASET" ]; then
+    VIASH_PAR_INPUT_SPATIAL_DATASET=$(ViashDockerStripAutomount "$VIASH_PAR_INPUT_SPATIAL_DATASET")
   fi
   if [ ! -z "$VIASH_META_RESOURCES_DIR" ]; then
     VIASH_META_RESOURCES_DIR=$(ViashDockerStripAutomount "$VIASH_META_RESOURCES_DIR")

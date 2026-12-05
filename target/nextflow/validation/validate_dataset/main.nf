@@ -4345,6 +4345,1076 @@ meta = [
           "direction" : "input",
           "multiple" : false,
           "multiple_sep" : ";"
+        },
+        {
+          "type" : "file",
+          "name" : "--input_spatial_raw",
+          "label" : "Raw spatial dataset",
+          "summary" : "An unprocessed spatial dataset as output by a spatial dataset loader.",
+          "description" : "A SpatialData store with raw counts and metadata as output by a spatial dataset loader.\n\nEvery element stores its coordinates in its own (intrinsic) units and has exactly one transformation, to the coordinate system `global`. Positions from different elements are compared after transforming them to `global`: in a Xenium store, for example, the transcripts and polygons are in micrometers and the table's `obsm['spatial']` is in pixels of the image, which are the units of `global`.\n\nThe observations are stored in one table, `table`, which annotates exactly one of `cell_labels`, `cell_boundaries` or `cell_circles` when the observations are cells, or `spots` when they are spots. Which images, labels, points and shapes exist depends on the technology.\n\nTwo attrs say where each item of a ''' + '''dataset comes from: `<item>_source`, and `<item>_source_description` (one or two sentences: who made it and how). `author` means provided or verified by people: the authors of the dataset, or the curators of a vendor. For something that is measured, such as an image or the counts, it means that the authors provided their own. `vendor` means the output of an automated vendor pipeline, such as Xenium Onboard Analysis, or of the instrument. Only cell types, segmentations and spatial domains are ground truth, and only when they are from `author`. A dataset must have at least one of these three from `author`.\n\nDataset metadata is stored in the `attrs` of the store. The format of the observation metadata is derived from the [CELLxGENE schema v4.0.0](https://github.com/chanzuckerberg/single-cell-curation/blob/main/schema/4.0.0/schema.md).\n",
+          "info" : {
+            "format" : {
+              "type" : "spatialdata_zarr",
+              "attrs" : [
+                {
+                  "type" : "string",
+                  "name" : "dataset_id",
+                  "description" : "A unique identifier for the dataset. This is different from the `obs.dataset_id` field, which is the identifier for the dataset from which the cell data is derived.",
+                  "required" : true
+                },
+                {
+                  "type" : "string",
+                  "name" : "dataset_name",
+                  "description" : "A human-readable name for the dataset.",
+                  "required" : true
+                },
+                {
+                  "type" : "string",
+                  "name" : "dataset_url",
+                  "description" : "Link to the original source of the dataset.",
+                  "required" : false
+                },
+                {
+                  "type" : "string",
+                  "name" : "dataset_reference",
+                  "description" : "Bibtex reference of the paper in which the dataset was published.",
+                  "required" : false,
+                  "multiple" : true
+                },
+                {
+                  "type" : "string",
+                  "name" : "dataset_summary",
+                  "description" : "Short description of the dataset.",
+                  "required" : true
+                },
+                {
+                  "type" : "string",
+                  "name" : "dataset_description",
+                  "description" : "Long description of the dataset.",
+                  "required" : true
+                },
+                {
+                  "type" : "double",
+                  "name" : "micrometers_per_unit",
+                  "description" : "Size of one unit of the `global` coordinate system, in micrometers. Absent when the physical scale is unknown.",
+                  "required" : false
+                },
+                {
+                  "type" : "string",
+                  "name" : "image_source",
+                  "description" : "Where the `image` comes from: `author` or `vendor`.\nOnly present when the store has an `image`.\n",
+                  "required" : false
+                },
+                {
+                  "type" : "string",
+                  "name" : "image_source_description",
+                  "description" : "Who made the `image`, and how, in one or two sentences.\nOnly present when the store has an `image`.\n",
+                  "required" : false
+                },
+                {
+                  "type" : "string",
+                  "name" : "he_image_source",
+                  "description" : "Where the `he_image` comes from: `author` or `vendor`.\nOnly present when the store has an `he_image`.\n",
+                  "required" : false
+                },
+                {
+                  "type" : "string",
+                  "name" : "he_image_source_description",
+                  "description" : "Who made the `he_image`, and how, in one or two sentences.\nOnly present when the store has an `he_image`.\n",
+                  "required" : false
+                },
+                {
+                  "type" : "string",
+                  "name" : "transcripts_source",
+                  "description" : "Where the `transcripts` come from: `author` or `vendor`.\nOnly present when the store has `transcripts`.\n",
+                  "required" : false
+                },
+                {
+                  "type" : "string",
+                  "name" : "transcripts_source_description",
+                  "description" : "Who made the `transcripts`, and how, in one or two sentences.\nOnly present when the store has `transcripts`.\n",
+                  "required" : false
+                },
+                {
+                  "type" : "string",
+                  "name" : "nucleus_segmentation_source",
+                  "description" : "Where the nucleus segmentation (`nucleus_labels`, `nucleus_boundaries`) comes from: `author` or `vendor`.\nOnly present when the dataset has a nucleus segmentation.\n",
+                  "required" : false
+                },
+                {
+                  "type" : "string",
+                  "name" : "nucleus_segmentation_source_description",
+                  "description" : "Who made the nucleus segmentation (`nucleus_labels`, `nucleus_boundaries`), and how, in one or two sentences.\nOnly present when the dataset has a nucleus segmentation.\n",
+                  "required" : false
+                },
+                {
+                  "type" : "string",
+                  "name" : "cell_segmentation_source",
+                  "description" : "Where the cell segmentation (`cell_labels`, `cell_boundaries`) comes from: `author` or `vendor`.\nOnly present when the dataset has a cell segmentation.\n",
+                  "required" : false
+                },
+                {
+                  "type" : "string",
+                  "name" : "cell_segmentation_source_description",
+                  "description" : "Who made the cell segmentation (`cell_labels`, `cell_boundaries`), and how, in one or two sentences.\nOnly present when the dataset has a cell segmentation.\n",
+                  "required" : false
+                },
+                {
+                  "type" : "string",
+                  "name" : "transcript_assignment_source",
+                  "description" : "Where the assignment of transcripts to cells (`cell_id` of the `transcripts` points) comes from: `author` or `vendor`.\nOnly present when transcripts are assigned to cells.\n",
+                  "required" : false
+                },
+                {
+                  "type" : "string",
+                  "name" : "transcript_assignment_source_description",
+                  "description" : "Who made the assignment of transcripts to cells (`cell_id` of the `transcripts` points), and how, in one or two sentences.\nOnly present when transcripts are assigned to cells.\n",
+                  "required" : false
+                },
+                {
+                  "type" : "string",
+                  "name" : "positions_source",
+                  "description" : "Where the positions of the cells (`cell_circles`) or of the spots (`spots`) come from: `author` or `vendor`.\nOnly present when the store has `cell_circles` or `spots`.\n",
+                  "required" : false
+                },
+                {
+                  "type" : "string",
+                  "name" : "positions_source_description",
+                  "description" : "Who made the positions of the cells (`cell_circles`) or of the spots (`spots`), and how, in one or two sentences.\nOnly present when the store has `cell_circles` or `spots`.\n",
+                  "required" : false
+                },
+                {
+                  "type" : "string",
+                  "name" : "counts_source",
+                  "description" : "Where the `counts` of the table come from: `author` or `vendor`.\n",
+                  "required" : true
+                },
+                {
+                  "type" : "string",
+                  "name" : "counts_source_description",
+                  "description" : "Who made the `counts` of the table, and how, in one or two sentences.\n",
+                  "required" : true
+                },
+                {
+                  "type" : "string",
+                  "name" : "cell_type_source",
+                  "description" : "Where the `cell_type` annotations of the table come from. Always `author`.\nOnly present when the table has cell type annotations.\n",
+                  "required" : false
+                },
+                {
+                  "type" : "string",
+                  "name" : "cell_type_source_description",
+                  "description" : "Who made the `cell_type` annotations of the table, and how, in one or two sentences.\nOnly present when the table has cell type annotations.\n",
+                  "required" : false
+                },
+                {
+                  "type" : "string",
+                  "name" : "spatial_domain_source",
+                  "description" : "Where the `spatial_domain` annotations of the table come from. Always `author`.\nOnly present when the table has spatial domain annotations.\n",
+                  "required" : false
+                },
+                {
+                  "type" : "string",
+                  "name" : "spatial_domain_source_description",
+                  "description" : "Who made the `spatial_domain` annotations of the table, and how, in one or two sentences.\nOnly present when the table has spatial domain annotations.\n",
+                  "required" : false
+                }
+              ],
+              "images" : [
+                {
+                  "type" : "object",
+                  "name" : "image",
+                  "description" : "Morphology image, e.g. DAPI or another fluorescence stain. Channel 0 is the nuclear stain when there is one.",
+                  "required" : false
+                },
+                {
+                  "type" : "object",
+                  "name" : "he_image",
+                  "description" : "H&E stained image.",
+                  "required" : false
+                }
+              ],
+              "labels" : [
+                {
+                  "type" : "object",
+                  "name" : "cell_labels",
+                  "description" : "Cell segmentation mask.",
+                  "required" : false
+                },
+                {
+                  "type" : "object",
+                  "name" : "nucleus_labels",
+                  "description" : "Nucleus segmentation mask.",
+                  "required" : false
+                }
+              ],
+              "points" : [
+                {
+                  "type" : "dataframe",
+                  "name" : "transcripts",
+                  "description" : "Location of each detected transcript.",
+                  "required" : false,
+                  "columns" : [
+                    {
+                      "type" : "double",
+                      "name" : "x",
+                      "description" : "x-coordinate of the transcript, in the intrinsic units of the element; use its transformation to `global` to compare it with other elements.",
+                      "required" : true
+                    },
+                    {
+                      "type" : "double",
+                      "name" : "y",
+                      "description" : "y-coordinate of the transcript, in the intrinsic units of the element; use its transformation to `global` to compare it with other elements.",
+                      "required" : true
+                    },
+                    {
+                      "type" : "double",
+                      "name" : "z",
+                      "description" : "z-coordinate of the transcript, in the intrinsic units of the element.",
+                      "required" : false
+                    },
+                    {
+                      "type" : "categorical",
+                      "name" : "feature_name",
+                      "description" : "Name of the feature the transcript was detected for. Genes match `feature_name` of the table's `var`; features that are not genes (control probes, blanks) can occur in the transcripts without being in the table.",
+                      "required" : true
+                    },
+                    {
+                      "type" : "string",
+                      "name" : "cell_id",
+                      "description" : "The cell the transcript is assigned to, as an obs name of the table. Missing for transcripts that are not assigned to a cell.\n",
+                      "required" : false
+                    },
+                    {
+                      "type" : "boolean",
+                      "name" : "overlaps_nucleus",
+                      "description" : "Whether the transcript overlaps with a nucleus.",
+                      "required" : false
+                    },
+                    {
+                      "type" : "long",
+                      "name" : "transcript_id",
+                      "description" : "Unique identifier of the transcript.",
+                      "required" : false
+                    },
+                    {
+                      "type" : "double",
+                      "name" : "qv",
+                      "description" : "Quality value of the transcript.",
+                      "required" : false
+                    }
+                  ]
+                }
+              ],
+              "shapes" : [
+                {
+                  "type" : "dataframe",
+                  "name" : "cell_boundaries",
+                  "description" : "Cell boundaries, as polygons.",
+                  "required" : false,
+                  "columns" : [
+                    {
+                      "type" : "object",
+                      "name" : "geometry",
+                      "description" : "Polygon of the cell boundary, in the intrinsic units of the element; use its transformation to `global` to compare it with other elements.",
+                      "required" : true
+                    }
+                  ]
+                },
+                {
+                  "type" : "dataframe",
+                  "name" : "nucleus_boundaries",
+                  "description" : "Nucleus boundaries, as polygons.",
+                  "required" : false,
+                  "columns" : [
+                    {
+                      "type" : "object",
+                      "name" : "geometry",
+                      "description" : "Polygon of the nucleus boundary, in the intrinsic units of the element; use its transformation to `global` to compare it with other elements.",
+                      "required" : true
+                    }
+                  ]
+                },
+                {
+                  "type" : "dataframe",
+                  "name" : "cell_circles",
+                  "description" : "Centroids of the cells or nuclei, as circles, for datasets without cell or nucleus boundaries.",
+                  "required" : false,
+                  "columns" : [
+                    {
+                      "type" : "object",
+                      "name" : "geometry",
+                      "description" : "Centroid of the cell or nucleus, in the intrinsic units of the element; use its transformation to `global` to compare it with other elements.",
+                      "required" : true
+                    },
+                    {
+                      "type" : "double",
+                      "name" : "radius",
+                      "description" : "Radius of the circle, in the intrinsic units of the element.",
+                      "required" : true
+                    }
+                  ]
+                },
+                {
+                  "type" : "dataframe",
+                  "name" : "spots",
+                  "description" : "Spots, beads, bins or grid pixels of a spot-based technology, as circles.",
+                  "required" : false,
+                  "columns" : [
+                    {
+                      "type" : "object",
+                      "name" : "geometry",
+                      "description" : "Centre of the spot, in the intrinsic units of the element; use its transformation to `global` to compare it with other elements.",
+                      "required" : true
+                    },
+                    {
+                      "type" : "double",
+                      "name" : "radius",
+                      "description" : "Radius of the spot, in the intrinsic units of the element.",
+                      "required" : true
+                    }
+                  ]
+                }
+              ],
+              "tables" : [
+                {
+                  "type" : "anndata",
+                  "name" : "table",
+                  "description" : "Raw counts and metadata of the observations (cells or spots). Annotates exactly one of `cell_labels`, `cell_boundaries` or `cell_circles` when the observations are cells, or `spots` when they are spots.",
+                  "required" : true,
+                  "layers" : [
+                    {
+                      "type" : "integer",
+                      "name" : "counts",
+                      "description" : "Raw counts",
+                      "required" : true
+                    }
+                  ],
+                  "obs" : [
+                    {
+                      "type" : "string",
+                      "name" : "assay",
+                      "description" : "Type of assay used to generate the cell data, indicating the methodology or technique employed.",
+                      "required" : false
+                    },
+                    {
+                      "type" : "string",
+                      "name" : "assay_ontology_term_id",
+                      "description" : "Experimental Factor Ontology (`EFO:`) term identifier for the assay, providing a standardized reference to the assay type.",
+                      "required" : true
+                    },
+                    {
+                      "type" : "string",
+                      "name" : "cell_type",
+                      "description" : "Classification of the cell type based on its characteristics and function within the tissue or organism.",
+                      "required" : false
+                    },
+                    {
+                      "type" : "string",
+                      "name" : "cell_type_ontology_term_id",
+                      "description" : "Cell Ontology (`CL:`) term identifier for the cell type, offering a standardized reference to the specific cell classification.",
+                      "required" : false
+                    },
+                    {
+                      "type" : "string",
+                      "name" : "development_stage",
+                      "description" : "Stage of development of the organism or tissue from which the cell is derived, indicating its maturity or developmental phase.",
+                      "required" : false
+                    },
+                    {
+                      "type" : "string",
+                      "name" : "development_stage_ontology_term_id",
+                      "description" : "Ontology term identifier for the developmental stage, providing a standardized reference to the organism's developmental phase.\n\nIf the organism is human (`organism_ontology_term_id == 'NCBITaxon:9606'`), then the Human Developmental Stages (`HsapDv:`) ontology is used.  \nIf the organism is mouse (`organism_ontology_term_id == 'NCBITaxon:10090'`), then the Mouse Developmental Stages (`MmusDv:`) ontology is used.\nOtherwise, the Uberon (`UBERON:`) ontology is used.\n",
+                      "required" : false
+                    },
+                    {
+                      "type" : "string",
+                      "name" : "disease",
+                      "description" : "Information on any disease or pathological condition associated with the cell or donor.",
+                      "required" : false
+                    },
+                    {
+                      "type" : "string",
+                      "name" : "disease_ontology_term_id",
+                      "description" : "Ontology term identifier for the disease, enabling standardized disease classification and referencing.\n\nMust be a term from the Mondo Disease Ontology (`MONDO:`) ontology term, or `PATO:0000461` from the Phenotype And Trait Ontology (`PATO:`).\n",
+                      "required" : false
+                    },
+                    {
+                      "type" : "string",
+                      "name" : "donor_id",
+                      "description" : "Identifier for the donor from whom the cell sample is obtained.",
+                      "required" : false
+                    },
+                    {
+                      "type" : "string",
+                      "name" : "organism",
+                      "description" : "Organism from which the cell sample is obtained.",
+                      "required" : false
+                    },
+                    {
+                      "type" : "string",
+                      "name" : "organism_ontology_term_id",
+                      "description" : "Ontology term identifier for the organism, providing a standardized reference for the organism.\n\nMust be a term from the NCBI Taxonomy Ontology (`NCBITaxon:`) which is a child of `NCBITaxon:33208`.\n",
+                      "required" : true
+                    },
+                    {
+                      "type" : "string",
+                      "name" : "sex",
+                      "description" : "Biological sex of the donor or source organism, crucial for studies involving sex-specific traits or conditions.",
+                      "required" : false
+                    },
+                    {
+                      "type" : "string",
+                      "name" : "sex_ontology_term_id",
+                      "description" : "Ontology term identifier for the biological sex, ensuring standardized classification of sex. Only `PATO:0000383`, `PATO:0000384` and `PATO:0001340` are allowed.",
+                      "required" : false
+                    },
+                    {
+                      "type" : "string",
+                      "name" : "tissue",
+                      "description" : "Specific tissue from which the cells were derived, key for context and specificity in cell studies.",
+                      "required" : false
+                    },
+                    {
+                      "type" : "string",
+                      "name" : "tissue_ontology_term_id",
+                      "description" : "Ontology term identifier for the tissue, providing a standardized reference for the tissue type.\n\nFor organoid or tissue samples, the Uber-anatomy ontology (`UBERON:`) is used. The term ids must be a child term of `UBERON:0001062` (anatomical entity).\nFor cell cultures, the Cell Ontology (`CL:`) is used. The term ids cannot be `CL:0000255`, `CL:0000257` or `CL:0000548`.\n",
+                      "required" : true
+                    },
+                    {
+                      "type" : "string",
+                      "name" : "batch",
+                      "description" : "A batch identifier. This label is very context-dependent and may be a combination of the tissue, assay, donor, etc.",
+                      "required" : false
+                    },
+                    {
+                      "type" : "string",
+                      "name" : "spatial_domain",
+                      "description" : "Region or domain of the tissue the observation belongs to.",
+                      "required" : false
+                    }
+                  ],
+                  "var" : [
+                    {
+                      "type" : "string",
+                      "name" : "feature_id",
+                      "description" : "Unique identifier for the feature, usually a ENSEMBL gene id.",
+                      "required" : false
+                    },
+                    {
+                      "type" : "string",
+                      "name" : "feature_name",
+                      "description" : "A human-readable name for the feature, usually a gene symbol.",
+                      "required" : true
+                    }
+                  ],
+                  "obsm" : [
+                    {
+                      "type" : "double",
+                      "name" : "spatial",
+                      "description" : "Spatial coordinates of the observations in the format `x, y`, in units of the `global` coordinate system.",
+                      "required" : true
+                    }
+                  ],
+                  "uns" : [
+                    {
+                      "type" : "object",
+                      "name" : "spatialdata_attrs",
+                      "description" : "SpatialData's link from the table to the element it annotates (`region`, `region_key` and `instance_key`).",
+                      "required" : true
+                    }
+                  ]
+                }
+              ],
+              "coordinate_systems" : [
+                {
+                  "type" : "object",
+                  "name" : "global",
+                  "description" : "The coordinate system that every element has its one transformation to.",
+                  "required" : true
+                }
+              ]
+            }
+          },
+          "example" : [
+            "raw.spatialdata.zarr"
+          ],
+          "must_exist" : true,
+          "create_parent" : true,
+          "required" : false,
+          "direction" : "input",
+          "multiple" : false,
+          "multiple_sep" : ";"
+        },
+        {
+          "type" : "file",
+          "name" : "--input_spatial_dataset",
+          "label" : "Common spatial dataset",
+          "summary" : "A spatial dataset processed by the common spatial processing pipeline.",
+          "description" : "A SpatialData store whose table contains raw counts, normalised values, a PCA embedding, a selection of highly variable features and a kNN graph.\n\nEvery element stores its coordinates in its own (intrinsic) units and has exactly one transformation, to the coordinate system `global`. Positions from different elements are compared after transforming them to `global`: in a Xenium store, for example, the transcripts and polygons are in micrometers and the table's `obsm['spatial']` is in pixels of the image, which are the units of `global`.\n\nThe observations are stored in one table, `table`, which annotates exactly one of `cell_labels`, `cell_boundaries` or `cell_circles` when the observations are cells, or `spots` when they are spots. Which images, labels, points and shapes exist depends on the technology.\n\nTwo attrs say where each item of a dataset comes from: `<item>_source`, and `<item>_source_description` (one or two sentences: who made it and how). `author` means provided or verified by people: the authors of the dataset, or the curators of a vendor. For something that is measured, such as an image or the counts, it means that the authors provided their own. `vendor` means the output of an automated vendor pipeline, such as Xenium Onboard Analysis, or of the instrument. Only cell types, segmentations and spatial domains are ground truth, and only when they are from `author`. A dataset must have at least one of these three from `author`.\n\nDataset metadata is stored in the `attrs` of the store. The format of the observation metadata is derived from the [CELLxGENE schema v4.0.0](https://github.com/chanzuckerberg/single-cell-curation/blob/main/schema/4.0.0/schema.md).\n",
+          "info" : {
+            "format" : {
+              "type" : "spatialdata_zarr",
+              "attrs" : [
+                {
+                  "type" : "string",
+                  "name" : "dataset_id",
+                  "description" : "A unique identifier for the dataset. This is different from the `obs.dataset_id` field, which is the identifier for the dataset from which the cell data is derived.",
+                  "required" : true
+                },
+                {
+                  "type" : "string",
+                  "name" : "dataset_name",
+                  "description" : "A human-readable name for the dataset.",
+                  "required" : true
+                },
+                {
+                  "type" : "string",
+                  "name" : "dataset_url",
+                  "description" : "Link to the original source of the dataset.",
+                  "required" : false
+                },
+                {
+                  "type" : "string",
+                  "name" : "dataset_reference",
+                  "description" : "Bibtex reference of the paper in which the dataset was published.",
+                  "required" : false,
+                  "multiple" : true
+                },
+                {
+                  "type" : "string",
+                  "name" : "dataset_summary",
+                  "description" : "Short description of the dataset.",
+                  "required" : true
+                },
+                {
+                  "type" : "string",
+                  "name" : "dataset_description",
+                  "description" : "Long description of the dataset.",
+                  "required" : true
+                },
+                {
+                  "type" : "double",
+                  "name" : "micrometers_per_unit",
+                  "description" : "Size of one unit of the `global` coordinate system, in micrometers. Absent when the physical scale is unknown.",
+                  "required" : false
+                },
+                {
+                  "type" : "string",
+                  "name" : "image_source",
+                  "description" : "Where the `image` comes from: `author` or `vendor`.\nOnly present when the store has an `image`.\n",
+                  "required" : false
+                },
+                {
+                  "type" : "string",
+                  "name" : "image_source_description",
+                  "description" : "Who made the `image`, and how, in one or two sentences.\nOnly present when the store has an `image`.\n",
+                  "required" : false
+                },
+                {
+                  "type" : "string",
+                  "name" : "he_image_source",
+                  "description" : "Where the `he_image` comes from: `author` or `vendor`.\nOnly present when the store has an `he_image`.\n",
+                  "required" : false
+                },
+                {
+                  "type" : "string",
+                  "name" : "he_image_source_description",
+                  "description" : "Who made the `he_image`, and how, in one or two sentences.\nOnly present when the store has an `he_image`.\n",
+                  "required" : false
+                },
+                {
+                  "type" : "string",
+                  "name" : "transcripts_source",
+                  "description" : "Where the `transcripts` come from: `author` or `vendor`.\nOnly present when the store has `transcripts`.\n",
+                  "required" : false
+                },
+                {
+                  "type" : "string",
+                  "name" : "transcripts_source_description",
+                  "description" : "Who made the `transcripts`, and how, in one or two sentences.\nOnly present when the store has `transcripts`.\n",
+                  "required" : false
+                },
+                {
+                  "type" : "string",
+                  "name" : "nucleus_segmentation_source",
+                  "description" : "Where the nucleus segmentation (`nucleus_labels`, `nucleus_boundaries`) comes from: `author` or `vendor`.\nOnly present when the dataset has a nucleus segmentation.\n",
+                  "required" : false
+                },
+                {
+                  "type" : "string",
+                  "name" : "nucleus_segmentation_source_description",
+                  "description" : "Who made the nucleus segmentation (`nucleus_labels`, `nucleus_boundaries`), and how, in one or two sentences.\nOnly present when the dataset has a nucleus segmentation.\n",
+                  "required" : false
+                },
+                {
+                  "type" : "string",
+                  "name" : "cell_segmentation_source",
+                  "description" : "Where the cell segmentation (`cell_labels`, `cell_boundaries`) comes from: `author` or `vendor`.\nOnly present when the dataset has a cell segmentation.\n",
+                  "required" : false
+                },
+                {
+                  "type" : "string",
+                  "name" : "cell_segmentation_source_description",
+                  "description" : "Who made the cell segmentation (`cell_labels`, `cell_boundaries`), and how, in one or two sentences.\nOnly present when the dataset has a cell segmentation.\n",
+                  "required" : false
+                },
+                {
+                  "type" : "string",
+                  "name" : "transcript_assignment_source",
+                  "description" : "Where the assignment of transcripts to cells (`cell_id` of the `transcripts` points) comes from: `author` or `vendor`.\nOnly present when transcripts are assigned to cells.\n",
+                  "required" : false
+                },
+                {
+                  "type" : "string",
+                  "name" : "transcript_assignment_source_description",
+                  "description" : "Who made the assignment of transcripts to cells (`cell_id` of the `transcripts` points), and how, in one or two sentences.\nOnly present when transcripts are assigned to cells.\n",
+                  "required" : false
+                },
+                {
+                  "type" : "string",
+                  "name" : "positions_source",
+                  "description" : "Where the positions of the cells (`cell_circles`) or of the spots (`spots`) come from: `author` or `vendor`.\nOnly present when the store has `cell_circles` or `spots`.\n",
+                  "required" : false
+                },
+                {
+                  "type" : "string",
+                  "name" : "positions_source_description",
+                  "description" : "Who made the positions of the cells (`cell_circles`) or of the spots (`spots`), and how, in one or two sentences.\nOnly present when the store has `cell_circles` or `spots`.\n",
+                  "required" : false
+                },
+                {
+                  "type" : "string",
+                  "name" : "counts_source",
+                  "description" : "Where the `counts` of the table come from: `author` or `vendor`.\n",
+                  "required" : true
+                },
+                {
+                  "type" : "string",
+                  "name" : "counts_source_description",
+                  "description" : "Who made the `counts` of the table, and how, in one or two sentences.\n",
+                  "required" : true
+                },
+                {
+                  "type" : "string",
+                  "name" : "cell_type_source",
+                  "description" : "Where the `cell_type` annotations of the table come from. Always `author`.\nOnly present when the table has cell type annotations.\n",
+                  "required" : false
+                },
+                {
+                  "type" : "string",
+                  "name" : "cell_type_source_description",
+                  "description" : "Who made the `cell_type` annotations of the table, and how, in one or two sentences.\nOnly present when the table has cell type annotations.\n",
+                  "required" : false
+                },
+                {
+                  "type" : "string",
+                  "name" : "spatial_domain_source",
+                  "description" : "Where the `spatial_domain` annotations of the table come from. Always `author`.\nOnly present when the table has spatial domain annotations.\n",
+                  "required" : false
+                },
+                {
+                  "type" : "string",
+                  "name" : "spatial_domain_source_description",
+                  "description" : "Who made the `spatial_domain` annotations of the table, and how, in one or two sentences.\nOnly present when the table has spatial domain annotations.\n",
+                  "required" : false
+                }
+              ],
+              "images" : [
+                {
+                  "type" : "object",
+                  "name" : "image",
+                  "description" : "Morphology image, e.g. DAPI or another fluorescence stain. Channel 0 is the nuclear stain when there is one.",
+                  "required" : false
+                },
+                {
+                  "type" : "object",
+                  "name" : "he_image",
+                  "description" : "H&E stained image.",
+                  "required" : false
+                }
+              ],
+              "labels" : [
+                {
+                  "type" : "object",
+                  "name" : "cell_labels",
+                  "description" : "Cell segmentation mask.",
+                  "required" : false
+                },
+                {
+                  "type" : "object",
+                  "name" : "nucleus_labels",
+                  "description" : "Nucleus segmentation mask.",
+                  "required" : false
+                }
+              ],
+              "points" : [
+                {
+                  "type" : "dataframe",
+                  "name" : "transcripts",
+                  "description" : "Location of each detected transcript.",
+                  "required" : false,
+                  "columns" : [
+                    {
+                      "type" : "double",
+                      "name" : "x",
+                      "description" : "x-coordinate of the transcript, in the intrinsic units of the element; use its transformation to `global` to compare it with other elements.",
+                      "required" : true
+                    },
+                    {
+                      "type" : "double",
+                      "name" : "y",
+                      "description" : "y-coordinate of the transcript, in the intrinsic units of the element; use its transformation to `global` to compare it with other elements.",
+                      "required" : true
+                    },
+                    {
+                      "type" : "double",
+                      "name" : "z",
+                      "description" : "z-coordinate of the transcript, in the intrinsic units of the element.",
+                      "required" : false
+                    },
+                    {
+                      "type" : "categorical",
+                      "name" : "feature_name",
+                      "description" : "Name of the feature the transcript was detected for. Genes match `feature_name` of the table's `var`; features that are not genes (control probes, blanks) can occur in the transcripts without being in the table.",
+                      "required" : true
+                    },
+                    {
+                      "type" : "string",
+                      "name" : "cell_id",
+                      "description" : "The cell the transcript is assigned to, as an obs name of the table. Missing for transcripts that are not assigned to a cell.\n",
+                      "required" : false
+                    },
+                    {
+                      "type" : "boolean",
+                      "name" : "overlaps_nucleus",
+                      "description" : "Whether the transcript overlaps with a nucleus.",
+                      "required" : false
+                    },
+                    {
+                      "type" : "long",
+                      "name" : "transcript_id",
+                      "description" : "Unique identifier of the transcript.",
+                      "required" : false
+                    },
+                    {
+                      "type" : "double",
+                      "name" : "qv",
+                      "description" : "Quality value of the transcript.",
+                      "required" : false
+                    }
+                  ]
+                }
+              ],
+              "shapes" : [
+                {
+                  "type" : "dataframe",
+                  "name" : "cell_boundaries",
+                  "description" : "Cell boundaries, as polygons.",
+                  "required" : false,
+                  "columns" : [
+                    {
+                      "type" : "object",
+                      "name" : "geometry",
+                      "description" : "Polygon of the cell boundary, in the intrinsic units of the element; use its transformation to `global` to compare it with other elements.",
+                      "required" : true
+                    }
+                  ]
+                },
+                {
+                  "type" : "dataframe",
+                  "name" : "nucleus_boundaries",
+                  "description" : "Nucleus boundaries, as polygons.",
+                  "required" : false,
+                  "columns" : [
+                    {
+                      "type" : "object",
+                      "name" : "geometry",
+                      "description" : "Polygon of the nucleus boundary, in the intrinsic units of the element; use its transformation to `global` to compare it with other elements.",
+                      "required" : true
+                    }
+                  ]
+                },
+                {
+                  "type" : "dataframe",
+                  "name" : "cell_circles",
+                  "description" : "Centroids of the cells or nuclei, as circles, for datasets without cell or nucleus boundaries.",
+                  "required" : false,
+                  "columns" : [
+                    {
+                      "type" : "object",
+                      "name" : "geometry",
+                      "description" : "Centroid of the cell or nucleus, in the intrinsic units of the element; use its transformation to `global` to compare it with other elements.",
+                      "required" : true
+                    },
+                    {
+                      "type" : "double",
+                      "name" : "radius",
+                      "description" : "Radius of the circle, in the intrinsic units of the element.",
+                      "required" : true
+                    }
+                  ]
+                },
+                {
+                  "type" : "dataframe",
+                  "name" : "spots",
+                  "description" : "Spots, beads, bins or grid pixels of a spot-based technology, as circles.",
+                  "required" : false,
+                  "columns" : [
+                    {
+                      "type" : "object",
+                      "name" : "geometry",
+                      "description" : "Centre of the spot, in the intrinsic units of the element; use its transformation to `global` to compare it with other elements.",
+                      "required" : true
+                    },
+                    {
+                      "type" : "double",
+                      "name" : "radius",
+                      "description" : "Radius of the spot, in the intrinsic units of the element.",
+                      "required" : true
+                    }
+                  ]
+                }
+              ],
+              "tables" : [
+                {
+                  "type" : "anndata",
+                  "name" : "table",
+                  "description" : "Raw counts, normalised values and metadata of the observations (cells or spots). Annotates exactly one of `cell_labels`, `cell_boundaries` or `cell_circles` when the observations are cells, or `spots` when they are spots.",
+                  "required" : true,
+                  "layers" : [
+                    {
+                      "type" : "integer",
+                      "name" : "counts",
+                      "description" : "Raw counts",
+                      "required" : true
+                    },
+                    {
+                      "type" : "double",
+                      "name" : "normalized",
+                      "description" : "Normalised expression values",
+                      "required" : true
+                    }
+                  ],
+                  "obs" : [
+                    {
+                      "type" : "string",
+                      "name" : "assay",
+                      "description" : "Type of assay used to generate the cell data, indicating the methodology or technique employed.",
+                      "required" : false
+                    },
+                    {
+                      "type" : "string",
+                      "name" : "assay_ontology_term_id",
+                      "description" : "Experimental Factor Ontology (`EFO:`) term identifier for the assay, providing a standardized reference to the assay type.",
+                      "required" : true
+                    },
+                    {
+                      "type" : "string",
+                      "name" : "cell_type",
+                      "description" : "Classification of the cell type based on its characteristics and function within the tissue or organism.",
+                      "required" : false
+                    },
+                    {
+                      "type" : "string",
+                      "name" : "cell_type_ontology_term_id",
+                      "description" : "Cell Ontology (`CL:`) term identifier for the cell type, offering a standardized reference to the specific cell classification.",
+                      "required" : false
+                    },
+                    {
+                      "type" : "string",
+                      "name" : "development_stage",
+                      "description" : "Stage of development of the organism or tissue from which the cell is derived, indicating its maturity or developmental phase.",
+                      "required" : false
+                    },
+                    {
+                      "type" : "string",
+                      "name" : "development_stage_ontology_term_id",
+                      "description" : "Ontology term identifier for the developmental stage, providing a standardized reference to the organism's developmental phase.\n\nIf the organism is human (`organism_ontology_term_id == 'NCBITaxon:9606'`), then the Human Developmental Stages (`HsapDv:`) ontology is used.  \nIf the organism is mouse (`organism_ontology_term_id == 'NCBITaxon:10090'`), then the Mouse Developmental Stages (`MmusDv:`) ontology is used.\nOtherwise, the Uberon (`UBERON:`) ontology is used.\n",
+                      "required" : false
+                    },
+                    {
+                      "type" : "string",
+                      "name" : "disease",
+                      "description" : "Information on any disease or pathological condition associated with the cell or donor.",
+                      "required" : false
+                    },
+                    {
+                      "type" : "string",
+                      "name" : "disease_ontology_term_id",
+                      "description" : "Ontology term identifier for the disease, enabling standardized disease classification and referencing.\n\nMust be a term from the Mondo Disease Ontology (`MONDO:`) ontology term, or `PATO:0000461` from the Phenotype And Trait Ontology (`PATO:`).\n",
+                      "required" : false
+                    },
+                    {
+                      "type" : "string",
+                      "name" : "donor_id",
+                      "description" : "Identifier for the donor from whom the cell sample is obtained.",
+                      "required" : false
+                    },
+                    {
+                      "type" : "string",
+                      "name" : "organism",
+                      "description" : "Organism from which the cell sample is obtained.",
+                      "required" : false
+                    },
+                    {
+                      "type" : "string",
+                      "name" : "organism_ontology_term_id",
+                      "description" : "Ontology term identifier for the organism, providing a standardized reference for the organism.\n\nMust be a term from the NCBI Taxonomy Ontology (`NCBITaxon:`) which is a child of `NCBITaxon:33208`.\n",
+                      "required" : true
+                    },
+                    {
+                      "type" : "string",
+                      "name" : "sex",
+                      "description" : "Biological sex of the donor or source organism, crucial for studies involving sex-specific traits or conditions.",
+                      "required" : false
+                    },
+                    {
+                      "type" : "string",
+                      "name" : "sex_ontology_term_id",
+                      "description" : "Ontology term identifier for the biological sex, ensuring standardized classification of sex. Only `PATO:0000383`, `PATO:0000384` and `PATO:0001340` are allowed.",
+                      "required" : false
+                    },
+                    {
+                      "type" : "string",
+                      "name" : "tissue",
+                      "description" : "Specific tissue from which the cells were derived, key for context and specificity in cell studies.",
+                      "required" : false
+                    },
+                    {
+                      "type" : "string",
+                      "name" : "tissue_ontology_term_id",
+                      "description" : "Ontology term identifier for the tissue, providing a standardized reference for the tissue type.\n\nFor organoid or tissue samples, the Uber-anatomy ontology (`UBERON:`) is used. The term ids must be a child term of `UBERON:0001062` (anatomical entity).\nFor cell cultures, the Cell Ontology (`CL:`) is used. The term ids cannot be `CL:0000255`, `CL:0000257` or `CL:0000548`.\n",
+                      "required" : true
+                    },
+                    {
+                      "type" : "string",
+                      "name" : "batch",
+                      "description" : "A batch identifier. This label is very context-dependent and may be a combination of the tissue, assay, donor, etc.",
+                      "required" : false
+                    },
+                    {
+                      "type" : "string",
+                      "name" : "spatial_domain",
+                      "description" : "Region or domain of the tissue the observation belongs to.",
+                      "required" : false
+                    },
+                    {
+                      "type" : "double",
+                      "name" : "size_factors",
+                      "description" : "The size factors created by the normalisation method, if any.",
+                      "required" : false
+                    }
+                  ],
+                  "var" : [
+                    {
+                      "type" : "string",
+                      "name" : "feature_id",
+                      "description" : "Unique identifier for the feature, usually a ENSEMBL gene id.",
+                      "required" : false
+                    },
+                    {
+                      "type" : "string",
+                      "name" : "feature_name",
+                      "description" : "A human-readable name for the feature, usually a gene symbol.",
+                      "required" : true
+                    },
+                    {
+                      "type" : "boolean",
+                      "name" : "hvg",
+                      "description" : "Whether or not the feature is considered to be a 'highly variable gene'",
+                      "required" : true
+                    },
+                    {
+                      "type" : "double",
+                      "name" : "hvg_score",
+                      "description" : "A score for the feature indicating how highly variable it is.",
+                      "required" : true
+                    }
+                  ],
+                  "obsm" : [
+                    {
+                      "type" : "double",
+                      "name" : "spatial",
+                      "description" : "Spatial coordinates of the observations in the format `x, y`, in units of the `global` coordinate system.",
+                      "required" : true
+                    },
+                    {
+                      "type" : "double",
+                      "name" : "X_pca",
+                      "description" : "The resulting PCA embedding.",
+                      "required" : true
+                    }
+                  ],
+                  "varm" : [
+                    {
+                      "type" : "double",
+                      "name" : "pca_loadings",
+                      "description" : "The PCA loadings matrix.",
+                      "required" : true
+                    }
+                  ],
+                  "obsp" : [
+                    {
+                      "type" : "double",
+                      "name" : "knn_distances",
+                      "description" : "K nearest neighbors distance matrix.",
+                      "required" : true
+                    },
+                    {
+                      "type" : "double",
+                      "name" : "knn_connectivities",
+                      "description" : "K nearest neighbors connectivities matrix.",
+                      "required" : true
+                    }
+                  ],
+                  "uns" : [
+                    {
+                      "type" : "object",
+                      "name" : "spatialdata_attrs",
+                      "description" : "SpatialData's link from the table to the element it annotates (`region`, `region_key` and `instance_key`).",
+                      "required" : true
+                    },
+                    {
+                      "type" : "string",
+                      "name" : "normalization_id",
+                      "description" : "Which normalization was used",
+                      "required" : true
+                    },
+                    {
+                      "type" : "object",
+                      "name" : "pca_variance",
+                      "description" : "The PCA variance objects.",
+                      "required" : true
+                    },
+                    {
+                      "type" : "object",
+                      "name" : "knn",
+                      "description" : "Supplementary K nearest neighbors data.",
+                      "required" : true
+                    }
+                  ]
+                }
+              ],
+              "coordinate_systems" : [
+                {
+                  "type" : "object",
+                  "name" : "global",
+                  "description" : "The coordinate system that every element has its one transformation to.",
+                  "required" : true
+                }
+              ]
+            }
+          },
+          "example" : [
+            "dataset.spatialdata.zarr"
+          ],
+          "must_exist" : true,
+          "create_parent" : true,
+          "required" : false,
+          "direction" : "input",
+          "multiple" : false,
+          "multiple_sep" : ";"
         }
       ]
     }
@@ -4354,6 +5424,14 @@ meta = [
       "type" : "python_script",
       "path" : "script.py",
       "is_executable" : true
+    },
+    {
+      "type" : "file",
+      "path" : "/src/utils/spatial_ground_truth.py"
+    },
+    {
+      "type" : "file",
+      "path" : "/src/utils/spatialdata_utils.py"
     }
   ],
   "description" : "Check that a dataset matches its file format in `src/api`. Fails when a required\nslot is missing, so that an invalid dataset is never published.\n",
@@ -4362,6 +5440,18 @@ meta = [
       "type" : "python_script",
       "path" : "test.py",
       "is_executable" : true
+    },
+    {
+      "type" : "file",
+      "path" : "/src/utils/spatial_ground_truth.py"
+    },
+    {
+      "type" : "file",
+      "path" : "/src/utils/spatialdata_utils.py"
+    },
+    {
+      "type" : "file",
+      "path" : "/src/utils/spatialdata_test_data.py"
     },
     {
       "type" : "file",
@@ -4390,7 +5480,7 @@ meta = [
     "repository" : "https://github.com/openproblems-bio/datasets",
     "docker_registry" : "ghcr.io"
   },
- ''' + ''' "runners" : [
+  "runners" : [
     {
       "type" : "executable",
       "id" : "executable",
@@ -4435,7 +5525,7 @@ meta = [
     {
       "type" : "docker",
       "id" : "docker",
-      "image" : "openproblems/base_python:1",
+      "image" : "openproblems/base_python_spatial:1",
       "namespace_separator" : "/",
       "setup" : [
         {
@@ -4465,7 +5555,7 @@ meta = [
     "engine" : "docker",
     "output" : "target/nextflow/validation/validate_dataset",
     "viash_version" : "0.9.7",
-    "git_commit" : "c9f52dc915f15186a3ff8f2ffb2242171c98ce99",
+    "git_commit" : "6bc6a59c4685c48255fbd188a410c994b0fc03ed",
     "git_remote" : "https://github.com/openproblems-bio/datasets"
   },
   "package_config" : {
@@ -4483,6 +5573,11 @@ meta = [
           "path" : "lamin://openproblems-bio/openproblems-staging/collection/PnooFh88ZnOarg4G0002",
           "dest" : "resources_test/common/openproblems_neurips2021",
           "strip_prefix" : "resources_test/datasets/openproblems_neurips2021/"
+        },
+        {
+          "path" : "lamin://openproblems-bio/openproblems-staging/collection/b29q5M9pLoKdACrV0001",
+          "dest" : "resources_test/common/vannan2025_lung_xenium",
+          "strip_prefix" : "resources_test/datasets/vannan2025_lung_xenium/"
         }
       ]
     },
@@ -4530,6 +5625,8 @@ def innerWorkflowFactory(args) {
   def rawScript = '''set -e
 tempscript=".viash_script.py"
 cat > "$tempscript" << VIASHMAIN
+import sys
+
 import yaml
 from openproblems.project.component_tests.run_and_check_output import check_format
 
@@ -4539,7 +5636,9 @@ par = {
   'input_raw': $( if [ ! -z ${VIASH_PAR_INPUT_RAW+x} ]; then echo "r'${VIASH_PAR_INPUT_RAW//\\'/\\'\\"\\'\\"r\\'}'"; else echo None; fi ),
   'input_dataset': $( if [ ! -z ${VIASH_PAR_INPUT_DATASET+x} ]; then echo "r'${VIASH_PAR_INPUT_DATASET//\\'/\\'\\"\\'\\"r\\'}'"; else echo None; fi ),
   'input_multimodal_raw': $( if [ ! -z ${VIASH_PAR_INPUT_MULTIMODAL_RAW+x} ]; then echo "r'${VIASH_PAR_INPUT_MULTIMODAL_RAW//\\'/\\'\\"\\'\\"r\\'}'"; else echo None; fi ),
-  'input_multimodal_dataset': $( if [ ! -z ${VIASH_PAR_INPUT_MULTIMODAL_DATASET+x} ]; then echo "r'${VIASH_PAR_INPUT_MULTIMODAL_DATASET//\\'/\\'\\"\\'\\"r\\'}'"; else echo None; fi )
+  'input_multimodal_dataset': $( if [ ! -z ${VIASH_PAR_INPUT_MULTIMODAL_DATASET+x} ]; then echo "r'${VIASH_PAR_INPUT_MULTIMODAL_DATASET//\\'/\\'\\"\\'\\"r\\'}'"; else echo None; fi ),
+  'input_spatial_raw': $( if [ ! -z ${VIASH_PAR_INPUT_SPATIAL_RAW+x} ]; then echo "r'${VIASH_PAR_INPUT_SPATIAL_RAW//\\'/\\'\\"\\'\\"r\\'}'"; else echo None; fi ),
+  'input_spatial_dataset': $( if [ ! -z ${VIASH_PAR_INPUT_SPATIAL_DATASET+x} ]; then echo "r'${VIASH_PAR_INPUT_SPATIAL_DATASET//\\'/\\'\\"\\'\\"r\\'}'"; else echo None; fi )
 }
 meta = {
   'name': $( if [ ! -z ${VIASH_META_NAME+x} ]; then echo "r'${VIASH_META_NAME//\\'/\\'\\"\\'\\"r\\'}'"; else echo None; fi ),
@@ -4580,10 +5679,26 @@ arguments = [
 inputs = [arg for arg in arguments if par.get(arg["name"].lstrip("-")) is not None]
 assert inputs, "Pass at least one of " + ", ".join(arg["name"] for arg in arguments)
 
+
+def check_ground_truth(path, header):
+  """Fail with \\`header\\` and the problems with the ground truth of a spatial dataset, one line each."""
+  # only spatial inputs need spatialdata, so the other inputs don't pay for importing it
+  import spatialdata as sd
+
+  sys.path.append(meta["resources_dir"])
+  import spatialdata_utils
+
+  spatialdata_utils.check_store(sd.read_zarr(path), header)
+
+
 for arg in inputs:
   clean_name = arg["name"].lstrip("-")
   print(f">> Checking {clean_name} against '{arg['label']}'", flush=True)
   check_format({**arg, "clean_name": clean_name, "value": par[clean_name]})
+
+  if arg.get("info", {}).get("format", {}).get("type") == "spatialdata_zarr":
+    print(f">> Checking the ground truth of {clean_name}", flush=True)
+    check_ground_truth(par[clean_name], f"File '{par[clean_name]}' ({clean_name}) does not pass the ground truth checks:")
 
 print(">> All inputs match their format", flush=True)
 VIASHMAIN

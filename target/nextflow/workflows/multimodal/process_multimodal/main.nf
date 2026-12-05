@@ -3793,13 +3793,13 @@ meta = [
   },
   "dependencies" : [
     {
-      "name" : "utils/split_mudata",
+      "name" : "processors/split_mudata",
       "repository" : {
         "type" : "local"
       }
     },
     {
-      "name" : "utils/combine_mudata",
+      "name" : "processors/combine_mudata",
       "repository" : {
         "type" : "local"
       }
@@ -3897,7 +3897,7 @@ meta = [
     "engine" : "native",
     "output" : "target/nextflow/workflows/multimodal/process_multimodal",
     "viash_version" : "0.9.7",
-    "git_commit" : "c9f52dc915f15186a3ff8f2ffb2242171c98ce99",
+    "git_commit" : "6bc6a59c4685c48255fbd188a410c994b0fc03ed",
     "git_remote" : "https://github.com/openproblems-bio/datasets"
   },
   "package_config" : {
@@ -3915,6 +3915,11 @@ meta = [
           "path" : "lamin://openproblems-bio/openproblems-staging/collection/PnooFh88ZnOarg4G0002",
           "dest" : "resources_test/common/openproblems_neurips2021",
           "strip_prefix" : "resources_test/datasets/openproblems_neurips2021/"
+        },
+        {
+          "path" : "lamin://openproblems-bio/openproblems-staging/collection/b29q5M9pLoKdACrV0001",
+          "dest" : "resources_test/common/vannan2025_lung_xenium",
+          "strip_prefix" : "resources_test/datasets/vannan2025_lung_xenium/"
         }
       ]
     },
@@ -3955,8 +3960,8 @@ meta = [
 
 // resolve dependencies dependencies (if any)
 meta["root_dir"] = getRootDir()
-include { split_mudata } from "${meta.resources_dir}/../../../../nextflow/utils/split_mudata/main.nf"
-include { combine_mudata } from "${meta.resources_dir}/../../../../nextflow/utils/combine_mudata/main.nf"
+include { split_mudata } from "${meta.resources_dir}/../../../../nextflow/processors/split_mudata/main.nf"
+include { combine_mudata } from "${meta.resources_dir}/../../../../nextflow/processors/combine_mudata/main.nf"
 include { log_cp } from "${meta.resources_dir}/../../../../nextflow/normalization/log_cp/main.nf"
 include { prot_clr } from "${meta.resources_dir}/../../../../nextflow/normalization/prot_clr/main.nf"
 include { atac_tfidf } from "${meta.resources_dir}/../../../../nextflow/normalization/atac_tfidf/main.nf"

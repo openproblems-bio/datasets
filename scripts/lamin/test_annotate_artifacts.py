@@ -64,6 +64,15 @@ def test_slot_schema_name():
   assert annotate_artifacts.slot_schema_name("obs", items) == "obs: 5 features"
 
 
+def test_stale_slots():
+  wanted = {"obs": "a", "uns": "b"}
+  assert annotate_artifacts.stale_slots(wanted, {"obs": "a", "uns": "b"}) == {}
+  # lamindb kept the uns slot of an existing schema of the same name
+  assert annotate_artifacts.stale_slots(wanted, {"obs": "a", "uns": "old"}) == {"uns": "old"}
+  assert annotate_artifacts.stale_slots(wanted, {"obs": "a"}) == {"uns": None}
+  assert annotate_artifacts.stale_slots(wanted, {"obs": "a", "uns": "b", "var": "c"}) == {"var": "c"}
+
+
 def _content(slots, keys=None):
   # what lamindb hashes a composite schema by: its slot keys and their features, not the names
   return frozenset(

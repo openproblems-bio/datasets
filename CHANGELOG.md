@@ -38,6 +38,8 @@
 
 * MINOR CHANGE: The scripts in `scripts/create_test_resources` take `--local`, which builds the test resources into `resources_test/common/` without writing to LaminDB. CI runs their helper tests.
 
+* BUG FIX: `scripts/lamin/annotate_artifacts.py` gives a file format that changed a new schema. LaminDB returned the existing schema of the same name and kept its slots, so the fields a file format gained were not recorded on its datasets; schemas are now found by their content only, several versions of a file format share a name, and a schema that comes back with other slots than asked for stops the annotation. The metadata whose values are labels (licence, sources, methods) is validated too: LaminDB only checks a categorical against the labels, and the values are text in `uns`, so their features let the curator convert them.
+
 * MINOR CHANGE: `scripts/lamin/annotate_artifacts.py` registers the new metadata: licence, data access, cell filtering, schema version and the source and method of each item as labels that datasets can be filtered on, and references by DOI. It stops when a feature exists in the instance with another type.
 
 * MINOR CHANGE: The launch scripts in `scripts/create_resources` take `--commit <sha>` to launch one commit of `build/main` instead of its latest. A launch into the production instance `openproblems-bio/openproblems` needs it, and is refused when one of its outputs already exists there (nf-lamin overwrites the files of the previous version), unless `--allow-existing` is passed.

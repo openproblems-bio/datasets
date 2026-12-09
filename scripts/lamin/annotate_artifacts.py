@@ -208,11 +208,16 @@ def _feature_type(name):
   return _get_or_create(ln.Feature, name=name, is_type=True, type=root)
 
 
-def _feature(name, dtype, type_name, description=None):
+def _feature(name, dtype, type_name, description=None, coerce=False):
+  """The feature `name` of a slot. With `coerce`, the curator turns its values into the dtype before it validates
+  them: the labels in `uns` are text there, and lamindb only validates a categorical against the labels."""
   ftype = _feature_type(type_name)
   feature = ln.Feature.filter(name=name, type=ftype).one_or_none()
   if feature is None:
-    return ln.Feature(name=name, dtype=dtype, type=ftype, description=description).save()
+    return ln.Feature(name=name, dtype=dtype, type=ftype, description=description, coerce=coerce or None).save()
+  if coerce and not feature.coerce:
+    feature.coerce = True
+    feature.save()
   # the ontology dtypes, given as text, have not changed; lamindb can store those in another form
   expected = None if isinstance(dtype, str) else serialize_dtype(dtype)
   if expected is not None and feature.dtype_as_str != expected:
@@ -274,7 +279,8 @@ def _spec_feature(item, slot):
     dtype = uns_dtype(item)
   else:
     dtype = DTYPES[item["type"]]
-  feature = _feature(name, dtype, type_name, (item.get("description") or "").strip() or None)
+  coerce = type_name == "uns" and vocabulary(name) is not None
+  feature = _feature(name, dtype, type_name, (item.get("description") or "").strip() or None, coerce=coerce)
   return feature if item.get("required", True) else feature.with_config(optional=True)
 
 
@@ -320,6 +326,38 @@ def slot_schema_name(slot, items):
   return f"{slot}: {', '.join(names)}" if len(names) <= 4 else f"{slot}: {len(names)} features"
 
 
+def stale_slots(wanted, stored):
+  """The slots of a schema that are not the ones it was created with (`{slot: uid}` of both), with what is stored."""
+  return {slot: stored.get(slot) for slot, uid in wanted.items() if stored.get(slot) != uid} | {
+    slot: uid for slot, uid in stored.items() if slot not in wanted
+  }
+
+
+def _schema(**fields):
+  """The schema with these features or slots: the existing one with the same content, or a new one.
+
+  LaminDB also gives a new schema whose name exists the schema of that name, and then keeps the slots that one has,
+  whatever slots were asked for: a file format that gained a field would keep its old schema, and the new fields of
+  its datasets would not be recorded. So the name is not searched, and several versions of a file format have a
+  schema of the same name. A schema that still comes back with other slots stops the annotation.
+  """
+  search_names = ln.settings.creation.search_names
+  ln.settings.creation.search_names = False
+  try:
+    schema = ln.Schema(**fields).save()
+  finally:
+    ln.settings.creation.search_names = search_names
+  if fields.get("slots"):
+    wanted = {slot: component.uid for slot, component in fields["slots"].items()}
+    stored = {slot: component.uid for slot, component in ln.Schema.get(schema.uid).slots.items()}
+    stale = stale_slots(wanted, stored)
+    if stale:
+      raise RuntimeError(
+        f"Schema '{schema.name}' ({schema.uid}) has other slots than it was created with: {', '.join(sorted(stale))}"
+      )
+  return schema
+
+
 def _schema_name(spec, spec_path):
   return spec.get("label") or Path(spec_path).stem
 
@@ -329,19 +367,19 @@ def spec_schemas(spec_path):
   spec = load_spec(spec_path)
   fmt = spec["info"]["format"]
   slots = {
-    key: ln.Schema(
+    key: _schema(
       name=slot_schema_name(slot, items),
       features=[_spec_feature(item, slot) for item in items],
       otype="DataFrame" if slot in ("obs", "var") else None,
-    ).save()
+    )
     for key, (slot, items) in slot_items(fmt).items()
   }
-  full = ln.Schema(
+  full = _schema(
     name=_schema_name(spec, spec_path),
     otype=OTYPES[fmt["type"]],
     slots=slots,
     description=(spec.get("summary") or "").strip() or None,
-  ).save()
+  )
   return spec, full
 
 
@@ -357,7 +395,7 @@ def curated_schema(full, format_type, modalities=None):
   names = curated_slot_names(format_type, modalities)
   slots = {key: schema for key, schema in full.slots.items() if key in names}
   suffix = f": {', '.join(modalities)}" if modalities else ""
-  return ln.Schema(name=f"{full.name} (curated slots{suffix})", otype=full.otype, slots=slots).save()
+  return _schema(name=f"{full.name} (curated slots{suffix})", otype=full.otype, slots=slots)
 
 
 # --- reading a store -----------------------------------------------------------------------
@@ -1143,7 +1181,11 @@ def modality_for(artifact):
 
 
 def _has_format_schema(artifact, spec_path):
-  """Whether an artifact has a schema named after its file format, for `--dry-run`, which creates no schemas."""
+  """Whether an artifact has a schema named after its file format, for `--dry-run`, which creates no schemas.
+
+  An earlier version of the file format has a schema of the same name, so `--dry-run` also lists an artifact annotated
+  with that version as already annotated; the annotation itself compares the schemas, not their names.
+  """
   return artifact.schema is not None and artifact.schema.name == _schema_name(load_spec(spec_path), spec_path)
 
 

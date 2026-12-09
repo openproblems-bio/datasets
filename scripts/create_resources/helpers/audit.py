@@ -1,8 +1,12 @@
 """Read and check the audit file of a dataset: what it records about itself, with the evidence for each claim.
 
-`audits/<dataset_id>.yaml` holds the metadata that a load workflow takes as arguments (licence, identifiers of the
-source, how the data was measured, who made each item and how) and, for each claim, a quoted sentence and the URL of
-the page it is on. `.claude/agents/dataset-auditor.md` is the brief for writing one; `problems` checks one.
+`scripts/create_resources/audits/<dataset_id>.yaml` holds the metadata that a load workflow takes as arguments
+(licence, identifiers of the source, how the data was measured, who made each item and how) and, for each claim, a
+quoted sentence and the URL of the page it is on. `.claude/agents/dataset-auditor.md` is the brief for writing one;
+`problems` checks one.
+
+Imported as `helpers.audit` by the launch scripts, and as `audit` by scripts/create_test_resources/helpers.py, so it
+imports nothing from the `helpers` package.
 """
 
 import re
@@ -11,8 +15,8 @@ from pathlib import Path
 
 import yaml
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
-AUDITS = Path(__file__).resolve().parent / "audits"
+REPO_ROOT = Path(__file__).resolve().parents[3]
+AUDITS = Path(__file__).resolve().parents[1] / "audits"
 # a reference without a DOI is the key of its entry here
 LIBRARY = REPO_ROOT / "common/library.bib"
 sys.path.insert(0, str(REPO_ROOT / "src/utils"))

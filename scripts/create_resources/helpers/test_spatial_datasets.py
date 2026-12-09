@@ -8,11 +8,11 @@ from pathlib import Path
 
 import pytest
 
-sys.path.insert(0, str(Path(__file__).parent))
+sys.path.insert(0, str(Path(__file__).parent.parent))  # the launch scripts
 import process_datasets  # noqa: E402
 
-README = Path(__file__).parent / "README.md"
-# every spatial load script in this directory, by file name
+README = Path(__file__).parent.parent / "README.md"
+# every spatial load script, by file name
 SCRIPTS = {
   f"{module.__name__}.py": module
   for module in process_datasets.LOAD_SCRIPTS if process_datasets.workflow_of(module).startswith("spatial/")

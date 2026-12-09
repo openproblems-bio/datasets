@@ -1,4 +1,4 @@
-"""Tests for audit.py, and of the audit file of every dataset that a launch script loads.
+"""Tests for helpers/audit.py, and of the audit file of every dataset that a launch script loads.
 
     uv run --with pytest --with pyyaml pytest scripts/create_resources
 """
@@ -10,8 +10,8 @@ from pathlib import Path
 import pytest
 import yaml
 
-sys.path.insert(0, str(Path(__file__).parent))
-import audit  # noqa: E402
+sys.path.insert(0, str(Path(__file__).parent.parent))  # the launch scripts
+from helpers import audit  # noqa: E402
 import process_datasets  # noqa: E402
 
 ID = "cellxgene_census/dkd"
@@ -528,7 +528,7 @@ def test_reference_without_library(tmp_path, monkeypatch):
 
 
 def test_path():
-  assert audit.path(ID) == Path(__file__).parent / "audits/cellxgene_census/dkd.yaml"
+  assert audit.path(ID) == Path(__file__).parent.parent / "audits/cellxgene_census/dkd.yaml"
 
 
 def write(tmp_path, monkeypatch, content):
@@ -566,7 +566,7 @@ def test_read_invalid_yaml(tmp_path, monkeypatch):
     audit.read(ID)
 
 
-# every load script in this directory
+# every load script in scripts/create_resources
 LAUNCH_SCRIPTS = process_datasets.LOAD_SCRIPTS
 
 

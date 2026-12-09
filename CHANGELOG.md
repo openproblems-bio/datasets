@@ -46,6 +46,8 @@
 
 * MINOR CHANGE: The launch scripts in `scripts/create_resources` take `--commit <sha>` to launch one commit of `build/main` instead of its latest. A launch into the production instance `openproblems-bio/openproblems` needs it, and is refused when one of its outputs already exists there (nf-lamin overwrites the files of the previous version), unless `--allow-existing` is passed.
 
+* MINOR CHANGE: The helpers, the audit code and the tests of the launch scripts live in `scripts/create_resources/helpers/`, so the scripts directly in `scripts/create_resources` are one per loader.
+
 * MINOR CHANGE: The scripts in `scripts/create_test_resources` no longer hardcode the LaminDB instance. They write to the instance of `LAMIN_INSTANCE` (the staging instance by default; any other needs `ALLOW_INSTANCE=1`), and stop when another instance is connected. `scripts/lamin/instances.py` holds this rule for the launch scripts too.
 
 * MINOR CHANGE: CI runs the pytest suites in `src/utils`, `scripts/create_resources` and `scripts/lamin`, and pins the test workflow of `edaro/viash-actions` to a commit.

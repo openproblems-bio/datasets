@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-sys.path.insert(0, str(Path(__file__).parent))
+sys.path.insert(0, str(Path(__file__).parent.parent))  # the launch scripts
 import process_datasets  # noqa: E402
 
 UID = "abcdefghijklmnop0000"

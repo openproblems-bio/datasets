@@ -37,8 +37,9 @@ REPO_ROOT = Path(git("rev-parse", "--show-toplevel"))
 sys.path.insert(0, str(REPO_ROOT / "scripts/lamin"))
 import instances  # noqa: E402
 
-# appended, so that its helpers.py does not shadow this one
-sys.path.append(str(REPO_ROOT / "scripts/create_resources"))
+# scripts/create_resources/helpers/audit.py, as a top-level module: its directory rather than
+# scripts/create_resources, appended, so that the helpers package there does not shadow this file
+sys.path.append(str(REPO_ROOT / "scripts/create_resources/helpers"))
 import audit  # noqa: E402, F401  (used by the scripts as helpers.audit)
 
 # whether this run writes nothing to LaminDB, whether it is tracked there, and the most memory its workflows may use;

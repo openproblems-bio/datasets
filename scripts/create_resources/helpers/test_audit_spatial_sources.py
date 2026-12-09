@@ -1,7 +1,7 @@
-"""Tests for audit_spatial_sources.py, without downloading anything. They need anndata and h5py and are skipped
+"""Tests for helpers/audit_spatial_sources.py, without downloading anything. They need anndata and h5py and are skipped
 without them, so run them with:
 
-    uv run --with pytest --with anndata --with h5py pytest scripts/create_resources/test_audit_spatial_sources.py -v
+    uv run --with pytest --with anndata --with h5py pytest scripts/create_resources/helpers/test_audit_spatial_sources.py -v
 """
 
 import sys
@@ -16,8 +16,8 @@ import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 import scipy.sparse as sp  # noqa: E402
 
-sys.path.insert(0, str(Path(__file__).parent))
-import audit_spatial_sources as sources_audit  # noqa: E402
+sys.path.insert(0, str(Path(__file__).parent.parent))  # the launch scripts
+from helpers import audit_spatial_sources as sources_audit  # noqa: E402
 
 
 def write_h5ad(path, x, var_names, totals=None):
@@ -165,7 +165,7 @@ def test_summarize_h5ad_legacy_categories(tmp_path):
 
 
 def test_load_sources():
-  missing = [name for name in ["zenodo.py", "zenodo_slidetags.py"] if not (Path(__file__).parent / name).exists()]
+  missing = [name for name in ["zenodo.py", "zenodo_slidetags.py"] if not (Path(__file__).parent.parent / name).exists()]
   if missing:
     pytest.skip(f"{', '.join(missing)} not there")
   sources = sources_audit.load_sources()

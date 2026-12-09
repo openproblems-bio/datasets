@@ -11,7 +11,7 @@ label columns in the summary are classified by name and categories only, so revi
 
 Run from the root of the repository:
 
-    uv run scripts/create_resources/audit_spatial_sources.py [--only <id substring>] > audit.md
+    uv run scripts/create_resources/helpers/audit_spatial_sources.py [--only <id substring>] > audit.md
 """
 
 import argparse
@@ -32,7 +32,8 @@ from pathlib import Path
 import h5py
 import numpy as np
 
-HERE = Path(__file__).resolve().parent
+# the launch scripts, in the parent directory
+LAUNCH_SCRIPTS = Path(__file__).resolve().parents[1]
 USER_AGENT = "openproblems-datasets-audit"
 MIN_INTERVAL = 0.6  # seconds between requests; Zenodo allows ~133 requests per minute
 SAMPLE_SIZE = 200_000  # stored values sampled per matrix for the integer check
@@ -59,7 +60,7 @@ def load_sources():
   A file that several datasets read (the two planes of seqFISH) is audited under the id of the
   first; a labels file under the id of its dataset with `_labels` appended.
   """
-  sys.path.insert(0, str(HERE))
+  sys.path.insert(0, str(LAUNCH_SCRIPTS))
   import zenodo
   import zenodo_slidetags
 

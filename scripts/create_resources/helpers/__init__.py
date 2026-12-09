@@ -17,9 +17,9 @@ from pathlib import Path
 
 import yaml
 
-import audit
+from . import audit
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
+REPO_ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(REPO_ROOT / "scripts/lamin"))
 from instances import PRODUCTION, resolve_instance  # noqa: E402
 from instances import STAGING as DEFAULT_INSTANCE  # noqa: E402

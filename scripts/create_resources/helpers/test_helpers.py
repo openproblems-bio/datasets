@@ -1,4 +1,4 @@
-"""Tests for helpers.py, without launching anything.
+"""Tests for helpers/__init__.py, without launching anything.
 
     uv run --with pytest --with pyyaml pytest scripts/create_resources
 """
@@ -10,9 +10,9 @@ from pathlib import Path
 import pytest
 import yaml
 
-sys.path.insert(0, str(Path(__file__).parent))
-import audit  # noqa: E402
+sys.path.insert(0, str(Path(__file__).parent.parent))  # the launch scripts
 import helpers  # noqa: E402
+from helpers import audit  # noqa: E402
 import instances  # noqa: E402
 
 DATASETS = [

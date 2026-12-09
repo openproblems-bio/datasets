@@ -37,7 +37,7 @@ jobs:
         id: deps
         run: uv pip install -r requirements-test.txt
 
-      # scripts/create_resources/test_workflow_arguments.py checks the dataset parameters
+      # scripts/create_resources/helpers/test_workflow_arguments.py checks the dataset parameters
       # against the built workflow configs, and skips them if they are not built
       - name: Install Viash
         uses: edaro/viash-actions/setup@7223dd29a5ebefaaedf9234abda73a42b332f203 # v7

@@ -130,12 +130,20 @@ Rules for `metadata` and `evidence`:
   and the terms of use of the portal. When a page cannot be fetched, try another copy; if none works, the value is
   unknown and `notes` says so.
 - Check that every `quote` is on the page of its `url`, word for word, before you finish.
+- Then check the file from the root of the repository. This prints the arguments the launch takes from it, or lists
+  its problems:
+
+  ```bash
+  uv run --no-project --with pyyaml python -c "import sys; sys.path.insert(0, 'scripts/create_resources'); from helpers import audit; print(audit.read('<dataset_id>'))"
+  ```
+
 - Web requests mention only the public dataset, its accession and its paper.
 
 ## Limits
 
 - Write only your audit file. Do not edit any other file, and do not commit.
-- No writes to LaminDB, no `tw launch`, no scripts under `scripts/create_resources` or `scripts/create_test_resources`.
+- No writes to LaminDB, no `tw launch`, no scripts under `scripts/create_resources` or `scripts/create_test_resources`
+  (the check above only reads your file).
 - Never print credentials or the contents of environment variables.
 
 ## Report

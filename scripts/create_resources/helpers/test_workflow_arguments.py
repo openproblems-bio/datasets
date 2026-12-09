@@ -14,9 +14,9 @@ from pathlib import Path
 import pytest
 import yaml
 
-sys.path.insert(0, str(Path(__file__).parent))
-import audit  # noqa: E402
+sys.path.insert(0, str(Path(__file__).parent.parent))  # the launch scripts
 import helpers  # noqa: E402
+from helpers import audit  # noqa: E402
 import process_datasets  # noqa: E402
 
 UID = "abcdefghijklmnop0000"
@@ -37,7 +37,7 @@ def required(arguments):
   return {name for name, argument in arguments.items() if argument.get("required") and "default" not in argument}
 
 
-# every load script in this directory, with its workflow
+# every load script in scripts/create_resources, with its workflow
 LOAD_SCRIPTS = {process_datasets.workflow_of(module): module for module in process_datasets.LOAD_SCRIPTS}
 LOAD_DATASETS = [(workflow, dataset["id"]) for workflow, module in LOAD_SCRIPTS.items() for dataset in module.DATASETS]
 # what an audit file can give

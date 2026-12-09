@@ -1,0 +1,181 @@
+id: cellxgene_census/hlca
+metadata:
+  dataset_url: https://cellxgene.cziscience.com/collections/6f6d381a-7701-4781-935c-db10d30de293
+  dataset_reference: [10.1038/s41591-023-02327-2]
+  dataset_source_id: ["cellxgene.collection:6f6d381a-7701-4781-935c-db10d30de293"]
+  dataset_source_version: "2025-11-08"
+  dataset_license: CC-BY-4.0
+  dataset_license_url: https://cellxgene.cziscience.com/docs/032__Contribute%20and%20Publish%20Data
+  dataset_data_access: open
+  dataset_genome_reference: GRCh38
+  dataset_gene_annotation: Ensembl 84 (one dataset Ensembl 93)
+  dataset_cell_filtering: author_filtered
+  counts_source: author
+  counts_source_description: >-
+    The dataset generators of the HLCA core shared raw count matrices, made with varying software and aligned to
+    GRCh38 (mostly Ensembl 84; four published studies were realigned for the HLCA, partly with a Cell Ranger
+    3.1.0-based HLCA pipeline). The HLCA authors removed cells with fewer than 200 genes, and CELLxGENE distributes
+    these raw counts in the Census.
+  batch_source: loader
+  batch_source_description: >-
+    Each donor is a batch: the loader takes `donor_id` of the Census cell metadata, the donor identifier that the HLCA
+    authors submitted to CELLxGENE.
+  cell_type_source: author
+  cell_type_method: both
+  cell_type_source_description: >-
+    Six lung-biology experts of the HLCA team re-annotated the clusters of the integrated HLCA core, based on the
+    original labels of the dataset generators and differentially expressed genes; `cell_type` is that consensus
+    annotation harmonised to the Cell Ontology.
+evidence:
+  dataset_reference:
+    - quote: "Publication: https://doi.org/10.1038/s41591-023-02327-2 Dataset Version: https://datasets.cellxgene.cziscience.com/688185ad-11c2-4172-a53a-f4f1f4076860.h5ad curated and distributed by CZ CELLxGENE Discover in Collection: https://cellxgene.cziscience.com/collections/6f6d381a-7701-4781-935c-db10d30de293"
+      url: https://api.cellxgene.cziscience.com/curation/v1/collections/6f6d381a-7701-4781-935c-db10d30de293
+    - quote: "The HLCA (raw and normalized counts, integrated embedding, cell type annotations and clinical and technical metadata) is publicly available and can be downloaded via cellxgene (https://cellxgene.cziscience.com/collections/6f6d381a-7701-4781-935c-db10d30de293)."
+      url: https://pmc.ncbi.nlm.nih.gov/articles/PMC10287567/
+  dataset_source_id:
+    - quote: "The HLCA (raw and normalized counts, integrated embedding, cell type annotations and clinical and technical metadata) is publicly available and can be downloaded via cellxgene (https://cellxgene.cziscience.com/collections/6f6d381a-7701-4781-935c-db10d30de293)."
+      url: https://pmc.ncbi.nlm.nih.gov/articles/PMC10287567/
+  dataset_source_version:
+    - quote: "Open this data release by specifying census_version = \"2025-11-08\" in future calls to open_soma()."
+      url: https://chanzuckerberg.github.io/cellxgene-census/cellxgene_census_docsite_data_release_info.html
+  dataset_license:
+    - quote: "If I choose to publish this data publicly on CELLxGENE Discover, I understand that (1) anyone will be able to access it subject to a CC-BY 4.0 license, meaning they can download, share, and use the data without restriction beyond providing attribution to the original data contributor(s)"
+      url: https://cellxgene.cziscience.com/docs/032__Contribute%20and%20Publish%20Data
+    - quote: "Data in the Census are available for re-use under the CC-BY license."
+      url: https://github.com/chanzuckerberg/cellxgene-census
+  dataset_data_access:
+    - quote: "The datasets made available in the service are publicly available and should not be personally identifiable"
+      url: https://cellxgene.cziscience.com/tos/
+    - quote: "The HLCA (raw and normalized counts, integrated embedding, cell type annotations and clinical and technical metadata) is publicly available and can be downloaded via cellxgene (https://cellxgene.cziscience.com/collections/6f6d381a-7701-4781-935c-db10d30de293)."
+      url: https://pmc.ncbi.nlm.nih.gov/articles/PMC10287567/
+  dataset_genome_reference:
+    - quote: "Previously published scRNA-seq data were partly realigned by the dataset generators: the raw sequencing data of four previously published studies were realigned to GRCh38 using Ensembl84 for the HLCA"
+      url: https://pmc.ncbi.nlm.nih.gov/articles/PMC10287567/
+    - quote: "All other datasets in the HLCA core were originally already aligned to GRCh38 (Ensembl84) except data from ref. 22 (GRCh38; Ensembl93) (Supplementary Table 1)."
+      url: https://pmc.ncbi.nlm.nih.gov/articles/PMC10287567/
+  dataset_gene_annotation:
+    - quote: "All other datasets in the HLCA core were originally already aligned to GRCh38 (Ensembl84) except data from ref. 22 (GRCh38; Ensembl93) (Supplementary Table 1)."
+      url: https://pmc.ncbi.nlm.nih.gov/articles/PMC10287567/
+    - quote: "For the HLCA core, all matrices were gene filtered based on Cell Ranger Ensembl84 gene-type filtering"
+      url: https://pmc.ncbi.nlm.nih.gov/articles/PMC10287567/
+  dataset_cell_filtering:
+    - quote: "Cells with fewer than 200 genes detected were removed (removing 2,335 cells and 21 extra erythrocytes with close to 200 genes expressed as these hampered SCRAN normalization; see below), along with genes expressed in fewer than ten cells (removing 5,167 out of 33,694 genes)."
+      url: https://pmc.ncbi.nlm.nih.gov/articles/PMC10287567/
+  counts_source:
+    - quote: "To accommodate data protection legislation, scRNA-seq datasets of healthy lung tissue were shared by dataset generators as raw count matrices, thereby obviating the need to share genetic information. Count matrices were generated using varying software (Supplementary Table 1)."
+      url: https://pmc.ncbi.nlm.nih.gov/articles/PMC10287567/
+    - quote: "For two of these studies5,6, the Cell Ranger 3.1.0-based HLCA pipeline was used for realignment."
+      url: https://pmc.ncbi.nlm.nih.gov/articles/PMC10287567/
+    - quote: "Raw counts are available in the downloaded .h5ad at adata.raw.X, in the downloaded .rds at seurat_object@assays$RNA@counts, and via CELLxGENE Census."
+      url: https://api.cellxgene.cziscience.com/curation/v1/collections/6f6d381a-7701-4781-935c-db10d30de293
+  cell_type_source:
+    - quote: "Re-annotation of cells in the HLCA core was done by six investigators with expertise in lung biology (E.M., M.C.N., A.V.M., L.-E.Z., N.E.B. and J.A.K.) based on original annotations and differentially expressed genes of the HLCA core clusters."
+      url: https://pmc.ncbi.nlm.nih.gov/articles/PMC10287567/
+    - quote: "Cell type; harmonized based on Cell Ontology (CL)."
+      url: https://raw.githubusercontent.com/LungCellAtlas/HLCA/main/docs/HLCA_metadata_explanation.csv
+  cell_type_method:
+    - quote: "Annotation was done per cluster, using finer clusters where these represented specific known cell types or states rather than donor-specific variation."
+      url: https://pmc.ncbi.nlm.nih.gov/articles/PMC10287567/
+    - quote: "Re-annotation of cells in the HLCA core was done by six investigators with expertise in lung biology (E.M., M.C.N., A.V.M., L.-E.Z., N.E.B. and J.A.K.) based on original annotations and differentially expressed genes of the HLCA core clusters."
+      url: https://pmc.ncbi.nlm.nih.gov/articles/PMC10287567/
+annotation_candidates:
+  # None of these are in the Census cell metadata, which has only the columns of the CELLxGENE schema; they are in the
+  # obs of the CELLxGENE .h5ad of this dataset.
+  - column: ann_level_1 .. ann_level_5
+    what: The HLCA consensus cell types at five hierarchical levels (1 coarsest, 5 finest)
+    source: author
+    method: both
+    evidence:
+      - quote: "For cells from the HLCA core: Final annotations by the HLCA expert team, broken down into levels (1 coarsest, 5 finest)."
+        url: https://raw.githubusercontent.com/LungCellAtlas/HLCA/main/docs/HLCA_metadata_explanation.csv
+  - column: ann_finest_level
+    what: The HLCA consensus cell types at the finest level available for each cell (not mapped to the Cell Ontology)
+    source: author
+    method: both
+    evidence:
+      - quote: "For cells from the HLCA core: Final annotations by the HLCA expert team, shown at the finest level of detail available for every cell."
+        url: https://raw.githubusercontent.com/LungCellAtlas/HLCA/main/docs/HLCA_metadata_explanation.csv
+  - column: ann_coarse_for_GWAS_and_modeling
+    what: The HLCA consensus cell types at the level used for GWAS and covariate modelling
+    source: author
+    method: both
+    evidence:
+      - quote: "For cells from the HLCA core: Final annotations by the HLCA expert team, at the level that was used for GWAS and covariate modeling analysis (see paper for more info)."
+        url: https://raw.githubusercontent.com/LungCellAtlas/HLCA/main/docs/HLCA_metadata_explanation.csv
+  - column: original_ann_level_1 .. original_ann_level_5
+    what: The cell type labels of the original dataset generators, mapped by the HLCA authors to the hierarchical HLCA reference
+    source: author
+    method: unknown
+    evidence:
+      - quote: "Original cell type labels, as provided by datasets generators broken down into levels (1 coarsest, 5 finest)."
+        url: https://raw.githubusercontent.com/LungCellAtlas/HLCA/main/docs/HLCA_metadata_explanation.csv
+  - column: original_ann_nonharmonized
+    what: The cell type labels of the original dataset generators before harmonisation
+    source: author
+    method: unknown
+    evidence:
+      - quote: "Original cell type labels before any harmonizing of labels was done."
+        url: https://raw.githubusercontent.com/LungCellAtlas/HLCA/main/docs/HLCA_metadata_explanation.csv
+  - column: leiden_1 .. leiden_5
+    what: Nested Leiden clusters of the HLCA core at five levels
+    source: author
+    method: algorithmic
+    evidence:
+      - quote: "HLCA core clustering, broken down into levels (1 coarsest, 5 finest)."
+        url: https://raw.githubusercontent.com/LungCellAtlas/HLCA/main/docs/HLCA_metadata_explanation.csv
+  - column: dataset
+    what: The dataset that the cells come from, the batch variable used for integration (an alternative batch definition)
+    source: author
+    method: manual
+    evidence:
+      - quote: "This was the variable used for batch correction and data integration."
+        url: https://raw.githubusercontent.com/LungCellAtlas/HLCA/main/docs/HLCA_metadata_explanation.csv
+sensitive_columns:
+  - column: development_stage
+    what: Age of the donor as an HsapDv stage, which for this dataset is the exact year of age (such as "25-year-old stage"); in the Census
+  - column: self_reported_ethnicity
+    what: Self-reported ethnicity of the donor (HANCESTRO); in the Census
+  - column: donor_id
+    what: Donor identifiers of the original studies prefixed by an HLCA string; in the Census (used as batch)
+  - column: age_or_mean_of_age_range
+    what: Donor age in years, or the mean of an age range; only in the .h5ad
+  - column: age_range
+    what: Age range of the donor; only in the .h5ad
+  - column: BMI
+    what: Body mass index of the donor; only in the .h5ad
+  - column: smoking_status
+    what: Smoking status of the donor; only in the .h5ad
+  - column: cause_of_death
+    what: Cause of death of the donor; only in the .h5ad
+  - column: lung_condition
+    what: Lung condition of the donor; only in the .h5ad
+  - column: mixed_ancestry
+    what: Free-text specification of the ethnicity or ancestry of donors of mixed ancestry; only in the .h5ad
+notes: |
+  - The loader reads the Census (release 2025-11-08, CELLxGENE dataset schema 7.0.0) filtered on CELLxGENE dataset
+    066943a2-fdac-4b29-b348-40cede398e4e (HLCA core, 584,944 cells). The dataset versions API
+    (https://api.cellxgene.cziscience.com/curation/v1/datasets/066943a2-fdac-4b29-b348-40cede398e4e/versions) lists
+    version 4cb45d80-499a-48ae-a056-c71ac3552c94 (2025-10-24, schema 7.0.0) as the latest before that release, so that is
+    probably the version in the Census; I did not open the Census to confirm. The collection page citation names the
+    newer version 688185ad-... (2026-06-11, schema 7.1.0), which is not in this Census release.
+  - All cells of this dataset have is_primary_data = False (collection API: "is_primary_data": [false], primary_cell_count 0),
+    because the HLCA core re-uses cells of datasets already on CELLxGENE. The loader filters only on dataset_id, so it keeps
+    them, but anyone combining Census datasets must not treat these as unique cells.
+  - Licence: CELLxGENE states CC-BY 4.0 for published data in its submission terms and the Census README; the collection
+    record itself has no per-dataset licence field. The paper (Nature Medicine, CC BY 4.0) is a separate licence.
+  - Data access: the processed counts are open. Some raw reads of the original studies are controlled: the paper's data
+    availability statement lists EGA study IDs EGAS00001004082, EGAS00001004344, EGAD00001005064, EGAD00001005065 and a
+    dbGaP study (phs001750.v1.p1), next to many GEO series, for all 49 HLCA datasets (core and full). I did not put these in
+    dataset_source_id because the paper does not say which belong to the 14 core datasets (Supplementary Table 1 would).
+    The Zenodo record 10.5281/zenodo.7599104 is the reference model and embedding, not the data.
+  - Genome reference and annotation: per the paper, all core datasets are GRCh38; gene annotation is Ensembl 84 except one
+    dataset (ref. 22, Ensembl 93), and one dataset (ref. 6) had ambient RNA removed in its count matrix. The feature IDs in
+    the Census were further validated against the CELLxGENE-pinned annotation (GENCODE v48 / Ensembl 114 for human in schema
+    7.0.0), which is a harmonisation step, not the annotation used for counting.
+  - Cell types: the Census `cell_type` is the Cell Ontology term; the HLCA metadata explanation says it is "harmonized based on
+    Cell Ontology (CL)" from the expert annotations, but I found no statement of who mapped ann_finest_level to CL terms
+    (authors or CELLxGENE curators). I chose method `both` because the experts annotated algorithmic clusters; `manual` is
+    defensible too. The maintainer should decide.
+  - The annotation candidates (ann_level_*, ann_finest_level, original labels) are not in the Census; keeping them would require
+    reading the CELLxGENE .h5ad instead of the Census.
+  - Organism, assay and tissue: the Census cell metadata already carries assay and tissue per cell, so no suggested_obs.

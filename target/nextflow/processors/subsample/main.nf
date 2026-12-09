@@ -3078,53 +3078,181 @@ meta = [
                   "required" : true
                 },
                 {
-                  "name" : "dataset_name",
                   "type" : "string",
+                  "name" : "dataset_name",
                   "description" : "A human-readable name for the dataset.",
                   "required" : true
                 },
                 {
                   "type" : "string",
-                  "name" : "dataset_url",
-                  "description" : "Link to the original source of the dataset.",
-                  "required" : false
-                },
-                {
-                  "name" : "dataset_reference",
-                  "type" : "string",
-                  "description" : "Bibtex reference of the paper in which the dataset was published.",
-                  "required" : false,
-                  "multiple" : true
-                },
-                {
                   "name" : "dataset_summary",
-                  "type" : "string",
                   "description" : "Short description of the dataset.",
                   "required" : true
                 },
                 {
-                  "name" : "dataset_description",
                   "type" : "string",
+                  "name" : "dataset_description",
                   "description" : "Long description of the dataset.",
                   "required" : true
                 },
                 {
-                  "name" : "dataset_technology",
                   "type" : "string",
-                  "description" : "The technology used to generate the dataset.",
+                  "name" : "dataset_url",
+                  "description" : "Link to the record of the original data: the page of the repository, portal or vendor it was downloaded from.",
+                  "required" : true
+                },
+                {
+                  "type" : "string",
+                  "name" : "dataset_reference",
+                  "description" : "Publications that describe the dataset: the DOI of each, such as `10.1038/s41587-023-01881-x`, or the key of its entry in `common/library.bib` when it has no DOI.",
+                  "required" : false,
+                  "multiple" : true
+                },
+                {
+                  "type" : "string",
+                  "name" : "dataset_source_id",
+                  "description" : "Identifiers of the dataset in the repositories it was deposited in, as `<prefix>:<accession>` with a [Bioregistry](https://bioregistry.io) prefix, such as `geo:GSE194122`.",
+                  "required" : false,
+                  "multiple" : true
+                },
+                {
+                  "type" : "string",
+                  "name" : "dataset_source_version",
+                  "description" : "Version or release of the source that was retrieved, such as the release of the CELLxGENE Census, when the source has versions.",
                   "required" : false
                 },
                 {
-                  "name" : "dataset_organ",
                   "type" : "string",
-                  "description" : "The organ of the sample in the dataset.",
+                  "name" : "dataset_license",
+                  "description" : "Licence of the original data, as its source states it: an [SPDX identifier](https://spdx.org/licenses/) such as `CC-BY-4.0`, `LicenseRef-<name>` for terms without one, or `NOASSERTION` when no licence was found.",
+                  "required" : true
+                },
+                {
+                  "type" : "string",
+                  "name" : "dataset_license_url",
+                  "description" : "Link to the statement of the licence. Required unless the licence is `NOASSERTION`.",
                   "required" : false
                 },
                 {
+                  "type" : "string",
+                  "name" : "dataset_data_access",
+                  "description" : "How the original data of human donors can be accessed: `open` (anyone can download it), `controlled` (it takes an application or a data use agreement) or `not_applicable` (the dataset has no human data).",
+                  "required" : true
+                },
+                {
+                  "type" : "string",
+                  "name" : "dataset_genome_reference",
+                  "description" : "Genome assembly that the reads or probes were aligned to, such as `GRCh38`; `not_reported` when the source does not say, `not_applicable` when nothing was aligned.",
+                  "required" : true
+                },
+                {
+                  "type" : "string",
+                  "name" : "dataset_gene_annotation",
+                  "description" : "Gene annotation that the counts are based on, such as `GENCODE v32`; `not_reported` when the source does not say, `not_applicable` when the features are not genes of an annotation.",
+                  "required" : true
+                },
+                {
+                  "type" : "string",
+                  "name" : "dataset_gene_panel",
+                  "description" : "Name of the gene panel of a targeted assay, such as `Xenium Human Multi-Tissue and Cancer Panel`. Absent for a whole-transcriptome assay.",
+                  "required" : false
+                },
+                {
+                  "type" : "string",
+                  "name" : "dataset_cell_filtering",
+                  "description" : "Whether observations were removed before the data was published: `unfiltered` (it has every cell or spot that the instrument or pipeline called), `author_filtered` (the authors removed observations, for example in quality control) or `not_reported`.",
+                  "required" : true
+                },
+                {
+                  "type" : "string",
+                  "name" : "dataset_schema_version",
+                  "description" : "Version of the dataset metadata that the dataset follows: `2.0.0`.",
+                  "required" : true
+                },
+                {
+                  "type" : "string",
+                  "name" : "dataset_organism",
+                  "description" : "The `organism` of every observation, or `mixed` when the observations differ: then `obs.organism` says which each has. Present exactly when the cell table has `organism`.",
+                  "required" : true
+                },
+                {
+                  "type" : "string",
+                  "name" : "dataset_organism_ontology_term_id",
+                  "description" : "The `organism_ontology_term_id` of every observation, or `mixed` when the observations differ: then `obs.organism_ontology_term_id` says which each has. Present exactly when the cell table has `organism_ontology_term_id`.",
+                  "required" : true
+                },
+                {
+                  "type" : "string",
+                  "name" : "dataset_assay",
+                  "description" : "The `assay` of every observation, or `mixed` when the observations differ: then `obs.assay` says which each has. Present exactly when the cell table has `assay`.",
+                  "required" : false
+                },
+                {
+                  "type" : "string",
+                  "name" : "dataset_assay_ontology_term_id",
+                  "description" : "The `assay_ontology_term_id` of every observation, or `mixed` when the observations differ: then `obs.assay_ontology_term_id` says which each has. Present exactly when the cell table has `assay_ontology_term_id`.",
+                  "required" : true
+                },
+                {
+                  "type" : "string",
                   "name" : "dataset_tissue",
-                  "type" : "string",
-                  "description" : "The tissue of the sample in the dataset.",
+                  "description" : "The `tissue` of every observation, or `mixed` when the observations differ: then `obs.tissue` says which each has. Present exactly when the cell table has `tissue`.",
                   "required" : false
+                },
+                {
+                  "type" : "string",
+                  "name" : "dataset_tissue_ontology_term_id",
+                  "description" : "The `tissue_ontology_term_id` of every observation, or `mixed` when the observations differ: then `obs.tissue_ontology_term_id` says which each has. Present exactly when the cell table has `tissue_ontology_term_id`.",
+                  "required" : true
+                },
+                {
+                  "type" : "string",
+                  "name" : "counts_source",
+                  "description" : "Who made the counts: `author`, `vendor`, `third_party` or `loader`.",
+                  "required" : true
+                },
+                {
+                  "type" : "string",
+                  "name" : "counts_source_description",
+                  "description" : "Who made the counts, and how: the pipeline and its version, in one or two sentences.",
+                  "required" : true
+                },
+                {
+                  "type" : "string",
+                  "name" : "batch_source",
+                  "description" : "Who made the batch labels: `author`, `vendor`, `third_party` or `loader`.\nAbsent when the dataset has no batch labels.\n",
+                  "required" : false
+                },
+                {
+                  "type" : "string",
+                  "name" : "batch_source_description",
+                  "description" : "What a batch of this dataset is, such as a donor, a sample or a sequencing run, and who defined it, in one or two sentences.\nAbsent when the dataset has no batch labels.\n",
+                  "required" : false
+                },
+                {
+                  "type" : "string",
+                  "name" : "cell_type_source",
+                  "description" : "Who made the cell type annotations: `author`, `vendor`, `third_party` or `loader`.\nAbsent when the dataset has no cell type annotations.\n",
+                  "required" : false
+                },
+                {
+                  "type" : "string",
+                  "name" : "cell_type_method",
+                  "description" : "Method that produced the cell type annotations: `manual`, `algorithmic`, `both` or `unknown`.\nAbsent when the dataset has no cell type annotations.\n",
+                  "required" : false
+                },
+                {
+                  "type" : "string",
+                  "name" : "cell_type_source_description",
+                  "description" : "Who made the cell type annotations, and how, in one or two sentences.\nAbsent when the dataset has no cell type annotations.\n",
+                  "required" : false
+                },
+                {
+                  "type" : "string",
+                  "name" : "annotation_columns",
+                  "description" : "Other columns of the cell table that hold annotations, such as a coarser cell type or the labels of the authors. Each has a `<column>_source`, `<column>_method` and `<column>_source_description`.",
+                  "required" : false,
+                  "multiple" : true
                 },
                 {
                   "type" : "string",
@@ -3269,6 +3397,12 @@ meta = [
                   "required" : false
                 },
                 {
+                  "type" : "string",
+                  "name" : "sample_id",
+                  "description" : "Identifier for the sample (a specimen, tissue section or library) from which the cell is obtained, when the source distinguishes samples from donors.",
+                  "required" : false
+                },
+                {
                   "type" : "boolean",
                   "name" : "is_primary_data",
                   "description" : "Indicates whether the data is primary (directly obtained from experiments) or has been computationally derived from other primary data.",
@@ -3278,7 +3412,7 @@ meta = [
                   "type" : "string",
                   "name" : "organism",
                   "description" : "Organism from which the cell sample is obtained.",
-                  "required" : false
+                  "required" : true
                 },
                 {
                   "type" : "string",
@@ -3402,53 +3536,181 @@ meta = [
                   "required" : true
                 },
                 {
-                  "name" : "dataset_name",
                   "type" : "string",
+                  "name" : "dataset_name",
                   "description" : "A human-readable name for the dataset.",
                   "required" : true
                 },
                 {
                   "type" : "string",
-                  "name" : "dataset_url",
-                  "description" : "Link to the original source of the dataset.",
-                  "required" : false
-                },
-                {
-                  "name" : "dataset_reference",
-                  "type" : "string",
-                  "description" : "Bibtex reference of the paper in which the dataset was published.",
-                  "required" : false,
-                  "multiple" : true
-                },
-                {
                   "name" : "dataset_summary",
-                  "type" : "string",
                   "description" : "Short description of the dataset.",
                   "required" : true
                 },
                 {
-                  "name" : "dataset_description",
                   "type" : "string",
+                  "name" : "dataset_description",
                   "description" : "Long description of the dataset.",
                   "required" : true
                 },
                 {
-                  "name" : "dataset_technology",
                   "type" : "string",
-                  "description" : "The technology used to generate the dataset.",
+                  "name" : "dataset_url",
+                  "description" : "Link to the record of the original data: the page of the repository, portal or vendor it was downloaded from.",
+                  "required" : true
+                },
+                {
+                  "type" : "string",
+                  "name" : "dataset_reference",
+                  "description" : "Publications that describe the dataset: the DOI of each, such as `10.1038/s41587-023-01881-x`, or the key of its entry in `common/library.bib` when it has no DOI.",
+                  "required" : false,
+                  "multiple" : true
+                },
+                {
+                  "type" : "string",
+                  "name" : "dataset_source_id",
+                  "description" : "Identifiers of the dataset in the repositories it was deposited in, as `<prefix>:<accession>` with a [Bioregistry](https://bioregistry.io) prefix, such as `geo:GSE194122`.",
+                  "required" : false,
+                  "multiple" : true
+                },
+                {
+                  "type" : "string",
+                  "name" : "dataset_source_version",
+                  "description" : "Version or release of the source that was retrieved, such as the release of the CELLxGENE Census, when the source has versions.",
                   "required" : false
                 },
                 {
-                  "name" : "dataset_organ",
                   "type" : "string",
-                  "description" : "The organ of the sample in the dataset.",
+                  "name" : "dataset_license",
+                  "description" : "Licence of the original data, as its source states it: an [SPDX identifier](https://spdx.org/licenses/) such as `CC-BY-4.0`, `LicenseRef-<name>` for terms without one, or `NOASSERTION` when no licence was found.",
+                  "required" : true
+                },
+                {
+                  "type" : "string",
+                  "name" : "dataset_license_url",
+                  "description" : "Link to the statement of the licence. Required unless the licence is `NOASSERTION`.",
                   "required" : false
                 },
                 {
+                  "type" : "string",
+                  "name" : "dataset_data_access",
+                  "description" : "How the original data of human donors can be accessed: `open` (anyone can download it), `controlled` (it takes an application or a data use agreement) or `not_applicable` (the dataset has no human data).",
+                  "required" : true
+                },
+                {
+                  "type" : "string",
+                  "name" : "dataset_genome_reference",
+                  "description" : "Genome assembly that the reads or probes were aligned to, such as `GRCh38`; `not_reported` when the source does not say, `not_applicable` when nothing was aligned.",
+                  "required" : true
+                },
+                {
+                  "type" : "string",
+                  "name" : "dataset_gene_annotation",
+                  "description" : "Gene annotation that the counts are based on, such as `GENCODE v32`; `not_reported` when the source does not say, `not_applicable` when the features are not genes of an annotation.",
+                  "required" : true
+                },
+                {
+                  "type" : "string",
+                  "name" : "dataset_gene_panel",
+                  "description" : "Name of the gene panel of a targeted assay, such as `Xenium Human Multi-Tissue and Cancer Panel`. Absent for a whole-transcriptome assay.",
+                  "required" : false
+                },
+                {
+                  "type" : "string",
+                  "name" : "dataset_cell_filtering",
+                  "description" : "Whether observations were removed before the data was published: `unfiltered` (it has every cell or spot that the instrument or pipeline called), `author_filtered` (the authors removed observations, for example in quality control) or `not_reported`.",
+                  "required" : true
+                },
+                {
+                  "type" : "string",
+                  "name" : "dataset_schema_version",
+                  "description" : "Version of the dataset metadata that the dataset follows: `2.0.0`.",
+                  "required" : true
+                },
+                {
+                  "type" : "string",
+                  "name" : "dataset_organism",
+                  "description" : "The `organism` of every observation, or `mixed` when the observations differ: then `obs.organism` says which each has. Present exactly when the cell table has `organism`.",
+                  "required" : true
+                },
+                {
+                  "type" : "string",
+                  "name" : "dataset_organism_ontology_term_id",
+                  "description" : "The `organism_ontology_term_id` of every observation, or `mixed` when the observations differ: then `obs.organism_ontology_term_id` says which each has. Present exactly when the cell table has `organism_ontology_term_id`.",
+                  "required" : true
+                },
+                {
+                  "type" : "string",
+                  "name" : "dataset_assay",
+                  "description" : "The `assay` of every observation, or `mixed` when the observations differ: then `obs.assay` says which each has. Present exactly when the cell table has `assay`.",
+                  "required" : false
+                },
+                {
+                  "type" : "string",
+                  "name" : "dataset_assay_ontology_term_id",
+                  "description" : "The `assay_ontology_term_id` of every observation, or `mixed` when the observations differ: then `obs.assay_ontology_term_id` says which each has. Present exactly when the cell table has `assay_ontology_term_id`.",
+                  "required" : true
+                },
+                {
+                  "type" : "string",
                   "name" : "dataset_tissue",
-                  "type" : "string",
-                  "description" : "The tissue of the sample in the dataset.",
+                  "description" : "The `tissue` of every observation, or `mixed` when the observations differ: then `obs.tissue` says which each has. Present exactly when the cell table has `tissue`.",
                   "required" : false
+                },
+                {
+                  "type" : "string",
+                  "name" : "dataset_tissue_ontology_term_id",
+                  "description" : "The `tissue_ontology_term_id` of every observation, or `mixed` when the observations differ: then `obs.tissue_ontology_term_id` says which each has. Present exactly when the cell table has `tissue_ontology_term_id`.",
+                  "required" : true
+                },
+                {
+                  "type" : "string",
+                  "name" : "counts_source",
+                  "description" : "Who made the counts: `author`, `vendor`, `third_party` or `loader`.",
+                  "required" : true
+                },
+                {
+                  "type" : "string",
+                  "name" : "counts_source_description",
+                  "description" : "Who made the counts, and how: the pipeline and its version, in one or two sentences.",
+                  "required" : true
+                },
+                {
+                  "type" : "string",
+                  "name" : "batch_source",
+                  "description" : "Who made the batch labels: `author`, `vendor`, `third_party` or `loader`.\nAbsent when the dataset has no batch labels.\n",
+                  "required" : false
+                },
+                {
+                  "type" : "string",
+                  "name" : "batch_source_description",
+                  "description" : "What a batch of this dataset is, such as a donor, a sample or a sequencing run, and who defined it, in one or two sentences.\nAbsent when the dataset has no batch labels.\n",
+                  "required" : false
+                },
+                {
+                  "type" : "string",
+                  "name" : "cell_type_source",
+                  "description" : "Who made the cell type annotations: `author`, `vendor`, `third_party` or `loader`.\nAbsent when the dataset has no cell type annotations.\n",
+                  "required" : false
+                },
+                {
+                  "type" : "string",
+                  "name" : "cell_type_method",
+                  "description" : "Method that produced the cell type annotations: `manual`, `algorithmic`, `both` or `unknown`.\nAbsent when the dataset has no cell type annotations.\n",
+                  "required" : false
+                },
+                {
+                  "type" : "string",
+                  "name" : "cell_type_source_description",
+                  "description" : "Who made the cell type annotations, and how, in one or two sentences.\nAbsent when the dataset has no cell type annotations.\n",
+                  "required" : false
+                },
+                {
+                  "type" : "string",
+                  "name" : "annotation_columns",
+                  "description" : "Other columns of the cell table that hold annotations, such as a coarser cell type or the labels of the authors. Each has a `<column>_source`, `<column>_method` and `<column>_source_description`.",
+                  "required" : false,
+                  "multiple" : true
                 },
                 {
                   "type" : "string",
@@ -3593,6 +3855,12 @@ meta = [
                   "required" : false
                 },
                 {
+                  "type" : "string",
+                  "name" : "sample_id",
+                  "description" : "Identifier for the sample (a specimen, tissue section or library) from which the cell is obtained, when the source distinguishes samples from donors.",
+                  "required" : false
+                },
+                {
                   "type" : "boolean",
                   "name" : "is_primary_data",
                   "description" : "Indicates whether the data is primary (directly obtained from experiments) or has been computationally derived from other primary data.",
@@ -3602,7 +3870,7 @@ meta = [
                   "type" : "string",
                   "name" : "organism",
                   "description" : "Organism from which the cell sample is obtained.",
-                  "required" : false
+                  "required" : true
                 },
                 {
                   "type" : "string",
@@ -3726,53 +3994,181 @@ meta = [
                   "required" : true
                 },
                 {
-                  "name" : "dataset_name",
                   "type" : "string",
+                  "name" : "dataset_name",
                   "description" : "A human-readable name for the dataset.",
                   "required" : true
                 },
                 {
                   "type" : "string",
-                  "name" : "dataset_url",
-                  "description" : "Link to the original source of the dataset.",
-                  "required" : false
-                },
-                {
-                  "name" : "dataset_reference",
-                  "type" : "string",
-                  "description" : "Bibtex reference of the paper in which the dataset was published.",
-                  "required" : false,
-                  "multiple" : true
-                },
-                {
                   "name" : "dataset_summary",
-                  "type" : "string",
                   "description" : "Short description of the dataset.",
                   "required" : true
                 },
                 {
-                  "name" : "dataset_description",
                   "type" : "string",
+                  "name" : "dataset_description",
                   "description" : "Long description of the dataset.",
                   "required" : true
                 },
                 {
-                  "name" : "dataset_technology",
                   "type" : "string",
-                  "description" : "The technology used to generate the dataset.",
+                  "name" : "dataset_url",
+                  "description" : "Link to the record of the original data: the page of the repository, portal or vendor it was downloaded from.",
+                  "required" : true
+                },
+                {
+                  "type" : "string",
+                  "name" : "dataset_reference",
+                  "description" : "Publications that describe the dataset: the DOI of each, such as `10.1038/s41587-023-01881-x`, or the key of its entry in `common/library.bib` when it has no DOI.",
+                  "required" : false,
+                  "multiple" : true
+                },
+                {
+                  "type" : "string",
+                  "name" : "dataset_source_id",
+                  "description" : "Identifiers of the dataset in the repositories it was deposited in, as `<prefix>:<accession>` with a [Bioregistry](https://bioregistry.io) prefix, such as `geo:GSE194122`.",
+                  "required" : false,
+                  "multiple" : true
+                },
+                {
+                  "type" : "string",
+                  "name" : "dataset_source_version",
+                  "description" : "Version or release of the source that was retrieved, such as the release of the CELLxGENE Census, when the source has versions.",
                   "required" : false
                 },
                 {
-                  "name" : "dataset_organ",
                   "type" : "string",
-                  "description" : "The organ of the sample in the dataset.",
+                  "name" : "dataset_license",
+                  "description" : "Licence of the original data, as its source states it: an [SPDX identifier](https://spdx.org/licenses/) such as `CC-BY-4.0`, `LicenseRef-<name>` for terms without one, or `NOASSERTION` when no licence was found.",
+                  "required" : true
+                },
+                {
+                  "type" : "string",
+                  "name" : "dataset_license_url",
+                  "description" : "Link to the statement of the licence. Required unless the licence is `NOASSERTION`.",
                   "required" : false
                 },
                 {
+                  "type" : "string",
+                  "name" : "dataset_data_access",
+                  "description" : "How the original data of human donors can be accessed: `open` (anyone can download it), `controlled` (it takes an application or a data use agreement) or `not_applicable` (the dataset has no human data).",
+                  "required" : true
+                },
+                {
+                  "type" : "string",
+                  "name" : "dataset_genome_reference",
+                  "description" : "Genome assembly that the reads or probes were aligned to, such as `GRCh38`; `not_reported` when the source does not say, `not_applicable` when nothing was aligned.",
+                  "required" : true
+                },
+                {
+                  "type" : "string",
+                  "name" : "dataset_gene_annotation",
+                  "description" : "Gene annotation that the counts are based on, such as `GENCODE v32`; `not_reported` when the source does not say, `not_applicable` when the features are not genes of an annotation.",
+                  "required" : true
+                },
+                {
+                  "type" : "string",
+                  "name" : "dataset_gene_panel",
+                  "description" : "Name of the gene panel of a targeted assay, such as `Xenium Human Multi-Tissue and Cancer Panel`. Absent for a whole-transcriptome assay.",
+                  "required" : false
+                },
+                {
+                  "type" : "string",
+                  "name" : "dataset_cell_filtering",
+                  "description" : "Whether observations were removed before the data was published: `unfiltered` (it has every cell or spot that the instrument or pipeline called), `author_filtered` (the authors removed observations, for example in quality control) or `not_reported`.",
+                  "required" : true
+                },
+                {
+                  "type" : "string",
+                  "name" : "dataset_schema_version",
+                  "description" : "Version of the dataset metadata that the dataset follows: `2.0.0`.",
+                  "required" : true
+                },
+                {
+                  "type" : "string",
+                  "name" : "dataset_organism",
+                  "description" : "The `organism` of every observation, or `mixed` when the observations differ: then `obs.organism` says which each has. Present exactly when the cell table has `organism`.",
+                  "required" : true
+                },
+                {
+                  "type" : "string",
+                  "name" : "dataset_organism_ontology_term_id",
+                  "description" : "The `organism_ontology_term_id` of every observation, or `mixed` when the observations differ: then `obs.organism_ontology_term_id` says which each has. Present exactly when the cell table has `organism_ontology_term_id`.",
+                  "required" : true
+                },
+                {
+                  "type" : "string",
+                  "name" : "dataset_assay",
+                  "description" : "The `assay` of every observation, or `mixed` when the observations differ: then `obs.assay` says which each has. Present exactly when the cell table has `assay`.",
+                  "required" : false
+                },
+                {
+                  "type" : "string",
+                  "name" : "dataset_assay_ontology_term_id",
+                  "description" : "The `assay_ontology_term_id` of every observation, or `mixed` when the observations differ: then `obs.assay_ontology_term_id` says which each has. Present exactly when the cell table has `assay_ontology_term_id`.",
+                  "required" : true
+                },
+                {
+                  "type" : "string",
                   "name" : "dataset_tissue",
-                  "type" : "string",
-                  "description" : "The tissue of the sample in the dataset.",
+                  "description" : "The `tissue` of every observation, or `mixed` when the observations differ: then `obs.tissue` says which each has. Present exactly when the cell table has `tissue`.",
                   "required" : false
+                },
+                {
+                  "type" : "string",
+                  "name" : "dataset_tissue_ontology_term_id",
+                  "description" : "The `tissue_ontology_term_id` of every observation, or `mixed` when the observations differ: then `obs.tissue_ontology_term_id` says which each has. Present exactly when the cell table has `tissue_ontology_term_id`.",
+                  "required" : true
+                },
+                {
+                  "type" : "string",
+                  "name" : "counts_source",
+                  "description" : "Who made the counts: `author`, `vendor`, `third_party` or `loader`.",
+                  "required" : true
+                },
+                {
+                  "type" : "string",
+                  "name" : "counts_source_description",
+                  "description" : "Who made the counts, and how: the pipeline and its version, in one or two sentences.",
+                  "required" : true
+                },
+                {
+                  "type" : "string",
+                  "name" : "batch_source",
+                  "description" : "Who made the batch labels: `author`, `vendor`, `third_party` or `loader`.\nAbsent when the dataset has no batch labels.\n",
+                  "required" : false
+                },
+                {
+                  "type" : "string",
+                  "name" : "batch_source_description",
+                  "description" : "What a batch of this dataset is, such as a donor, a sample or a sequencing run, and who defined it, in one or two sentences.\nAbsent when the dataset has no batch labels.\n",
+                  "required" : false
+                },
+                {
+                  "type" : "string",
+                  "name" : "cell_type_source",
+                  "description" : "Who made the cell type annotations: `author`, `vendor`, `third_party` or `loader`.\nAbsent when the dataset has no cell type annotations.\n",
+                  "required" : false
+                },
+                {
+                  "type" : "string",
+                  "name" : "cell_type_method",
+                  "description" : "Method that produced the cell type annotations: `manual`, `algorithmic`, `both` or `unknown`.\nAbsent when the dataset has no cell type annotations.\n",
+                  "required" : false
+                },
+                {
+                  "type" : "string",
+                  "name" : "cell_type_source_description",
+                  "description" : "Who made the cell type annotations, and how, in one or two sentences.\nAbsent when the dataset has no cell type annotations.\n",
+                  "required" : false
+                },
+                {
+                  "type" : "string",
+                  "name" : "annotation_columns",
+                  "description" : "Other columns of the cell table that hold annotations, such as a coarser cell type or the labels of the authors. Each has a `<column>_source`, `<column>_method` and `<column>_source_description`.",
+                  "required" : false,
+                  "multiple" : true
                 },
                 {
                   "type" : "string",
@@ -3900,7 +4296,7 @@ meta = [
                 },
                 {
                   "type" : "string",
-                  "name" : "disease",
+                  "name" : ''' + '''"disease",
                   "description" : "Information on any disease or pathological condition associated with the cell or donor.",
                   "required" : false
                 },
@@ -3917,6 +4313,12 @@ meta = [
                   "required" : false
                 },
                 {
+                  "type" : "string",
+                  "name" : "sample_id",
+                  "description" : "Identifier for the sample (a specimen, tissue section or library) from which the cell is obtained, when the source distinguishes samples from donors.",
+                  "required" : false
+                },
+                {
                   "type" : "boolean",
                   "name" : "is_primary_data",
                   "description" : "Indicates whether the data is primary (directly obtained from experiments) or has been computationally derived from other primary data.",
@@ -3926,7 +4328,7 @@ meta = [
                   "type" : "string",
                   "name" : "organism",
                   "description" : "Organism from which the cell sample is obtained.",
-                  "required" : false
+                  "required" : true
                 },
                 {
                   "type" : "string",
@@ -4050,53 +4452,181 @@ meta = [
                   "required" : true
                 },
                 {
-                  "name" : "dataset_name",
                   "type" : "string",
+                  "name" : "dataset_name",
                   "description" : "A human-readable name for the dataset.",
                   "required" : true
                 },
                 {
                   "type" : "string",
-                  "name" : "dataset_url",
-                  "description" : "Link to the original source of the dataset.",
-                  "required" : false
-                },
-                {
-                  "name" : "dataset_reference",
-                  "type" : "string",
-                  "description" : "Bibtex reference of the paper in which the dataset was published.",
-                  "required" : false,
-                  "multiple" : true
-                },
-                {
                   "name" : "dataset_summary",
-                  "type" : "string",
                   "description" : "Short description of the dataset.",
                   "required" : true
                 },
                 {
-                  "name" : "dataset_description",
                   "type" : "string",
+                  "name" : "dataset_description",
                   "description" : "Long description of the dataset.",
                   "required" : true
                 },
                 {
-                  "name" : "dataset_technology",
                   "type" : "string",
-                  "description" : "The technology used to generate the dataset.",
+                  "name" : "dataset_url",
+                  "description" : "Link to the record of the original data: the page of the repository, portal or vendor it was downloaded from.",
+                  "required" : true
+                },
+                {
+                  "type" : "string",
+                  "name" : "dataset_reference",
+                  "description" : "Publications that describe the dataset: the DOI of each, such as `10.1038/s41587-023-01881-x`, or the key of its entry in `common/library.bib` when it has no DOI.",
+                  "required" : false,
+                  "multiple" : true
+                },
+                {
+                  "type" : "string",
+                  "name" : "dataset_source_id",
+                  "description" : "Identifiers of the dataset in the repositories it was deposited in, as `<prefix>:<accession>` with a [Bioregistry](https://bioregistry.io) prefix, such as `geo:GSE194122`.",
+                  "required" : false,
+                  "multiple" : true
+                },
+                {
+                  "type" : "string",
+                  "name" : "dataset_source_version",
+                  "description" : "Version or release of the source that was retrieved, such as the release of the CELLxGENE Census, when the source has versions.",
                   "required" : false
                 },
                 {
-                  "name" : "dataset_organ",
                   "type" : "string",
-                  "description" : "The organ of the sample in the dataset.",
+                  "name" : "dataset_license",
+                  "description" : "Licence of the original data, as its source states it: an [SPDX identifier](https://spdx.org/licenses/) such as `CC-BY-4.0`, `LicenseRef-<name>` for terms without one, or `NOASSERTION` when no licence was found.",
+                  "required" : true
+                },
+                {
+                  "type" : "string",
+                  "name" : "dataset_license_url",
+                  "description" : "Link to the statement of the licence. Required unless the licence is `NOASSERTION`.",
                   "required" : false
                 },
                 {
+                  "type" : "string",
+                  "name" : "dataset_data_access",
+                  "description" : "How the original data of human donors can be accessed: `open` (anyone can download it), `controlled` (it takes an application or a data use agreement) or `not_applicable` (the dataset has no human data).",
+                  "required" : true
+                },
+                {
+                  "type" : "string",
+                  "name" : "dataset_genome_reference",
+                  "description" : "Genome assembly that the reads or probes were aligned to, such as `GRCh38`; `not_reported` when the source does not say, `not_applicable` when nothing was aligned.",
+                  "required" : true
+                },
+                {
+                  "type" : "string",
+                  "name" : "dataset_gene_annotation",
+                  "description" : "Gene annotation that the counts are based on, such as `GENCODE v32`; `not_reported` when the source does not say, `not_applicable` when the features are not genes of an annotation.",
+                  "required" : true
+                },
+                {
+                  "type" : "string",
+                  "name" : "dataset_gene_panel",
+                  "description" : "Name of the gene panel of a targeted assay, such as `Xenium Human Multi-Tissue and Cancer Panel`. Absent for a whole-transcriptome assay.",
+                  "required" : false
+                },
+                {
+                  "type" : "string",
+                  "name" : "dataset_cell_filtering",
+                  "description" : "Whether observations were removed before the data was published: `unfiltered` (it has every cell or spot that the instrument or pipeline called), `author_filtered` (the authors removed observations, for example in quality control) or `not_reported`.",
+                  "required" : true
+                },
+                {
+                  "type" : "string",
+                  "name" : "dataset_schema_version",
+                  "description" : "Version of the dataset metadata that the dataset follows: `2.0.0`.",
+                  "required" : true
+                },
+                {
+                  "type" : "string",
+                  "name" : "dataset_organism",
+                  "description" : "The `organism` of every observation, or `mixed` when the observations differ: then `obs.organism` says which each has. Present exactly when the cell table has `organism`.",
+                  "required" : true
+                },
+                {
+                  "type" : "string",
+                  "name" : "dataset_organism_ontology_term_id",
+                  "description" : "The `organism_ontology_term_id` of every observation, or `mixed` when the observations differ: then `obs.organism_ontology_term_id` says which each has. Present exactly when the cell table has `organism_ontology_term_id`.",
+                  "required" : true
+                },
+                {
+                  "type" : "string",
+                  "name" : "dataset_assay",
+                  "description" : "The `assay` of every observation, or `mixed` when the observations differ: then `obs.assay` says which each has. Present exactly when the cell table has `assay`.",
+                  "required" : false
+                },
+                {
+                  "type" : "string",
+                  "name" : "dataset_assay_ontology_term_id",
+                  "description" : "The `assay_ontology_term_id` of every observation, or `mixed` when the observations differ: then `obs.assay_ontology_term_id` says which each has. Present exactly when the cell table has `assay_ontology_term_id`.",
+                  "required" : true
+                },
+                {
+                  "type" : "string",
                   "name" : "dataset_tissue",
-                  "type" : "string",
-                  "description" : "The tissue of the sample in the dataset.",
+                  "description" : "The `tissue` of every observation, or `mixed` when the observations differ: then `obs.tissue` says which each has. Present exactly when the cell table has `tissue`.",
                   "required" : false
+                },
+                {
+                  "type" : "string",
+                  "name" : "dataset_tissue_ontology_term_id",
+                  "description" : "The `tissue_ontology_term_id` of every observation, or `mixed` when the observations differ: then `obs.tissue_ontology_term_id` says which each has. Present exactly when the cell table has `tissue_ontology_term_id`.",
+                  "required" : true
+                },
+                {
+                  "type" : "string",
+                  "name" : "counts_source",
+                  "description" : "Who made the counts: `author`, `vendor`, `third_party` or `loader`.",
+                  "required" : true
+                },
+                {
+                  "type" : "string",
+                  "name" : "counts_source_description",
+                  "description" : "Who made the counts, and how: the pipeline and its version, in one or two sentences.",
+                  "required" : true
+                },
+                {
+                  "type" : "string",
+                  "name" : "batch_source",
+                  "description" : "Who made the batch labels: `author`, `vendor`, `third_party` or `loader`.\nAbsent when the dataset has no batch labels.\n",
+                  "required" : false
+                },
+                {
+                  "type" : "string",
+                  "name" : "batch_source_description",
+                  "description" : "What a batch of this dataset is, such as a donor, a sample or a sequencing run, and who defined it, in one or two sentences.\nAbsent when the dataset has no batch labels.\n",
+                  "required" : false
+                },
+                {
+                  "type" : "string",
+                  "name" : "cell_type_source",
+                  "description" : "Who made the cell type annotations: `author`, `vendor`, `third_party` or `loader`.\nAbsent when the dataset has no cell type annotations.\n",
+                  "required" : false
+                },
+                {
+                  "type" : "string",
+                  "name" : "cell_type_method",
+                  "description" : "Method that produced the cell type annotations: `manual`, `algorithmic`, `both` or `unknown`.\nAbsent when the dataset has no cell type annotations.\n",
+                  "required" : false
+                },
+                {
+                  "type" : "string",
+                  "name" : "cell_type_source_description",
+                  "description" : "Who made the cell type annotations, and how, in one or two sentences.\nAbsent when the dataset has no cell type annotations.\n",
+                  "required" : false
+                },
+                {
+                  "type" : "string",
+                  "name" : "annotation_columns",
+                  "description" : "Other columns of the cell table that hold annotations, such as a coarser cell type or the labels of the authors. Each has a `<column>_source`, `<column>_method` and `<column>_source_description`.",
+                  "required" : false,
+                  "multiple" : true
                 },
                 {
                   "type" : "string",
@@ -4241,6 +4771,12 @@ meta = [
                   "required" : false
                 },
                 {
+                  "type" : "string",
+                  "name" : "sample_id",
+                  "description" : "Identifier for the sample (a specimen, tissue section or library) from which the cell is obtained, when the source distinguishes samples from donors.",
+                  "required" : false
+                },
+                {
                   "type" : "boolean",
                   "name" : "is_primary_data",
                   "description" : "Indicates whether the data is primary (directly obtained from experiments) or has been computationally derived from other primary data.",
@@ -4250,7 +4786,7 @@ meta = [
                   "type" : "string",
                   "name" : "organism",
                   "description" : "Organism from which the cell sample is obtained.",
-                  "required" : false
+                  "required" : true
                 },
                 {
                   "type" : "string",
@@ -4424,6 +4960,10 @@ meta = [
     {
       "type" : "file",
       "path" : "/src/utils/mudata_utils.py"
+    },
+    {
+      "type" : "file",
+      "path" : "/src/utils/dataset_metadata.py"
     }
   ],
   "description" : "Subsample an AnnData or MuData store",
@@ -4445,7 +4985,11 @@ meta = [
     },
     {
       "type" : "file",
-      "path" : "/resources_test/common/cxg_mo''' + '''use_pancreas_atlas"
+      "path" : "/src/utils/dataset_metadata.py"
+    },
+    {
+      "type" : "file",
+      "path" : "/resources_test/common/cxg_mouse_pancreas_atlas"
     }
   ],
   "info" : {
@@ -4559,7 +5103,7 @@ meta = [
     "engine" : "docker",
     "output" : "target/nextflow/processors/subsample",
     "viash_version" : "0.9.7",
-    "git_commit" : "6bc6a59c4685c48255fbd188a410c994b0fc03ed",
+    "git_commit" : "9b9aad17d6abca405e1fcb78f3c7e70f430ceca1",
     "git_remote" : "https://github.com/openproblems-bio/datasets"
   },
   "package_config" : {
@@ -4569,17 +5113,17 @@ meta = [
     "info" : {
       "test_resources" : [
         {
-          "path" : "lamin://openproblems-bio/openproblems-staging/collection/Ajn1Lo8zZomVzKtQ0006",
+          "path" : "lamin://openproblems-bio/openproblems-staging/collection/Ajn1Lo8zZomVzKtQ0008",
           "dest" : "resources_test/common/cxg_mouse_pancreas_atlas",
           "strip_prefix" : "resources_test/datasets/cxg_mouse_pancreas_atlas/"
         },
         {
-          "path" : "lamin://openproblems-bio/openproblems-staging/collection/PnooFh88ZnOarg4G0002",
+          "path" : "lamin://openproblems-bio/openproblems-staging/collection/PnooFh88ZnOarg4G0004",
           "dest" : "resources_test/common/openproblems_neurips2021",
           "strip_prefix" : "resources_test/datasets/openproblems_neurips2021/"
         },
         {
-          "path" : "lamin://openproblems-bio/openproblems-staging/collection/b29q5M9pLoKdACrV0001",
+          "path" : "lamin://openproblems-bio/openproblems-staging/collection/b29q5M9pLoKdACrV0002",
           "dest" : "resources_test/common/vannan2025_lung_xenium",
           "strip_prefix" : "resources_test/datasets/vannan2025_lung_xenium/"
         }
@@ -4677,6 +5221,7 @@ dep = {
 ### VIASH END
 
 sys.path.append(meta["resources_dir"])
+import dataset_metadata
 from mudata_utils import is_mudata
 
 print(f">> Setting seed to {par['seed']}", flush=True)
@@ -4756,6 +5301,8 @@ def subsample_mudata():
         output.obs[col] = output.obs[col].cat.remove_unused_categories()
     output.uns = dict(mdata.uns)
     output.uns["dataset_id"] = mdata.uns["dataset_id"] + "_subsample"
+    # the subset can have fewer organisms, assays or tissues, or lose the cell types
+    dataset_metadata.update(output)
     output.write_zarr(par["output"])
 
 
@@ -4845,10 +5392,13 @@ else:
     sc.pp.filter_genes(adata_output, min_cells=1)
     sc.pp.filter_cells(adata_output, min_counts=2)
 
-print(">> Update dataset_id", flush=True)
+print(">> Update the dataset metadata", flush=True)
 adata_output.uns["dataset_id"] = adata_output.uns["dataset_id"] + "_subsample"
+# the subset can have fewer organisms, assays or tissues, or lose the cell types
+dataset_metadata.update(adata_output)
 if par["input_mod2"] is not None:
     adata_output_mod2.uns["dataset_id"] = adata_output_mod2.uns["dataset_id"] + "_subsample"
+    dataset_metadata.update(adata_output_mod2)
 
 # remove previously copied .X
 del adata_output.X

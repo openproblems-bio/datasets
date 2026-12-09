@@ -1,0 +1,256 @@
+id: vannan2025/xenium/human_lung_vuhd116a
+metadata:
+  dataset_url: https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE250346
+  dataset_reference: [10.1038/s41588-025-02080-x]
+  dataset_source_id: ["geo:GSE250346", "geo:GSM7990540"]
+  dataset_license: NOASSERTION
+  dataset_data_access: open
+  dataset_genome_reference: not_applicable
+  dataset_gene_annotation: not_reported
+  dataset_gene_panel: Xenium human lung base panel PD_277 (hLung_246g, 246 genes) with the custom add-on panel CVEVZD (hLung_97g, 97 genes)
+  dataset_cell_filtering: unfiltered
+  image_source: vendor
+  image_source_description: >-
+    DAPI morphology image (`morphology_mip`) acquired by the Xenium Analyzer (instrument software 1.1.2.4), stitched
+    from its fields of view by the instrument.
+  transcripts_source: vendor
+  transcripts_source_description: >-
+    Decoded by Xenium Onboard Analysis 1.1.0.2; the authors later relabelled the codewords with a corrected gene panel
+    using `xeniumranger relabel` (Xenium Ranger 1.7.0.2), after finding that some genes had been swapped.
+  nucleus_segmentation_source: vendor
+  nucleus_segmentation_method: algorithmic
+  nucleus_segmentation_source_description: >-
+    The onboard segmentation of Xenium Onboard Analysis 1.1.0.2 outlined the nuclei in the DAPI morphology image.
+  cell_segmentation_source: vendor
+  cell_segmentation_method: algorithmic
+  cell_segmentation_source_description: >-
+    Xenium Onboard Analysis 1.1.0.2 expanded the nucleus outlines by 15 µm or until they reached another cell, to
+    approximate the cells.
+  transcript_assignment_source: vendor
+  transcript_assignment_method: algorithmic
+  transcript_assignment_source_description: >-
+    The Xenium output assigns each decoded transcript to a segmented cell and/or nucleus (Xenium Onboard Analysis
+    1.1.0.2, relabelled with Xenium Ranger 1.7.0.2).
+  counts_source: vendor
+  counts_source_description: >-
+    The cell-by-gene matrix of the Xenium output (Xenium Onboard Analysis 1.1.0.2, relabelled with Xenium Ranger
+    1.7.0.2 and a corrected gene panel), counting transcripts in the vendor's whole-cell outlines.
+  cell_type_source: author
+  cell_type_method: both
+  cell_type_source_description: >-
+    The authors clustered the quality-filtered nuclei with Leiden, re-clustered per lineage and sublineage, and
+    labelled the clusters using marker genes, cell morphology and histological features; the labels are for nuclei.
+evidence:
+  dataset_url:
+    - quote: "Raw and processed data are deposited at GEO under accession GSE250346."
+      url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11906353/fullTextXML
+  dataset_reference:
+    - quote: "Spatial transcriptomics identifies molecular niche dysregulation associated with distal lung remodeling in pulmonary fibrosis"
+      url: https://doi.org/10.1038/s41588-025-02080-x
+    - quote: "Raw and processed data are deposited at GEO under accession GSE250346."
+      url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11906353/fullTextXML
+  dataset_source_id:
+    - quote: "!Series_geo_accession = GSE250346"
+      url: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE250nnn/GSE250346/soft/GSE250346_family.soft.gz
+    - quote: "!Sample_title = VUHD116A_Control_TMA1-Run1_3mm"
+      url: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE250nnn/GSE250346/soft/GSE250346_family.soft.gz
+    - quote: "!Sample_supplementary_file = ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM7990nnn/GSM7990540/suppl/GSM7990540_output-XETG00048__0003817__VUHD116A__20230308__003730.tar.gz"
+      url: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE250nnn/GSE250346/soft/GSE250346_family.soft.gz
+  dataset_data_access:
+    - quote: "!Series_status = Public on Jun 04 2024"
+      url: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE250nnn/GSE250346/soft/GSE250346_family.soft.gz
+    - quote: "Raw and processed data are deposited at GEO under accession GSE250346."
+      url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11906353/fullTextXML
+  dataset_gene_panel:
+    - quote: "A total of 246 genes came from an early version of the Xenium human lung base panel (PD_277) and 97 genes from a custom-designed panel (CVEVZD)."
+      url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11906353/fullTextXML
+    - quote: "\"panel_design_id\": \"CVEVZD\","
+      url: https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM7990nnn/GSM7990540/suppl/GSM7990540_output-XETG00048__0003817__VUHD116A__20230308__003730.tar.gz
+    - quote: "\"panel_predesigned_id\": \"PD_277\","
+      url: https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM7990nnn/GSM7990540/suppl/GSM7990540_output-XETG00048__0003817__VUHD116A__20230308__003730.tar.gz
+    - quote: "\"panel_name\": \"hLung_97g\","
+      url: https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM7990nnn/GSM7990540/suppl/GSM7990540_output-XETG00048__0003817__VUHD116A__20230308__003730.tar.gz
+  dataset_cell_filtering:
+    - quote: "Full output from Xenium have been included as .tar.gz files in order to allow the data to be viewed in the Xenium Explorer."
+      url: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE250nnn/GSE250346/suppl/GSE250346_RDS_README.txt
+    - quote: "\"num_cells\": 12915,"
+      url: https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM7990nnn/GSM7990540/suppl/GSM7990540_output-XETG00048__0003817__VUHD116A__20230308__003730.tar.gz
+  image_source:
+    - quote: "Finally, all image FOVs and associated detected transcripts are computationally stitched together via the DAPI-stained image."
+      url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11906353/fullTextXML
+    - quote: "Data for TMA1–TMA4 were acquired on instrument software version 1.1.2.4 and analysis version xenium-1.1.0.2."
+      url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11906353/fullTextXML
+    - quote: "!Sample_characteristics_ch1 = tma: 1"
+      url: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE250nnn/GSE250346/soft/GSE250346_family.soft.gz
+  transcripts_source:
+    - quote: "Puncta that match a specific pattern is then decoded and labeled according to the gene ID."
+      url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11906353/fullTextXML
+    - quote: "We discovered that in the decoding step of Xenium processing, the file that decodes \"codewords\" from the Xenium platform was incorrectly assigning a number of codewords to an incorrect gene."
+      url: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE250nnn/GSE250346/suppl/GSE250346_RDS_README.txt
+    - quote: "\"command_line\": \"xeniumranger relabel --xenium-bundle output-XETG00048__0003817__VUHD116A__20230308__003730 --id relabel_output-XETG00048__0003817__VUHD116A__20230308__003730 --panel /scratch/emee/CVEVZD_hLung_97g_pd277_gene_panel-updated2024.json\""
+      url: https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM7990nnn/GSM7990540/suppl/GSM7990540_output-XETG00048__0003817__VUHD116A__20230308__003730.tar.gz
+    - quote: "\"version\": \"xenium-1.7.0.2\","
+      url: https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM7990nnn/GSM7990540/suppl/GSM7990540_output-XETG00048__0003817__VUHD116A__20230308__003730.tar.gz
+  nucleus_segmentation_source:
+    - quote: "Cell segmentation was performed with 10X Xenium onboard cell segmentation (10X Genomics)."
+      url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11906353/fullTextXML
+  nucleus_segmentation_method:
+    - quote: "DAPI-stained nuclei from the DAPI morphology image were segmented, and boundaries were consolidated to form nonoverlapping objects."
+      url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11906353/fullTextXML
+  cell_segmentation_source:
+    - quote: "Cell segmentation was performed with 10X Xenium onboard cell segmentation (10X Genomics)."
+      url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11906353/fullTextXML
+  cell_segmentation_method:
+    - quote: "For samples on TMAs 1–4, nuclear boundaries were expanded by 15\u2009µm or until they reached another cell boundary to approximate cell segmentation."
+      url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11906353/fullTextXML
+  transcript_assignment_source:
+    - quote: "For each sample, Xenium generated an output file of transcript information, including x and y coordinates, corresponding gene, assigned cell and/or nucleus and quality score."
+      url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11906353/fullTextXML
+  transcript_assignment_method:
+    - quote: "Transcripts that were not assigned to a segmented cell or nucleus have \"UNASSIGNED\" in the \"cell_id\" slot."
+      url: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE250nnn/GSE250346/suppl/GSE250346_RDS_README.txt
+  counts_source:
+    - quote: "Information about output files can be found here: https://www.10xgenomics.com/support/in-situ-gene-expression/documentation/steps/onboard-analysis/understanding-xenium-outputs"
+      url: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE250nnn/GSE250346/suppl/GSE250346_RDS_README.txt
+    - quote: "\"analysis_sw_version\": \"xenium-1.1.0.2\","
+      url: https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM7990nnn/GSM7990540/suppl/GSM7990540_output-XETG00048__0003817__VUHD116A__20230308__003730.tar.gz
+  cell_type_source:
+    - quote: "Full data are available at the Gene Expression Omnibus (GEO), including histopathology, gene expression data and cell-type annotations."
+      url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11906353/fullTextXML
+    - quote: "Seurat object containing expression data for nuclei and cell-level metadata."
+      url: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE250nnn/GSE250346/suppl/GSE250346_RDS_README.txt
+  cell_type_method:
+    - quote: "Nuclei were clustered using the Leiden algorithm"
+      url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11906353/fullTextXML
+    - quote: "For cell-type annotation, we used both marker genes and spatial information."
+      url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11906353/fullTextXML
+    - quote: "Therefore, we incorporated spatial data including cell morphology and histological features to label clusters."
+      url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11906353/fullTextXML
+    - quote: "As lineage and subgroup splitting became more accurate, clusters were relabeled with revised annotations."
+      url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11906353/fullTextXML
+    - quote: "Nucleus-by-gene count matrices were created for each sample based on the expression of transcripts that fell within segmented nuclei."
+      url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11906353/fullTextXML
+annotation_candidates:
+  - column: final_lineage
+    what: >-
+      Lineage of each nucleus (endothelial, epithelial, immune, mesenchymal); the workflow already keeps it as
+      `cell_type_lineage`, so it needs `annotation_columns` provenance.
+    source: author
+    method: both
+    evidence:
+      - quote: "Initial Leiden clusters were primarily segregated by cell lineage based on marker genes assessed using the Seurat v5’s FindMarkers function, including PECAM1 (endothelial), EPCAM (epithelial), PTPRC (immune), DCN, LUM and COL1A1 (all mesenchymal)"
+        url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11906353/fullTextXML
+    keep_as: cell_type_lineage
+    source_description: >-
+      The authors split their initial Leiden clusters into the endothelial, epithelial, immune and mesenchymal
+      lineages by marker genes (PECAM1, EPCAM, PTPRC, DCN, LUM and COL1A1) assessed with the FindMarkers function of
+      Seurat v5.
+  - column: final_sublineage
+    what: Sublineage (for example Airway, Myeloid), between lineage and cell type; presence in the GEO RDS not verified
+    source: author
+    method: both
+    evidence:
+      - quote: "The epithelial and immune lineages were further split into sublineages for alveolar and airway cells (epithelial) as well as myeloid and lymphoid cells (immune)"
+        url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11906353/fullTextXML
+      - quote: "xenium$final_sublineage[xenium$final_CT == \"Langerhans cells\"] <- \"Myeloid\""
+        url: https://raw.githubusercontent.com/Banovich-Lab/Spatial_PF/99da8d1954e0c2680f0b87a672ac5eda9f438178/figures.R
+  - column: CNiche
+    what: Cell-based niche (C1 to C12), a spatial domain per nucleus; presence in the GEO RDS not verified
+    source: author
+    method: algorithmic
+    evidence:
+      - quote: "Seurat v5’s32 BuildNicheAssay function was used to partition cells into 12 spatial niches using k-means clustering based on the cell-type composition of their 25 closest neighboring cells."
+        url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11906353/fullTextXML
+      - quote: "xenium$CNiche <- paste0(\"C\", xenium$CT_secondpass3_nichek12_neighborsk25)"
+        url: https://raw.githubusercontent.com/Banovich-Lab/Spatial_PF/99da8d1954e0c2680f0b87a672ac5eda9f438178/figures.R
+  - column: TNiche
+    what: Transcript-based niche (T1 to T12) assigned to each nucleus, a spatial domain; presence in the GEO RDS not verified
+    source: author
+    method: algorithmic
+    evidence:
+      - quote: "we performed unsupervised clustering on all nodes using the Gaussian mixture model (k\u2009=\u200912) as implemented in the PyCave library"
+        url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11906353/fullTextXML
+      - quote: "To assign cells to transcript-based niches, we assigned each cell to its closest hexbin by calculating the Euclidean distance of each cell centroid to the hexbin centroids."
+        url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11906353/fullTextXML
+      - quote: "xenium$TNiche <- paste0(\"T\", xenium_meta$gmm12 + 1)"
+        url: https://raw.githubusercontent.com/Banovich-Lab/Spatial_PF/99da8d1954e0c2680f0b87a672ac5eda9f438178/figures.R
+  - column: GSE250346_HE_annotations.tar.gz (geojson regions and a cell-to-region csv)
+    what: >-
+      Pathologist-style annotations of representative examples of 27 histological features, drawn on the registered H&E
+      image; manual, but not exhaustive (only representative examples), so not a full spatial domain map
+    source: author
+    method: manual
+    evidence:
+      - quote: "We annotated representative examples of 27 histological features across all 45 samples"
+        url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11906353/fullTextXML
+      - quote: "Annotations were marked on the registered H&E images using QuPath (v.0.4.3)53."
+        url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11906353/fullTextXML
+      - quote: "GSE250346_HE_annotations.tar.gz is a tar containing pathology annotations in geojson format and a csv indicating which cells fall within which annotated regions."
+        url: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE250nnn/GSE250346/suppl/GSE250346_RDS_README.txt
+  - column: GSM7990540_VUHD116A_registered_HE.tif.gz (he_image)
+    what: >-
+      Post-run H&E image of the same section, registered by the authors to the DAPI image with BigWarp landmarks;
+      would be an `he_image` with source `author`
+    source: author
+    method: both
+    evidence:
+      - quote: "Files ending in .tif.gz are single sample high res TIFFs that have been registered to be in a common coordinate system with the associated Xenium data"
+        url: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE250nnn/GSE250346/suppl/GSE250346_RDS_README.txt
+      - quote: "Registered images were manually reviewed for potential visual artifacts resulting from the registration process."
+        url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11906353/fullTextXML
+  - column: lumen_id, lumen_rank
+    what: Airspace (lumen) segmentation and its pseudotime rank of remodeling severity; presence in the GEO RDS not verified
+    source: author
+    method: algorithmic
+    evidence:
+      - quote: "To segment individual lumens from the spatial sequencing data, a custom graphics processing unit (GPU)-accelerated image processing algorithm was developed"
+        url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11906353/fullTextXML
+      - quote: "xenium$lumen_id[is.na(xenium$lumen_rank)] <- NA"
+        url: https://raw.githubusercontent.com/Banovich-Lab/Spatial_PF/99da8d1954e0c2680f0b87a672ac5eda9f438178/figures.R
+notes: |
+  Sources read: GEO SOFT family file and GSE250346_RDS_README.txt (the GEO web pages themselves returned a browser
+  check, so the SOFT file, which holds the same record text, is quoted instead), the paper full text from Europe PMC
+  (PMC11906353), experiment.xenium and gene_panel.json inside the sample's Xenium archive (streamed from GEO; quotes
+  with the archive URL are from `outs/experiment.xenium` of that archive), and figures.R of github.com/Banovich-Lab/Spatial_PF.
+
+  dataset_url: the launch entry passes the paper DOI; the rule asks for the data record, so the GEO series is given.
+
+  Licence: neither the GEO record, the README nor the paper states a licence for the data. The article itself is
+  CC BY 4.0 ("licensed under a Creative Commons Attribution 4.0 International License"), which covers the article,
+  not the deposited data. NCBI's GEO disclaimer page could not be fetched (browser check). NOASSERTION.
+
+  Genome and annotation: not stated in the paper, GEO or the archive's experiment.xenium; gene_panel.json gives
+  Ensembl gene ids per target (for example ENSG00000107796 for ACTA2) but no Ensembl/GENCODE release or assembly.
+  (GRCh38-2020-A in the paper is for the Visium HD data of other samples, not Xenium.)
+
+  Gene panel: the GEO hybridisation protocol says the base panel is "PD_336", but the paper and the instrument's own
+  experiment.xenium say PD_277; PD_277 is used. The panel file used by `xeniumranger relabel` is named
+  "CVEVZD_hLung_97g_pd277_gene_panel-updated2024.json", i.e. a corrected panel the authors supplied.
+
+  Transcripts/counts/assignment: the instrument output (XOA 1.1.0.2) was relabelled by the authors with Xenium Ranger
+  1.7.0.2 and a corrected panel to fix swapped gene names (README in GEO). Presumably the relabel only changes gene labels and
+  the segmentation, positions and assignment are from XOA (not verified in a quoted source). Whether `relabel` should make transcripts/counts `author`
+  rather than `vendor` is for the maintainer; I kept `vendor` because the software is the vendor's and the
+  correction restores the vendor's intended decoding. I could not fetch 10x's documentation of `relabel` (HTTP 429 /
+  bot check) to quote what it regenerates. The claim in the launch script that the counts are of transcripts with
+  QV >= 20 was not found in a fetchable source and is left out of the descriptions.
+
+  Cell filtering: the table holds all 12,915 cells of the vendor output (unfiltered). The cell types, however, come
+  from the authors' filtered nuclei (>=12 transcripts, >=10 genes, control-probe fraction <=5%, area 6-80) with
+  low-quality clusters removed, so unlabelled cells exist, and labels were made on nucleus counts, not the whole-cell
+  counts the table holds. The paper says 47 final cell types.
+
+  Batch: the loader writes no batch column (one sample), so batch keys are left out.
+
+  Spatial domains: the loader writes none and refuses `spatial_domain` in obs columns. The authors provide (a) manual
+  H&E region annotations of representative examples (HE_annotations.tar.gz; not exhaustive), and per-nucleus
+  algorithmic niches CNiche/TNiche, which appear in the authors' code; whether they are columns of the RDS in GEO
+  was not verified (the 16 GB object was not read). Only the manual H&E annotations would count as ground truth.
+  The registered H&E image (author, BigWarp landmarks then manual review) could be added as `he_image`.
+
+  Sensitive columns: none among the loaded columns (cell_id, final_CT, final_lineage). The GEO sample
+  characteristics (status, tissue, tma, run, punch size, diagnosis) are not identifying. The authors' code uses
+  `patient`, `percent_pathology` and `disease_status`; not inspected in the RDS.
+
+  Preprint: PubMed 38168317 (bioRxiv) is linked from GEO; its data had swapped gene names, so only the published
+  article is referenced.

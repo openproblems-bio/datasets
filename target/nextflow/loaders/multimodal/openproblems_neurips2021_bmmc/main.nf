@@ -3064,11 +3064,14 @@ meta = [
         {
           "type" : "string",
           "name" : "--mod1",
-          "description" : "Name of the first modality.",
+          "description" : "Feature type of the gene expression features in the source.",
           "example" : [
             "GEX"
           ],
           "required" : true,
+          "choices" : [
+            "GEX"
+          ],
           "direction" : "input",
           "multiple" : false,
           "multiple_sep" : ";"
@@ -3076,11 +3079,15 @@ meta = [
         {
           "type" : "string",
           "name" : "--mod2",
-          "description" : "Name of the second modality.",
+          "description" : "Feature type of the other modality in the source.",
           "example" : [
             "ADT"
           ],
           "required" : true,
+          "choices" : [
+            "ADT",
+            "ATAC"
+          ],
           "direction" : "input",
           "multiple" : false,
           "multiple_sep" : ";"
@@ -3093,37 +3100,25 @@ meta = [
         {
           "type" : "string",
           "name" : "--dataset_id",
-          "description" : "A unique identifier for the dataset",
+          "description" : "A unique identifier for the dataset.",
           "required" : true,
           "direction" : "input",
           "multiple" : false,
           "multiple_sep" : ";"
-        },
+        }
+      ]
+    },
+    {
+      "name" : "Dataset metadata",
+      "description" : "What the dataset is, where it comes from and how it was measured.",
+      "arguments" : [
         {
           "type" : "string",
           "name" : "--dataset_name",
-          "description" : "Nicely formatted name.",
+          "description" : "A human-readable name for the dataset.",
           "required" : true,
           "direction" : "input",
           "multiple" : false,
-          "multiple_sep" : ";"
-        },
-        {
-          "type" : "string",
-          "name" : "--dataset_url",
-          "description" : "Link to the original source of the dataset.",
-          "required" : false,
-          "direction" : "input",
-          "multiple" : false,
-          "multiple_sep" : ";"
-        },
-        {
-          "type" : "string",
-          "name" : "--dataset_reference",
-          "description" : "Bibtex reference of the paper in which the dataset was published.",
-          "required" : false,
-          "direction" : "input",
-          "multiple" : true,
           "multiple_sep" : ";"
         },
         {
@@ -3143,6 +3138,256 @@ meta = [
           "direction" : "input",
           "multiple" : false,
           "multiple_sep" : ";"
+        },
+        {
+          "type" : "string",
+          "name" : "--dataset_url",
+          "description" : "Link to the record of the original data: the page of the repository, portal or vendor it was downloaded from.",
+          "required" : true,
+          "direction" : "input",
+          "multiple" : false,
+          "multiple_sep" : ";"
+        },
+        {
+          "type" : "string",
+          "name" : "--dataset_reference",
+          "description" : "Publications that describe the dataset: the DOI of each, such as `10.1038/s41587-023-01881-x`, or the key of its entry in `common/library.bib` when it has no DOI.",
+          "required" : false,
+          "direction" : "input",
+          "multiple" : true,
+          "multiple_sep" : ";"
+        },
+        {
+          "type" : "string",
+          "name" : "--dataset_source_id",
+          "description" : "Identifiers of the dataset in the repositories it was deposited in, as `<prefix>:<accession>` with a [Bioregistry](https://bioregistry.io) prefix, such as `geo:GSE194122`.",
+          "required" : false,
+          "direction" : "input",
+          "multiple" : true,
+          "multiple_sep" : ";"
+        },
+        {
+          "type" : "string",
+          "name" : "--dataset_source_version",
+          "description" : "Version or release of the source that was retrieved, such as the release of the CELLxGENE Census, when the source has versions.",
+          "required" : false,
+          "direction" : "input",
+          "multiple" : false,
+          "multiple_sep" : ";"
+        },
+        {
+          "type" : "string",
+          "name" : "--dataset_license",
+          "description" : "Licence of the original data, as its source states it: an [SPDX identifier](https://spdx.org/licenses/) such as `CC-BY-4.0`, `LicenseRef-<name>` for terms without one, or `NOASSERTION` when no licence was found.",
+          "required" : true,
+          "direction" : "input",
+          "multiple" : false,
+          "multiple_sep" : ";"
+        },
+        {
+          "type" : "string",
+          "name" : "--dataset_license_url",
+          "description" : "Link to the statement of the licence. Required unless the licence is `NOASSERTION`.",
+          "required" : false,
+          "direction" : "input",
+          "multiple" : false,
+          "multiple_sep" : ";"
+        },
+        {
+          "type" : "string",
+          "name" : "--dataset_data_access",
+          "description" : "How the original data of human donors can be accessed: `open` (anyone can download it), `controlled` (it takes an application or a data use agreement) or `not_applicable` (the dataset has no human data).",
+          "required" : true,
+          "choices" : [
+            "open",
+            "controlled",
+            "not_applicable"
+          ],
+          "direction" : "input",
+          "multiple" : false,
+          "multiple_sep" : ";"
+        },
+        {
+          "type" : "string",
+          "name" : "--dataset_genome_reference",
+          "description" : "Genome assembly that the reads or probes were aligned to, such as `GRCh38`; `not_reported` when the source does not say, `not_applicable` when nothing was aligned.",
+          "required" : true,
+          "direction" : "input",
+          "multiple" : false,
+          "multiple_sep" : ";"
+        },
+        {
+          "type" : "string",
+          "name" : "--dataset_gene_annotation",
+          "description" : "Gene annotation that the counts are based on, such as `GENCODE v32`; `not_reported` when the source does not say, `not_applicable` when the features are not genes of an annotation.",
+          "required" : true,
+          "direction" : "input",
+          "multiple" : false,
+          "multiple_sep" : ";"
+        },
+        {
+          "type" : "string",
+          "name" : "--dataset_gene_panel",
+          "description" : "Name of the gene panel of a targeted assay, such as `Xenium Human Multi-Tissue and Cancer Panel`. Absent for a whole-transcriptome assay.",
+          "required" : false,
+          "direction" : "input",
+          "multiple" : false,
+          "multiple_sep" : ";"
+        },
+        {
+          "type" : "string",
+          "name" : "--dataset_cell_filtering",
+          "description" : "Whether observations were removed before the data was published: `unfiltered` (it has every cell or spot that the instrument or pipeline called), `author_filtered` (the authors removed observations, for example in quality control) or `not_reported`.",
+          "required" : true,
+          "choices" : [
+            "unfiltered",
+            "author_filtered",
+            "not_reported"
+          ],
+          "direction" : "input",
+          "multiple" : false,
+          "multiple_sep" : ";"
+        },
+        {
+          "type" : "string",
+          "name" : "--annotation_columns",
+          "description" : "Other columns of the cell table that hold annotations, such as a coarser cell type or the labels of the authors. Each has a `<column>_source`, `<column>_method` and `<column>_source_description`.",
+          "required" : false,
+          "direction" : "input",
+          "multiple" : true,
+          "multiple_sep" : ";"
+        },
+        {
+          "type" : "string",
+          "name" : "--annotation_columns_source",
+          "description" : "Who made each of the `annotation_columns`, in the same order: `author`, `vendor`, `third_party` or `loader`.",
+          "required" : false,
+          "choices" : [
+            "author",
+            "vendor",
+            "third_party",
+            "loader"
+          ],
+          "direction" : "input",
+          "multiple" : true,
+          "multiple_sep" : ";"
+        },
+        {
+          "type" : "string",
+          "name" : "--annotation_columns_method",
+          "description" : "Method that produced each of the `annotation_columns`, in the same order: `manual`, `algorithmic`, `both` or `unknown`.",
+          "required" : false,
+          "choices" : [
+            "manual",
+            "algorithmic",
+            "both",
+            "unknown"
+          ],
+          "direction" : "input",
+          "multiple" : true,
+          "multiple_sep" : ";"
+        },
+        {
+          "type" : "string",
+          "name" : "--annotation_columns_source_description",
+          "description" : "Who made each of the `annotation_columns`, and how, in one or two sentences, in the same order. The descriptions are separated by `;;`, since a sentence can contain a `;`.",
+          "required" : false,
+          "direction" : "input",
+          "multiple" : true,
+          "multiple_sep" : ";;"
+        }
+      ]
+    },
+    {
+      "name" : "Sources",
+      "description" : "Where each item of the dataset comes from.",
+      "arguments" : [
+        {
+          "type" : "string",
+          "name" : "--counts_source",
+          "description" : "Who made the counts: `author`, `vendor`, `third_party` or `loader`.",
+          "required" : true,
+          "choices" : [
+            "author",
+            "vendor",
+            "third_party",
+            "loader"
+          ],
+          "direction" : "input",
+          "multiple" : false,
+          "multiple_sep" : ";"
+        },
+        {
+          "type" : "string",
+          "name" : "--counts_source_description",
+          "description" : "Who made the counts, and how: the pipeline and its version, in one or two sentences.",
+          "required" : true,
+          "direction" : "input",
+          "multiple" : false,
+          "multiple_sep" : ";"
+        },
+        {
+          "type" : "string",
+          "name" : "--batch_source",
+          "description" : "Who made the batch labels: `author`, `vendor`, `third_party` or `loader`.\nAbsent when the dataset has no batch labels.\n",
+          "required" : false,
+          "choices" : [
+            "author",
+            "vendor",
+            "third_party",
+            "loader"
+          ],
+          "direction" : "input",
+          "multiple" : false,
+          "multiple_sep" : ";"
+        },
+        {
+          "type" : "string",
+          "name" : "--batch_source_description",
+          "description" : "What a batch of this dataset is, such as a donor, a sample or a sequencing run, and who defined it, in one or two sentences.\nAbsent when the dataset has no batch labels.\n",
+          "required" : false,
+          "direction" : "input",
+          "multiple" : false,
+          "multiple_sep" : ";"
+        },
+        {
+          "type" : "string",
+          "name" : "--cell_type_source",
+          "description" : "Who made the cell type annotations: `author`, `vendor`, `third_party` or `loader`.\nAbsent when the dataset has no cell type annotations.\n",
+          "required" : false,
+          "choices" : [
+            "author",
+            "vendor",
+            "third_party",
+            "loader"
+          ],
+          "direction" : "input",
+          "multiple" : false,
+          "multiple_sep" : ";"
+        },
+        {
+          "type" : "string",
+          "name" : "--cell_type_method",
+          "description" : "Method that produced the cell type annotations: `manual`, `algorithmic`, `both` or `unknown`.\nAbsent when the dataset has no cell type annotations.\n",
+          "required" : false,
+          "choices" : [
+            "manual",
+            "algorithmic",
+            "both",
+            "unknown"
+          ],
+          "direction" : "input",
+          "multiple" : false,
+          "multiple_sep" : ";"
+        },
+        {
+          "type" : "string",
+          "name" : "--cell_type_source_description",
+          "description" : "Who made the cell type annotations, and how, in one or two sentences.\nAbsent when the dataset has no cell type annotations.\n",
+          "required" : false,
+          "direction" : "input",
+          "multiple" : false,
+          "multiple_sep" : ";"
         }
       ]
     },
@@ -3154,7 +3399,7 @@ meta = [
           "name" : "--output",
           "label" : "Raw multimodal dataset",
           "summary" : "An unprocessed multimodal dataset as output by a dataset loader.",
-          "description" : "A MuData store with one modality per measurement (`rna`, and `prot` and/or `atac`), each with raw counts. Cell metadata is stored once, in the global `obs`.\n\nThe format of the cell metadata is derived from the [CELLxGENE schema v4.0.0](https://github.com/chanzuckerberg/single-cell-curation/blob/main/schema/4.0.0/schema.md).\n",
+          "description" : "A MuData store with one modality per measurement (`rna`, and `prot` and/or `atac`), each with raw counts. Cell metadata is stored once, in the global `obs`.\n\nDataset metadata is stored in the global `uns`. Next to the name and the description of the dataset, it records the licence of the original data, the identifiers of its source and how the data was measured. A value that the source does not report is written as `not_reported`, `unknown` or `NOASSERTION`, never guessed.\n\nThe organism, assay and tissue are annotated per observation in the global `obs`, so a dataset can have observations of several organisms. The dataset metadata summarises each of these columns as `dataset_<column>`: the value that every observation has, or `mixed` when the observations differ. Read `dataset_organism` first, and look at the `organism` column only when it is `mixed`.\n\nA loader translates the annotations of its source to the columns of this format. When it harmonises a column, such as the cell types, it keeps the original values in `author_<column>`.\n\nThe dataset metadata also says where each item of the dataset comes from, such as the counts or the cell type annotations: `<item>_source` is who made it, `<item>_method` is how it was made (annotations only) and `<item>_source_description` describes both in one or two sentences. An item has these exactly when the dataset has the item. The columns that `annotation_columns` lists are items too. When a loader harmonised a column, the source of that column says who made the original values in `author_<column>`.\n\n`<item>_source` is one of:\n\n- `author`: the people who generated or published the dataset.\n- `vendor`: the vendor of the platform: its instrument, its analysis pipeline or its curators.\n- `third_party`: someone else, such as a later study or a portal that reprocessed or reannotated the data.\n- `loader`: the OpenProblems loader, which only derives values from other items of the dataset.\n\n`<item>_method` is one of:\n\n- `manual`: assigned or drawn by people.\n- `algorithmic`: the output of an algorithm, which nobody verified.\n- `both`: proposed by an algorithm and then curated or verified by people.\n- `unknown`: not documented.\n\nAn annotation is ground truth when its method is `manual` or `both`.\n\nThe format of the cell metadata is derived from the [CELLxGENE schema v4.0.0](https://github.com/chanzuckerberg/single-cell-curation/blob/main/schema/4.0.0/schema.md).\n",
           "info" : {
             "format" : {
               "type" : "mudata_zarr",
@@ -3217,6 +3462,12 @@ meta = [
                   "type" : "string",
                   "name" : "donor_id",
                   "description" : "Identifier for the donor from whom the cell sample is obtained.",
+                  "required" : false
+                },
+                {
+                  "type" : "string",
+                  "name" : "sample_id",
+                  "description" : "Identifier for the sample (a specimen, tissue section or library) from which the cell is obtained, when the source distinguishes samples from donors.",
                   "required" : false
                 },
                 {
@@ -3306,53 +3557,181 @@ meta = [
                   "required" : true
                 },
                 {
-                  "name" : "dataset_name",
                   "type" : "string",
+                  "name" : "dataset_name",
                   "description" : "A human-readable name for the dataset.",
                   "required" : true
                 },
                 {
                   "type" : "string",
-                  "name" : "dataset_url",
-                  "description" : "Link to the original source of the dataset.",
-                  "required" : false
-                },
-                {
-                  "name" : "dataset_reference",
-                  "type" : "string",
-                  "description" : "Bibtex reference of the paper in which the dataset was published.",
-                  "required" : false,
-                  "multiple" : true
-                },
-                {
                   "name" : "dataset_summary",
-                  "type" : "string",
                   "description" : "Short description of the dataset.",
                   "required" : true
                 },
                 {
-                  "name" : "dataset_description",
                   "type" : "string",
+                  "name" : "dataset_description",
                   "description" : "Long description of the dataset.",
                   "required" : true
                 },
                 {
-                  "name" : "dataset_technology",
                   "type" : "string",
-                  "description" : "The technology used to generate the dataset.",
+                  "name" : "dataset_url",
+                  "description" : "Link to the record of the original data: the page of the repository, portal or vendor it was downloaded from.",
+                  "required" : true
+                },
+                {
+                  "type" : "string",
+                  "name" : "dataset_reference",
+                  "description" : "Publications that describe the dataset: the DOI of each, such as `10.1038/s41587-023-01881-x`, or the key of its entry in `common/library.bib` when it has no DOI.",
+                  "required" : false,
+                  "multiple" : true
+                },
+                {
+                  "type" : "string",
+                  "name" : "dataset_source_id",
+                  "description" : "Identifiers of the dataset in the repositories it was deposited in, as `<prefix>:<accession>` with a [Bioregistry](https://bioregistry.io) prefix, such as `geo:GSE194122`.",
+                  "required" : false,
+                  "multiple" : true
+                },
+                {
+                  "type" : "string",
+                  "name" : "dataset_source_version",
+                  "description" : "Version or release of the source that was retrieved, such as the release of the CELLxGENE Census, when the source has versions.",
                   "required" : false
                 },
                 {
-                  "name" : "dataset_organ",
                   "type" : "string",
-                  "description" : "The organ of the sample in the dataset.",
+                  "name" : "dataset_license",
+                  "description" : "Licence of the original data, as its source states it: an [SPDX identifier](https://spdx.org/licenses/) such as `CC-BY-4.0`, `LicenseRef-<name>` for terms without one, or `NOASSERTION` when no licence was found.",
+                  "required" : true
+                },
+                {
+                  "type" : "string",
+                  "name" : "dataset_license_url",
+                  "description" : "Link to the statement of the licence. Required unless the licence is `NOASSERTION`.",
                   "required" : false
                 },
                 {
+                  "type" : "string",
+                  "name" : "dataset_data_access",
+                  "description" : "How the original data of human donors can be accessed: `open` (anyone can download it), `controlled` (it takes an application or a data use agreement) or `not_applicable` (the dataset has no human data).",
+                  "required" : true
+                },
+                {
+                  "type" : "string",
+                  "name" : "dataset_genome_reference",
+                  "description" : "Genome assembly that the reads or probes were aligned to, such as `GRCh38`; `not_reported` when the source does not say, `not_applicable` when nothing was aligned.",
+                  "required" : true
+                },
+                {
+                  "type" : "string",
+                  "name" : "dataset_gene_annotation",
+                  "description" : "Gene annotation that the counts are based on, such as `GENCODE v32`; `not_reported` when the source does not say, `not_applicable` when the features are not genes of an annotation.",
+                  "required" : true
+                },
+                {
+                  "type" : "string",
+                  "name" : "dataset_gene_panel",
+                  "description" : "Name of the gene panel of a targeted assay, such as `Xenium Human Multi-Tissue and Cancer Panel`. Absent for a whole-transcriptome assay.",
+                  "required" : false
+                },
+                {
+                  "type" : "string",
+                  "name" : "dataset_cell_filtering",
+                  "description" : "Whether observations were removed before the data was published: `unfiltered` (it has every cell or spot that the instrument or pipeline called), `author_filtered` (the authors removed observations, for example in quality control) or `not_reported`.",
+                  "required" : true
+                },
+                {
+                  "type" : "string",
+                  "name" : "dataset_schema_version",
+                  "description" : "Version of the dataset metadata that the dataset follows: `2.0.0`.",
+                  "required" : true
+                },
+                {
+                  "type" : "string",
+                  "name" : "dataset_organism",
+                  "description" : "The `organism` of every observation, or `mixed` when the observations differ: then `obs.organism` says which each has. Present exactly when the cell table has `organism`.",
+                  "required" : true
+                },
+                {
+                  "type" : "string",
+                  "name" : "dataset_organism_ontology_term_id",
+                  "description" : "The `organism_ontology_term_id` of every observation, or `mixed` when the observations differ: then `obs.organism_ontology_term_id` says which each has. Present exactly when the cell table has `organism_ontology_term_id`.",
+                  "required" : true
+                },
+                {
+                  "type" : "string",
+                  "name" : "dataset_assay",
+                  "description" : "The `assay` of every observation, or `mixed` when the observations differ: then `obs.assay` says which each has. Present exactly when the cell table has `assay`.",
+                  "required" : false
+                },
+                {
+                  "type" : "string",
+                  "name" : "dataset_assay_ontology_term_id",
+                  "description" : "The `assay_ontology_term_id` of every observation, or `mixed` when the observations differ: then `obs.assay_ontology_term_id` says which each has. Present exactly when the cell table has `assay_ontology_term_id`.",
+                  "required" : false
+                },
+                {
+                  "type" : "string",
                   "name" : "dataset_tissue",
-                  "type" : "string",
-                  "description" : "The tissue of the sample in the dataset.",
+                  "description" : "The `tissue` of every observation, or `mixed` when the observations differ: then `obs.tissue` says which each has. Present exactly when the cell table has `tissue`.",
                   "required" : false
+                },
+                {
+                  "type" : "string",
+                  "name" : "dataset_tissue_ontology_term_id",
+                  "description" : "The `tissue_ontology_term_id` of every observation, or `mixed` when the observations differ: then `obs.tissue_ontology_term_id` says which each has. Present exactly when the cell table has `tissue_ontology_term_id`.",
+                  "required" : false
+                },
+                {
+                  "type" : "string",
+                  "name" : "counts_source",
+                  "description" : "Who made the counts: `author`, `vendor`, `third_party` or `loader`.",
+                  "required" : true
+                },
+                {
+                  "type" : "string",
+                  "name" : "counts_source_description",
+                  "description" : "Who made the counts, and how: the pipeline and its version, in one or two sentences.",
+                  "required" : true
+                },
+                {
+                  "type" : "string",
+                  "name" : "batch_source",
+                  "description" : "Who made the batch labels: `author`, `vendor`, `third_party` or `loader`.\nAbsent when the dataset has no batch labels.\n",
+                  "required" : false
+                },
+                {
+                  "type" : "string",
+                  "name" : "batch_source_description",
+                  "description" : "What a batch of this dataset is, such as a donor, a sample or a sequencing run, and who defined it, in one or two sentences.\nAbsent when the dataset has no batch labels.\n",
+                  "required" : false
+                },
+                {
+                  "type" : "string",
+                  "name" : "cell_type_source",
+                  "description" : "Who made the cell type annotations: `author`, `vendor`, `third_party` or `loader`.\nAbsent when the dataset has no cell type annotations.\n",
+                  "required" : false
+                },
+                {
+                  "type" : "string",
+                  "name" : "cell_type_method",
+                  "description" : "Method that produced the cell type annotations: `manual`, `algorithmic`, `both` or `unknown`.\nAbsent when the dataset has no cell type annotations.\n",
+                  "required" : false
+                },
+                {
+                  "type" : "string",
+                  "name" : "cell_type_source_description",
+                  "description" : "Who made the cell type annotations, and how, in one or two sentences.\nAbsent when the dataset has no cell type annotations.\n",
+                  "required" : false
+                },
+                {
+                  "type" : "string",
+                  "name" : "annotation_columns",
+                  "description" : "Other columns of the cell table that hold annotations, such as a coarser cell type or the labels of the authors. Each has a `<column>_source`, `<column>_method` and `<column>_source_description`.",
+                  "required" : false,
+                  "multiple" : true
                 }
               ],
               "mod" : {
@@ -3459,14 +3838,26 @@ meta = [
     {
       "type" : "file",
       "path" : "/src/utils/mudata_utils.py"
+    },
+    {
+      "type" : "file",
+      "path" : "/src/utils/dataset_metadata.py"
+    },
+    {
+      "type" : "file",
+      "path" : "/src/utils/source_keys.py"
     }
   ],
-  "description" : "Fetch a dataset from the OpenProblems NeurIPS2021 competition",
+  "description" : "Load a dataset of the NeurIPS 2021 multimodal single-cell data integration challenge: bone marrow mononuclear\ncells measured with CITE-seq or 10x Multiome, as published at\nhttps://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE194122. The donor columns of the source are translated to the\nontology columns of the raw format; the loader stops on a column of the source that it does not know.\n",
   "test_resources" : [
     {
       "type" : "python_script",
       "path" : "test.py",
       "is_executable" : true
+    },
+    {
+      "type" : "file",
+      "path" : "/src/utils/dataset_metadata.py"
     }
   ],
   "status" : "enabled",
@@ -3562,7 +3953,7 @@ meta = [
     "engine" : "docker",
     "output" : "target/nextflow/loaders/multimodal/openproblems_neurips2021_bmmc",
     "viash_version" : "0.9.7",
-    "git_commit" : "6bc6a59c4685c48255fbd188a410c994b0fc03ed",
+    "git_commit" : "9b9aad17d6abca405e1fcb78f3c7e70f430ceca1",
     "git_remote" : "https://github.com/openproblems-bio/datasets"
   },
   "package_config" : {
@@ -3572,17 +3963,17 @@ meta = [
     "info" : {
       "test_resources" : [
         {
-          "path" : "lamin://openproblems-bio/openproblems-staging/collection/Ajn1Lo8zZomVzKtQ0006",
+          "path" : "lamin://openproblems-bio/openproblems-staging/collection/Ajn1Lo8zZomVzKtQ0008",
           "dest" : "resources_test/common/cxg_mouse_pancreas_atlas",
           "strip_prefix" : "resources_test/datasets/cxg_mouse_pancreas_atlas/"
         },
         {
-          "path" : "lamin://openproblems-bio/openproblems-staging/collection/PnooFh88ZnOarg4G0002",
+          "path" : "lamin://openproblems-bio/openproblems-staging/collection/PnooFh88ZnOarg4G0004",
           "dest" : "resources_test/common/openproblems_neurips2021",
           "strip_prefix" : "resources_test/datasets/openproblems_neurips2021/"
         },
         {
-          "path" : "lamin://openproblems-bio/openproblems-staging/collection/b29q5M9pLoKdACrV0001",
+          "path" : "lamin://openproblems-bio/openproblems-staging/collection/b29q5M9pLoKdACrV0002",
           "dest" : "resources_test/common/vannan2025_lung_xenium",
           "strip_prefix" : "resources_test/datasets/vannan2025_lung_xenium/"
         }
@@ -3632,9 +4023,11 @@ def innerWorkflowFactory(args) {
   def rawScript = '''set -e
 tempscript=".viash_script.py"
 cat > "$tempscript" << VIASHMAIN
+import sys
+
 import anndata as ad
-import pandas as pd
 import numpy as np
+import pandas as pd
 from scipy import sparse
 
 ## VIASH START
@@ -3645,10 +4038,30 @@ par = {
   'mod2': $( if [ ! -z ${VIASH_PAR_MOD2+x} ]; then echo "r'${VIASH_PAR_MOD2//\\'/\\'\\"\\'\\"r\\'}'"; else echo None; fi ),
   'dataset_id': $( if [ ! -z ${VIASH_PAR_DATASET_ID+x} ]; then echo "r'${VIASH_PAR_DATASET_ID//\\'/\\'\\"\\'\\"r\\'}'"; else echo None; fi ),
   'dataset_name': $( if [ ! -z ${VIASH_PAR_DATASET_NAME+x} ]; then echo "r'${VIASH_PAR_DATASET_NAME//\\'/\\'\\"\\'\\"r\\'}'"; else echo None; fi ),
-  'dataset_url': $( if [ ! -z ${VIASH_PAR_DATASET_URL+x} ]; then echo "r'${VIASH_PAR_DATASET_URL//\\'/\\'\\"\\'\\"r\\'}'"; else echo None; fi ),
-  'dataset_reference': $( if [ ! -z ${VIASH_PAR_DATASET_REFERENCE+x} ]; then echo "r'${VIASH_PAR_DATASET_REFERENCE//\\'/\\'\\"\\'\\"r\\'}'.split(';')"; else echo None; fi ),
   'dataset_summary': $( if [ ! -z ${VIASH_PAR_DATASET_SUMMARY+x} ]; then echo "r'${VIASH_PAR_DATASET_SUMMARY//\\'/\\'\\"\\'\\"r\\'}'"; else echo None; fi ),
   'dataset_description': $( if [ ! -z ${VIASH_PAR_DATASET_DESCRIPTION+x} ]; then echo "r'${VIASH_PAR_DATASET_DESCRIPTION//\\'/\\'\\"\\'\\"r\\'}'"; else echo None; fi ),
+  'dataset_url': $( if [ ! -z ${VIASH_PAR_DATASET_URL+x} ]; then echo "r'${VIASH_PAR_DATASET_URL//\\'/\\'\\"\\'\\"r\\'}'"; else echo None; fi ),
+  'dataset_reference': $( if [ ! -z ${VIASH_PAR_DATASET_REFERENCE+x} ]; then echo "r'${VIASH_PAR_DATASET_REFERENCE//\\'/\\'\\"\\'\\"r\\'}'.split(';')"; else echo None; fi ),
+  'dataset_source_id': $( if [ ! -z ${VIASH_PAR_DATASET_SOURCE_ID+x} ]; then echo "r'${VIASH_PAR_DATASET_SOURCE_ID//\\'/\\'\\"\\'\\"r\\'}'.split(';')"; else echo None; fi ),
+  'dataset_source_version': $( if [ ! -z ${VIASH_PAR_DATASET_SOURCE_VERSION+x} ]; then echo "r'${VIASH_PAR_DATASET_SOURCE_VERSION//\\'/\\'\\"\\'\\"r\\'}'"; else echo None; fi ),
+  'dataset_license': $( if [ ! -z ${VIASH_PAR_DATASET_LICENSE+x} ]; then echo "r'${VIASH_PAR_DATASET_LICENSE//\\'/\\'\\"\\'\\"r\\'}'"; else echo None; fi ),
+  'dataset_license_url': $( if [ ! -z ${VIASH_PAR_DATASET_LICENSE_URL+x} ]; then echo "r'${VIASH_PAR_DATASET_LICENSE_URL//\\'/\\'\\"\\'\\"r\\'}'"; else echo None; fi ),
+  'dataset_data_access': $( if [ ! -z ${VIASH_PAR_DATASET_DATA_ACCESS+x} ]; then echo "r'${VIASH_PAR_DATASET_DATA_ACCESS//\\'/\\'\\"\\'\\"r\\'}'"; else echo None; fi ),
+  'dataset_genome_reference': $( if [ ! -z ${VIASH_PAR_DATASET_GENOME_REFERENCE+x} ]; then echo "r'${VIASH_PAR_DATASET_GENOME_REFERENCE//\\'/\\'\\"\\'\\"r\\'}'"; else echo None; fi ),
+  'dataset_gene_annotation': $( if [ ! -z ${VIASH_PAR_DATASET_GENE_ANNOTATION+x} ]; then echo "r'${VIASH_PAR_DATASET_GENE_ANNOTATION//\\'/\\'\\"\\'\\"r\\'}'"; else echo None; fi ),
+  'dataset_gene_panel': $( if [ ! -z ${VIASH_PAR_DATASET_GENE_PANEL+x} ]; then echo "r'${VIASH_PAR_DATASET_GENE_PANEL//\\'/\\'\\"\\'\\"r\\'}'"; else echo None; fi ),
+  'dataset_cell_filtering': $( if [ ! -z ${VIASH_PAR_DATASET_CELL_FILTERING+x} ]; then echo "r'${VIASH_PAR_DATASET_CELL_FILTERING//\\'/\\'\\"\\'\\"r\\'}'"; else echo None; fi ),
+  'annotation_columns': $( if [ ! -z ${VIASH_PAR_ANNOTATION_COLUMNS+x} ]; then echo "r'${VIASH_PAR_ANNOTATION_COLUMNS//\\'/\\'\\"\\'\\"r\\'}'.split(';')"; else echo None; fi ),
+  'annotation_columns_source': $( if [ ! -z ${VIASH_PAR_ANNOTATION_COLUMNS_SOURCE+x} ]; then echo "r'${VIASH_PAR_ANNOTATION_COLUMNS_SOURCE//\\'/\\'\\"\\'\\"r\\'}'.split(';')"; else echo None; fi ),
+  'annotation_columns_method': $( if [ ! -z ${VIASH_PAR_ANNOTATION_COLUMNS_METHOD+x} ]; then echo "r'${VIASH_PAR_ANNOTATION_COLUMNS_METHOD//\\'/\\'\\"\\'\\"r\\'}'.split(';')"; else echo None; fi ),
+  'annotation_columns_source_description': $( if [ ! -z ${VIASH_PAR_ANNOTATION_COLUMNS_SOURCE_DESCRIPTION+x} ]; then echo "r'${VIASH_PAR_ANNOTATION_COLUMNS_SOURCE_DESCRIPTION//\\'/\\'\\"\\'\\"r\\'}'.split(';;')"; else echo None; fi ),
+  'counts_source': $( if [ ! -z ${VIASH_PAR_COUNTS_SOURCE+x} ]; then echo "r'${VIASH_PAR_COUNTS_SOURCE//\\'/\\'\\"\\'\\"r\\'}'"; else echo None; fi ),
+  'counts_source_description': $( if [ ! -z ${VIASH_PAR_COUNTS_SOURCE_DESCRIPTION+x} ]; then echo "r'${VIASH_PAR_COUNTS_SOURCE_DESCRIPTION//\\'/\\'\\"\\'\\"r\\'}'"; else echo None; fi ),
+  'batch_source': $( if [ ! -z ${VIASH_PAR_BATCH_SOURCE+x} ]; then echo "r'${VIASH_PAR_BATCH_SOURCE//\\'/\\'\\"\\'\\"r\\'}'"; else echo None; fi ),
+  'batch_source_description': $( if [ ! -z ${VIASH_PAR_BATCH_SOURCE_DESCRIPTION+x} ]; then echo "r'${VIASH_PAR_BATCH_SOURCE_DESCRIPTION//\\'/\\'\\"\\'\\"r\\'}'"; else echo None; fi ),
+  'cell_type_source': $( if [ ! -z ${VIASH_PAR_CELL_TYPE_SOURCE+x} ]; then echo "r'${VIASH_PAR_CELL_TYPE_SOURCE//\\'/\\'\\"\\'\\"r\\'}'"; else echo None; fi ),
+  'cell_type_method': $( if [ ! -z ${VIASH_PAR_CELL_TYPE_METHOD+x} ]; then echo "r'${VIASH_PAR_CELL_TYPE_METHOD//\\'/\\'\\"\\'\\"r\\'}'"; else echo None; fi ),
+  'cell_type_source_description': $( if [ ! -z ${VIASH_PAR_CELL_TYPE_SOURCE_DESCRIPTION+x} ]; then echo "r'${VIASH_PAR_CELL_TYPE_SOURCE_DESCRIPTION//\\'/\\'\\"\\'\\"r\\'}'"; else echo None; fi ),
   'output': $( if [ ! -z ${VIASH_PAR_OUTPUT+x} ]; then echo "r'${VIASH_PAR_OUTPUT//\\'/\\'\\"\\'\\"r\\'}'"; else echo None; fi )
 }
 meta = {
@@ -3677,111 +4090,248 @@ dep = {
 
 ## VIASH END
 
-import sys
 sys.path.append(meta["resources_dir"])
+import dataset_metadata
+import source_keys
 from mudata_utils import MODALITIES, to_mudata
 
-def remove_mod_col(df, mod):
-  df.drop(list(df.filter(like=mod)), axis=1, inplace=True)
+# the source prefixes the keys of a modality with its feature type, such as \\`GEX_phase\\`
+PREFIXES = tuple(f"{mod}_" for mod in MODALITIES)
 
-def remove_mod_prefix(df, mod):
-  suffix = f"{mod}_"
-  df.columns = df.columns.str.removeprefix(suffix)
 
-def convert_matrix(adata):
-  for key in adata:
-      if isinstance(adata[key], sparse.csr_matrix):
-        adata[key] = sparse.csc_matrix(adata[key])
-      
+def in_modality(slot, *keys):
+  """Where keys of the source that belong to a modality are stored: in that modality, without the prefix."""
+  return {key: f"mod['{MODALITIES[key.split('_')[0]]}'].{slot}['{key.split('_', 1)[1]}']" for key in keys}
 
-print("load dataset file", flush=True)
+
+# columns of the source that the loader stores under another name
+RENAMED = {
+  "Samplename": "sample_id",
+  "DonorID": "donor_id",
+  "DonorNumber": "donor_number",
+  "Site": "site",
+  "VendorLot": "vendor_lot",
+}
+# columns of the source that the loader translates to a column of the raw format, which keep their values in the
+# \\`author_\\` column of that name
+HARMONISED = {
+  "Modality": "assay",
+  "DonorAge": "development_stage",
+  "DonorGender": "sex",
+  "Ethnicity": "self_reported_ethnicity",
+  # with \\`Ethnicity\\`; the raw format has no column for race
+  "DonorRace": "race",
+}
+EMBEDDING = "an embedding that the authors computed from the counts, which the processing of the dataset computes again"
+NO_COLUMN = "neither the raw format nor the CELLxGENE schema has a column for it"
+
+# where each key of the processed h5ad files of GEO GSE194122 is stored, per slot of the source
+KEPT = {
+  "obs": {
+    "cell_type": "obs['cell_type']",
+    "batch": "obs['batch']",
+    "is_train": "obs['is_train']",
+    **{column: f"obs['{name}']" for column, name in RENAMED.items()},
+    **{
+      column: f"obs['{name}'] and obs['{name}_ontology_term_id'], with the values of the source in obs['author_{name}']"
+      for column, name in HARMONISED.items() if column != "DonorRace"
+    },
+    "DonorRace": "obs['self_reported_ethnicity'] and obs['self_reported_ethnicity_ontology_term_id'], with the "
+    "values of the source in obs['author_race']",
+    **in_modality(
+      "obs",
+      "GEX_n_genes_by_counts", "GEX_pct_counts_mt", "GEX_n_counts", "GEX_n_genes", "GEX_size_factors", "GEX_phase",
+      "GEX_pseudotime_order",
+      "ADT_n_antibodies_by_counts", "ADT_total_counts", "ADT_iso_count", "ADT_pseudotime_order",
+      "ATAC_nCount_peaks", "ATAC_atac_fragments", "ATAC_reads_in_peaks_frac", "ATAC_blacklist_fraction",
+      "ATAC_nucleosome_signal", "ATAC_pseudotime_order",
+    ),
+  },
+  "var": {"feature_types": "mod[*].var['feature_types']", "gene_id": "mod[*].var['feature_id']"},
+  "uns": {"genome": "mod[*].uns['genome']", **in_modality("uns", "ATAC_gene_activity_var_names")},
+  # isotype controls are measured; gene activities are derived from fragments, which the source does not have
+  "obsm": in_modality("obsm", "ADT_isotype_controls", "ATAC_gene_activity"),
+  "layers": {"counts": "mod[*].layers['counts']"},
+}
+# the keys of the source that the loader leaves out, and why
+DROPPED = {
+  "obs": {
+    "DonorBMI": f"the body mass index of the donor: {NO_COLUMN}",
+    "DonorBloodType": f"the blood type of the donor: {NO_COLUMN}",
+    "DonorSmoker": f"whether the donor smokes: {NO_COLUMN}",
+    "QCMeds": "a flag about the medication of the donor, which neither GEO nor the paper documents",
+  },
+  "uns": {
+    "dataset_id": "the name of the dataset in the source, which --dataset_id replaces",
+    "organism": "the organism of the dataset, which obs['organism'] records for every cell",
+  },
+  "obsm": {
+    key: EMBEDDING
+    for key in ["GEX_X_pca", "GEX_X_umap", "ADT_X_pca", "ADT_X_umap", "ATAC_lsi_full", "ATAC_lsi_red", "ATAC_umap"]
+  },
+}
+
+# ontology terms of the values of the source, as (label, term id), checked in the Ontology Lookup Service
+# (https://www.ebi.ac.uk/ols4). The GEO samples of GSE194122 describe the CITE-seq libraries as "10X Genomics 3' Single
+# Cell Gene Expression with Feature Barcoding via BioLegend TotalSeq-B Human Universal Cocktail, V1.0" and the
+# Multiome ones as "10X Genomics Chromium Single Cell Multiome ATAC + Gene Expression".
+ASSAYS = {
+  "cite": ("CITE-seq (cell surface protein profiling)", "EFO:0030008"),
+  "multiome": ("10x multiome", "EFO:0030059"),
+}
+# every GEO sample of GSE194122 has "!Sample_source_name_ch1 = Frozen Bone Marrow Mononuclear Cells"
+TISSUE = ("bone marrow", "UBERON:0002371")
+# the age of the donor in years; add the year-old stage of another age after looking it up
+DEVELOPMENT_STAGES = {
+  age: (f"{age}-year-old stage", f"HsapDv:{term:07d}")
+  for age, term in [
+    (21, 115), (22, 116), (27, 121), (31, 125), (33, 127), (34, 128), (35, 129), (36, 130), (40, 134),
+  ]
+}
+SEXES = {"Female": ("female", "PATO:0000383"), "Male": ("male", "PATO:0000384")}
+# race and ethnicity as in the US census. HANCESTRO defines its terms by how people self-report or are described,
+# such as White for European ancestry; a race or ethnicity without a term adds nothing.
+RACES = {
+  "White": ("European ancestry", "HANCESTRO:0005"),
+  "Asian": ("Asian ancestry", "HANCESTRO:0008"),
+  "Black or African American": ("African American", "HANCESTRO:0568"),
+  "Other Race": None,
+}
+ETHNICITIES = {
+  "HISPANIC OR LATINO": ("Latin or Admixed American ancestry", "HANCESTRO:0014"),
+  "NOT HISPANIC OR LATINO": None,
+}
+
+
+def stop(problems, heading):
+  if problems:
+    raise ValueError("\\\\n".join([heading, *(f"- {problem}" for problem in problems)]))
+
+
+def argument_problems():
+  """What is wrong with the arguments, all at once, before anything is read."""
+  problems = dataset_metadata.check_arguments(par)
+  # every cell of the source has a batch and a cell type of the authors
+  for item in ["batch", "cell_type"]:
+    spec = dataset_metadata.ITEMS[item]
+    problems += [
+      f"--{key} is required: the source has {spec.what}"
+      for key in dataset_metadata.provenance_keys(item, spec) if par.get(key) is None
+    ]
+  return problems
+
+
+def terms_of(obs, column, terms):
+  """The (label, term id) of each value of \\`column\\` of the source; stops on a value without a term."""
+  values = obs[column].astype(str)
+  unknown = sorted(set(values) - set(map(str, terms)))
+  stop(
+    [f"'{value}'" for value in unknown],
+    f"Column {column} of the source has values without an ontology term; look them up in https://www.ebi.ac.uk/ols4:",
+  )
+  by_text = {str(value): term for value, term in terms.items()}
+  return values.map(by_text)
+
+
+def set_terms(obs, name, terms):
+  obs[name] = [label for label, _ in terms]
+  obs[f"{name}_ontology_term_id"] = [term_id for _, term_id in terms]
+
+
+def ethnicities(obs):
+  """The self-reported ethnicity of each cell, as the CELLxGENE schema 4.0.0 writes several: the term ids in ascending
+  order, joined by commas, with their labels in the same order; \\`unknown\\` without any."""
+  races, ethnicity = terms_of(obs, "DonorRace", RACES), terms_of(obs, "Ethnicity", ETHNICITIES)
+  result = []
+  for terms in zip(races, ethnicity):
+    terms = sorted([term for term in terms if isinstance(term, tuple)], key=lambda term: term[1])
+    if not terms:
+      result.append(("unknown", "unknown"))
+    else:
+      result.append((",".join(label for label, _ in terms), ",".join(term_id for _, term_id in terms)))
+  return result
+
+
+def harmonise(obs):
+  """The cell table of the raw format, from the \\`obs\\` of the source."""
+  obs = obs.copy()
+  set_terms(obs, "assay", terms_of(obs, "Modality", ASSAYS))
+  set_terms(obs, "tissue", [TISSUE] * obs.shape[0])
+  set_terms(obs, "development_stage", terms_of(obs, "DonorAge", DEVELOPMENT_STAGES))
+  set_terms(obs, "sex", terms_of(obs, "DonorGender", SEXES))
+  set_terms(obs, "self_reported_ethnicity", ethnicities(obs))
+  obs["organism"] = "Homo sapiens"
+  obs["organism_ontology_term_id"] = "NCBITaxon:9606"
+  obs = obs.rename(columns={column: f"author_{name}" for column, name in HARMONISED.items()} | RENAMED)
+  obs["donor_id"] = obs["donor_id"].astype(str)
+  for column in [column for column in obs if not column.startswith(PREFIXES)]:
+    if obs[column].dtype == object or pd.api.types.is_string_dtype(obs[column]):
+      obs[column] = obs[column].astype("category")
+  return obs
+
+
+def own(mapping, mod):
+  """The entries of \\`mapping\\` that belong to \\`mod\\`, without the prefix, and those that belong to no modality."""
+  result = {key: value for key, value in mapping.items() if not key.startswith(PREFIXES)}
+  return result | {key.removeprefix(f"{mod}_"): value for key, value in mapping.items() if key.startswith(f"{mod}_")}
+
+
+def modality(adata, obs, mod):
+  """The AnnData object of the features of \\`mod\\` in the source."""
+  features = adata.var["feature_types"] == mod
+  var = adata.var[features].copy()
+  var["feature_name"] = var.index.astype(str)
+  var["feature_id"] = np.where(var["gene_id"].isna(), var["feature_name"], var["gene_id"].astype(str))
+  var = var.drop(columns="gene_id").set_index("feature_id", drop=False)
+  var.index.name = None
+  columns = own({column: column for column in obs.columns}, mod)
+  return ad.AnnData(
+    obs=obs[list(columns.values())].set_axis(list(columns), axis=1),
+    var=var,
+    uns=own(dict(adata.uns), mod),
+    obsm=own(dict(adata.obsm), mod),
+    layers={"counts": adata.layers["counts"][:, np.flatnonzero(features)]},
+  )
+
+
+stop(argument_problems(), "The arguments are invalid:")
+
+print(">> Reading the source", flush=True)
 adata = ad.read_h5ad(par["input"])
+source_keys.check(source_keys.keys(adata), KEPT, DROPPED)
 
-# Convert to sparse csc_matrix
-convert_matrix(adata.layers)
-convert_matrix(adata.obsm)
+# X has the values that the authors normalised, which the processing of the dataset computes again
+adata.X = None
+adata.obs = adata.obs.drop(columns=[column for column in DROPPED["obs"] if column in adata.obs])
+for slot in ["uns", "obsm"]:
+  for key in DROPPED[slot]:
+    getattr(adata, slot).pop(key, None)
 
-# Add is_train to obs if it is missing
+# columns are selected per modality, which is faster in CSC
+for key, value in adata.layers.items():
+  if isinstance(value, sparse.csr_matrix):
+    adata.layers[key] = sparse.csc_matrix(value)
+
 if "is_train" not in adata.obs.columns:
-  batch_info = adata.obs["batch"]
-  batch_categories = batch_info.dtype.categories
-  # From https://github.com/openproblems-bio/neurips2021_multimodal_viash/blob/75281c039ab98b459edbf52058a18597e710ed4d/src/common/datasets/process_inhouse_datasets/script.R#L14-L17
+  # the training batches of the competition, from https://github.com/openproblems-bio/neurips2021_multimodal_viash/
+  # blob/75281c039ab98b459edbf52058a18597e710ed4d/src/common/datasets/process_inhouse_datasets/script.R#L14-L17
   train = ["s1d1", "s1d2", "s2d1", "s2d4", "s3d1", "s3d6", "s3d7"]
-  adata.obs["is_train"] = [ "train" if x in train else "test" for x in batch_info ]
+  adata.obs["is_train"] = pd.Categorical(["train" if x in train else "test" for x in adata.obs["batch"]])
 
-# Construct Modality datasets
-print("Construct Mod datasets", flush=True)
-mask_mod1 = adata.var['feature_types'] == par["mod1"]
-mask_mod2 = adata.var['feature_types'] == par["mod2"]
+print(">> Translating the cell metadata", flush=True)
+obs = harmonise(adata.obs)
 
-adata_mod1 = adata[:, mask_mod1]
-adata_mod2 = adata[:, mask_mod2]
-
-# Remove other modality data from obs and var
-mod1_var = pd.DataFrame(adata_mod1.var)
-remove_mod_col(mod1_var, par["mod2"])
-remove_mod_prefix(mod1_var, par["mod1"])
-mod1_var.index.name = "feature_name"
-mod1_var.reset_index("feature_name", inplace=True)
-mod1_var["feature_id"] = np.where(mod1_var.gene_id.isna(), mod1_var.feature_name, mod1_var.gene_id.astype(str))
-mod1_var.drop("gene_id", axis=1, inplace=True)
-mod1_var.set_index("feature_id", drop=False, inplace=True)
-mod1_var.index.name = None
-
-mod1_obs = pd.DataFrame(adata_mod1.obs)
-remove_mod_col(mod1_obs, par["mod2"])
-remove_mod_prefix(mod1_obs, par["mod1"])
-
-adata_mod1.var = mod1_var
-adata_mod1.obs = mod1_obs
-
-adata_mod1.uns = { key.replace(f"{par['mod1']}_", ""): value for key, value in adata.uns.items() if not key.startswith(par['mod2'])}
-del adata_mod1.obsm
-del adata_mod1.X
-
-mod2_var = pd.DataFrame(adata_mod2.var)
-remove_mod_col(mod2_var, par["mod1"])
-remove_mod_prefix(mod2_var, par["mod2"])
-mod2_var.index.name = "feature_name"
-mod2_var.reset_index("feature_name", inplace=True)
-mod2_var["feature_id"] = np.where(mod2_var.gene_id.isna(), mod2_var.feature_name, mod2_var.gene_id.astype(str))
-mod2_var.drop("gene_id", axis=1, inplace=True)
-mod2_var.set_index("feature_id", drop=False, inplace=True)
-mod2_var.index.name = None
-
-mod2_obs = pd.DataFrame(adata_mod2.obs)
-remove_mod_col(mod2_obs, par["mod1"])
-remove_mod_prefix(mod2_obs, par["mod2"])
-
-adata_mod2.var = mod2_var
-adata_mod2.obs = mod2_obs
-
-adata_mod2.uns = { key.replace(f"{par['mod2']}_", ""): value for key, value in adata.uns.items() if not key.startswith(par['mod1'])}
-if par["mod2"] == "ATAC":
-  adata_mod2.obsm = { key.replace(f"{par['mod2']}_", ""): value for key, value in adata_mod2.obsm.items() if key.startswith(par['mod2'])}
-else:
-  del adata_mod2.obsm
-
-
-del adata_mod2.X
-
-print("Combine the modalities", flush=True)
-for adata in [adata_mod1, adata_mod2]:
-  adata.obs["organism"] = "Homo sapiens"
-  adata.obs["organism_ontology_term_id"] = "NCBITaxon:9606"
-
-metadata_fields = [
-  "dataset_id", "dataset_name", "dataset_url", "dataset_reference",
-  "dataset_summary", "dataset_description"
-]
-uns = {key: par[key] for key in metadata_fields if par.get(key) is not None}
-mdata = to_mudata(
-  {MODALITIES[par["mod1"]]: adata_mod1, MODALITIES[par["mod2"]]: adata_mod2},
-  uns=uns,
-)
+print(">> Combining the modalities", flush=True)
+mods = {MODALITIES[mod]: modality(adata, obs, mod) for mod in [par["mod1"], par["mod2"]]}
+mdata = to_mudata(mods, par)
 print(mdata, flush=True)
 
-print("Writing mudata to file", flush=True)
+stop(
+  dataset_metadata.check(dataset_metadata.inventory(*dataset_metadata.read(mdata))),
+  "The dataset metadata is invalid:",
+)
+
+print(">> Writing the MuData store", flush=True)
 mdata.write_zarr(par["output"])
 VIASHMAIN
 python -B "$tempscript"

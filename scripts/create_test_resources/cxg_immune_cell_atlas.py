@@ -10,21 +10,24 @@ CellTypist and covers about 360,000 cells with finely annotated immune cell type
 
 Run from the root of the repository:
 
-    uv run scripts/create_test_resources/cxg_immune_cell_atlas.py
+    uv run --python 3.13 scripts/create_test_resources/cxg_immune_cell_atlas.py
+
+With `--local`, it puts the test resources in `resources_test/common/` instead of storing them in LaminDB.
 """
 
 import anndata as ad
-import lamindb as ln
 
 import helpers
 
-helpers.check_instance()
-ln.track("RXx1ZGPcLsGt", project=helpers.PROJECT)
-helpers.link_to_github("scripts/create_test_resources/cxg_immune_cell_atlas.py")
+args = helpers.parse_args(__doc__)
+# the licence, source and provenance of the full dataset, which hold for this subset too; read before the run
+# starts, so that a missing or invalid audit file stops the script before anything is tracked
+metadata = helpers.audit.read("cellxgene_census/immune_cell_atlas")
+helpers.start(args, "RXx1ZGPcLsGt", __file__)
 
 # take the cells of three donors (A29, A31 and A35) from the CELLxGENE Census release of
 # 2025-11-08, use the donor as batch, and subsample to 600 cells and 1500 genes
-output_dir = helpers.run_workflow("scrnaseq/load_cellxgene_census", {
+output_dir = helpers.run_workflow("scrnaseq/load_cellxgene_census", helpers.with_metadata({
   "id": "cxg_immune_cell_atlas",
   "species": "homo_sapiens",
   "census_version": "2025-11-08",
@@ -43,15 +46,15 @@ output_dir = helpers.run_workflow("scrnaseq/load_cellxgene_census", {
     "foundation for identifying highly resolved immune cell types by leveraging a common reference dataset, "
     "tissue-integrated expression analysis, and antigen receptor sequencing."
   ),
-  "dataset_url": "https://cellxgene.cziscience.com/collections/62ef75e4-cbea-454e-a0ce-998ec40223d3",
-  "dataset_reference": "dominguez2022crosstissue",
   "do_subsample": True,
   "n_obs": 600,
   "n_vars": 1500,
   "seed": 123,
   "output_raw": "$id/raw.anndata.zarr",
   "output_state": "$id/load_state.yaml",
-})
+# the three donors are read from the Census in full before they are subsampled, which takes more than the 5 GB of the
+# label; without it the load only passed by swapping, which `--max-memory` does not allow
+}, metadata), highmem="10.GB")
 
 # normalise the counts to log CP10k, select the 1000 most highly variable genes, compute a
 # 50-dimensional PCA on those genes and build a 15-nearest-neighbour graph on the PCA
@@ -65,7 +68,7 @@ output_dir = helpers.run_workflow("scrnaseq/process_scrnaseq", {
 print(ad.read_zarr(output_dir / "cxg_immune_cell_atlas" / "dataset.anndata.zarr"))
 
 # store the processed dataset as an artifact, in a collection
-helpers.save_collection(
+helpers.store(
   output_dir / "cxg_immune_cell_atlas",
   ["dataset.anndata.zarr"],
   key="resources_test/datasets/cxg_immune_cell_atlas",
@@ -73,4 +76,4 @@ helpers.save_collection(
   description="Immune Cell Atlas (CELLxGENE), three donors, subsampled to 600 cells and 1500 genes",
 )
 
-ln.finish()
+helpers.finish()

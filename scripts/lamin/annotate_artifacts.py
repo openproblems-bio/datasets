@@ -5,6 +5,7 @@
 #   "anndata==0.13.2",
 #   "mudata==0.4.1",
 #   "zarr==3.4.2",
+#   "spatialdata==0.8.0",
 #   "pyyaml",
 # ]
 # ///
@@ -22,25 +23,33 @@ the hub page and the website can be rendered from the instance alone:
 * a schema generated from the `src/api` file format, with every slot (`obs`, `var`, `uns`,
   `layers`, `obsm`, ...), so the structure of the file is documented next to the data
 * ontology terms of the `*_ontology_term_id` columns, linked through bionty
-* the `dataset_*` metadata and processing parameters as feature values
+* the `dataset_*` metadata, where each item comes from and processing parameters as feature values;
+  entries with a fixed vocabulary (licence, data access, cell filtering, schema version, the
+  source and method of each item) as labels that can be filtered on
+* who made each of the `annotation_columns` and how
 * the actual structure of the store (slot, name, dtype, shape) and cell counts per category
-* references from the bibliography, with their DOI, and the modality
-* the `repr()` of the AnnData or MuData object, built from the metadata of the store
+* references, by their DOI or, for a publication without one, from the bibliography, and the modality
+* the `repr()` of the AnnData, MuData or SpatialData object, built from the metadata of the store
+* for a SpatialData store, what it contains and which of it is ground truth (`src/utils/spatial_ground_truth.py`)
 
-For an AnnData store, only metadata, `obs`, `var` and `uns` are read, straight from where the
-artifact is stored, so this works for datasets of any size. lamindb loads a MuData store into
-memory to validate it. Annotating is idempotent: artifacts that already have the schema of
-their file format are skipped, and those annotated before the `repr` feature existed only get
-that.
+For an AnnData or SpatialData store, only metadata, `obs`, `var`, `uns` and the attrs of the store
+are read, straight from where the artifact is stored, so this works for datasets of any size.
+lamindb loads a MuData store into memory to validate it. Annotating is idempotent: artifacts
+that already have the schema of their file format are skipped, and those annotated before the
+`repr` feature existed only get that.
 
-Each file format has its own reader for the structure and summary of a store: `anndata_zarr`
-and `mudata_zarr` exist, SpatialData, data frames and JSON/YAML get one later.
+Each file format has its own reader for the structure and summary of a store: `anndata_zarr`,
+`mudata_zarr` and `spatialdata_zarr` exist, data frames and JSON/YAML get one later.
 """
 
 import argparse
 import re
+import sys
 import unicodedata
+import warnings
+from dataclasses import dataclass, field
 from pathlib import Path
+from typing import NamedTuple
 
 import anndata as ad
 import bionty as bt
@@ -49,9 +58,16 @@ import numpy as np
 import pandas as pd
 import yaml
 import zarr
+from lamindb.models.feature import serialize_dtype
 from scipy import sparse
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(REPO_ROOT / "src/utils"))
+import dataset_metadata  # noqa: E402
+import spatial_ground_truth  # noqa: E402
+from dataset_metadata import FIELDS, METHODS, MIXED, SOURCES, TABLE  # noqa: E402
+
+# a publication without a DOI is referenced by the key of its entry in this file
 BIB_PATH = REPO_ROOT / "common/library.bib"
 PROJECT = "openproblems-bio/datasets"
 
@@ -64,6 +80,8 @@ SPECS = {
   "dataset.anndata.zarr": "src/api/file_common_dataset.yaml",
   "raw.mudata.zarr": "src/api/file_multimodal_raw.yaml",
   "dataset.mudata.zarr": "src/api/file_multimodal_dataset.yaml",
+  "raw.spatialdata.zarr": "src/api/file_spatial_raw.yaml",
+  "dataset.spatialdata.zarr": "src/api/file_spatial_dataset.yaml",
 }
 
 # modalities, by the first part of a key
@@ -79,6 +97,8 @@ DTYPES = {
   "float": float,
   "boolean": bool,
   "object": dict,
+  "dataframe": dict,
+  "anndata": dict,
 }
 
 # obs columns validated against an ontology, as in the CELLxGENE schema
@@ -106,13 +126,54 @@ PLACEHOLDER_REGISTRIES = {
 # obs columns of which the number of cells per category is stored
 COUNT_COLUMNS = [
   "assay", "cell_type", "development_stage", "disease", "donor_id", "organism",
-  "self_reported_ethnicity", "sex", "tissue", "tissue_general", "batch",
+  "self_reported_ethnicity", "sex", "tissue", "tissue_general", "batch", "spatial_domain",
 ]
+
+class Vocabulary(NamedTuple):
+  """The values of an `uns` entry, recorded as labels of a ULabel type so datasets can be filtered on them."""
+
+  type_name: str
+  # each value with its description; None for a vocabulary that grows with the values that occur, such as the
+  # LicenseRef- licences and the schema versions of older datasets
+  labels: dict[str, str | None] | None
+
+
+VOCABULARIES = {
+  "dataset_license": Vocabulary("License", None),
+  "dataset_data_access": Vocabulary("Data access", dict.fromkeys(FIELDS["dataset_data_access"].values)),
+  "dataset_cell_filtering": Vocabulary("Cell filtering", dict.fromkeys(FIELDS["dataset_cell_filtering"].values)),
+  "dataset_schema_version": Vocabulary("Schema version", None),
+  "ground_truth_level": Vocabulary("Ground truth level", spatial_ground_truth.LEVELS),
+}
+# by the suffix of `<item>_source` and `<item>_method`, for any item and annotation column
+PROVENANCE_VOCABULARIES = {
+  "source": Vocabulary("Item source", SOURCES),
+  "method": Vocabulary("Annotation method", METHODS),
+}
+PROVENANCE_SUFFIXES = ["source", "method", "source_description"]
+# values of the summary of a store that are lists of labels: the annotations of a spatial dataset that are ground truth
+SUMMARY_VOCABULARIES = {
+  "ground_truth": Vocabulary(
+    "Ground truth", {name: item.what for name, item in spatial_ground_truth.ITEMS.items() if item.annotation}
+  ),
+}
+SUMMARY_DESCRIPTIONS = {
+  "ground_truth": "The annotations of the dataset that people made or verified (method manual or both)",
+}
 
 CURATED_SLOTS = ["obs", "var", "uns"]
 ANNDATA_SLOTS = ["X", "obs", "var", "layers", "obsm", "obsp", "varm", "varp", "uns"]
 # slots of the MuData object itself; its var is the concatenation of the modalities' var
 MUDATA_SLOTS = ["obs", "obsm", "obsp", "uns"]
+# slots of a SpatialData itself: its attrs, the elements of each category and its coordinate
+# systems; its tables have the slots of an AnnData
+SPATIAL_ELEMENTS = ["images", "labels", "points", "shapes"]
+ELEMENT_CATEGORIES = [*SPATIAL_ELEMENTS, "tables"]
+SPATIALDATA_SLOTS = ["attrs", *ELEMENT_CATEGORIES, "coordinate_systems"]
+SPATIALDATA_CURATED_SLOTS = ["attrs", f"tables:{TABLE}:obs", f"tables:{TABLE}:var"]
+# the attrs of a SpatialData hold what uns holds in an AnnData, so they share its features
+FEATURE_TYPES = {"attrs": "uns"}
+OTYPES = {"anndata_zarr": "AnnData", "mudata_zarr": "MuData", "spatialdata_zarr": "SpatialData"}
 ROOT_TYPE = "OpenProblems"
 
 
@@ -147,28 +208,98 @@ def _feature_type(name):
   return _get_or_create(ln.Feature, name=name, is_type=True, type=root)
 
 
-def _feature(name, dtype, type_name, description=None):
+def _feature(name, dtype, type_name, description=None, coerce=False):
+  """The feature `name` of a slot. With `coerce`, the curator turns its values into the dtype before it validates
+  them: the labels in `uns` are text there, and lamindb only validates a categorical against the labels."""
   ftype = _feature_type(type_name)
   feature = ln.Feature.filter(name=name, type=ftype).one_or_none()
   if feature is None:
-    feature = ln.Feature(name=name, dtype=dtype, type=ftype, description=description).save()
+    return ln.Feature(name=name, dtype=dtype, type=ftype, description=description, coerce=coerce or None).save()
+  if coerce and not feature.coerce:
+    feature.coerce = True
+    feature.save()
+  # the ontology dtypes, given as text, have not changed; lamindb can store those in another form
+  expected = None if isinstance(dtype, str) else serialize_dtype(dtype)
+  if expected is not None and feature.dtype_as_str != expected:
+    # values of the old dtype would be validated against, and mixed with, those of the new one
+    raise ValueError(
+      f"Feature '{name}' of type '{type_name}' has dtype {feature.dtype_as_str}, the file format now needs {expected}; "
+      "migrate or delete the feature and its values first"
+    )
   return feature
+
+
+def vocabulary(name):
+  """The vocabulary of an `uns` entry whose values are labels, or None for one whose values are text or numbers."""
+  if name in VOCABULARIES:
+    return VOCABULARIES[name]
+  for suffix, vocab in PROVENANCE_VOCABULARIES.items():
+    if name.endswith(f"_{suffix}"):
+      return vocab
+  return None
+
+
+def _label_type(vocab):
+  return _get_or_create(ln.ULabel, name=vocab.type_name, is_type=True)
+
+
+def check_label(vocab, value, where):
+  """Fail on a value outside a fixed vocabulary, rather than adding to it what validation missed."""
+  if vocab.labels is not None and value not in vocab.labels:
+    raise ValueError(f"{where} is {value!r}, expected one of {', '.join(vocab.labels)}")
+
+
+def _label(vocab, value, where):
+  check_label(vocab, value, where)
+  label_type = _label_type(vocab)
+  label = ln.ULabel.filter(name=value, type=label_type).one_or_none()
+  if label is None:
+    description = (vocab.labels or {}).get(value)
+    label = ln.ULabel(name=value, type=label_type, description=description).save()
+  return label
+
+
+def uns_dtype(item, label_type=_label_type):
+  """The dtype of the feature of an `uns` entry: labels of its vocabulary, text or a number, or a list of those.
+
+  The dataset-level organism, assay and tissue are text: they are `mixed` for a dataset whose cells differ, which is
+  no ontology term; the terms of the cells are curated in `obs`.
+  """
+  vocab = vocabulary(item["name"])
+  dtype = label_type(vocab) if vocab is not None else DTYPES[item["type"]]
+  return list[dtype] if item.get("multiple") else dtype
 
 
 def _spec_feature(item, slot):
   name = item["name"]
-  if slot == "obs" and name in ONTOLOGY_COLUMNS:
+  type_name = FEATURE_TYPES.get(slot, slot)
+  if type_name == "obs" and name in ONTOLOGY_COLUMNS:
     dtype = ONTOLOGY_COLUMNS[name]
-  elif slot == "uns" and item.get("multiple"):
-    dtype = list[DTYPES[item["type"]]]
+  elif type_name == "uns":
+    dtype = uns_dtype(item)
   else:
     dtype = DTYPES[item["type"]]
-  feature = _feature(name, dtype, slot, (item.get("description") or "").strip() or None)
+  coerce = type_name == "uns" and vocabulary(name) is not None
+  feature = _feature(name, dtype, type_name, (item.get("description") or "").strip() or None, coerce=coerce)
   return feature if item.get("required", True) else feature.with_config(optional=True)
 
 
 def slot_items(fmt):
-  """The slots of a format with their items, keyed `<slot>` or, for a MuData modality, `<modality>:<slot>`."""
+  """The slots of a format with their items, keyed `<slot>` or, for a MuData modality, `<modality>:<slot>`.
+
+  A SpatialData has `attrs`, a slot per element category listing its elements, and
+  `coordinate_systems`; the columns of a points or shapes element are `<category>:<element>`, and
+  the slots of a table `tables:<table>:<slot>`.
+  """
+  if fmt["type"] == "spatialdata_zarr":
+    slots = _slot_items(fmt, SPATIALDATA_SLOTS)
+    for category in ["points", "shapes"]:
+      for element in fmt.get(category) or []:
+        key = f"{category}:{element['name']}"
+        slots.update(_slot_items({key: element.get("columns")}, [key]))
+    for table in fmt.get("tables") or []:
+      slots.update(_slot_items(table, ANNDATA_SLOTS, prefix=f"tables:{table['name']}:"))
+    return slots
   if fmt["type"] != "mudata_zarr":
     return _slot_items(fmt, ANNDATA_SLOTS)
   slots = _slot_items(fmt, MUDATA_SLOTS)
@@ -195,6 +326,38 @@ def slot_schema_name(slot, items):
   return f"{slot}: {', '.join(names)}" if len(names) <= 4 else f"{slot}: {len(names)} features"
 
 
+def stale_slots(wanted, stored):
+  """The slots of a schema that are not the ones it was created with (`{slot: uid}` of both), with what is stored."""
+  return {slot: stored.get(slot) for slot, uid in wanted.items() if stored.get(slot) != uid} | {
+    slot: uid for slot, uid in stored.items() if slot not in wanted
+  }
+
+
+def _schema(**fields):
+  """The schema with these features or slots: the existing one with the same content, or a new one.
+
+  LaminDB also gives a new schema whose name exists the schema of that name, and then keeps the slots that one has,
+  whatever slots were asked for: a file format that gained a field would keep its old schema, and the new fields of
+  its datasets would not be recorded. So the name is not searched, and several versions of a file format have a
+  schema of the same name. A schema that still comes back with other slots stops the annotation.
+  """
+  search_names = ln.settings.creation.search_names
+  ln.settings.creation.search_names = False
+  try:
+    schema = ln.Schema(**fields).save()
+  finally:
+    ln.settings.creation.search_names = search_names
+  if fields.get("slots"):
+    wanted = {slot: component.uid for slot, component in fields["slots"].items()}
+    stored = {slot: component.uid for slot, component in ln.Schema.get(schema.uid).slots.items()}
+    stale = stale_slots(wanted, stored)
+    if stale:
+      raise RuntimeError(
+        f"Schema '{schema.name}' ({schema.uid}) has other slots than it was created with: {', '.join(sorted(stale))}"
+      )
+  return schema
+
+
 def _schema_name(spec, spec_path):
   return spec.get("label") or Path(spec_path).stem
 
@@ -204,43 +367,50 @@ def spec_schemas(spec_path):
   spec = load_spec(spec_path)
   fmt = spec["info"]["format"]
   slots = {
-    key: ln.Schema(
+    key: _schema(
       name=slot_schema_name(slot, items),
       features=[_spec_feature(item, slot) for item in items],
       otype="DataFrame" if slot in ("obs", "var") else None,
-    ).save()
+    )
     for key, (slot, items) in slot_items(fmt).items()
   }
-  full = ln.Schema(
+  full = _schema(
     name=_schema_name(spec, spec_path),
-    otype="MuData" if fmt["type"] == "mudata_zarr" else "AnnData",
+    otype=OTYPES[fmt["type"]],
     slots=slots,
     description=(spec.get("summary") or "").strip() or None,
-  ).save()
+  )
   return spec, full
 
 
-def curated_slot_names(modalities=None):
+def curated_slot_names(format_type, modalities=None):
   """The slots lamindb can curate; of a MuData, only those of the modalities a dataset has."""
+  if format_type == "spatialdata_zarr":
+    return SPATIALDATA_CURATED_SLOTS
   return CURATED_SLOTS + [f"{m}:{slot}" for m in (modalities or []) for slot in CURATED_SLOTS]
 
 
-def curated_schema(full, modalities=None):
+def curated_schema(full, format_type, modalities=None):
   """The slots of a format's schema that lamindb can curate."""
-  names = curated_slot_names(modalities)
+  names = curated_slot_names(format_type, modalities)
   slots = {key: schema for key, schema in full.slots.items() if key in names}
   suffix = f": {', '.join(modalities)}" if modalities else ""
-  return ln.Schema(name=f"{full.name} (curated slots{suffix})", otype=full.otype, slots=slots).save()
+  return _schema(name=f"{full.name} (curated slots{suffix})", otype=full.otype, slots=slots)
 
 
 # --- reading a store -----------------------------------------------------------------------
 
+def _open_group(path, use_consolidated=None):
+  """Open a zarr store where it is stored, without downloading it."""
+  if getattr(path, "protocol", "") in ("", "file", "local"):
+    return zarr.open_group(str(path), mode="r", use_consolidated=use_consolidated)
+  store = zarr.storage.FsspecStore.from_upath(path, read_only=True)
+  return zarr.open_group(store, mode="r", use_consolidated=use_consolidated)
+
+
 def _open_store(artifact):
   """Open the zarr store of an artifact where it is stored, without downloading it."""
-  path = artifact.path
-  if getattr(path, "protocol", "") in ("", "file", "local"):
-    return zarr.open_group(str(path), mode="r")
-  return zarr.open_group(zarr.storage.FsspecStore.from_upath(path, read_only=True), mode="r")
+  return _open_group(artifact.path)
 
 
 def _describe_element(node):
@@ -426,21 +596,277 @@ def _mudata_modalities(root):
   return list(root["mod"].attrs.get("mod-order", sorted(root["mod"].keys())))
 
 
+@dataclass
+class SpatialStore:
+  """A SpatialData store: its zarr metadata, and its path for the parquet files of the points and shapes."""
+
+  root: zarr.Group
+  path: Path
+  _parquet: dict = field(default_factory=dict)
+
+  def parquet(self, category, name):
+    """Columns and number of rows of a points or shapes element, from the footers of its parquet files."""
+    import pyarrow.parquet as pq
+
+    if (category, name) not in self._parquet:
+      path = self.path / category / name / f"{category}.parquet"
+      # dask writes points as a directory of parts, geopandas writes shapes as one file
+      if path.is_dir():
+        files = sorted((file for file in path.iterdir() if file.name.endswith(".parquet")), key=lambda file: file.name)
+      else:
+        files = [path]
+      footers = []
+      for file in files:
+        with file.open("rb") as f:
+          footers.append(pq.read_metadata(f))
+      schema = footers[0].schema.to_arrow_schema()
+      index = [column for column in (schema.pandas_metadata or {}).get("index_columns", []) if isinstance(column, str)]
+      self._parquet[category, name] = {
+        "n_rows": sum(footer.num_rows for footer in footers),
+        "columns": [{"name": column.name, "dtype": str(column.type)} for column in schema if column.name not in index],
+      }
+    return self._parquet[category, name]
+
+
+def open_spatialdata(path, use_consolidated=None):
+  return SpatialStore(_open_group(path, use_consolidated), path)
+
+
+def _open_spatialdata_artifact(artifact):
+  return open_spatialdata(artifact.path)
+
+
+def _elements(root, category):
+  return _members(root[category]) if category in root else []
+
+
+def _multiscales(group):
+  # NGFF 0.5 (zarr v3) nests its metadata under `ome`
+  attrs = group.attrs.asdict()
+  return attrs.get("ome", attrs)["multiscales"][0]
+
+
+def _coordinate_systems(group, category):
+  """The coordinate systems an element has a transformation to, from its metadata."""
+  if category in ("images", "labels"):
+    transformations = _multiscales(group)["coordinateTransformations"]
+  else:
+    transformations = group.attrs["coordinateTransformations"]
+  return list(dict.fromkeys(transformation["output"]["name"] for transformation in transformations))
+
+
+def _raster(group):
+  """Axes, dtype and the shape of each scale of an image or labels element."""
+  multiscales = _multiscales(group)
+  scales = [group[dataset["path"]] for dataset in multiscales["datasets"]]
+  dims = "".join(axis["name"] for axis in multiscales["axes"])
+  return dims, str(scales[0].dtype), [tuple(scale.shape) for scale in scales]
+
+
+def _spatialdata_attrs(root):
+  """The attrs of the store, without the version of the format that spatialdata keeps in them."""
+  return {key: value for key, value in root.attrs.asdict().items() if key != "spatialdata_attrs"}
+
+
+def _n_annotations(obs, column):
+  return dataset_metadata.count_annotations(obs[column].dropna().unique()) if column in obs else 0
+
+
+def spatialdata_inventory(store):
+  """What `spatialdata_utils.inventory` lists for a store, from its metadata, the `obs` and `uns` of its table and
+  the footers of its parquet files, so that images and transcripts are not read."""
+  root = store.root
+  elements = {category: _elements(root, category) for category in ELEMENT_CATEGORIES}
+  table = root["tables"][TABLE]
+  obs = ad.io.read_elem(table["obs"])
+  region = ad.io.read_elem(table["uns"]["spatialdata_attrs"])["region"]
+  points = {
+    name: [column["name"] for column in store.parquet("points", name)["columns"]] for name in elements["points"]
+  }
+  return {
+    **dataset_metadata.inventory(_spatialdata_attrs(root), obs, "attrs"),
+    "images": elements["images"],
+    "labels": elements["labels"],
+    "points": points,
+    "shapes": elements["shapes"],
+    "table": {
+      "obs_columns": [str(column) for column in obs.columns],
+      "regions": [region] if isinstance(region, str) else [str(name) for name in region],
+      "n_cell_types": _n_annotations(obs, "cell_type"),
+      "n_cell_type_ontology_terms": _n_annotations(obs, "cell_type_ontology_term_id"),
+      "n_spatial_domains": _n_annotations(obs, "spatial_domain"),
+      "n_obs": int(obs.shape[0]),
+    },
+    "coordinate_systems": {
+      name: _coordinate_systems(root[category][name], category)
+      for category in SPATIAL_ELEMENTS
+      for name in elements[category]
+    },
+  }
+
+
+def _spatialdata_structure(store, spec):
+  """Per category, each element with its shape and coordinate systems, and the structure of each table."""
+  fmt = spec["info"]["format"]
+  root = store.root
+  structure = {}
+  for category in SPATIAL_ELEMENTS:
+    descriptions = {item["name"]: (item.get("description") or "").strip() for item in fmt.get(category) or []}
+    items = []
+    for name in _elements(root, category):
+      group = root[category][name]
+      if category in ("images", "labels"):
+        dims, dtype, shapes = _raster(group)
+        kind = "DataTree" if len(shapes) > 1 else "DataArray"
+        item = {"type": kind, "dims": dims, "dtype": dtype, "shapes": [list(shape) for shape in shapes]}
+      else:
+        parquet = store.parquet(category, name)
+        item = {"type": category, "n_rows": parquet["n_rows"], "columns": parquet["columns"]}
+      systems = _coordinate_systems(group, category)
+      items.append({"name": name, **item, "coordinate_systems": systems, "description": descriptions.get(name)})
+    if items:
+      structure[category] = items
+  table_fmts = {table["name"]: table for table in fmt.get("tables") or []}
+  structure["tables"] = {
+    name: _anndata_structure(root["tables"][name], {"info": {"format": table_fmts.get(name) or {}}})
+    for name in _elements(root, "tables")
+  }
+  return structure
+
+
+def _spatialdata_summary(store, structure):
+  """The summary of the table, what the dataset contains and which of it is ground truth, its number of
+  transcripts and the size of its images; the attrs hold the dataset metadata.
+
+  The `ground_truth_level` is left out: the attrs have it, as a label.
+  """
+  obs, summary, _ = _anndata_summary(store.root["tables"][TABLE], structure["tables"][TABLE])
+  inventory = spatialdata_inventory(store)
+  flags = spatial_ground_truth.flags(inventory)
+  flags.pop("ground_truth_level")
+  summary.update(flags)
+  if "transcripts" in inventory["points"]:
+    summary["n_transcripts"] = store.parquet("points", "transcripts")["n_rows"]
+  if "images" in structure:
+    summary["image_shapes"] = {item["name"]: item["shapes"][0] for item in structure["images"]}
+  return obs, summary, _spatialdata_attrs(store.root)
+
+
+def _natural_keys(name):
+  """Sort key of SpatialData, which puts `image10` after `image9`."""
+  return [int(part) if part.isdigit() else part for part in re.split(r"(\d+)", name)]
+
+
+def _element_repr(store, category, name):
+  group = store.root[category][name]
+  if category in ("images", "labels"):
+    dims, _, shapes = _raster(group)
+    if len(shapes) == 1:
+      return f"DataArray[{dims}] {shapes[0]}"
+    return f"DataTree[{dims}] {', '.join(map(str, shapes))}"
+  if category == "tables":
+    return f"AnnData ({_describe_element(group['obs'])['shape'][0]}, {_describe_element(group['var'])['shape'][0]})"
+  parquet = store.parquet(category, name)
+  shape = f"({parquet['n_rows']}, {len(parquet['columns'])})"
+  if category == "points":
+    return f"DataFrame with shape: {shape} ({len(group.attrs['axes'])}D points)"
+  return f"GeoDataFrame shape: {shape} (2D shapes)"
+
+
+def _spatialdata_repr(store):
+  """What `repr(spatialdata.read_zarr(...))` prints for a store, without its path and without reading its data."""
+  root = store.root
+  elements = {category: sorted(_elements(root, category), key=_natural_keys) for category in ELEMENT_CATEGORIES}
+  categories = [category for category in ELEMENT_CATEGORIES if elements[category]]
+  lines = ["SpatialData object"]
+  for i, category in enumerate(categories):
+    last = i == len(categories) - 1
+    lines.append(f"{'└──' if last else '├──'} {category.capitalize()}")
+    for j, name in enumerate(elements[category]):
+      branch = "└──" if j == len(elements[category]) - 1 else "├──"
+      lines.append(f"{'  ' if last else '│ '}    {branch} {name!r}: {_element_repr(store, category, name)}")
+
+  # the elements in each coordinate system, by category
+  systems = {}
+  for category in SPATIAL_ELEMENTS:
+    for name in elements[category]:
+      for system in _coordinate_systems(root[category][name], category):
+        systems.setdefault(system, []).append(f"{name} ({category.capitalize()})")
+  descriptions = [
+    f"    ▸ {system!r}, with elements:\n        {', '.join(systems[system])}"
+    for system in sorted(systems, key=_natural_keys)
+  ]
+  return "\n".join(lines) + "\nwith coordinate systems:\n" + "\n".join(descriptions)
+
+
+def _spatialdata_modalities(store):
+  return None
+
+
+def _anndata_curator(store, schema, artifact):
+  # the curator opens an artifact in remote storage instead of loading it
+  return ln.curators.AnnDataCurator(artifact, schema)
+
+
+def _mudata_curator(store, schema, artifact):
+  # lamindb loads a MuData artifact into memory to curate it, rather than streaming it
+  return ln.curators.MuDataCurator(artifact, schema)
+
+
+def _spatialdata_curator(store, schema, artifact):
+  """A curator of the attrs and the table's obs and var, tied to the artifact.
+
+  Given an artifact, lamindb loads the whole store into memory, images and transcripts
+  included. The curator gets a SpatialData with only these instead, read from the store, and
+  is tied to the artifact the way lamindb ties a curator of a data frame it scanned with polars.
+  """
+  # only SpatialData stores need it, so the scripts that annotate other formats can do without
+  import spatialdata as sd
+
+  group = store.root["tables"][TABLE]
+  table = ad.AnnData(
+    obs=ad.io.read_elem(group["obs"]), var=ad.io.read_elem(group["var"]), uns=ad.io.read_elem(group["uns"])
+  )
+  with warnings.catch_warnings():
+    # the element the table annotates is left out on purpose
+    warnings.filterwarnings("ignore", message="The table is annotating")
+    sdata = sd.SpatialData(tables={TABLE: table}, attrs=_spatialdata_attrs(store.root))
+  curator = ln.curators.SpatialDataCurator(sdata, schema)
+  curator._artifact = artifact
+  return curator
+
+
+# how to read each file format; `metadata_slot` holds the dataset metadata, `obs_slot` the obs with ontology terms
 FORMATS = {
   "anndata_zarr": {
+    "open": _open_store,
     "structure": _anndata_structure,
     "summary": _anndata_summary,
     "repr": _anndata_repr,
     "modalities": _anndata_modalities,
-    "curator": ln.curators.AnnDataCurator,
+    "curator": _anndata_curator,
+    "metadata_slot": "uns",
+    "obs_slot": "obs",
   },
-  # lamindb loads a MuData artifact into memory to curate it, rather than streaming it
   "mudata_zarr": {
+    "open": _open_store,
     "structure": _mudata_structure,
     "summary": _mudata_summary,
     "repr": _mudata_repr,
     "modalities": _mudata_modalities,
-    "curator": ln.curators.MuDataCurator,
+    "curator": _mudata_curator,
+    "metadata_slot": "uns",
+    "obs_slot": "obs",
+  },
+  "spatialdata_zarr": {
+    "open": _open_spatialdata_artifact,
+    "structure": _spatialdata_structure,
+    "summary": _spatialdata_summary,
+    "repr": _spatialdata_repr,
+    "modalities": _spatialdata_modalities,
+    "curator": _spatialdata_curator,
+    "metadata_slot": "attrs",
+    "obs_slot": f"tables:{TABLE}:obs",
   },
 }
 
@@ -487,24 +913,83 @@ def _register_missing_terms(registry, column, values, obs):
     record.save()
 
 
-def _curate(artifact, curated_schema, curator_class, obs):
-  """Validate obs/var/uns with lamindb and link the ontology terms.
-
-  The curator opens an artifact in remote storage instead of loading it.
-  """
+def _curate(artifact, store, curated_schema, fmt, obs):
+  """Validate obs/var/uns (or attrs) with lamindb and link the ontology terms."""
+  check_not_mixed(obs)
   if "organism_ontology_term_id" in obs:
     _register_organisms(obs["organism_ontology_term_id"].unique())
-  curator = curator_class(artifact, curated_schema)
+  curator = fmt["curator"](store, curated_schema, artifact)
   try:
     curator.validate()
   except ln.errors.ValidationError:
-    for column, values in curator.slots["obs"].cat.non_validated.items():
+    for column, values in curator.slots[fmt["obs_slot"]].cat.non_validated.items():
       registry = PLACEHOLDER_REGISTRIES.get(column)
       if registry is None:
         raise
       _register_missing_terms(registry, column, values, obs)
     curator.validate()
   curator.save_artifact()
+
+
+def check_not_mixed(obs):
+  """Fail on `mixed` in the organism, assay or tissue of a cell, which would be registered as a term.
+
+  Only the dataset store summarises those columns as `mixed`, which validation in OpenProblems checks.
+  """
+  for column in dataset_metadata.CONSTANT_COLUMNS:
+    if column in obs and (obs[column].astype(str) == MIXED).any():
+      raise ValueError(f"obs['{column}'] has the value '{MIXED}', which only the dataset store uses")
+
+
+def uns_values(uns, names):
+  """The entries of `uns` that are features, as plain Python: lists as lists, text as text."""
+  values = {}
+  for name, value in uns.items():
+    if name not in names:
+      continue
+    value = dataset_metadata.plain(value)
+    if isinstance(value, (str, int, float, bool, list)):
+      values[name] = value
+  return values
+
+
+def annotation_provenance(uns):
+  """Who made each of the `annotation_columns` and how, by column, from its `<column>_<suffix>` entries.
+
+  Their names depend on the dataset, so they are one feature value rather than a feature each.
+  """
+  columns = dataset_metadata.plain(uns.get("annotation_columns"))
+  columns = [columns] if isinstance(columns, str) else columns or []
+  provenance = {}
+  for column in columns:
+    keys = {suffix: f"{column}_{suffix}" for suffix in PROVENANCE_SUFFIXES}
+    provenance[column] = {suffix: str(uns[key]) for suffix, key in keys.items() if key in uns}
+  return provenance
+
+
+def annotation_labels(provenance, slot="uns"):
+  """The distinct sources and methods of the annotation columns, by suffix, to filter datasets on."""
+  labels = {}
+  for suffix, vocab in PROVENANCE_VOCABULARIES.items():
+    found = {column: entry[suffix] for column, entry in provenance.items() if suffix in entry}
+    for column, value in found.items():
+      check_label(vocab, value, f"{slot}['{column}_{suffix}']")
+    if found:
+      labels[suffix] = sorted(set(found.values()))
+  return labels
+
+
+def split_references(values):
+  """DOIs, and the keys in the bibliography of publications without one."""
+  values = dataset_metadata.plain(values)
+  values = [values] if isinstance(values, str) else list(values or [])
+  dois = [value for value in values if dataset_metadata.is_doi(value)]
+  return dois, [value for value in values if not dataset_metadata.is_doi(value)]
+
+
+def doi_reference_fields(doi):
+  """A reference for a DOI, named after it: its title would need a lookup over the network."""
+  return {"name": doi, "doi": doi, "url": f"https://doi.org/{doi}"}
 
 
 def _bib_entry(bib_text, key):
@@ -517,24 +1002,38 @@ def _bib_entry(bib_text, key):
   return fields
 
 
-def _link_references(artifact, keys, bib_path):
-  bib_text = Path(bib_path).read_text()
-  for key in keys:
-    entry = _bib_entry(bib_text, key)
-    if entry is None:
-      print(f"  reference '{key}' not found in {bib_path}")
-      continue
-    doi = entry.get("doi")
-    reference = ln.Reference.filter(doi=doi).one_or_none() if doi else None
+def bib_reference_fields(bib_text, key):
+  """A reference for the entry of a bibliography with `key`, or None when it has no such entry."""
+  entry = _bib_entry(bib_text, key)
+  if entry is None:
+    return None
+  doi = entry.get("doi")
+  return {
+    "name": entry.get("title", key),
+    "abbr": key,
+    "doi": doi,
+    "url": entry.get("url") or (f"https://doi.org/{doi}" if doi else None),
+  }
+
+
+def _link_references(artifact, values, bib_path):
+  dois, keys = split_references(values)
+  fields = [doi_reference_fields(doi) for doi in dois]
+  if keys:
+    bib_text = Path(bib_path).read_text()
+    for key in keys:
+      entry = bib_reference_fields(bib_text, key)
+      if entry is None:
+        print(f"  reference '{key}' not found in {bib_path}")
+      else:
+        fields.append(entry)
+  for entry in fields:
+    # a reference created from the bibliography before has the DOI, or else the key as abbreviation
+    reference = ln.Reference.filter(doi=entry["doi"]).one_or_none() if entry["doi"] else None
+    if reference is None and entry.get("abbr"):
+      reference = ln.Reference.filter(abbr=entry["abbr"]).one_or_none()
     if reference is None:
-      reference = ln.Reference.filter(abbr=key).one_or_none()
-    if reference is None:
-      reference = ln.Reference(
-        name=entry.get("title", key),
-        abbr=key,
-        doi=doi,
-        url=entry.get("url") or (f"https://doi.org/{doi}" if doi else None),
-      ).save()
+      reference = ln.Reference(**entry).save()
     artifact.references.add(reference)
 
 
@@ -559,36 +1058,57 @@ def annotate_artifact(artifact, spec_path, modality=None, bib_path=BIB_PATH, for
   its file format is skipped, or only gets its `repr`, unless `force` is set.
   """
   spec, full_schema = spec_schemas(spec_path)
-  fmt = FORMATS[spec["info"]["format"]["type"]]
+  format_type = spec["info"]["format"]["type"]
+  fmt = FORMATS[format_type]
   step = annotation_step(artifact.schema_id == full_schema.id, _has_repr(artifact), force)
   if step is None:
     return None
 
   # what printing the dataset shows, built from its metadata
-  root = _open_store(artifact)
-  repr_values = {_feature("repr", str, "dataset", "The repr() of the dataset object"): fmt["repr"](root)}
+  store = fmt["open"](artifact)
+  repr_values = {_feature("repr", str, "dataset", "The repr() of the dataset object"): fmt["repr"](store)}
   if step == "repr":
     artifact.features.add_values(repr_values)
     return step
 
-  structure = fmt["structure"](root, spec)
-  obs, summary, uns = fmt["summary"](root, structure)
+  structure = fmt["structure"](store, spec)
+  obs, summary, metadata = fmt["summary"](store, structure)
+
+  # the metadata in uns (or attrs) as feature values; the labels of entries with a vocabulary must exist before the
+  # curator validates the metadata against them
+  slot = fmt["metadata_slot"]
+  members = full_schema.slots[slot].members if slot in full_schema.slots else []
+  metadata_features = {feature.name: feature for feature in members}
+  values = dict(repr_values)
+  for name, value in uns_values(metadata, metadata_features).items():
+    vocab = vocabulary(name)
+    if vocab is not None:
+      where = f"{slot}['{name}']"
+      value = [_label(vocab, v, where) for v in value] if isinstance(value, list) else _label(vocab, value, where)
+    values[metadata_features[name]] = value
+  provenance = annotation_provenance(metadata)
+  if provenance:
+    description = "Who made each of the annotation_columns and how: its source, method and source_description"
+    values[_feature("annotation_column_provenance", dict, "dataset", description)] = provenance
+    for suffix, labels in annotation_labels(provenance, slot).items():
+      vocab = PROVENANCE_VOCABULARIES[suffix]
+      feature = _feature(
+        f"annotation_column_{suffix}s", list[_label_type(vocab)], "dataset",
+        f"The {suffix}s of the annotation_columns, without duplicates",
+      )
+      values[feature] = [_label(vocab, label, feature.name) for label in labels]
 
   # validate the slots lamindb can curate, and link their ontology terms
-  _curate(artifact, curated_schema(full_schema, fmt["modalities"](root)), fmt["curator"], obs)
+  _curate(artifact, store, curated_schema(full_schema, format_type, fmt["modalities"](store)), fmt, obs)
 
-  # the metadata in uns, the summary and the structure as feature values
-  uns_features = {feature.name: feature for feature in full_schema.slots["uns"].members} if "uns" in full_schema.slots else {}
-  values = dict(repr_values)
-  for name, value in uns.items():
-    if name not in uns_features:
-      continue
-    if hasattr(value, "tolist"):
-      value = value.tolist()
-    if isinstance(value, (str, int, float, bool, list)):
-      values[uns_features[name]] = value
+  # the summary and the structure as feature values
   for name, value in {**summary, "structure": structure}.items():
-    values[_feature(name, dict if isinstance(value, dict) else int, "dataset")] = value
+    vocab = SUMMARY_VOCABULARIES.get(name)
+    if vocab is not None:
+      feature = _feature(name, list[_label_type(vocab)], "dataset", SUMMARY_DESCRIPTIONS.get(name))
+      values[feature] = [_label(vocab, label, name) for label in value]
+    elif value is not None:
+      values[_feature(name, value_dtype(value), "dataset")] = value
   if force:
     _remove_values(artifact, values)
   artifact.features.add_values(values)
@@ -598,18 +1118,22 @@ def annotate_artifact(artifact, spec_path, modality=None, bib_path=BIB_PATH, for
     modality_type = _get_or_create(ln.ULabel, name="Modality", is_type=True)
     artifact.ulabels.add(_get_or_create(ln.ULabel, name=modality, type=modality_type))
 
-  # references, with their DOI
-  references = uns.get("dataset_reference")
+  references = metadata.get("dataset_reference")
   if references is not None:
-    _link_references(artifact, [references] if isinstance(references, str) else list(references), bib_path)
+    _link_references(artifact, references, bib_path)
 
   # document every slot of the file format, not only the curated ones; this comes last, as
   # an artifact with the schema of its file format counts as annotated
   artifact.schema = full_schema
   artifact.n_observations = int(obs.shape[0])
-  artifact.description = _description(artifact.description, uns.get("dataset_summary"))
+  artifact.description = _description(artifact.description, metadata.get("dataset_summary"))
   artifact.save()
   return step
+
+
+def value_dtype(value):
+  # bool first, as a bool is also an int
+  return next(dtype for dtype in [bool, int, float, str, dict] if isinstance(value, dtype))
 
 
 # descriptions that nf-lamin gives a published dataset (src/config/lamin_denbi.config)
@@ -618,6 +1142,8 @@ GENERIC_DESCRIPTIONS = {
   "Common scRNA-seq dataset",
   "Raw multimodal dataset",
   "Common multimodal dataset",
+  "Raw spatial dataset",
+  "Common spatial dataset",
 }
 
 
@@ -655,7 +1181,11 @@ def modality_for(artifact):
 
 
 def _has_format_schema(artifact, spec_path):
-  """Whether an artifact has a schema named after its file format, for `--dry-run`, which creates no schemas."""
+  """Whether an artifact has a schema named after its file format, for `--dry-run`, which creates no schemas.
+
+  An earlier version of the file format has a schema of the same name, so `--dry-run` also lists an artifact annotated
+  with that version as already annotated; the annotation itself compares the schemas, not their names.
+  """
   return artifact.schema is not None and artifact.schema.name == _schema_name(load_spec(spec_path), spec_path)
 
 

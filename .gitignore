@@ -29,3 +29,6 @@ log.txt
 /.nextflow*
 /work
 output
+
+# claude code: personal settings stay local
+.claude/settings.local.json

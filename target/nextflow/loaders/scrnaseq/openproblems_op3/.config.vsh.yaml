@@ -12,9 +12,35 @@ argument_groups:
     description: "This dataset contains raw counts and metadata as output by a dataset\
       \ loader.\n\nCell metadata is annotated with ontology term ids, as in CELLxGENE:\
       \ these are required for the assay, cell type, developmental stage, disease,\
-      \ organism, self-reported ethnicity, sex and tissue. The organism is annotated\
-      \ per cell, so a dataset can contain cells from several organisms.\n\nThe format\
-      \ of this file is derived from the [CELLxGENE schema v4.0.0](https://github.com/chanzuckerberg/single-cell-curation/blob/main/schema/4.0.0/schema.md).\n"
+      \ organism, self-reported ethnicity, sex and tissue.\n\nDataset metadata is\
+      \ stored in `uns`. Next to the name and the description of the dataset, it records\
+      \ the licence of the original data, the identifiers of its source and how the\
+      \ data was measured. A value that the source does not report is written as `not_reported`,\
+      \ `unknown` or `NOASSERTION`, never guessed.\n\nThe organism, assay and tissue\
+      \ are annotated per observation in `obs`, so a dataset can have observations\
+      \ of several organisms. The dataset metadata summarises each of these columns\
+      \ as `dataset_<column>`: the value that every observation has, or `mixed` when\
+      \ the observations differ. Read `dataset_organism` first, and look at the `organism`\
+      \ column only when it is `mixed`.\n\nA loader translates the annotations of\
+      \ its source to the columns of this format. When it harmonises a column, such\
+      \ as the cell types, it keeps the original values in `author_<column>`.\n\n\
+      The dataset metadata also says where each item of the dataset comes from, such\
+      \ as the counts or the cell type annotations: `<item>_source` is who made it,\
+      \ `<item>_method` is how it was made (annotations only) and `<item>_source_description`\
+      \ describes both in one or two sentences. An item has these exactly when the\
+      \ dataset has the item. The columns that `annotation_columns` lists are items\
+      \ too. When a loader harmonised a column, the source of that column says who\
+      \ made the original values in `author_<column>`.\n\n`<item>_source` is one of:\n\
+      \n- `author`: the people who generated or published the dataset.\n- `vendor`:\
+      \ the vendor of the platform: its instrument, its analysis pipeline or its curators.\n\
+      - `third_party`: someone else, such as a later study or a portal that reprocessed\
+      \ or reannotated the data.\n- `loader`: the OpenProblems loader, which only\
+      \ derives values from other items of the dataset.\n\n`<item>_method` is one\
+      \ of:\n\n- `manual`: assigned or drawn by people.\n- `algorithmic`: the output\
+      \ of an algorithm, which nobody verified.\n- `both`: proposed by an algorithm\
+      \ and then curated or verified by people.\n- `unknown`: not documented.\n\n\
+      An annotation is ground truth when its method is `manual` or `both`.\n\nThe\
+      \ format of this file is derived from the [CELLxGENE schema v4.0.0](https://github.com/chanzuckerberg/single-cell-curation/blob/main/schema/4.0.0/schema.md).\n"
     info:
       format:
         type: "anndata_zarr"
@@ -80,6 +106,12 @@ argument_groups:
           name: "donor_id"
           description: "Identifier for the donor from whom the cell sample is obtained."
           required: false
+        - type: "string"
+          name: "sample_id"
+          description: "Identifier for the sample (a specimen, tissue section or library)\
+            \ from which the cell is obtained, when the source distinguishes samples\
+            \ from donors."
+          required: false
         - type: "boolean"
           name: "is_primary_data"
           description: "Indicates whether the data is primary (directly obtained from\
@@ -89,7 +121,7 @@ argument_groups:
         - type: "string"
           name: "organism"
           description: "Organism from which the cell sample is obtained."
-          required: false
+          required: true
         - type: "string"
           name: "organism_ontology_term_id"
           description: "Ontology term identifier for the organism, providing a standardized\
@@ -184,39 +216,169 @@ argument_groups:
             \ the `obs.dataset_id` field, which is the identifier for the dataset\
             \ from which the cell data is derived."
           required: true
-        - name: "dataset_name"
-          type: "string"
+        - type: "string"
+          name: "dataset_name"
           description: "A human-readable name for the dataset."
           required: true
         - type: "string"
-          name: "dataset_url"
-          description: "Link to the original source of the dataset."
-          required: false
-        - name: "dataset_reference"
-          type: "string"
-          description: "Bibtex reference of the paper in which the dataset was published."
-          required: false
-          multiple: true
-        - name: "dataset_summary"
-          type: "string"
+          name: "dataset_summary"
           description: "Short description of the dataset."
           required: true
-        - name: "dataset_description"
-          type: "string"
+        - type: "string"
+          name: "dataset_description"
           description: "Long description of the dataset."
           required: true
-        - name: "dataset_technology"
-          type: "string"
-          description: "The technology used to generate the dataset."
+        - type: "string"
+          name: "dataset_url"
+          description: "Link to the record of the original data: the page of the repository,\
+            \ portal or vendor it was downloaded from."
+          required: true
+        - type: "string"
+          name: "dataset_reference"
+          description: "Publications that describe the dataset: the DOI of each, such\
+            \ as `10.1038/s41587-023-01881-x`, or the key of its entry in `common/library.bib`\
+            \ when it has no DOI."
           required: false
-        - name: "dataset_organ"
-          type: "string"
-          description: "The organ of the sample in the dataset."
+          multiple: true
+        - type: "string"
+          name: "dataset_source_id"
+          description: "Identifiers of the dataset in the repositories it was deposited\
+            \ in, as `<prefix>:<accession>` with a [Bioregistry](https://bioregistry.io)\
+            \ prefix, such as `geo:GSE194122`."
           required: false
-        - name: "dataset_tissue"
-          type: "string"
-          description: "The tissue of the sample in the dataset."
+          multiple: true
+        - type: "string"
+          name: "dataset_source_version"
+          description: "Version or release of the source that was retrieved, such\
+            \ as the release of the CELLxGENE Census, when the source has versions."
           required: false
+        - type: "string"
+          name: "dataset_license"
+          description: "Licence of the original data, as its source states it: an\
+            \ [SPDX identifier](https://spdx.org/licenses/) such as `CC-BY-4.0`, `LicenseRef-<name>`\
+            \ for terms without one, or `NOASSERTION` when no licence was found."
+          required: true
+        - type: "string"
+          name: "dataset_license_url"
+          description: "Link to the statement of the licence. Required unless the\
+            \ licence is `NOASSERTION`."
+          required: false
+        - type: "string"
+          name: "dataset_data_access"
+          description: "How the original data of human donors can be accessed: `open`\
+            \ (anyone can download it), `controlled` (it takes an application or a\
+            \ data use agreement) or `not_applicable` (the dataset has no human data)."
+          required: true
+        - type: "string"
+          name: "dataset_genome_reference"
+          description: "Genome assembly that the reads or probes were aligned to,\
+            \ such as `GRCh38`; `not_reported` when the source does not say, `not_applicable`\
+            \ when nothing was aligned."
+          required: true
+        - type: "string"
+          name: "dataset_gene_annotation"
+          description: "Gene annotation that the counts are based on, such as `GENCODE\
+            \ v32`; `not_reported` when the source does not say, `not_applicable`\
+            \ when the features are not genes of an annotation."
+          required: true
+        - type: "string"
+          name: "dataset_gene_panel"
+          description: "Name of the gene panel of a targeted assay, such as `Xenium\
+            \ Human Multi-Tissue and Cancer Panel`. Absent for a whole-transcriptome\
+            \ assay."
+          required: false
+        - type: "string"
+          name: "dataset_cell_filtering"
+          description: "Whether observations were removed before the data was published:\
+            \ `unfiltered` (it has every cell or spot that the instrument or pipeline\
+            \ called), `author_filtered` (the authors removed observations, for example\
+            \ in quality control) or `not_reported`."
+          required: true
+        - type: "string"
+          name: "dataset_schema_version"
+          description: "Version of the dataset metadata that the dataset follows:\
+            \ `2.0.0`."
+          required: true
+        - type: "string"
+          name: "dataset_organism"
+          description: "The `organism` of every observation, or `mixed` when the observations\
+            \ differ: then `obs.organism` says which each has. Present exactly when\
+            \ the cell table has `organism`."
+          required: true
+        - type: "string"
+          name: "dataset_organism_ontology_term_id"
+          description: "The `organism_ontology_term_id` of every observation, or `mixed`\
+            \ when the observations differ: then `obs.organism_ontology_term_id` says\
+            \ which each has. Present exactly when the cell table has `organism_ontology_term_id`."
+          required: true
+        - type: "string"
+          name: "dataset_assay"
+          description: "The `assay` of every observation, or `mixed` when the observations\
+            \ differ: then `obs.assay` says which each has. Present exactly when the\
+            \ cell table has `assay`."
+          required: false
+        - type: "string"
+          name: "dataset_assay_ontology_term_id"
+          description: "The `assay_ontology_term_id` of every observation, or `mixed`\
+            \ when the observations differ: then `obs.assay_ontology_term_id` says\
+            \ which each has. Present exactly when the cell table has `assay_ontology_term_id`."
+          required: true
+        - type: "string"
+          name: "dataset_tissue"
+          description: "The `tissue` of every observation, or `mixed` when the observations\
+            \ differ: then `obs.tissue` says which each has. Present exactly when\
+            \ the cell table has `tissue`."
+          required: false
+        - type: "string"
+          name: "dataset_tissue_ontology_term_id"
+          description: "The `tissue_ontology_term_id` of every observation, or `mixed`\
+            \ when the observations differ: then `obs.tissue_ontology_term_id` says\
+            \ which each has. Present exactly when the cell table has `tissue_ontology_term_id`."
+          required: true
+        - type: "string"
+          name: "counts_source"
+          description: "Who made the counts: `author`, `vendor`, `third_party` or\
+            \ `loader`."
+          required: true
+        - type: "string"
+          name: "counts_source_description"
+          description: "Who made the counts, and how: the pipeline and its version,\
+            \ in one or two sentences."
+          required: true
+        - type: "string"
+          name: "batch_source"
+          description: "Who made the batch labels: `author`, `vendor`, `third_party`\
+            \ or `loader`.\nAbsent when the dataset has no batch labels.\n"
+          required: false
+        - type: "string"
+          name: "batch_source_description"
+          description: "What a batch of this dataset is, such as a donor, a sample\
+            \ or a sequencing run, and who defined it, in one or two sentences.\n\
+            Absent when the dataset has no batch labels.\n"
+          required: false
+        - type: "string"
+          name: "cell_type_source"
+          description: "Who made the cell type annotations: `author`, `vendor`, `third_party`\
+            \ or `loader`.\nAbsent when the dataset has no cell type annotations.\n"
+          required: false
+        - type: "string"
+          name: "cell_type_method"
+          description: "Method that produced the cell type annotations: `manual`,\
+            \ `algorithmic`, `both` or `unknown`.\nAbsent when the dataset has no\
+            \ cell type annotations.\n"
+          required: false
+        - type: "string"
+          name: "cell_type_source_description"
+          description: "Who made the cell type annotations, and how, in one or two\
+            \ sentences.\nAbsent when the dataset has no cell type annotations.\n"
+          required: false
+        - type: "string"
+          name: "annotation_columns"
+          description: "Other columns of the cell table that hold annotations, such\
+            \ as a coarser cell type or the labels of the authors. Each has a `<column>_source`,\
+            \ `<column>_method` and `<column>_source_description`."
+          required: false
+          multiple: true
     example:
     - "resources_test/common/cxg_mouse_pancreas_atlas/raw.anndata.zarr"
     must_exist: true
@@ -241,24 +403,13 @@ argument_groups:
     direction: "input"
     multiple: false
     multiple_sep: ";"
-  - type: "string"
-    name: "--var_feature_name"
-    description: "Location of where to find the feature names. Can be set to index\
-      \ if the feature names are the index."
-    info: null
-    default:
-    - "index"
-    required: false
-    direction: "input"
-    multiple: false
-    multiple_sep: ";"
 - name: "Data Filtering"
   description: "Arguments for filtering the dataset"
   arguments:
   - type: "string"
     name: "--donor_id"
-    description: "Donor ID to filter for (1, 2, or 3). If not specified, all donors\
-      \ are included."
+    description: "Donor to filter for (`Donor 1`, `Donor 2` or `Donor 3`). If not\
+      \ specified, all donors are included."
     info: null
     required: false
     direction: "input"
@@ -266,8 +417,8 @@ argument_groups:
     multiple_sep: ";"
   - type: "string"
     name: "--cell_type"
-    description: "Cell type to filter for (T cells, B cells, NK cells, or Myeloid).\
-      \ If not specified, all cell types are included."
+    description: "Cell type of the authors to filter for (`T cells`, `B cells`, `NK\
+      \ cells` or `Myeloid cells`).\nIf not specified, all cell types are included.\n"
     info: null
     required: false
     direction: "input"
@@ -275,74 +426,295 @@ argument_groups:
     multiple_sep: ";"
   - type: "string"
     name: "--perturbation"
-    description: "Perturbation to filter for. If not specified, all perturbations\
-      \ are included."
+    description: "Compound to filter for, as in `obs.sm_name`. If not specified, all\
+      \ perturbations are included."
     info: null
     required: false
     direction: "input"
     multiple: false
     multiple_sep: ";"
-- name: "Dataset Metadata"
-  description: "Metadata about the dataset"
+- name: "Dataset identifier"
   arguments:
   - type: "string"
     name: "--dataset_id"
-    description: "Unique identifier for the dataset"
+    description: "A unique identifier for the dataset, stored as `.uns['dataset_id']`."
     info: null
-    default:
-    - "openproblems_op3"
-    required: false
+    required: true
     direction: "input"
     multiple: false
     multiple_sep: ";"
+- name: "Dataset metadata"
+  description: "What the dataset is, where it comes from and how it was measured."
+  arguments:
   - type: "string"
     name: "--dataset_name"
-    description: "Human-readable name for the dataset"
+    description: "A human-readable name for the dataset."
     info: null
-    default:
-    - "OP3: single-cell multimodal dataset in PBMCs for perturbation prediction benchmarking"
-    required: false
+    required: true
     direction: "input"
     multiple: false
     multiple_sep: ";"
   - type: "string"
     name: "--dataset_summary"
-    description: "Short summary of the dataset"
+    description: "Short description of the dataset."
     info: null
-    default:
-    - "The Open Problems Perturbation Prediction (OP3) dataset with small molecule\
-      \ perturbations in PBMCs"
-    required: false
+    required: true
     direction: "input"
     multiple: false
     multiple_sep: ";"
   - type: "string"
     name: "--dataset_description"
-    description: "Detailed description of the dataset"
+    description: "Long description of the dataset."
     info: null
-    default:
-    - "The OP3 dataset is to-date the largest single-cell small molecule perturbation\
-      \ dataset in primary tissue with multiple donor replicates."
-    required: false
+    required: true
+    direction: "input"
+    multiple: false
+    multiple_sep: ";"
+  - type: "string"
+    name: "--dataset_url"
+    description: "Link to the record of the original data: the page of the repository,\
+      \ portal or vendor it was downloaded from."
+    info: null
+    required: true
     direction: "input"
     multiple: false
     multiple_sep: ";"
   - type: "string"
     name: "--dataset_reference"
-    description: "Bibtex reference of the paper in which the dataset was published."
+    description: "Publications that describe the dataset: the DOI of each, such as\
+      \ `10.1038/s41587-023-01881-x`, or the key of its entry in `common/library.bib`\
+      \ when it has no DOI."
     info: null
-    default:
-    - "GSE279945"
     required: false
     direction: "input"
     multiple: true
     multiple_sep: ";"
   - type: "string"
-    name: "--dataset_url"
-    description: "Link to the original source of the dataset."
+    name: "--dataset_source_id"
+    description: "Identifiers of the dataset in the repositories it was deposited\
+      \ in, as `<prefix>:<accession>` with a [Bioregistry](https://bioregistry.io)\
+      \ prefix, such as `geo:GSE194122`."
     info: null
-    default:
-    - "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE279nnn/GSE279945/suppl/GSE279945_sc_counts_processed.h5ad"
+    required: false
+    direction: "input"
+    multiple: true
+    multiple_sep: ";"
+  - type: "string"
+    name: "--dataset_source_version"
+    description: "Version or release of the source that was retrieved, such as the\
+      \ release of the CELLxGENE Census, when the source has versions."
+    info: null
+    required: false
+    direction: "input"
+    multiple: false
+    multiple_sep: ";"
+  - type: "string"
+    name: "--dataset_license"
+    description: "Licence of the original data, as its source states it: an [SPDX\
+      \ identifier](https://spdx.org/licenses/) such as `CC-BY-4.0`, `LicenseRef-<name>`\
+      \ for terms without one, or `NOASSERTION` when no licence was found."
+    info: null
+    required: true
+    direction: "input"
+    multiple: false
+    multiple_sep: ";"
+  - type: "string"
+    name: "--dataset_license_url"
+    description: "Link to the statement of the licence. Required unless the licence\
+      \ is `NOASSERTION`."
+    info: null
+    required: false
+    direction: "input"
+    multiple: false
+    multiple_sep: ";"
+  - type: "string"
+    name: "--dataset_data_access"
+    description: "How the original data of human donors can be accessed: `open` (anyone\
+      \ can download it), `controlled` (it takes an application or a data use agreement)\
+      \ or `not_applicable` (the dataset has no human data)."
+    info: null
+    required: true
+    choices:
+    - "open"
+    - "controlled"
+    - "not_applicable"
+    direction: "input"
+    multiple: false
+    multiple_sep: ";"
+  - type: "string"
+    name: "--dataset_genome_reference"
+    description: "Genome assembly that the reads or probes were aligned to, such as\
+      \ `GRCh38`; `not_reported` when the source does not say, `not_applicable` when\
+      \ nothing was aligned."
+    info: null
+    required: true
+    direction: "input"
+    multiple: false
+    multiple_sep: ";"
+  - type: "string"
+    name: "--dataset_gene_annotation"
+    description: "Gene annotation that the counts are based on, such as `GENCODE v32`;\
+      \ `not_reported` when the source does not say, `not_applicable` when the features\
+      \ are not genes of an annotation."
+    info: null
+    required: true
+    direction: "input"
+    multiple: false
+    multiple_sep: ";"
+  - type: "string"
+    name: "--dataset_gene_panel"
+    description: "Name of the gene panel of a targeted assay, such as `Xenium Human\
+      \ Multi-Tissue and Cancer Panel`. Absent for a whole-transcriptome assay."
+    info: null
+    required: false
+    direction: "input"
+    multiple: false
+    multiple_sep: ";"
+  - type: "string"
+    name: "--dataset_cell_filtering"
+    description: "Whether observations were removed before the data was published:\
+      \ `unfiltered` (it has every cell or spot that the instrument or pipeline called),\
+      \ `author_filtered` (the authors removed observations, for example in quality\
+      \ control) or `not_reported`."
+    info: null
+    required: true
+    choices:
+    - "unfiltered"
+    - "author_filtered"
+    - "not_reported"
+    direction: "input"
+    multiple: false
+    multiple_sep: ";"
+  - type: "string"
+    name: "--annotation_columns"
+    description: "Other columns of the cell table that hold annotations, such as a\
+      \ coarser cell type or the labels of the authors. Each has a `<column>_source`,\
+      \ `<column>_method` and `<column>_source_description`."
+    info: null
+    required: false
+    direction: "input"
+    multiple: true
+    multiple_sep: ";"
+  - type: "string"
+    name: "--annotation_columns_source"
+    description: "Who made each of the `annotation_columns`, in the same order: `author`,\
+      \ `vendor`, `third_party` or `loader`."
+    info: null
+    required: false
+    choices:
+    - "author"
+    - "vendor"
+    - "third_party"
+    - "loader"
+    direction: "input"
+    multiple: true
+    multiple_sep: ";"
+  - type: "string"
+    name: "--annotation_columns_method"
+    description: "Method that produced each of the `annotation_columns`, in the same\
+      \ order: `manual`, `algorithmic`, `both` or `unknown`."
+    info: null
+    required: false
+    choices:
+    - "manual"
+    - "algorithmic"
+    - "both"
+    - "unknown"
+    direction: "input"
+    multiple: true
+    multiple_sep: ";"
+  - type: "string"
+    name: "--annotation_columns_source_description"
+    description: "Who made each of the `annotation_columns`, and how, in one or two\
+      \ sentences, in the same order. The descriptions are separated by `;;`, since\
+      \ a sentence can contain a `;`."
+    info: null
+    required: false
+    direction: "input"
+    multiple: true
+    multiple_sep: ";;"
+- name: "Sources"
+  description: "Where each item of the dataset comes from."
+  arguments:
+  - type: "string"
+    name: "--counts_source"
+    description: "Who made the counts: `author`, `vendor`, `third_party` or `loader`."
+    info: null
+    required: true
+    choices:
+    - "author"
+    - "vendor"
+    - "third_party"
+    - "loader"
+    direction: "input"
+    multiple: false
+    multiple_sep: ";"
+  - type: "string"
+    name: "--counts_source_description"
+    description: "Who made the counts, and how: the pipeline and its version, in one\
+      \ or two sentences."
+    info: null
+    required: true
+    direction: "input"
+    multiple: false
+    multiple_sep: ";"
+  - type: "string"
+    name: "--batch_source"
+    description: "Who made the batch labels: `author`, `vendor`, `third_party` or\
+      \ `loader`.\nAbsent when the dataset has no batch labels.\n"
+    info: null
+    required: false
+    choices:
+    - "author"
+    - "vendor"
+    - "third_party"
+    - "loader"
+    direction: "input"
+    multiple: false
+    multiple_sep: ";"
+  - type: "string"
+    name: "--batch_source_description"
+    description: "What a batch of this dataset is, such as a donor, a sample or a\
+      \ sequencing run, and who defined it, in one or two sentences.\nAbsent when\
+      \ the dataset has no batch labels.\n"
+    info: null
+    required: false
+    direction: "input"
+    multiple: false
+    multiple_sep: ";"
+  - type: "string"
+    name: "--cell_type_source"
+    description: "Who made the cell type annotations: `author`, `vendor`, `third_party`\
+      \ or `loader`.\nAbsent when the dataset has no cell type annotations.\n"
+    info: null
+    required: false
+    choices:
+    - "author"
+    - "vendor"
+    - "third_party"
+    - "loader"
+    direction: "input"
+    multiple: false
+    multiple_sep: ";"
+  - type: "string"
+    name: "--cell_type_method"
+    description: "Method that produced the cell type annotations: `manual`, `algorithmic`,\
+      \ `both` or `unknown`.\nAbsent when the dataset has no cell type annotations.\n"
+    info: null
+    required: false
+    choices:
+    - "manual"
+    - "algorithmic"
+    - "both"
+    - "unknown"
+    direction: "input"
+    multiple: false
+    multiple_sep: ";"
+  - type: "string"
+    name: "--cell_type_source_description"
+    description: "Who made the cell type annotations, and how, in one or two sentences.\n\
+      Absent when the dataset has no cell type annotations.\n"
+    info: null
     required: false
     direction: "input"
     multiple: false
@@ -351,12 +723,20 @@ resources:
 - type: "python_script"
   path: "script.py"
   is_executable: true
+- type: "file"
+  path: "dataset_metadata.py"
+- type: "file"
+  path: "source_keys.py"
 description: "\"Loads and preprocesses the OP3 dataset from GEO accession GSE279945.\"\
   \n"
 test_resources:
 - type: "python_script"
   path: "test.py"
   is_executable: true
+- type: "file"
+  path: "dataset_metadata.py"
+- type: "file"
+  path: "source_keys.py"
 info:
   type: "dataset_loader"
   type_info:
@@ -437,7 +817,7 @@ build_info:
   output: "target/nextflow/loaders/scrnaseq/openproblems_op3"
   executable: "target/nextflow/loaders/scrnaseq/openproblems_op3/main.nf"
   viash_version: "0.9.7"
-  git_commit: "6bc6a59c4685c48255fbd188a410c994b0fc03ed"
+  git_commit: "9b9aad17d6abca405e1fcb78f3c7e70f430ceca1"
   git_remote: "https://github.com/openproblems-bio/datasets"
 package_config:
   name: "datasets"
@@ -445,13 +825,13 @@ package_config:
   description: "Datasets for benchmarking open problems in single-cell analysis.\n"
   info:
     test_resources:
-    - path: "lamin://openproblems-bio/openproblems-staging/collection/Ajn1Lo8zZomVzKtQ0006"
+    - path: "lamin://openproblems-bio/openproblems-staging/collection/Ajn1Lo8zZomVzKtQ0008"
       dest: "resources_test/common/cxg_mouse_pancreas_atlas"
       strip_prefix: "resources_test/datasets/cxg_mouse_pancreas_atlas/"
-    - path: "lamin://openproblems-bio/openproblems-staging/collection/PnooFh88ZnOarg4G0002"
+    - path: "lamin://openproblems-bio/openproblems-staging/collection/PnooFh88ZnOarg4G0004"
       dest: "resources_test/common/openproblems_neurips2021"
       strip_prefix: "resources_test/datasets/openproblems_neurips2021/"
-    - path: "lamin://openproblems-bio/openproblems-staging/collection/b29q5M9pLoKdACrV0001"
+    - path: "lamin://openproblems-bio/openproblems-staging/collection/b29q5M9pLoKdACrV0002"
       dest: "resources_test/common/vannan2025_lung_xenium"
       strip_prefix: "resources_test/datasets/vannan2025_lung_xenium/"
   repositories:

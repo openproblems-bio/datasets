@@ -5,6 +5,19 @@ workflow auto {
     )
 }
 
+// The state that a loader takes: every argument of the loader that the workflow has, by name, and the id as
+// `dataset_id`. A loader argument that the workflow lacks is an error rather than left out, so that an argument
+// added to the loader, such as a field of the dataset metadata, cannot be dropped on the way.
+def loaderState(loader, state) {
+  def workflowArguments = meta.config.allArguments.collect{ it.plainName }
+  def arguments = loader.config.allArguments.collect{ it.plainName } - ["dataset_id", "output"]
+  def missing = arguments - workflowArguments
+  if (missing) {
+    error "Workflow '${meta.config.name}' does not have the arguments ${missing} of loader '${loader.config.name}'"
+  }
+  state.subMap(arguments) + [dataset_id: state.id]
+}
+
 workflow run_wf {
   take:
   input_ch
@@ -22,25 +35,9 @@ workflow run_wf {
 
     // fetch data from the CELLxGENE Census
     | cellxgene_census.run(
-      fromState: [
-        "input_uri": "input_uri",
-        "census_version": "census_version",
-        "species": "species",
-        "obs_value_filter": "obs_value_filter",
-        "cell_filter_grouping": "cell_filter_grouping",
-        "cell_filter_minimum_count": "cell_filter_minimum_count",
-        "obs_batch": "obs_batch",
-        "obs_batch_separator": "obs_batch_separator",
-        "dataset_id": "id",
-        "dataset_name": "dataset_name",
-        "dataset_url": "dataset_url",
-        "dataset_reference": "dataset_reference",
-        "dataset_summary": "dataset_summary",
-        "dataset_description": "dataset_description",
-      ],
+      fromState: { id, state -> loaderState(cellxgene_census, state) },
       toState: ["output_raw": "output"]
     )
-
 
     // subsample if so desired
     | subsample.run(

@@ -1,0 +1,200 @@
+id: openproblems_neurips2021/bmmc_cite
+metadata:
+  dataset_url: https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE194122
+  dataset_reference: [luecken2021neurips]
+  dataset_source_id: ["geo:GSE194122", "bioproject:PRJNA799242"]
+  dataset_license: LicenseRef-CC-BY
+  dataset_license_url: https://datasets-benchmarks-proceedings.neurips.cc/paper_files/paper/2021/file/158f3069a435b314a80bdcb024f8e422-Supplemental-round2.zip
+  dataset_data_access: open
+  dataset_genome_reference: GRCh38
+  dataset_gene_annotation: GENCODE v32/Ensembl 98
+  dataset_cell_filtering: author_filtered
+  counts_source: author
+  counts_source_description: >-
+    The authors ran Cell Ranger 6.1.0 (cellranger count, per sample) with the 10x GRCh38 2020-A reference in the CZ
+    Biohub pipeline; the GEX and ADT matrices are UMI counts of the cells that passed their quality control and
+    doublet removal.
+  batch_source: author
+  batch_source_description: >-
+    A batch is a sample: one donor measured at one of four sites (the source column `batch`, such as `s1d1` for site 1,
+    donor 1), as the authors defined it; the loader keeps it unchanged.
+  cell_type_source: author
+  cell_type_method: both
+  cell_type_source_description: >-
+    The authors clustered each sample per modality (Leiden on GEX, and on ADT) and annotated the clusters by
+    literature, data-derived and expert-curated RNA and surface protein markers, then merged the GEX and ADT
+    annotations per sample, resolving disagreements manually, with review by consulted experts.
+evidence:
+  dataset_reference:
+    - quote: "!Series_title = A sandbox for prediction and integration of DNA, RNA, and proteins in single cells"
+      url: https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE194122&targ=self&form=text&view=quick
+    - quote: "!Series_citation = https://datasets-benchmarks-proceedings.neurips.cc/paper/2021/hash/158f3069a435b314a80bdcb024f8e422-Abstract-round2.html"
+      url: https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE194122&targ=self&form=text&view=quick
+  dataset_source_id:
+    - quote: "!Series_geo_accession = GSE194122"
+      url: https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE194122&targ=self&form=text&view=quick
+    - quote: "!Series_relation = BioProject: https://www.ncbi.nlm.nih.gov/bioproject/PRJNA799242"
+      url: https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE194122&targ=self&form=text&view=quick
+  dataset_license:
+    - quote: "The dataset will be released in September 2021 under a CC-BY License."
+      url: https://datasets-benchmarks-proceedings.neurips.cc/paper_files/paper/2021/file/158f3069a435b314a80bdcb024f8e422-Supplemental-round2.zip
+    - quote: "(b) Did you mention the license of the assets? [Yes] , see Datasheet Section 5.B"
+      url: https://datasets-benchmarks-proceedings.neurips.cc/paper_files/paper/2021/file/158f3069a435b314a80bdcb024f8e422-Supplemental-round2.zip
+  dataset_data_access:
+    - quote: "!Series_status = Public on Jan 24 2022"
+      url: https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE194122&targ=self&form=text&view=quick
+    - quote: "D. Are there any fees or access/export restrictions? No."
+      url: https://datasets-benchmarks-proceedings.neurips.cc/paper_files/paper/2021/file/158f3069a435b314a80bdcb024f8e422-Supplemental-round2.zip
+  dataset_genome_reference:
+    - quote: "Genome_build: Human reference, GRCh38 (GENCODE v32/Ensembl 98)"
+      url: https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSM5828456&targ=self&form=text&view=quick
+  dataset_gene_annotation:
+    - quote: "Genome_build: Human reference, GRCh38 (GENCODE v32/Ensembl 98)"
+      url: https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSM5828456&targ=self&form=text&view=quick
+  dataset_cell_filtering:
+    - quote: "The resulting data was then annotated to identify cell types and remove doublets."
+      url: https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE194122&targ=self&form=text&view=quick
+    - quote: "Quality control of cellular data was performed per sample by thresholding the number of molecular counts (UMIs) per cell and the number of genes per cell."
+      url: https://datasets-benchmarks-proceedings.neurips.cc/paper_files/paper/2021/file/158f3069a435b314a80bdcb024f8e422-Supplemental-round2.zip
+    - quote: "Quality control was done based on the total number of ADTs (ranging from 1100-1200 to 24000 across samples), the number of proteins captured in each cell (with a lower limit of 80) and the ADT count of the 6 isotype controls summed up in each cell (ranging from 1 to 100)."
+      url: https://datasets-benchmarks-proceedings.neurips.cc/paper_files/paper/2021/file/158f3069a435b314a80bdcb024f8e422-Supplemental-round2.zip
+    - quote: "Genes with observations in fewer than 20 cells per sample were removed from the dataset."
+      url: https://datasets-benchmarks-proceedings.neurips.cc/paper_files/paper/2021/file/158f3069a435b314a80bdcb024f8e422-Supplemental-round2.zip
+  counts_source:
+    - quote: "For CITE data, BAM files were generated using Cell Ranger 6.1.0 following the manufacturers recommendation."
+      url: https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSM5828456&targ=self&form=text&view=quick
+    - quote: "For CITE-seq plus GEX, cellranger-6.1.0 was used to run cellranger count on each sample."
+      url: https://datasets-benchmarks-proceedings.neurips.cc/paper_files/paper/2021/file/158f3069a435b314a80bdcb024f8e422-Supplemental-round2.zip
+    - quote: "For the GEX profiles, the features of the dataset are raw counts of unique molecular identifiers (UMI) that represent the absolute number of observed RNA molecules in each cell."
+      url: https://datasets-benchmarks-proceedings.neurips.cc/paper_files/paper/2021/file/158f3069a435b314a80bdcb024f8e422-Supplemental-round2.zip
+    - quote: "For the ADT profiles, the features are the UMI counts associated with each of the ADTs detected in each sample."
+      url: https://datasets-benchmarks-proceedings.neurips.cc/paper_files/paper/2021/file/158f3069a435b314a80bdcb024f8e422-Supplemental-round2.zip
+  batch_source:
+    - quote: "our dataset nests donor batches within data generation sites. We refer to a unit in this nested structure as a sample."
+      url: https://datasets-benchmarks-proceedings.neurips.cc/paper_files/paper/2021/file/158f3069a435b314a80bdcb024f8e422-Supplemental-round2.zip
+    - quote: "The batch covariate used for evaluation is “sample”, however one can consider encoding the site of data collection as an additional or replacement batch covariate."
+      url: https://datasets-benchmarks-proceedings.neurips.cc/paper_files/paper/2021/file/158f3069a435b314a80bdcb024f8e422-Supplemental-round2.zip
+    - quote: "!Sample_title = Site 1 Donor 1 Cite (GEX & ADT)"
+      url: https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSM5828456&targ=self&form=text&view=quick
+  cell_type_source:
+    - quote: "We generated ground-truth cell identity labels by annotating cellular types and states (Figure 2a,b) via state-of-the-art analysis pipelines using literature, data-derived, and expert curated marker genes,"
+      url: https://datasets-benchmarks-proceedings.neurips.cc/paper_files/paper/2021/file/158f3069a435b314a80bdcb024f8e422-Paper-round2.pdf
+    - quote: "consulted additional experts from Helmholtz Center Munich, Harvard, the Sanger Institute, and Stanford University to assist with cell annotation."
+      url: https://datasets-benchmarks-proceedings.neurips.cc/paper_files/paper/2021/file/158f3069a435b314a80bdcb024f8e422-Paper-round2.pdf
+  cell_type_method:
+    - quote: "The data was then visualized using the UMAP algorithm [42] and clustered by Leiden community detection [43] v0.8.7 at a range of resolutions. We finally extracted cluster-related features using pairwise t-tests over the cluster assignments per cluster and compared these to published literature on bone marrow mononuclear cells."
+      url: https://datasets-benchmarks-proceedings.neurips.cc/paper_files/paper/2021/file/158f3069a435b314a80bdcb024f8e422-Supplemental-round2.zip
+    - quote: "Cell surface protein markers derived from the literature were used for cell type annotation."
+      url: https://datasets-benchmarks-proceedings.neurips.cc/paper_files/paper/2021/file/158f3069a435b314a80bdcb024f8e422-Supplemental-round2.zip
+    - quote: "Following modality- and batch-specific data analysis, we harmonized the cell type annotation per batch by taking the outer product of the cluster annotation to ensure substructure present in only one modality was still preserved in the final annotations. Where cluster substructure did not agree and did not lead to a clean subclustering, we manually evaluated which modality marker features more clearly described the specific cellular subpopulation."
+      url: https://datasets-benchmarks-proceedings.neurips.cc/paper_files/paper/2021/file/158f3069a435b314a80bdcb024f8e422-Supplemental-round2.zip
+    - quote: "Preprocessing and annotation take roughly three weeks for first samples and two days for further samples which also require expert guidance and review of biological annotation."
+      url: https://datasets-benchmarks-proceedings.neurips.cc/paper_files/paper/2021/file/158f3069a435b314a80bdcb024f8e422-Paper-round2.pdf
+annotation_candidates:
+  - column: phase
+    what: >-
+      Cell cycle phase of each cell, in the `obs` of the `rna` modality (source column `GEX_phase`); not in the global
+      `obs`.
+    source: author
+    method: unknown
+    evidence:
+      - quote: "the cell type annotation, the percentage mitochondrial content (a measure of cell health), pseudotemporal ordering for a subset of the cells [2], and the cell cycle phase."
+        url: https://datasets-benchmarks-proceedings.neurips.cc/paper_files/paper/2021/file/158f3069a435b314a80bdcb024f8e422-Supplemental-round2.zip
+  - column: pseudotime_order
+    what: >-
+      Position of a cell on the erythrocyte differentiation trajectory (diffusion pseudotime), fitted separately on
+      GEX and on ADT, so it is in the `obs` of both the `rna` and the `prot` modality (source columns
+      `GEX_pseudotime_order`, `ADT_pseudotime_order`); missing for cells off the trajectory.
+    source: author
+    method: algorithmic
+    evidence:
+      - quote: "The root cell was manually determined as a cell in the HSC cluster with an extremal embedding in the first two diffusion components."
+        url: https://datasets-benchmarks-proceedings.neurips.cc/paper_files/paper/2021/file/158f3069a435b314a80bdcb024f8e422-Supplemental-round2.zip
+      - quote: "To ensure that our ground-truth trajectories were not affected by a particular embedding of the data, trajectories were fit separately per modality and batch."
+        url: https://datasets-benchmarks-proceedings.neurips.cc/paper_files/paper/2021/file/158f3069a435b314a80bdcb024f8e422-Supplemental-round2.zip
+sensitive_columns:
+  - column: DonorID
+    what: Donor identifier of the tissue vendor (AllCells), a five-digit number such as 15078
+  - column: VendorLot
+    what: Lot number of the vendor's sample, such as 3054455
+  - column: DonorAge
+    what: Exact age of the donor in years
+  - column: DonorBMI
+    what: Body mass index of the donor, one decimal
+  - column: DonorBloodType
+    what: ABO and RhD blood type of the donor (A+, B+, B-, O+)
+  - column: DonorRace
+    what: Self-reported race of the donor (Asian, Black or African American, Other Race, White)
+  - column: Ethnicity
+    what: Ethnicity of the donor (HISPANIC OR LATINO, NOT HISPANIC OR LATINO)
+  - column: DonorGender
+    what: Sex of the donor (Female, Male); GEO calls it `donor sex`
+  - column: DonorSmoker
+    what: Smoking status of the donor (Smoker, Nonsmoker)
+  - column: QCMeds
+    what: >-
+      Boolean (True/False) about the donor's medication, judging by its name; neither GEO nor the paper documents it
+suggested_obs:
+  assay_ontology_term_id:
+    value: "EFO:0009294"
+    label: CITE-seq
+    evidence:
+      - quote: "10X Genomics 3' Single Cell Gene Expression with Feature Barcoding via BioLegend TotalSeq™-B Human Universal Cocktail, V1.0"
+        url: https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSM5828456&targ=self&form=text&view=quick
+      - quote: "The workflow of analyzing cell surface protein levels captured as antibody-derived tags (ADT) in the CITE-seq protocol was adapted from our pipeline to process gene expression data and mainly performed using the Scanpy platform v1.7.2 [38]."
+        url: https://datasets-benchmarks-proceedings.neurips.cc/paper_files/paper/2021/file/158f3069a435b314a80bdcb024f8e422-Supplemental-round2.zip
+      - quote: "CITE-seq is a method in which oligonucleotide-labeled antibodies are used to integrate cellular protein and transcriptome measurements into an efficient, single-cell readout."
+        url: https://www.ebi.ac.uk/ols4/api/ontologies/efo/terms/http%253A%252F%252Fwww.ebi.ac.uk%252Fefo%252FEFO_0009294
+  tissue_ontology_term_id:
+    value: "UBERON:0002371"
+    label: bone marrow
+    evidence:
+      - quote: "!Sample_source_name_ch1 = Frozen Bone Marrow Mononuclear Cells"
+        url: https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSM5828456&targ=self&form=text&view=quick
+      - quote: "From these criteria, we selected bone marrow mononuclear cells (BMMCs) as our tissue."
+        url: https://datasets-benchmarks-proceedings.neurips.cc/paper_files/paper/2021/file/158f3069a435b314a80bdcb024f8e422-Paper-round2.pdf
+      - quote: "The soft tissue that fills the cavities of bones."
+        url: https://www.ebi.ac.uk/ols4/api/ontologies/uberon/terms/http%253A%252F%252Fpurl.obolibrary.org%252Fobo%252FUBERON_0002371
+notes: |
+  Sources. GEO series and samples were read in their text form (the HTML page returned a browser check); the quotes
+  with `&form=text` URLs are from those. The paper is the NeurIPS 2021 Datasets and Benchmarks PDF. The quotes with
+  the `...-Supplemental-round2.zip` URL are from the two PDFs inside that archive:
+  `NeurIPS_2021_Multimodal_Data_Integration_Appendix.pdf` (pipeline, QC, annotation, batch covariate) and
+  `NeurIPS_2021_Datasets_Datasheet.pdf` (licence, access, features, batch structure, sensitive data). Line breaks of
+  the PDFs are joined with a space in the quotes.
+
+  dataset_reference is the bib key `luecken2021neurips` of common/library.bib, because the paper has no DOI
+  (Crossref has no record and the proceedings bibtex has none). The entry matches the audited paper: same title,
+  authors (Luecken ... Bloom) and venue (NeurIPS Track on Datasets and Benchmarks, volume 1, 2021), and its url is
+  the PDF quoted here; GEO cites the same paper by title and proceedings page.
+
+  Licence. The datasheet says "CC-BY License" without a version, so it is `LicenseRef-CC-BY`; the maintainer has to
+  decide whether to map it to an SPDX id (CC-BY-4.0 would be an assumption). GEO itself states no licence. The licence
+  URL points to the supplemental archive because the datasheet has no own URL.
+
+  Access. The processed h5ad on GEO and the raw reads (SRA via BioProject PRJNA799242) are public; the datasheet says
+  donors consented to unrestricted public release of their genomic data.
+
+  Genome. The appendix names the reference "refdata-cellranger-arc-GRCh38-2020-A-2.0.0" provided by 10x for both
+  pipelines (not quoted verbatim above because the PDF breaks it across lines); GEO states GRCh38 (GENCODE v32/Ensembl
+  98) for every sample.
+
+  Batch. The source `batch` column (s1d1 ... s4d9, 12 values) equals site x donor and matches the `Samplename` column
+  (`site1_donor1_cite`) and the GEO sample titles; the loader does not change it. `Site` and `DonorNumber` hold its two
+  parts. The values were read from resources_test/common/openproblems_neurips2021/bmmc_cite/raw.mudata.zarr.
+
+  Cell types. Who: the authors (analysts of the consortium, one PhD student analyst per dataset per the paper) with
+  consulted experts. How: Leiden clusters per sample and modality, annotated by markers, then GEX and ADT labels merged
+  per sample with manual resolution, hence `both`. The CITE-seq labels are finer than the Multiome ones (42 labels in the
+  test resource, against 22 for Multiome, e.g. `CD8+ T CD57+ CD45RA+`, `Plasma cell IGKC+`), because
+  they use surface proteins; labels are not harmonised with the Multiome dataset or with Cell Ontology. The datasheet
+  notes the labels "were associated with each dataset independently". Doublet removal is mentioned but the appendix
+  does not describe the procedure.
+
+  Discrepancies the maintainer should know: GEO and the launch script say 12 donors, but the CITE data has 9
+  (`DonorNumber` donor1-donor9) and the datasheet table lists 9; the paper says 10 donors, "all healthy non-smokers"
+  aged 22-40, yet GEO and `DonorSmoker` mark donors 3 and 5 as smokers. The source also has `is_train`
+  (train/test/iid_holdout), the competition split, which the loader keeps; the loader's fallback list of training
+  batches is only used when the column is missing. Assay alternative: EFO:0009922 (10x 3' v3) describes only the
+  gene-expression chemistry (the datasheet says v3.1); CITE-seq fits the joint GEX+ADT readout. Both terms checked in
+  OLS (not obsolete). Organism is already written by the loader (NCBITaxon:9606).

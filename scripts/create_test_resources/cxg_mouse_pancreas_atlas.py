@@ -13,19 +13,22 @@ input it gets in the workflow. The component tests of this repository use these.
 
 Run from the root of the repository:
 
-    uv run scripts/create_test_resources/cxg_mouse_pancreas_atlas.py
+    uv run --python 3.13 scripts/create_test_resources/cxg_mouse_pancreas_atlas.py
+
+With `--local`, it puts the test resources in `resources_test/common/` instead of storing them in LaminDB.
 """
 
 import anndata as ad
-import lamindb as ln
 
 import helpers
 
 STEPS = ["raw", "normalized", "hvg", "pca", "dataset"]
 
-helpers.check_instance()
-ln.track("xLOCoaLOtD9h", project=helpers.PROJECT)
-helpers.link_to_github("scripts/create_test_resources/cxg_mouse_pancreas_atlas.py")
+args = helpers.parse_args(__doc__)
+# the licence, source and provenance of the full dataset, which hold for this subset too; read before the run
+# starts, so that a missing or invalid audit file stops the script before anything is tracked
+metadata = helpers.audit.read("cellxgene_census/mouse_pancreas_atlas")
+helpers.start(args, "xLOCoaLOtD9h", __file__)
 
 # take the cells of three two-year-old mice from the CELLxGENE Census release of
 # 2025-11-08, use the donor as batch, and subsample to 600 cells and 1500 genes
@@ -34,7 +37,7 @@ donors = [
   "mouse_pancreatic_islet_atlas_Hrovatin__Fltp_2y__MUC13975",
   "mouse_pancreatic_islet_atlas_Hrovatin__Fltp_2y__MUC13976",
 ]
-output_dir = helpers.run_workflow("scrnaseq/load_cellxgene_census", {
+output_dir = helpers.run_workflow("scrnaseq/load_cellxgene_census", helpers.with_metadata({
   "id": "cxg_mouse_pancreas_atlas",
   "species": "mus_musculus",
   "census_version": "2025-11-08",
@@ -52,15 +55,13 @@ output_dir = helpers.run_workflow("scrnaseq/load_cellxgene_census", {
     "data fields is available in anndata uns field 'field_descriptions' and on "
     "https://github.com/theislab/mm_pancreas_atlas_rep/blob/main/resources/cellxgene.md."
   ),
-  "dataset_url": "https://cellxgene.cziscience.com/collections/296237e2-393d-4e31-b590-b03f74ac5070",
-  "dataset_reference": "hrovatin2023delineating",
   "do_subsample": True,
   "n_obs": 600,
   "n_vars": 1500,
   "seed": 123,
   "output_raw": "$id/raw.anndata.zarr",
   "output_state": "$id/load_state.yaml",
-})
+}, metadata))
 
 # normalise the counts to log CP10k, select the 1000 most highly variable genes, compute a
 # 50-dimensional PCA on those genes and build a 15-nearest-neighbour graph on the PCA,
@@ -75,7 +76,7 @@ output_dir = helpers.run_workflow("scrnaseq/process_scrnaseq", {
 print(ad.read_zarr(output_dir / "cxg_mouse_pancreas_atlas" / "dataset.anndata.zarr"))
 
 # store the output of every step as an artifact, in one collection
-helpers.save_collection(
+helpers.store(
   output_dir / "cxg_mouse_pancreas_atlas",
   [f"{step}.anndata.zarr" for step in STEPS],
   key="resources_test/datasets/cxg_mouse_pancreas_atlas",
@@ -83,4 +84,4 @@ helpers.save_collection(
   description="Mouse pancreatic islet atlas (CELLxGENE), three donors, subsampled to 600 cells and 1500 genes",
 )
 
-ln.finish()
+helpers.finish()

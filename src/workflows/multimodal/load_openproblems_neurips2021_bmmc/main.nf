@@ -5,6 +5,18 @@ workflow auto {
     )
 }
 
+// The arguments of `loader`, as `fromState`: each takes the value of the argument of this workflow with the same name,
+// unless `renamed` names another key of the state. Fails when the loader has an argument that this workflow lacks, so
+// that an argument added to the loader is not left unset.
+def loaderArguments(loader, renamed) {
+  def available = meta.config.allArguments.collect { it.plainName }
+  def names = loader.config.allArguments.findAll { it.direction == "input" }.collect { it.plainName }
+  def missing = names - renamed.keySet() - available
+  assert missing.isEmpty() :
+    "Workflow '${meta.config.name}' has no argument for ${missing.join(', ')} of '${loader.config.name}'"
+  return names.collectEntries { name -> [name, renamed.containsKey(name) ? renamed[name] : name] }
+}
+
 workflow run_wf {
   take:
   input_ch
@@ -18,17 +30,7 @@ workflow run_wf {
     )
 
     | openproblems_neurips2021_bmmc.run(
-      fromState: [
-        "input": "input_decompressed",
-        "mod1": "mod1",
-        "mod2": "mod2",
-        "dataset_id": "id",
-        "dataset_name": "dataset_name",
-        "dataset_url": "dataset_url",
-        "dataset_reference": "dataset_reference",
-        "dataset_summary": "dataset_summary",
-        "dataset_description": "dataset_description"
-      ],
+      fromState: loaderArguments(openproblems_neurips2021_bmmc, ["input": "input_decompressed", "dataset_id": "id"]),
       toState: ["output_raw": "output"]
     )
 

@@ -7,17 +7,17 @@ import mudata as md
 # modality labels used by the sources, and the name of that modality in a MuData store
 MODALITIES = {"GEX": "rna", "ADT": "prot", "ATAC": "atac"}
 
-# uns keys of a source modality that describe the dataset rather than the modality
-DATASET_LEVEL_UNS = ["dataset_id", "organism"]
 
+def to_mudata(mods, par):
+  """Combine AnnData objects that measure the same cells into the MuData object of a loader with arguments `par`.
 
-def to_mudata(mods, uns):
-  """Combine AnnData objects that measure the same cells into one MuData object.
-
-  Columns of `obs` that are identical in every modality describe the cell rather than
-  the measurement, so they are moved to the global `obs`. `uns` becomes the global `uns`, and
-  dataset-level keys are removed from the `uns` of the modalities.
+  Columns of `obs` that are identical in every modality describe the cell rather than the measurement, so they are
+  moved to the global `obs`. The global `uns` is the dataset store (see `dataset_metadata.dataset_store`), and the
+  keys of the dataset metadata are removed from the `uns` of the modalities, where they would contradict it.
   """
+  # imported here, so that the components that only use `is_mudata` do not need `dataset_metadata.py`
+  import dataset_metadata
+
   names = list(mods)
   first = mods[names[0]].obs
   for name in names[1:]:
@@ -29,15 +29,19 @@ def to_mudata(mods, uns):
     if all(col in mods[name].obs and mods[name].obs[col].equals(first[col]) for name in names[1:])
   ]
   obs = first[shared].copy()
+  store = dataset_metadata.dataset_store(par, obs)
+  reserved = {
+    *store, *dataset_metadata.FIELDS,
+    *map(dataset_metadata.constant_key, dataset_metadata.CONSTANT_COLUMNS),
+  }
   for adata in mods.values():
     adata.obs = adata.obs.drop(columns=shared)
-    # the dataset-level metadata of a source (e.g. its own `dataset_id`) would contradict the global one
-    for key in [*uns, *DATASET_LEVEL_UNS]:
+    for key in reserved:
       adata.uns.pop(key, None)
 
   mdata = md.MuData(mods)
   mdata.obs = obs
-  mdata.uns = dict(uns)
+  mdata.uns = store
   return mdata
 
 

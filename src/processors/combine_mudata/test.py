@@ -13,6 +13,7 @@ meta = {
 ## VIASH END
 
 sys.path.append(meta["resources_dir"])
+import dataset_metadata
 from test_data import make_mudata
 
 
@@ -53,6 +54,12 @@ for name in ["rna", "prot"]:
   for slot, key in [("layers", "normalized"), ("obsm", "X_svd"), ("var", "hvg"), ("var", "hvg_score")]:
     assert key in getattr(mod, slot), f"{name} misses {slot}['{key}']"
 assert mdata.uns["dataset_id"] == "test"
+
+# a split followed by a combine keeps the dataset metadata as it is, lists included
+raw_uns = {key: dataset_metadata.plain(value) for key, value in raw.uns.items()}
+assert {key: dataset_metadata.plain(value) for key, value in mdata.uns.items()} == raw_uns, dict(mdata.uns)
+assert dataset_metadata.plain(mdata.uns["annotation_columns"]) == ["author_cell_type"]
+assert dataset_metadata.check(dataset_metadata.inventory(*dataset_metadata.read(mdata))) == []
 
 print(">> Combine a store with only rna", flush=True)
 raw = make_mudata("raw_rna.mudata.zarr", mods=("rna",))

@@ -50,8 +50,6 @@ DATASETS = [
 ]
 
 SHARED = {
-  "dataset_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE194122",
-  "dataset_reference": "luecken2021neurips",
   "output_raw": "$id/raw.mudata.zarr",
 }
 

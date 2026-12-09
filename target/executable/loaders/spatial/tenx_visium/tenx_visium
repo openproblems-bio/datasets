@@ -443,10 +443,10 @@ function ViashDockerfile {
 
   if [[ "$engine_id" == "docker" ]]; then
     cat << 'VIASHDOCKER'
-FROM ghcr.io/openproblems-bio/base_python:1.0.4
+FROM openproblems/base_python_spatial:1
 ENTRYPOINT []
 RUN pip install --upgrade pip && \
-  pip install --upgrade --no-cache-dir "squidpy"
+  pip install --upgrade --no-cache-dir "spatialdata-io==0.7.1"
 
 ENV ANNDATA_AUTO_SHARD_ZARR_V3=1
 ENV OMP_NUM_THREADS=4
@@ -454,9 +454,9 @@ ENV OPENBLAS_NUM_THREADS=4
 ENV MKL_NUM_THREADS=4
 ENV NUMBA_NUM_THREADS=4
 LABEL org.opencontainers.image.description="Companion container for running component loaders/spatial tenx_visium"
-LABEL org.opencontainers.image.created="2026-12-05T08:11:07Z"
+LABEL org.opencontainers.image.created="2026-12-09T10:24:07Z"
 LABEL org.opencontainers.image.source="https://github.com/openproblems-bio/datasets"
-LABEL org.opencontainers.image.revision="6bc6a59c4685c48255fbd188a410c994b0fc03ed"
+LABEL org.opencontainers.image.revision="9b9aad17d6abca405e1fcb78f3c7e70f430ceca1"
 LABEL org.opencontainers.image.version="build_main"
 
 VIASHDOCKER
@@ -576,40 +576,47 @@ VIASH_DOCKER_RUN_ARGS=(-i --rm)
 function ViashHelp {
   echo "tenx_visium build_main"
   echo ""
-  echo "Download a SpaceRanger h5 gene expression file and spatial imaging data from the"
-  echo "10x genomics website (or someplace else)."
+  echo "Load the output of 10x Space Ranger for a Visium dataset as a raw spatial"
+  echo "dataset: the"
+  echo "high-resolution tissue image, the spots as circles and a table of the gene"
+  echo "expression counts"
+  echo "per spot. \`global\` is in pixels of the full-resolution image, whose size in"
+  echo "micrometers is"
+  echo "measured on the spot grid: the centres of neighbouring spots are 100 µm apart."
+  echo "The spots are"
+  echo "circles of Space Ranger's \`spot_diameter_fullres\`, which on CytAssist slides is"
+  echo "not the"
+  echo "physical spot size."
   echo ""
-  echo "Inputs:"
-  echo "    --input_expression"
-  echo "        type: string, required parameter"
-  echo "        URL to the feature / barcode matrix HDF5 of the 10x dataset."
+  echo "The spots are the observations. Their positions are those Space Ranger computed"
+  echo "on the slide of"
+  echo "the vendor, so they are the vendor's: without \`--positions_source\`, the"
+  echo "positions get source"
+  echo "\`vendor\` and a description that names the version of Space Ranger. Who stained"
+  echo "and imaged the"
+  echo "tissue, and who ran Space Ranger to make the counts, does not show in the"
+  echo "output: the source of"
+  echo "the image (\`--he_image_source\` for an H&E stain, \`--image_source\` for an"
+  echo "immunofluorescence"
+  echo "stain, with its description) and of the counts are always given. A Visium output"
+  echo "has no cell"
+  echo "types, segmentation, transcripts, batches or spatial domains, so its"
+  echo "\`ground_truth_level\` is"
+  echo "\`none\`; arguments for those items are refused."
   echo ""
-  echo "    --input_spatial"
-  echo "        type: string, required parameter"
-  echo "        URL to the Spatial imaging data of the 10x dataset."
-  echo ""
-  echo "Outputs:"
-  echo "    --dataset"
-  echo "        type: file, required parameter, output, file must exist"
-  echo "        example: dataset.h5ad"
-  echo "        Output h5ad file"
-  echo ""
-  echo "Metadata:"
+  echo "Identifier:"
   echo "    --dataset_id"
   echo "        type: string, required parameter"
-  echo "        Unique identifier of the dataset."
+  echo "        A unique identifier for the dataset. This is different from the"
+  echo "        \`obs.dataset_id\` field, which is the identifier for the dataset from"
+  echo "        which the cell data is derived."
+  echo ""
+  echo "Dataset metadata:"
+  echo "    What the dataset is, where it comes from and how it was measured."
   echo ""
   echo "    --dataset_name"
   echo "        type: string, required parameter"
-  echo "        Nicely formatted name."
-  echo ""
-  echo "    --dataset_url"
-  echo "        type: string"
-  echo "        Link to the original source of the dataset."
-  echo ""
-  echo "    --dataset_reference"
-  echo "        type: string, multiple values allowed"
-  echo "        Bibtex reference of the paper in which the dataset was published."
+  echo "        A human-readable name for the dataset."
   echo ""
   echo "    --dataset_summary"
   echo "        type: string, required parameter"
@@ -619,12 +626,418 @@ function ViashHelp {
   echo "        type: string, required parameter"
   echo "        Long description of the dataset."
   echo ""
-  echo "    --dataset_organism"
+  echo "    --dataset_url"
+  echo "        type: string, required parameter"
+  echo "        Link to the record of the original data: the page of the repository,"
+  echo "        portal or vendor it was downloaded from."
+  echo ""
+  echo "    --dataset_reference"
   echo "        type: string, multiple values allowed"
-  echo "        The organism of the dataset."
+  echo "        Publications that describe the dataset: the DOI of each, such as"
+  echo "        \`10.1038/s41587-023-01881-x\`, or the key of its entry in"
+  echo "        \`common/library.bib\` when it has no DOI."
+  echo ""
+  echo "    --dataset_source_id"
+  echo "        type: string, multiple values allowed"
+  echo "        Identifiers of the dataset in the repositories it was deposited in, as"
+  echo "        \`<prefix>:<accession>\` with a [Bioregistry](https://bioregistry.io)"
+  echo "        prefix, such as \`geo:GSE194122\`."
+  echo ""
+  echo "    --dataset_source_version"
+  echo "        type: string"
+  echo "        Version or release of the source that was retrieved, such as the release"
+  echo "        of the CELLxGENE Census, when the source has versions."
+  echo ""
+  echo "    --dataset_license"
+  echo "        type: string, required parameter"
+  echo "        Licence of the original data, as its source states it: an [SPDX"
+  echo "        identifier](https://spdx.org/licenses/) such as \`CC-BY-4.0\`,"
+  echo "        \`LicenseRef-<name>\` for terms without one, or \`NOASSERTION\` when no"
+  echo "        licence was found."
+  echo ""
+  echo "    --dataset_license_url"
+  echo "        type: string"
+  echo "        Link to the statement of the licence. Required unless the licence is"
+  echo "        \`NOASSERTION\`."
+  echo ""
+  echo "    --dataset_data_access"
+  echo "        type: string, required parameter"
+  echo "        choices: [ open, controlled, not_applicable ]"
+  echo "        How the original data of human donors can be accessed: \`open\` (anyone"
+  echo "        can download it), \`controlled\` (it takes an application or a data use"
+  echo "        agreement) or \`not_applicable\` (the dataset has no human data)."
+  echo ""
+  echo "    --dataset_genome_reference"
+  echo "        type: string, required parameter"
+  echo "        Genome assembly that the reads or probes were aligned to, such as"
+  echo "        \`GRCh38\`; \`not_reported\` when the source does not say, \`not_applicable\`"
+  echo "        when nothing was aligned."
+  echo ""
+  echo "    --dataset_gene_annotation"
+  echo "        type: string, required parameter"
+  echo "        Gene annotation that the counts are based on, such as \`GENCODE v32\`;"
+  echo "        \`not_reported\` when the source does not say, \`not_applicable\` when the"
+  echo "        features are not genes of an annotation."
+  echo ""
+  echo "    --dataset_gene_panel"
+  echo "        type: string"
+  echo "        Name of the gene panel of a targeted assay, such as \`Xenium Human"
+  echo "        Multi-Tissue and Cancer Panel\`. Absent for a whole-transcriptome assay."
+  echo ""
+  echo "    --dataset_cell_filtering"
+  echo "        type: string, required parameter"
+  echo "        choices: [ unfiltered, author_filtered, not_reported ]"
+  echo "        Whether observations were removed before the data was published:"
+  echo "        \`unfiltered\` (it has every cell or spot that the instrument or pipeline"
+  echo "        called), \`author_filtered\` (the authors removed observations, for"
+  echo "        example in quality control) or \`not_reported\`."
+  echo ""
+  echo "    --annotation_columns"
+  echo "        type: string, multiple values allowed"
+  echo "        Other columns of the cell table that hold annotations, such as a coarser"
+  echo "        cell type or the labels of the authors. Each has a \`<column>_source\`,"
+  echo "        \`<column>_method\` and \`<column>_source_description\`."
+  echo ""
+  echo "    --annotation_columns_source"
+  echo "        type: string, multiple values allowed"
+  echo "        choices: [ author, vendor, third_party, loader ]"
+  echo "        Who made each of the \`annotation_columns\`, in the same order: \`author\`,"
+  echo "        \`vendor\`, \`third_party\` or \`loader\`."
+  echo ""
+  echo "    --annotation_columns_method"
+  echo "        type: string, multiple values allowed"
+  echo "        choices: [ manual, algorithmic, both, unknown ]"
+  echo "        Method that produced each of the \`annotation_columns\`, in the same"
+  echo "        order: \`manual\`, \`algorithmic\`, \`both\` or \`unknown\`."
+  echo ""
+  echo "    --annotation_columns_source_description"
+  echo "        type: string, multiple values allowed"
+  echo "        Who made each of the \`annotation_columns\`, and how, in one or two"
+  echo "        sentences, in the same order. The descriptions are separated by \`;;\`,"
+  echo "        since a sentence can contain a \`;\`."
+  echo ""
+  echo "Sources:"
+  echo "    Where each item of the dataset comes from."
+  echo ""
+  echo "    --counts_source"
+  echo "        type: string, required parameter"
+  echo "        choices: [ author, vendor, third_party, loader ]"
+  echo "        Who made the counts: \`author\`, \`vendor\`, \`third_party\` or \`loader\`."
+  echo ""
+  echo "    --counts_source_description"
+  echo "        type: string, required parameter"
+  echo "        Who made the counts, and how: the pipeline and its version, in one or"
+  echo "        two sentences."
+  echo ""
+  echo "    --batch_source"
+  echo "        type: string"
+  echo "        choices: [ author, vendor, third_party, loader ]"
+  echo "        Who made the batch labels: \`author\`, \`vendor\`, \`third_party\` or"
+  echo "        \`loader\`."
+  echo "        Absent when the dataset has no batch labels."
+  echo ""
+  echo "    --batch_source_description"
+  echo "        type: string"
+  echo "        What a batch of this dataset is, such as a donor, a sample or a"
+  echo "        sequencing run, and who defined it, in one or two sentences."
+  echo "        Absent when the dataset has no batch labels."
+  echo ""
+  echo "    --cell_type_source"
+  echo "        type: string"
+  echo "        choices: [ author, vendor, third_party, loader ]"
+  echo "        Who made the cell type annotations: \`author\`, \`vendor\`, \`third_party\` or"
+  echo "        \`loader\`."
+  echo "        Absent when the dataset has no cell type annotations."
+  echo ""
+  echo "    --cell_type_method"
+  echo "        type: string"
+  echo "        choices: [ manual, algorithmic, both, unknown ]"
+  echo "        Method that produced the cell type annotations: \`manual\`, \`algorithmic\`,"
+  echo "        \`both\` or \`unknown\`."
+  echo "        Absent when the dataset has no cell type annotations."
+  echo ""
+  echo "    --cell_type_source_description"
+  echo "        type: string"
+  echo "        Who made the cell type annotations, and how, in one or two sentences."
+  echo "        Absent when the dataset has no cell type annotations."
+  echo ""
+  echo "Spatial sources:"
+  echo "    Where each item that only a spatial dataset can have comes from."
+  echo ""
+  echo "    --image_source"
+  echo "        type: string"
+  echo "        choices: [ author, vendor, third_party, loader ]"
+  echo "        Who made the morphology image (\`image\`): \`author\`, \`vendor\`,"
+  echo "        \`third_party\` or \`loader\`."
+  echo "        Absent when the dataset has no morphology image (\`image\`)."
+  echo ""
+  echo "    --image_source_description"
+  echo "        type: string"
+  echo "        Who made the morphology image (\`image\`), and how, in one or two"
+  echo "        sentences."
+  echo "        Absent when the dataset has no morphology image (\`image\`)."
+  echo ""
+  echo "    --he_image_source"
+  echo "        type: string"
+  echo "        choices: [ author, vendor, third_party, loader ]"
+  echo "        Who made the H&E image (\`he_image\`): \`author\`, \`vendor\`, \`third_party\`"
+  echo "        or \`loader\`."
+  echo "        Absent when the dataset has no H&E image (\`he_image\`)."
+  echo ""
+  echo "    --he_image_source_description"
+  echo "        type: string"
+  echo "        Who made the H&E image (\`he_image\`), and how, in one or two sentences."
+  echo "        Absent when the dataset has no H&E image (\`he_image\`)."
+  echo ""
+  echo "    --transcripts_source"
+  echo "        type: string"
+  echo "        choices: [ author, vendor, third_party, loader ]"
+  echo "        Who made the transcript locations (\`transcripts\`): \`author\`, \`vendor\`,"
+  echo "        \`third_party\` or \`loader\`."
+  echo "        Absent when the dataset has no transcript locations (\`transcripts\`)."
+  echo ""
+  echo "    --transcripts_source_description"
+  echo "        type: string"
+  echo "        Who made the transcript locations (\`transcripts\`), and how, in one or"
+  echo "        two sentences."
+  echo "        Absent when the dataset has no transcript locations (\`transcripts\`)."
+  echo ""
+  echo "    --nucleus_segmentation_source"
+  echo "        type: string"
+  echo "        choices: [ author, vendor, third_party, loader ]"
+  echo "        Who made the nucleus segmentation (\`nucleus_labels\`,"
+  echo "        \`nucleus_boundaries\`): \`author\`, \`vendor\`, \`third_party\` or \`loader\`."
+  echo "        Absent when the dataset has no nucleus segmentation (\`nucleus_labels\`,"
+  echo "        \`nucleus_boundaries\`)."
+  echo ""
+  echo "    --nucleus_segmentation_method"
+  echo "        type: string"
+  echo "        choices: [ manual, algorithmic, both, unknown ]"
+  echo "        Method that produced the nucleus segmentation (\`nucleus_labels\`,"
+  echo "        \`nucleus_boundaries\`): \`manual\`, \`algorithmic\`, \`both\` or \`unknown\`."
+  echo "        Absent when the dataset has no nucleus segmentation (\`nucleus_labels\`,"
+  echo "        \`nucleus_boundaries\`)."
+  echo ""
+  echo "    --nucleus_segmentation_source_description"
+  echo "        type: string"
+  echo "        Who made the nucleus segmentation (\`nucleus_labels\`,"
+  echo "        \`nucleus_boundaries\`), and how, in one or two sentences."
+  echo "        Absent when the dataset has no nucleus segmentation (\`nucleus_labels\`,"
+  echo "        \`nucleus_boundaries\`)."
+  echo ""
+  echo "    --cell_segmentation_source"
+  echo "        type: string"
+  echo "        choices: [ author, vendor, third_party, loader ]"
+  echo "        Who made the cell segmentation (\`cell_labels\`, \`cell_boundaries\`):"
+  echo "        \`author\`, \`vendor\`, \`third_party\` or \`loader\`."
+  echo "        Absent when the dataset has no cell segmentation (\`cell_labels\`,"
+  echo "        \`cell_boundaries\`)."
+  echo ""
+  echo "    --cell_segmentation_method"
+  echo "        type: string"
+  echo "        choices: [ manual, algorithmic, both, unknown ]"
+  echo "        Method that produced the cell segmentation (\`cell_labels\`,"
+  echo "        \`cell_boundaries\`): \`manual\`, \`algorithmic\`, \`both\` or \`unknown\`."
+  echo "        Absent when the dataset has no cell segmentation (\`cell_labels\`,"
+  echo "        \`cell_boundaries\`)."
+  echo ""
+  echo "    --cell_segmentation_source_description"
+  echo "        type: string"
+  echo "        Who made the cell segmentation (\`cell_labels\`, \`cell_boundaries\`), and"
+  echo "        how, in one or two sentences."
+  echo "        Absent when the dataset has no cell segmentation (\`cell_labels\`,"
+  echo "        \`cell_boundaries\`)."
+  echo ""
+  echo "    --transcript_assignment_source"
+  echo "        type: string"
+  echo "        choices: [ author, vendor, third_party, loader ]"
+  echo "        Who made the assignment of transcripts to cells (\`cell_id\` of the"
+  echo "        \`transcripts\`): \`author\`, \`vendor\`, \`third_party\` or \`loader\`."
+  echo "        Absent when the dataset has no assignment of transcripts to cells"
+  echo "        (\`cell_id\` of the \`transcripts\`)."
+  echo ""
+  echo "    --transcript_assignment_method"
+  echo "        type: string"
+  echo "        choices: [ manual, algorithmic, both, unknown ]"
+  echo "        Method that produced the assignment of transcripts to cells (\`cell_id\`"
+  echo "        of the \`transcripts\`): \`manual\`, \`algorithmic\`, \`both\` or \`unknown\`."
+  echo "        Absent when the dataset has no assignment of transcripts to cells"
+  echo "        (\`cell_id\` of the \`transcripts\`)."
+  echo ""
+  echo "    --transcript_assignment_source_description"
+  echo "        type: string"
+  echo "        Who made the assignment of transcripts to cells (\`cell_id\` of the"
+  echo "        \`transcripts\`), and how, in one or two sentences."
+  echo "        Absent when the dataset has no assignment of transcripts to cells"
+  echo "        (\`cell_id\` of the \`transcripts\`)."
+  echo ""
+  echo "    --positions_source"
+  echo "        type: string"
+  echo "        choices: [ author, vendor, third_party, loader ]"
+  echo "        Who made the cell or spot positions (\`cell_circles\`, \`spots\`): \`author\`,"
+  echo "        \`vendor\`, \`third_party\` or \`loader\`."
+  echo "        Absent when the dataset has no cell or spot positions (\`cell_circles\`,"
+  echo "        \`spots\`)."
+  echo ""
+  echo "    --positions_source_description"
+  echo "        type: string"
+  echo "        Who made the cell or spot positions (\`cell_circles\`, \`spots\`), and how,"
+  echo "        in one or two sentences."
+  echo "        Absent when the dataset has no cell or spot positions (\`cell_circles\`,"
+  echo "        \`spots\`)."
+  echo ""
+  echo "    --spatial_domain_source"
+  echo "        type: string"
+  echo "        choices: [ author, vendor, third_party, loader ]"
+  echo "        Who made the spatial domain annotations: \`author\`, \`vendor\`,"
+  echo "        \`third_party\` or \`loader\`."
+  echo "        Absent when the dataset has no spatial domain annotations."
+  echo ""
+  echo "    --spatial_domain_method"
+  echo "        type: string"
+  echo "        choices: [ manual, algorithmic, both, unknown ]"
+  echo "        Method that produced the spatial domain annotations: \`manual\`,"
+  echo "        \`algorithmic\`, \`both\` or \`unknown\`."
+  echo "        Absent when the dataset has no spatial domain annotations."
+  echo ""
+  echo "    --spatial_domain_source_description"
+  echo "        type: string"
+  echo "        Who made the spatial domain annotations, and how, in one or two"
+  echo "        sentences."
+  echo "        Absent when the dataset has no spatial domain annotations."
+  echo ""
+  echo "Ontology:"
+  echo "    --organism"
+  echo "        type: string, required parameter"
+  echo "        Organism from which the sample is obtained. Stored in \`.obs[\"organism\"]\`"
+  echo "        of the table."
+  echo ""
+  echo "    --organism_ontology_term_id"
+  echo "        type: string, required parameter"
+  echo "        NCBI Taxonomy Ontology (\`NCBITaxon:\`) term identifier for the organism."
+  echo "        Stored in \`.obs[\"organism_ontology_term_id\"]\` of the table."
+  echo ""
+  echo "    --assay"
+  echo "        type: string"
+  echo "        Type of assay used to generate the data. Stored in \`.obs[\"assay\"]\` of"
+  echo "        the table."
+  echo ""
+  echo "    --assay_ontology_term_id"
+  echo "        type: string, required parameter"
+  echo "        Experimental Factor Ontology (\`EFO:\`) term identifier for the assay."
+  echo "        Stored in \`.obs[\"assay_ontology_term_id\"]\` of the table."
+  echo ""
+  echo "    --tissue"
+  echo "        type: string"
+  echo "        Tissue from which the sample is obtained. Stored in \`.obs[\"tissue\"]\` of"
+  echo "        the table."
+  echo ""
+  echo "    --tissue_ontology_term_id"
+  echo "        type: string, required parameter"
+  echo "        Uber-anatomy ontology (\`UBERON:\`) term identifier for the tissue. Stored"
+  echo "        in \`.obs[\"tissue_ontology_term_id\"]\` of the table."
+  echo ""
+  echo "    --disease"
+  echo "        type: string"
+  echo "        Disease of the sample as a source states it, such as a diagnosis or"
+  echo "        \`normal\`, named by the label of \`--disease_ontology_term_id\`. Stored in"
+  echo "        \`.obs[\"disease\"]\` of the table. Given together with"
+  echo "        \`--disease_ontology_term_id\`, or not at all."
+  echo ""
+  echo "    --disease_ontology_term_id"
+  echo "        type: string"
+  echo "        Mondo Disease Ontology (\`MONDO:\`) term identifier for the disease, or"
+  echo "        \`PATO:0000461\` for normal. Stored in \`.obs[\"disease_ontology_term_id\"]\`"
+  echo "        of the table. Given together with \`--disease\`, or not at all."
+  echo ""
+  echo "Outputs:"
+  echo "    --output"
+  echo "        type: file, required parameter, output, file must exist"
+  echo "        example: raw.spatialdata.zarr"
+  echo "        A SpatialData store with raw counts and metadata as output by a spatial"
+  echo "        dataset loader."
+  echo "        Every element stores its coordinates in its own (intrinsic) units and"
+  echo "        has exactly one transformation, to the coordinate system \`global\`."
+  echo "        Positions from different elements are compared after transforming them"
+  echo "        to \`global\`: in a Xenium store, for example, the transcripts and"
+  echo "        polygons are in micrometers and the table's \`obsm['spatial']\` is in"
+  echo "        pixels of the image, which are the units of \`global\`."
+  echo "        The observations are stored in one table, \`table\`, which annotates"
+  echo "        exactly one of \`cell_labels\`, \`cell_boundaries\` or \`cell_circles\` when"
+  echo "        the observations are cells, or \`spots\` when they are spots. Which"
+  echo "        images, labels, points and shapes exist depends on the technology."
+  echo "        Dataset metadata is stored in the \`attrs\` of the store. Next to the name"
+  echo "        and the description of the dataset, it records the licence of the"
+  echo "        original data, the identifiers of its source and how the data was"
+  echo "        measured. A value that the source does not report is written as"
+  echo "        \`not_reported\`, \`unknown\` or \`NOASSERTION\`, never guessed."
+  echo "        The organism, assay and tissue are annotated per observation in the"
+  echo "        \`obs\` of the table, so a dataset can have observations of several"
+  echo "        organisms. The dataset metadata summarises each of these columns as"
+  echo "        \`dataset_<column>\`: the value that every observation has, or \`mixed\`"
+  echo "        when the observations differ. Read \`dataset_organism\` first, and look at"
+  echo "        the \`organism\` column only when it is \`mixed\`."
+  echo "        A loader translates the annotations of its source to the columns of this"
+  echo "        format. When it harmonises a column, such as the cell types, it keeps"
+  echo "        the original values in \`author_<column>\`."
+  echo "        The dataset metadata also says where each item of the dataset comes"
+  echo "        from, such as the counts or the cell type annotations: \`<item>_source\`"
+  echo "        is who made it, \`<item>_method\` is how it was made (annotations only)"
+  echo "        and \`<item>_source_description\` describes both in one or two sentences."
+  echo "        An item has these exactly when the dataset has the item. The columns"
+  echo "        that \`annotation_columns\` lists are items too. When a loader harmonised"
+  echo "        a column, the source of that column says who made the original values in"
+  echo "        \`author_<column>\`."
+  echo "        \`<item>_source\` is one of:"
+  echo "        - \`author\`: the people who generated or published the dataset."
+  echo "        - \`vendor\`: the vendor of the platform: its instrument, its analysis"
+  echo "        pipeline or its curators."
+  echo "        - \`third_party\`: someone else, such as a later study or a portal that"
+  echo "        reprocessed or reannotated the data."
+  echo "        - \`loader\`: the OpenProblems loader, which only derives values from"
+  echo "        other items of the dataset."
+  echo "        \`<item>_method\` is one of:"
+  echo "        - \`manual\`: assigned or drawn by people."
+  echo "        - \`algorithmic\`: the output of an algorithm, which nobody verified."
+  echo "        - \`both\`: proposed by an algorithm and then curated or verified by"
+  echo "        people."
+  echo "        - \`unknown\`: not documented."
+  echo "        An annotation is ground truth when its method is \`manual\` or \`both\`."
+  echo "        The format of the observation metadata is derived from the [CELLxGENE"
+  echo "        schema"
+  echo "       "
+  echo "v4.0.0](https://github.com/chanzuckerberg/single-cell-curation/blob/main/schema/4.0.0/schema.md)."
+  echo ""
+  echo "Inputs:"
+  echo "    --input_expression"
+  echo "        type: file, required parameter, file must exist"
+  echo "        example:"
+  echo "https:/cf.10xgenomics.com/samples/spatial-exp/2.0.0/CytAssist_FFPE_Mouse_Brain_Rep1/CytAssist_FFPE_Mouse_Brain_Rep1_filtered_feature_bc_matrix.h5"
+  echo "        The filtered feature-barcode matrix of Space Ranger"
+  echo "        (\`filtered_feature_bc_matrix.h5\`)."
+  echo "        In a Nextflow workflow this can also be a URL, which Nextflow downloads."
+  echo ""
+  echo "    --input_spatial"
+  echo "        type: file, required parameter, file must exist"
+  echo "        example:"
+  echo "https:/cf.10xgenomics.com/samples/spatial-exp/2.0.0/CytAssist_FFPE_Mouse_Brain_Rep1/CytAssist_FFPE_Mouse_Brain_Rep1_spatial.tar.gz"
+  echo "        The spatial outputs of Space Ranger (\`spatial.tar.gz\`), or the extracted"
+  echo "        \`spatial\` directory."
+  echo "        In a Nextflow workflow this can also be a URL of the tarball, which"
+  echo "        Nextflow downloads."
+  echo ""
+  echo "    --stain"
+  echo "        type: string"
+  echo "        default: he"
+  echo "        choices: [ he, if ]"
+  echo "        What the tissue image shows: \`he\` for an H&E stain, stored as \`he_image\`"
+  echo "        (its source is"
+  echo "        \`--he_image_source\`), or \`if\` for an immunofluorescence stain, stored as"
+  echo "        \`image\` (its source is"
+  echo "        \`--image_source\`)."
   echo ""
   echo "Gene or spot filtering:"
-  echo "    Arguments related to filtering cells and genes by counts."
+  echo "    Arguments related to filtering spots and genes by counts."
   echo ""
   echo "    --spot_filter_min_genes"
   echo "        type: integer"
@@ -638,7 +1051,7 @@ function ViashHelp {
   echo "    --gene_filter_min_spots"
   echo "        type: integer"
   echo "        example: 50"
-  echo "        Remove genes expressed in less than this number of cells."
+  echo "        Remove genes expressed in less than this number of spots."
   echo ""
   echo "    --gene_filter_min_counts"
   echo "        type: integer"
@@ -646,7 +1059,8 @@ function ViashHelp {
   echo ""
   echo "    --remove_mitochondrial"
   echo "        type: boolean"
-  echo "        Remove mitochondrial genes?"
+  echo "        Remove mitochondrial genes (gene names starting with \`MT-\`, \`mt-\` or"
+  echo "        \`mt:\`)?"
   echo ""
   echo "Viash built in Computational Requirements:"
   echo "    ---cpus=INT"
@@ -698,39 +1112,6 @@ while [[ $# -gt 0 ]]; do
             echo "tenx_visium build_main"
             exit
             ;;
-        --input_expression)
-            [ -n "$VIASH_PAR_INPUT_EXPRESSION" ] && ViashError Bad arguments for option \'--input_expression\': \'$VIASH_PAR_INPUT_EXPRESSION\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
-            VIASH_PAR_INPUT_EXPRESSION="$2"
-            [ $# -lt 2 ] && ViashError Not enough arguments passed to --input_expression. Use "--help" to get more information on the parameters. && exit 1
-            shift 2
-            ;;
-        --input_expression=*)
-            [ -n "$VIASH_PAR_INPUT_EXPRESSION" ] && ViashError Bad arguments for option \'--input_expression=*\': \'$VIASH_PAR_INPUT_EXPRESSION\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
-            VIASH_PAR_INPUT_EXPRESSION=$(ViashRemoveFlags "$1")
-            shift 1
-            ;;
-        --input_spatial)
-            [ -n "$VIASH_PAR_INPUT_SPATIAL" ] && ViashError Bad arguments for option \'--input_spatial\': \'$VIASH_PAR_INPUT_SPATIAL\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
-            VIASH_PAR_INPUT_SPATIAL="$2"
-            [ $# -lt 2 ] && ViashError Not enough arguments passed to --input_spatial. Use "--help" to get more information on the parameters. && exit 1
-            shift 2
-            ;;
-        --input_spatial=*)
-            [ -n "$VIASH_PAR_INPUT_SPATIAL" ] && ViashError Bad arguments for option \'--input_spatial=*\': \'$VIASH_PAR_INPUT_SPATIAL\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
-            VIASH_PAR_INPUT_SPATIAL=$(ViashRemoveFlags "$1")
-            shift 1
-            ;;
-        --dataset)
-            [ -n "$VIASH_PAR_DATASET" ] && ViashError Bad arguments for option \'--dataset\': \'$VIASH_PAR_DATASET\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
-            VIASH_PAR_DATASET="$2"
-            [ $# -lt 2 ] && ViashError Not enough arguments passed to --dataset. Use "--help" to get more information on the parameters. && exit 1
-            shift 2
-            ;;
-        --dataset=*)
-            [ -n "$VIASH_PAR_DATASET" ] && ViashError Bad arguments for option \'--dataset=*\': \'$VIASH_PAR_DATASET\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
-            VIASH_PAR_DATASET=$(ViashRemoveFlags "$1")
-            shift 1
-            ;;
         --dataset_id)
             [ -n "$VIASH_PAR_DATASET_ID" ] && ViashError Bad arguments for option \'--dataset_id\': \'$VIASH_PAR_DATASET_ID\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
             VIASH_PAR_DATASET_ID="$2"
@@ -751,6 +1132,28 @@ while [[ $# -gt 0 ]]; do
         --dataset_name=*)
             [ -n "$VIASH_PAR_DATASET_NAME" ] && ViashError Bad arguments for option \'--dataset_name=*\': \'$VIASH_PAR_DATASET_NAME\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
             VIASH_PAR_DATASET_NAME=$(ViashRemoveFlags "$1")
+            shift 1
+            ;;
+        --dataset_summary)
+            [ -n "$VIASH_PAR_DATASET_SUMMARY" ] && ViashError Bad arguments for option \'--dataset_summary\': \'$VIASH_PAR_DATASET_SUMMARY\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_DATASET_SUMMARY="$2"
+            [ $# -lt 2 ] && ViashError Not enough arguments passed to --dataset_summary. Use "--help" to get more information on the parameters. && exit 1
+            shift 2
+            ;;
+        --dataset_summary=*)
+            [ -n "$VIASH_PAR_DATASET_SUMMARY" ] && ViashError Bad arguments for option \'--dataset_summary=*\': \'$VIASH_PAR_DATASET_SUMMARY\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_DATASET_SUMMARY=$(ViashRemoveFlags "$1")
+            shift 1
+            ;;
+        --dataset_description)
+            [ -n "$VIASH_PAR_DATASET_DESCRIPTION" ] && ViashError Bad arguments for option \'--dataset_description\': \'$VIASH_PAR_DATASET_DESCRIPTION\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_DATASET_DESCRIPTION="$2"
+            [ $# -lt 2 ] && ViashError Not enough arguments passed to --dataset_description. Use "--help" to get more information on the parameters. && exit 1
+            shift 2
+            ;;
+        --dataset_description=*)
+            [ -n "$VIASH_PAR_DATASET_DESCRIPTION" ] && ViashError Bad arguments for option \'--dataset_description=*\': \'$VIASH_PAR_DATASET_DESCRIPTION\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_DATASET_DESCRIPTION=$(ViashRemoveFlags "$1")
             shift 1
             ;;
         --dataset_url)
@@ -781,43 +1184,606 @@ while [[ $# -gt 0 ]]; do
             fi
             shift 1
             ;;
-        --dataset_summary)
-            [ -n "$VIASH_PAR_DATASET_SUMMARY" ] && ViashError Bad arguments for option \'--dataset_summary\': \'$VIASH_PAR_DATASET_SUMMARY\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
-            VIASH_PAR_DATASET_SUMMARY="$2"
-            [ $# -lt 2 ] && ViashError Not enough arguments passed to --dataset_summary. Use "--help" to get more information on the parameters. && exit 1
+        --dataset_source_id)
+            if [ -z "$VIASH_PAR_DATASET_SOURCE_ID" ]; then
+              VIASH_PAR_DATASET_SOURCE_ID="$2"
+            else
+              VIASH_PAR_DATASET_SOURCE_ID="$VIASH_PAR_DATASET_SOURCE_ID;""$2"
+            fi
+            [ $# -lt 2 ] && ViashError Not enough arguments passed to --dataset_source_id. Use "--help" to get more information on the parameters. && exit 1
             shift 2
             ;;
-        --dataset_summary=*)
-            [ -n "$VIASH_PAR_DATASET_SUMMARY" ] && ViashError Bad arguments for option \'--dataset_summary=*\': \'$VIASH_PAR_DATASET_SUMMARY\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
-            VIASH_PAR_DATASET_SUMMARY=$(ViashRemoveFlags "$1")
+        --dataset_source_id=*)
+            if [ -z "$VIASH_PAR_DATASET_SOURCE_ID" ]; then
+              VIASH_PAR_DATASET_SOURCE_ID=$(ViashRemoveFlags "$1")
+            else
+              VIASH_PAR_DATASET_SOURCE_ID="$VIASH_PAR_DATASET_SOURCE_ID;"$(ViashRemoveFlags "$1")
+            fi
             shift 1
             ;;
-        --dataset_description)
-            [ -n "$VIASH_PAR_DATASET_DESCRIPTION" ] && ViashError Bad arguments for option \'--dataset_description\': \'$VIASH_PAR_DATASET_DESCRIPTION\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
-            VIASH_PAR_DATASET_DESCRIPTION="$2"
-            [ $# -lt 2 ] && ViashError Not enough arguments passed to --dataset_description. Use "--help" to get more information on the parameters. && exit 1
+        --dataset_source_version)
+            [ -n "$VIASH_PAR_DATASET_SOURCE_VERSION" ] && ViashError Bad arguments for option \'--dataset_source_version\': \'$VIASH_PAR_DATASET_SOURCE_VERSION\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_DATASET_SOURCE_VERSION="$2"
+            [ $# -lt 2 ] && ViashError Not enough arguments passed to --dataset_source_version. Use "--help" to get more information on the parameters. && exit 1
             shift 2
             ;;
-        --dataset_description=*)
-            [ -n "$VIASH_PAR_DATASET_DESCRIPTION" ] && ViashError Bad arguments for option \'--dataset_description=*\': \'$VIASH_PAR_DATASET_DESCRIPTION\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
-            VIASH_PAR_DATASET_DESCRIPTION=$(ViashRemoveFlags "$1")
+        --dataset_source_version=*)
+            [ -n "$VIASH_PAR_DATASET_SOURCE_VERSION" ] && ViashError Bad arguments for option \'--dataset_source_version=*\': \'$VIASH_PAR_DATASET_SOURCE_VERSION\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_DATASET_SOURCE_VERSION=$(ViashRemoveFlags "$1")
             shift 1
             ;;
-        --dataset_organism)
-            if [ -z "$VIASH_PAR_DATASET_ORGANISM" ]; then
-              VIASH_PAR_DATASET_ORGANISM="$2"
-            else
-              VIASH_PAR_DATASET_ORGANISM="$VIASH_PAR_DATASET_ORGANISM;""$2"
-            fi
-            [ $# -lt 2 ] && ViashError Not enough arguments passed to --dataset_organism. Use "--help" to get more information on the parameters. && exit 1
+        --dataset_license)
+            [ -n "$VIASH_PAR_DATASET_LICENSE" ] && ViashError Bad arguments for option \'--dataset_license\': \'$VIASH_PAR_DATASET_LICENSE\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_DATASET_LICENSE="$2"
+            [ $# -lt 2 ] && ViashError Not enough arguments passed to --dataset_license. Use "--help" to get more information on the parameters. && exit 1
             shift 2
             ;;
-        --dataset_organism=*)
-            if [ -z "$VIASH_PAR_DATASET_ORGANISM" ]; then
-              VIASH_PAR_DATASET_ORGANISM=$(ViashRemoveFlags "$1")
+        --dataset_license=*)
+            [ -n "$VIASH_PAR_DATASET_LICENSE" ] && ViashError Bad arguments for option \'--dataset_license=*\': \'$VIASH_PAR_DATASET_LICENSE\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_DATASET_LICENSE=$(ViashRemoveFlags "$1")
+            shift 1
+            ;;
+        --dataset_license_url)
+            [ -n "$VIASH_PAR_DATASET_LICENSE_URL" ] && ViashError Bad arguments for option \'--dataset_license_url\': \'$VIASH_PAR_DATASET_LICENSE_URL\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_DATASET_LICENSE_URL="$2"
+            [ $# -lt 2 ] && ViashError Not enough arguments passed to --dataset_license_url. Use "--help" to get more information on the parameters. && exit 1
+            shift 2
+            ;;
+        --dataset_license_url=*)
+            [ -n "$VIASH_PAR_DATASET_LICENSE_URL" ] && ViashError Bad arguments for option \'--dataset_license_url=*\': \'$VIASH_PAR_DATASET_LICENSE_URL\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_DATASET_LICENSE_URL=$(ViashRemoveFlags "$1")
+            shift 1
+            ;;
+        --dataset_data_access)
+            [ -n "$VIASH_PAR_DATASET_DATA_ACCESS" ] && ViashError Bad arguments for option \'--dataset_data_access\': \'$VIASH_PAR_DATASET_DATA_ACCESS\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_DATASET_DATA_ACCESS="$2"
+            [ $# -lt 2 ] && ViashError Not enough arguments passed to --dataset_data_access. Use "--help" to get more information on the parameters. && exit 1
+            shift 2
+            ;;
+        --dataset_data_access=*)
+            [ -n "$VIASH_PAR_DATASET_DATA_ACCESS" ] && ViashError Bad arguments for option \'--dataset_data_access=*\': \'$VIASH_PAR_DATASET_DATA_ACCESS\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_DATASET_DATA_ACCESS=$(ViashRemoveFlags "$1")
+            shift 1
+            ;;
+        --dataset_genome_reference)
+            [ -n "$VIASH_PAR_DATASET_GENOME_REFERENCE" ] && ViashError Bad arguments for option \'--dataset_genome_reference\': \'$VIASH_PAR_DATASET_GENOME_REFERENCE\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_DATASET_GENOME_REFERENCE="$2"
+            [ $# -lt 2 ] && ViashError Not enough arguments passed to --dataset_genome_reference. Use "--help" to get more information on the parameters. && exit 1
+            shift 2
+            ;;
+        --dataset_genome_reference=*)
+            [ -n "$VIASH_PAR_DATASET_GENOME_REFERENCE" ] && ViashError Bad arguments for option \'--dataset_genome_reference=*\': \'$VIASH_PAR_DATASET_GENOME_REFERENCE\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_DATASET_GENOME_REFERENCE=$(ViashRemoveFlags "$1")
+            shift 1
+            ;;
+        --dataset_gene_annotation)
+            [ -n "$VIASH_PAR_DATASET_GENE_ANNOTATION" ] && ViashError Bad arguments for option \'--dataset_gene_annotation\': \'$VIASH_PAR_DATASET_GENE_ANNOTATION\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_DATASET_GENE_ANNOTATION="$2"
+            [ $# -lt 2 ] && ViashError Not enough arguments passed to --dataset_gene_annotation. Use "--help" to get more information on the parameters. && exit 1
+            shift 2
+            ;;
+        --dataset_gene_annotation=*)
+            [ -n "$VIASH_PAR_DATASET_GENE_ANNOTATION" ] && ViashError Bad arguments for option \'--dataset_gene_annotation=*\': \'$VIASH_PAR_DATASET_GENE_ANNOTATION\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_DATASET_GENE_ANNOTATION=$(ViashRemoveFlags "$1")
+            shift 1
+            ;;
+        --dataset_gene_panel)
+            [ -n "$VIASH_PAR_DATASET_GENE_PANEL" ] && ViashError Bad arguments for option \'--dataset_gene_panel\': \'$VIASH_PAR_DATASET_GENE_PANEL\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_DATASET_GENE_PANEL="$2"
+            [ $# -lt 2 ] && ViashError Not enough arguments passed to --dataset_gene_panel. Use "--help" to get more information on the parameters. && exit 1
+            shift 2
+            ;;
+        --dataset_gene_panel=*)
+            [ -n "$VIASH_PAR_DATASET_GENE_PANEL" ] && ViashError Bad arguments for option \'--dataset_gene_panel=*\': \'$VIASH_PAR_DATASET_GENE_PANEL\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_DATASET_GENE_PANEL=$(ViashRemoveFlags "$1")
+            shift 1
+            ;;
+        --dataset_cell_filtering)
+            [ -n "$VIASH_PAR_DATASET_CELL_FILTERING" ] && ViashError Bad arguments for option \'--dataset_cell_filtering\': \'$VIASH_PAR_DATASET_CELL_FILTERING\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_DATASET_CELL_FILTERING="$2"
+            [ $# -lt 2 ] && ViashError Not enough arguments passed to --dataset_cell_filtering. Use "--help" to get more information on the parameters. && exit 1
+            shift 2
+            ;;
+        --dataset_cell_filtering=*)
+            [ -n "$VIASH_PAR_DATASET_CELL_FILTERING" ] && ViashError Bad arguments for option \'--dataset_cell_filtering=*\': \'$VIASH_PAR_DATASET_CELL_FILTERING\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_DATASET_CELL_FILTERING=$(ViashRemoveFlags "$1")
+            shift 1
+            ;;
+        --annotation_columns)
+            if [ -z "$VIASH_PAR_ANNOTATION_COLUMNS" ]; then
+              VIASH_PAR_ANNOTATION_COLUMNS="$2"
             else
-              VIASH_PAR_DATASET_ORGANISM="$VIASH_PAR_DATASET_ORGANISM;"$(ViashRemoveFlags "$1")
+              VIASH_PAR_ANNOTATION_COLUMNS="$VIASH_PAR_ANNOTATION_COLUMNS;""$2"
             fi
+            [ $# -lt 2 ] && ViashError Not enough arguments passed to --annotation_columns. Use "--help" to get more information on the parameters. && exit 1
+            shift 2
+            ;;
+        --annotation_columns=*)
+            if [ -z "$VIASH_PAR_ANNOTATION_COLUMNS" ]; then
+              VIASH_PAR_ANNOTATION_COLUMNS=$(ViashRemoveFlags "$1")
+            else
+              VIASH_PAR_ANNOTATION_COLUMNS="$VIASH_PAR_ANNOTATION_COLUMNS;"$(ViashRemoveFlags "$1")
+            fi
+            shift 1
+            ;;
+        --annotation_columns_source)
+            if [ -z "$VIASH_PAR_ANNOTATION_COLUMNS_SOURCE" ]; then
+              VIASH_PAR_ANNOTATION_COLUMNS_SOURCE="$2"
+            else
+              VIASH_PAR_ANNOTATION_COLUMNS_SOURCE="$VIASH_PAR_ANNOTATION_COLUMNS_SOURCE;""$2"
+            fi
+            [ $# -lt 2 ] && ViashError Not enough arguments passed to --annotation_columns_source. Use "--help" to get more information on the parameters. && exit 1
+            shift 2
+            ;;
+        --annotation_columns_source=*)
+            if [ -z "$VIASH_PAR_ANNOTATION_COLUMNS_SOURCE" ]; then
+              VIASH_PAR_ANNOTATION_COLUMNS_SOURCE=$(ViashRemoveFlags "$1")
+            else
+              VIASH_PAR_ANNOTATION_COLUMNS_SOURCE="$VIASH_PAR_ANNOTATION_COLUMNS_SOURCE;"$(ViashRemoveFlags "$1")
+            fi
+            shift 1
+            ;;
+        --annotation_columns_method)
+            if [ -z "$VIASH_PAR_ANNOTATION_COLUMNS_METHOD" ]; then
+              VIASH_PAR_ANNOTATION_COLUMNS_METHOD="$2"
+            else
+              VIASH_PAR_ANNOTATION_COLUMNS_METHOD="$VIASH_PAR_ANNOTATION_COLUMNS_METHOD;""$2"
+            fi
+            [ $# -lt 2 ] && ViashError Not enough arguments passed to --annotation_columns_method. Use "--help" to get more information on the parameters. && exit 1
+            shift 2
+            ;;
+        --annotation_columns_method=*)
+            if [ -z "$VIASH_PAR_ANNOTATION_COLUMNS_METHOD" ]; then
+              VIASH_PAR_ANNOTATION_COLUMNS_METHOD=$(ViashRemoveFlags "$1")
+            else
+              VIASH_PAR_ANNOTATION_COLUMNS_METHOD="$VIASH_PAR_ANNOTATION_COLUMNS_METHOD;"$(ViashRemoveFlags "$1")
+            fi
+            shift 1
+            ;;
+        --annotation_columns_source_description)
+            if [ -z "$VIASH_PAR_ANNOTATION_COLUMNS_SOURCE_DESCRIPTION" ]; then
+              VIASH_PAR_ANNOTATION_COLUMNS_SOURCE_DESCRIPTION="$2"
+            else
+              VIASH_PAR_ANNOTATION_COLUMNS_SOURCE_DESCRIPTION="$VIASH_PAR_ANNOTATION_COLUMNS_SOURCE_DESCRIPTION;;""$2"
+            fi
+            [ $# -lt 2 ] && ViashError Not enough arguments passed to --annotation_columns_source_description. Use "--help" to get more information on the parameters. && exit 1
+            shift 2
+            ;;
+        --annotation_columns_source_description=*)
+            if [ -z "$VIASH_PAR_ANNOTATION_COLUMNS_SOURCE_DESCRIPTION" ]; then
+              VIASH_PAR_ANNOTATION_COLUMNS_SOURCE_DESCRIPTION=$(ViashRemoveFlags "$1")
+            else
+              VIASH_PAR_ANNOTATION_COLUMNS_SOURCE_DESCRIPTION="$VIASH_PAR_ANNOTATION_COLUMNS_SOURCE_DESCRIPTION;;"$(ViashRemoveFlags "$1")
+            fi
+            shift 1
+            ;;
+        --counts_source)
+            [ -n "$VIASH_PAR_COUNTS_SOURCE" ] && ViashError Bad arguments for option \'--counts_source\': \'$VIASH_PAR_COUNTS_SOURCE\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_COUNTS_SOURCE="$2"
+            [ $# -lt 2 ] && ViashError Not enough arguments passed to --counts_source. Use "--help" to get more information on the parameters. && exit 1
+            shift 2
+            ;;
+        --counts_source=*)
+            [ -n "$VIASH_PAR_COUNTS_SOURCE" ] && ViashError Bad arguments for option \'--counts_source=*\': \'$VIASH_PAR_COUNTS_SOURCE\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_COUNTS_SOURCE=$(ViashRemoveFlags "$1")
+            shift 1
+            ;;
+        --counts_source_description)
+            [ -n "$VIASH_PAR_COUNTS_SOURCE_DESCRIPTION" ] && ViashError Bad arguments for option \'--counts_source_description\': \'$VIASH_PAR_COUNTS_SOURCE_DESCRIPTION\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_COUNTS_SOURCE_DESCRIPTION="$2"
+            [ $# -lt 2 ] && ViashError Not enough arguments passed to --counts_source_description. Use "--help" to get more information on the parameters. && exit 1
+            shift 2
+            ;;
+        --counts_source_description=*)
+            [ -n "$VIASH_PAR_COUNTS_SOURCE_DESCRIPTION" ] && ViashError Bad arguments for option \'--counts_source_description=*\': \'$VIASH_PAR_COUNTS_SOURCE_DESCRIPTION\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_COUNTS_SOURCE_DESCRIPTION=$(ViashRemoveFlags "$1")
+            shift 1
+            ;;
+        --batch_source)
+            [ -n "$VIASH_PAR_BATCH_SOURCE" ] && ViashError Bad arguments for option \'--batch_source\': \'$VIASH_PAR_BATCH_SOURCE\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_BATCH_SOURCE="$2"
+            [ $# -lt 2 ] && ViashError Not enough arguments passed to --batch_source. Use "--help" to get more information on the parameters. && exit 1
+            shift 2
+            ;;
+        --batch_source=*)
+            [ -n "$VIASH_PAR_BATCH_SOURCE" ] && ViashError Bad arguments for option \'--batch_source=*\': \'$VIASH_PAR_BATCH_SOURCE\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_BATCH_SOURCE=$(ViashRemoveFlags "$1")
+            shift 1
+            ;;
+        --batch_source_description)
+            [ -n "$VIASH_PAR_BATCH_SOURCE_DESCRIPTION" ] && ViashError Bad arguments for option \'--batch_source_description\': \'$VIASH_PAR_BATCH_SOURCE_DESCRIPTION\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_BATCH_SOURCE_DESCRIPTION="$2"
+            [ $# -lt 2 ] && ViashError Not enough arguments passed to --batch_source_description. Use "--help" to get more information on the parameters. && exit 1
+            shift 2
+            ;;
+        --batch_source_description=*)
+            [ -n "$VIASH_PAR_BATCH_SOURCE_DESCRIPTION" ] && ViashError Bad arguments for option \'--batch_source_description=*\': \'$VIASH_PAR_BATCH_SOURCE_DESCRIPTION\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_BATCH_SOURCE_DESCRIPTION=$(ViashRemoveFlags "$1")
+            shift 1
+            ;;
+        --cell_type_source)
+            [ -n "$VIASH_PAR_CELL_TYPE_SOURCE" ] && ViashError Bad arguments for option \'--cell_type_source\': \'$VIASH_PAR_CELL_TYPE_SOURCE\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_CELL_TYPE_SOURCE="$2"
+            [ $# -lt 2 ] && ViashError Not enough arguments passed to --cell_type_source. Use "--help" to get more information on the parameters. && exit 1
+            shift 2
+            ;;
+        --cell_type_source=*)
+            [ -n "$VIASH_PAR_CELL_TYPE_SOURCE" ] && ViashError Bad arguments for option \'--cell_type_source=*\': \'$VIASH_PAR_CELL_TYPE_SOURCE\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_CELL_TYPE_SOURCE=$(ViashRemoveFlags "$1")
+            shift 1
+            ;;
+        --cell_type_method)
+            [ -n "$VIASH_PAR_CELL_TYPE_METHOD" ] && ViashError Bad arguments for option \'--cell_type_method\': \'$VIASH_PAR_CELL_TYPE_METHOD\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_CELL_TYPE_METHOD="$2"
+            [ $# -lt 2 ] && ViashError Not enough arguments passed to --cell_type_method. Use "--help" to get more information on the parameters. && exit 1
+            shift 2
+            ;;
+        --cell_type_method=*)
+            [ -n "$VIASH_PAR_CELL_TYPE_METHOD" ] && ViashError Bad arguments for option \'--cell_type_method=*\': \'$VIASH_PAR_CELL_TYPE_METHOD\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_CELL_TYPE_METHOD=$(ViashRemoveFlags "$1")
+            shift 1
+            ;;
+        --cell_type_source_description)
+            [ -n "$VIASH_PAR_CELL_TYPE_SOURCE_DESCRIPTION" ] && ViashError Bad arguments for option \'--cell_type_source_description\': \'$VIASH_PAR_CELL_TYPE_SOURCE_DESCRIPTION\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_CELL_TYPE_SOURCE_DESCRIPTION="$2"
+            [ $# -lt 2 ] && ViashError Not enough arguments passed to --cell_type_source_description. Use "--help" to get more information on the parameters. && exit 1
+            shift 2
+            ;;
+        --cell_type_source_description=*)
+            [ -n "$VIASH_PAR_CELL_TYPE_SOURCE_DESCRIPTION" ] && ViashError Bad arguments for option \'--cell_type_source_description=*\': \'$VIASH_PAR_CELL_TYPE_SOURCE_DESCRIPTION\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_CELL_TYPE_SOURCE_DESCRIPTION=$(ViashRemoveFlags "$1")
+            shift 1
+            ;;
+        --image_source)
+            [ -n "$VIASH_PAR_IMAGE_SOURCE" ] && ViashError Bad arguments for option \'--image_source\': \'$VIASH_PAR_IMAGE_SOURCE\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_IMAGE_SOURCE="$2"
+            [ $# -lt 2 ] && ViashError Not enough arguments passed to --image_source. Use "--help" to get more information on the parameters. && exit 1
+            shift 2
+            ;;
+        --image_source=*)
+            [ -n "$VIASH_PAR_IMAGE_SOURCE" ] && ViashError Bad arguments for option \'--image_source=*\': \'$VIASH_PAR_IMAGE_SOURCE\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_IMAGE_SOURCE=$(ViashRemoveFlags "$1")
+            shift 1
+            ;;
+        --image_source_description)
+            [ -n "$VIASH_PAR_IMAGE_SOURCE_DESCRIPTION" ] && ViashError Bad arguments for option \'--image_source_description\': \'$VIASH_PAR_IMAGE_SOURCE_DESCRIPTION\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_IMAGE_SOURCE_DESCRIPTION="$2"
+            [ $# -lt 2 ] && ViashError Not enough arguments passed to --image_source_description. Use "--help" to get more information on the parameters. && exit 1
+            shift 2
+            ;;
+        --image_source_description=*)
+            [ -n "$VIASH_PAR_IMAGE_SOURCE_DESCRIPTION" ] && ViashError Bad arguments for option \'--image_source_description=*\': \'$VIASH_PAR_IMAGE_SOURCE_DESCRIPTION\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_IMAGE_SOURCE_DESCRIPTION=$(ViashRemoveFlags "$1")
+            shift 1
+            ;;
+        --he_image_source)
+            [ -n "$VIASH_PAR_HE_IMAGE_SOURCE" ] && ViashError Bad arguments for option \'--he_image_source\': \'$VIASH_PAR_HE_IMAGE_SOURCE\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_HE_IMAGE_SOURCE="$2"
+            [ $# -lt 2 ] && ViashError Not enough arguments passed to --he_image_source. Use "--help" to get more information on the parameters. && exit 1
+            shift 2
+            ;;
+        --he_image_source=*)
+            [ -n "$VIASH_PAR_HE_IMAGE_SOURCE" ] && ViashError Bad arguments for option \'--he_image_source=*\': \'$VIASH_PAR_HE_IMAGE_SOURCE\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_HE_IMAGE_SOURCE=$(ViashRemoveFlags "$1")
+            shift 1
+            ;;
+        --he_image_source_description)
+            [ -n "$VIASH_PAR_HE_IMAGE_SOURCE_DESCRIPTION" ] && ViashError Bad arguments for option \'--he_image_source_description\': \'$VIASH_PAR_HE_IMAGE_SOURCE_DESCRIPTION\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_HE_IMAGE_SOURCE_DESCRIPTION="$2"
+            [ $# -lt 2 ] && ViashError Not enough arguments passed to --he_image_source_description. Use "--help" to get more information on the parameters. && exit 1
+            shift 2
+            ;;
+        --he_image_source_description=*)
+            [ -n "$VIASH_PAR_HE_IMAGE_SOURCE_DESCRIPTION" ] && ViashError Bad arguments for option \'--he_image_source_description=*\': \'$VIASH_PAR_HE_IMAGE_SOURCE_DESCRIPTION\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_HE_IMAGE_SOURCE_DESCRIPTION=$(ViashRemoveFlags "$1")
+            shift 1
+            ;;
+        --transcripts_source)
+            [ -n "$VIASH_PAR_TRANSCRIPTS_SOURCE" ] && ViashError Bad arguments for option \'--transcripts_source\': \'$VIASH_PAR_TRANSCRIPTS_SOURCE\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_TRANSCRIPTS_SOURCE="$2"
+            [ $# -lt 2 ] && ViashError Not enough arguments passed to --transcripts_source. Use "--help" to get more information on the parameters. && exit 1
+            shift 2
+            ;;
+        --transcripts_source=*)
+            [ -n "$VIASH_PAR_TRANSCRIPTS_SOURCE" ] && ViashError Bad arguments for option \'--transcripts_source=*\': \'$VIASH_PAR_TRANSCRIPTS_SOURCE\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_TRANSCRIPTS_SOURCE=$(ViashRemoveFlags "$1")
+            shift 1
+            ;;
+        --transcripts_source_description)
+            [ -n "$VIASH_PAR_TRANSCRIPTS_SOURCE_DESCRIPTION" ] && ViashError Bad arguments for option \'--transcripts_source_description\': \'$VIASH_PAR_TRANSCRIPTS_SOURCE_DESCRIPTION\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_TRANSCRIPTS_SOURCE_DESCRIPTION="$2"
+            [ $# -lt 2 ] && ViashError Not enough arguments passed to --transcripts_source_description. Use "--help" to get more information on the parameters. && exit 1
+            shift 2
+            ;;
+        --transcripts_source_description=*)
+            [ -n "$VIASH_PAR_TRANSCRIPTS_SOURCE_DESCRIPTION" ] && ViashError Bad arguments for option \'--transcripts_source_description=*\': \'$VIASH_PAR_TRANSCRIPTS_SOURCE_DESCRIPTION\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_TRANSCRIPTS_SOURCE_DESCRIPTION=$(ViashRemoveFlags "$1")
+            shift 1
+            ;;
+        --nucleus_segmentation_source)
+            [ -n "$VIASH_PAR_NUCLEUS_SEGMENTATION_SOURCE" ] && ViashError Bad arguments for option \'--nucleus_segmentation_source\': \'$VIASH_PAR_NUCLEUS_SEGMENTATION_SOURCE\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_NUCLEUS_SEGMENTATION_SOURCE="$2"
+            [ $# -lt 2 ] && ViashError Not enough arguments passed to --nucleus_segmentation_source. Use "--help" to get more information on the parameters. && exit 1
+            shift 2
+            ;;
+        --nucleus_segmentation_source=*)
+            [ -n "$VIASH_PAR_NUCLEUS_SEGMENTATION_SOURCE" ] && ViashError Bad arguments for option \'--nucleus_segmentation_source=*\': \'$VIASH_PAR_NUCLEUS_SEGMENTATION_SOURCE\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_NUCLEUS_SEGMENTATION_SOURCE=$(ViashRemoveFlags "$1")
+            shift 1
+            ;;
+        --nucleus_segmentation_method)
+            [ -n "$VIASH_PAR_NUCLEUS_SEGMENTATION_METHOD" ] && ViashError Bad arguments for option \'--nucleus_segmentation_method\': \'$VIASH_PAR_NUCLEUS_SEGMENTATION_METHOD\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_NUCLEUS_SEGMENTATION_METHOD="$2"
+            [ $# -lt 2 ] && ViashError Not enough arguments passed to --nucleus_segmentation_method. Use "--help" to get more information on the parameters. && exit 1
+            shift 2
+            ;;
+        --nucleus_segmentation_method=*)
+            [ -n "$VIASH_PAR_NUCLEUS_SEGMENTATION_METHOD" ] && ViashError Bad arguments for option \'--nucleus_segmentation_method=*\': \'$VIASH_PAR_NUCLEUS_SEGMENTATION_METHOD\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_NUCLEUS_SEGMENTATION_METHOD=$(ViashRemoveFlags "$1")
+            shift 1
+            ;;
+        --nucleus_segmentation_source_description)
+            [ -n "$VIASH_PAR_NUCLEUS_SEGMENTATION_SOURCE_DESCRIPTION" ] && ViashError Bad arguments for option \'--nucleus_segmentation_source_description\': \'$VIASH_PAR_NUCLEUS_SEGMENTATION_SOURCE_DESCRIPTION\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_NUCLEUS_SEGMENTATION_SOURCE_DESCRIPTION="$2"
+            [ $# -lt 2 ] && ViashError Not enough arguments passed to --nucleus_segmentation_source_description. Use "--help" to get more information on the parameters. && exit 1
+            shift 2
+            ;;
+        --nucleus_segmentation_source_description=*)
+            [ -n "$VIASH_PAR_NUCLEUS_SEGMENTATION_SOURCE_DESCRIPTION" ] && ViashError Bad arguments for option \'--nucleus_segmentation_source_description=*\': \'$VIASH_PAR_NUCLEUS_SEGMENTATION_SOURCE_DESCRIPTION\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_NUCLEUS_SEGMENTATION_SOURCE_DESCRIPTION=$(ViashRemoveFlags "$1")
+            shift 1
+            ;;
+        --cell_segmentation_source)
+            [ -n "$VIASH_PAR_CELL_SEGMENTATION_SOURCE" ] && ViashError Bad arguments for option \'--cell_segmentation_source\': \'$VIASH_PAR_CELL_SEGMENTATION_SOURCE\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_CELL_SEGMENTATION_SOURCE="$2"
+            [ $# -lt 2 ] && ViashError Not enough arguments passed to --cell_segmentation_source. Use "--help" to get more information on the parameters. && exit 1
+            shift 2
+            ;;
+        --cell_segmentation_source=*)
+            [ -n "$VIASH_PAR_CELL_SEGMENTATION_SOURCE" ] && ViashError Bad arguments for option \'--cell_segmentation_source=*\': \'$VIASH_PAR_CELL_SEGMENTATION_SOURCE\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_CELL_SEGMENTATION_SOURCE=$(ViashRemoveFlags "$1")
+            shift 1
+            ;;
+        --cell_segmentation_method)
+            [ -n "$VIASH_PAR_CELL_SEGMENTATION_METHOD" ] && ViashError Bad arguments for option \'--cell_segmentation_method\': \'$VIASH_PAR_CELL_SEGMENTATION_METHOD\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_CELL_SEGMENTATION_METHOD="$2"
+            [ $# -lt 2 ] && ViashError Not enough arguments passed to --cell_segmentation_method. Use "--help" to get more information on the parameters. && exit 1
+            shift 2
+            ;;
+        --cell_segmentation_method=*)
+            [ -n "$VIASH_PAR_CELL_SEGMENTATION_METHOD" ] && ViashError Bad arguments for option \'--cell_segmentation_method=*\': \'$VIASH_PAR_CELL_SEGMENTATION_METHOD\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_CELL_SEGMENTATION_METHOD=$(ViashRemoveFlags "$1")
+            shift 1
+            ;;
+        --cell_segmentation_source_description)
+            [ -n "$VIASH_PAR_CELL_SEGMENTATION_SOURCE_DESCRIPTION" ] && ViashError Bad arguments for option \'--cell_segmentation_source_description\': \'$VIASH_PAR_CELL_SEGMENTATION_SOURCE_DESCRIPTION\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_CELL_SEGMENTATION_SOURCE_DESCRIPTION="$2"
+            [ $# -lt 2 ] && ViashError Not enough arguments passed to --cell_segmentation_source_description. Use "--help" to get more information on the parameters. && exit 1
+            shift 2
+            ;;
+        --cell_segmentation_source_description=*)
+            [ -n "$VIASH_PAR_CELL_SEGMENTATION_SOURCE_DESCRIPTION" ] && ViashError Bad arguments for option \'--cell_segmentation_source_description=*\': \'$VIASH_PAR_CELL_SEGMENTATION_SOURCE_DESCRIPTION\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_CELL_SEGMENTATION_SOURCE_DESCRIPTION=$(ViashRemoveFlags "$1")
+            shift 1
+            ;;
+        --transcript_assignment_source)
+            [ -n "$VIASH_PAR_TRANSCRIPT_ASSIGNMENT_SOURCE" ] && ViashError Bad arguments for option \'--transcript_assignment_source\': \'$VIASH_PAR_TRANSCRIPT_ASSIGNMENT_SOURCE\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_TRANSCRIPT_ASSIGNMENT_SOURCE="$2"
+            [ $# -lt 2 ] && ViashError Not enough arguments passed to --transcript_assignment_source. Use "--help" to get more information on the parameters. && exit 1
+            shift 2
+            ;;
+        --transcript_assignment_source=*)
+            [ -n "$VIASH_PAR_TRANSCRIPT_ASSIGNMENT_SOURCE" ] && ViashError Bad arguments for option \'--transcript_assignment_source=*\': \'$VIASH_PAR_TRANSCRIPT_ASSIGNMENT_SOURCE\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_TRANSCRIPT_ASSIGNMENT_SOURCE=$(ViashRemoveFlags "$1")
+            shift 1
+            ;;
+        --transcript_assignment_method)
+            [ -n "$VIASH_PAR_TRANSCRIPT_ASSIGNMENT_METHOD" ] && ViashError Bad arguments for option \'--transcript_assignment_method\': \'$VIASH_PAR_TRANSCRIPT_ASSIGNMENT_METHOD\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_TRANSCRIPT_ASSIGNMENT_METHOD="$2"
+            [ $# -lt 2 ] && ViashError Not enough arguments passed to --transcript_assignment_method. Use "--help" to get more information on the parameters. && exit 1
+            shift 2
+            ;;
+        --transcript_assignment_method=*)
+            [ -n "$VIASH_PAR_TRANSCRIPT_ASSIGNMENT_METHOD" ] && ViashError Bad arguments for option \'--transcript_assignment_method=*\': \'$VIASH_PAR_TRANSCRIPT_ASSIGNMENT_METHOD\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_TRANSCRIPT_ASSIGNMENT_METHOD=$(ViashRemoveFlags "$1")
+            shift 1
+            ;;
+        --transcript_assignment_source_description)
+            [ -n "$VIASH_PAR_TRANSCRIPT_ASSIGNMENT_SOURCE_DESCRIPTION" ] && ViashError Bad arguments for option \'--transcript_assignment_source_description\': \'$VIASH_PAR_TRANSCRIPT_ASSIGNMENT_SOURCE_DESCRIPTION\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_TRANSCRIPT_ASSIGNMENT_SOURCE_DESCRIPTION="$2"
+            [ $# -lt 2 ] && ViashError Not enough arguments passed to --transcript_assignment_source_description. Use "--help" to get more information on the parameters. && exit 1
+            shift 2
+            ;;
+        --transcript_assignment_source_description=*)
+            [ -n "$VIASH_PAR_TRANSCRIPT_ASSIGNMENT_SOURCE_DESCRIPTION" ] && ViashError Bad arguments for option \'--transcript_assignment_source_description=*\': \'$VIASH_PAR_TRANSCRIPT_ASSIGNMENT_SOURCE_DESCRIPTION\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_TRANSCRIPT_ASSIGNMENT_SOURCE_DESCRIPTION=$(ViashRemoveFlags "$1")
+            shift 1
+            ;;
+        --positions_source)
+            [ -n "$VIASH_PAR_POSITIONS_SOURCE" ] && ViashError Bad arguments for option \'--positions_source\': \'$VIASH_PAR_POSITIONS_SOURCE\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_POSITIONS_SOURCE="$2"
+            [ $# -lt 2 ] && ViashError Not enough arguments passed to --positions_source. Use "--help" to get more information on the parameters. && exit 1
+            shift 2
+            ;;
+        --positions_source=*)
+            [ -n "$VIASH_PAR_POSITIONS_SOURCE" ] && ViashError Bad arguments for option \'--positions_source=*\': \'$VIASH_PAR_POSITIONS_SOURCE\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_POSITIONS_SOURCE=$(ViashRemoveFlags "$1")
+            shift 1
+            ;;
+        --positions_source_description)
+            [ -n "$VIASH_PAR_POSITIONS_SOURCE_DESCRIPTION" ] && ViashError Bad arguments for option \'--positions_source_description\': \'$VIASH_PAR_POSITIONS_SOURCE_DESCRIPTION\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_POSITIONS_SOURCE_DESCRIPTION="$2"
+            [ $# -lt 2 ] && ViashError Not enough arguments passed to --positions_source_description. Use "--help" to get more information on the parameters. && exit 1
+            shift 2
+            ;;
+        --positions_source_description=*)
+            [ -n "$VIASH_PAR_POSITIONS_SOURCE_DESCRIPTION" ] && ViashError Bad arguments for option \'--positions_source_description=*\': \'$VIASH_PAR_POSITIONS_SOURCE_DESCRIPTION\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_POSITIONS_SOURCE_DESCRIPTION=$(ViashRemoveFlags "$1")
+            shift 1
+            ;;
+        --spatial_domain_source)
+            [ -n "$VIASH_PAR_SPATIAL_DOMAIN_SOURCE" ] && ViashError Bad arguments for option \'--spatial_domain_source\': \'$VIASH_PAR_SPATIAL_DOMAIN_SOURCE\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_SPATIAL_DOMAIN_SOURCE="$2"
+            [ $# -lt 2 ] && ViashError Not enough arguments passed to --spatial_domain_source. Use "--help" to get more information on the parameters. && exit 1
+            shift 2
+            ;;
+        --spatial_domain_source=*)
+            [ -n "$VIASH_PAR_SPATIAL_DOMAIN_SOURCE" ] && ViashError Bad arguments for option \'--spatial_domain_source=*\': \'$VIASH_PAR_SPATIAL_DOMAIN_SOURCE\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_SPATIAL_DOMAIN_SOURCE=$(ViashRemoveFlags "$1")
+            shift 1
+            ;;
+        --spatial_domain_method)
+            [ -n "$VIASH_PAR_SPATIAL_DOMAIN_METHOD" ] && ViashError Bad arguments for option \'--spatial_domain_method\': \'$VIASH_PAR_SPATIAL_DOMAIN_METHOD\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_SPATIAL_DOMAIN_METHOD="$2"
+            [ $# -lt 2 ] && ViashError Not enough arguments passed to --spatial_domain_method. Use "--help" to get more information on the parameters. && exit 1
+            shift 2
+            ;;
+        --spatial_domain_method=*)
+            [ -n "$VIASH_PAR_SPATIAL_DOMAIN_METHOD" ] && ViashError Bad arguments for option \'--spatial_domain_method=*\': \'$VIASH_PAR_SPATIAL_DOMAIN_METHOD\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_SPATIAL_DOMAIN_METHOD=$(ViashRemoveFlags "$1")
+            shift 1
+            ;;
+        --spatial_domain_source_description)
+            [ -n "$VIASH_PAR_SPATIAL_DOMAIN_SOURCE_DESCRIPTION" ] && ViashError Bad arguments for option \'--spatial_domain_source_description\': \'$VIASH_PAR_SPATIAL_DOMAIN_SOURCE_DESCRIPTION\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_SPATIAL_DOMAIN_SOURCE_DESCRIPTION="$2"
+            [ $# -lt 2 ] && ViashError Not enough arguments passed to --spatial_domain_source_description. Use "--help" to get more information on the parameters. && exit 1
+            shift 2
+            ;;
+        --spatial_domain_source_description=*)
+            [ -n "$VIASH_PAR_SPATIAL_DOMAIN_SOURCE_DESCRIPTION" ] && ViashError Bad arguments for option \'--spatial_domain_source_description=*\': \'$VIASH_PAR_SPATIAL_DOMAIN_SOURCE_DESCRIPTION\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_SPATIAL_DOMAIN_SOURCE_DESCRIPTION=$(ViashRemoveFlags "$1")
+            shift 1
+            ;;
+        --organism)
+            [ -n "$VIASH_PAR_ORGANISM" ] && ViashError Bad arguments for option \'--organism\': \'$VIASH_PAR_ORGANISM\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_ORGANISM="$2"
+            [ $# -lt 2 ] && ViashError Not enough arguments passed to --organism. Use "--help" to get more information on the parameters. && exit 1
+            shift 2
+            ;;
+        --organism=*)
+            [ -n "$VIASH_PAR_ORGANISM" ] && ViashError Bad arguments for option \'--organism=*\': \'$VIASH_PAR_ORGANISM\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_ORGANISM=$(ViashRemoveFlags "$1")
+            shift 1
+            ;;
+        --organism_ontology_term_id)
+            [ -n "$VIASH_PAR_ORGANISM_ONTOLOGY_TERM_ID" ] && ViashError Bad arguments for option \'--organism_ontology_term_id\': \'$VIASH_PAR_ORGANISM_ONTOLOGY_TERM_ID\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_ORGANISM_ONTOLOGY_TERM_ID="$2"
+            [ $# -lt 2 ] && ViashError Not enough arguments passed to --organism_ontology_term_id. Use "--help" to get more information on the parameters. && exit 1
+            shift 2
+            ;;
+        --organism_ontology_term_id=*)
+            [ -n "$VIASH_PAR_ORGANISM_ONTOLOGY_TERM_ID" ] && ViashError Bad arguments for option \'--organism_ontology_term_id=*\': \'$VIASH_PAR_ORGANISM_ONTOLOGY_TERM_ID\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_ORGANISM_ONTOLOGY_TERM_ID=$(ViashRemoveFlags "$1")
+            shift 1
+            ;;
+        --assay)
+            [ -n "$VIASH_PAR_ASSAY" ] && ViashError Bad arguments for option \'--assay\': \'$VIASH_PAR_ASSAY\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_ASSAY="$2"
+            [ $# -lt 2 ] && ViashError Not enough arguments passed to --assay. Use "--help" to get more information on the parameters. && exit 1
+            shift 2
+            ;;
+        --assay=*)
+            [ -n "$VIASH_PAR_ASSAY" ] && ViashError Bad arguments for option \'--assay=*\': \'$VIASH_PAR_ASSAY\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_ASSAY=$(ViashRemoveFlags "$1")
+            shift 1
+            ;;
+        --assay_ontology_term_id)
+            [ -n "$VIASH_PAR_ASSAY_ONTOLOGY_TERM_ID" ] && ViashError Bad arguments for option \'--assay_ontology_term_id\': \'$VIASH_PAR_ASSAY_ONTOLOGY_TERM_ID\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_ASSAY_ONTOLOGY_TERM_ID="$2"
+            [ $# -lt 2 ] && ViashError Not enough arguments passed to --assay_ontology_term_id. Use "--help" to get more information on the parameters. && exit 1
+            shift 2
+            ;;
+        --assay_ontology_term_id=*)
+            [ -n "$VIASH_PAR_ASSAY_ONTOLOGY_TERM_ID" ] && ViashError Bad arguments for option \'--assay_ontology_term_id=*\': \'$VIASH_PAR_ASSAY_ONTOLOGY_TERM_ID\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_ASSAY_ONTOLOGY_TERM_ID=$(ViashRemoveFlags "$1")
+            shift 1
+            ;;
+        --tissue)
+            [ -n "$VIASH_PAR_TISSUE" ] && ViashError Bad arguments for option \'--tissue\': \'$VIASH_PAR_TISSUE\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_TISSUE="$2"
+            [ $# -lt 2 ] && ViashError Not enough arguments passed to --tissue. Use "--help" to get more information on the parameters. && exit 1
+            shift 2
+            ;;
+        --tissue=*)
+            [ -n "$VIASH_PAR_TISSUE" ] && ViashError Bad arguments for option \'--tissue=*\': \'$VIASH_PAR_TISSUE\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_TISSUE=$(ViashRemoveFlags "$1")
+            shift 1
+            ;;
+        --tissue_ontology_term_id)
+            [ -n "$VIASH_PAR_TISSUE_ONTOLOGY_TERM_ID" ] && ViashError Bad arguments for option \'--tissue_ontology_term_id\': \'$VIASH_PAR_TISSUE_ONTOLOGY_TERM_ID\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_TISSUE_ONTOLOGY_TERM_ID="$2"
+            [ $# -lt 2 ] && ViashError Not enough arguments passed to --tissue_ontology_term_id. Use "--help" to get more information on the parameters. && exit 1
+            shift 2
+            ;;
+        --tissue_ontology_term_id=*)
+            [ -n "$VIASH_PAR_TISSUE_ONTOLOGY_TERM_ID" ] && ViashError Bad arguments for option \'--tissue_ontology_term_id=*\': \'$VIASH_PAR_TISSUE_ONTOLOGY_TERM_ID\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_TISSUE_ONTOLOGY_TERM_ID=$(ViashRemoveFlags "$1")
+            shift 1
+            ;;
+        --disease)
+            [ -n "$VIASH_PAR_DISEASE" ] && ViashError Bad arguments for option \'--disease\': \'$VIASH_PAR_DISEASE\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_DISEASE="$2"
+            [ $# -lt 2 ] && ViashError Not enough arguments passed to --disease. Use "--help" to get more information on the parameters. && exit 1
+            shift 2
+            ;;
+        --disease=*)
+            [ -n "$VIASH_PAR_DISEASE" ] && ViashError Bad arguments for option \'--disease=*\': \'$VIASH_PAR_DISEASE\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_DISEASE=$(ViashRemoveFlags "$1")
+            shift 1
+            ;;
+        --disease_ontology_term_id)
+            [ -n "$VIASH_PAR_DISEASE_ONTOLOGY_TERM_ID" ] && ViashError Bad arguments for option \'--disease_ontology_term_id\': \'$VIASH_PAR_DISEASE_ONTOLOGY_TERM_ID\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_DISEASE_ONTOLOGY_TERM_ID="$2"
+            [ $# -lt 2 ] && ViashError Not enough arguments passed to --disease_ontology_term_id. Use "--help" to get more information on the parameters. && exit 1
+            shift 2
+            ;;
+        --disease_ontology_term_id=*)
+            [ -n "$VIASH_PAR_DISEASE_ONTOLOGY_TERM_ID" ] && ViashError Bad arguments for option \'--disease_ontology_term_id=*\': \'$VIASH_PAR_DISEASE_ONTOLOGY_TERM_ID\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_DISEASE_ONTOLOGY_TERM_ID=$(ViashRemoveFlags "$1")
+            shift 1
+            ;;
+        --output)
+            [ -n "$VIASH_PAR_OUTPUT" ] && ViashError Bad arguments for option \'--output\': \'$VIASH_PAR_OUTPUT\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_OUTPUT="$2"
+            [ $# -lt 2 ] && ViashError Not enough arguments passed to --output. Use "--help" to get more information on the parameters. && exit 1
+            shift 2
+            ;;
+        --output=*)
+            [ -n "$VIASH_PAR_OUTPUT" ] && ViashError Bad arguments for option \'--output=*\': \'$VIASH_PAR_OUTPUT\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_OUTPUT=$(ViashRemoveFlags "$1")
+            shift 1
+            ;;
+        --input_expression)
+            [ -n "$VIASH_PAR_INPUT_EXPRESSION" ] && ViashError Bad arguments for option \'--input_expression\': \'$VIASH_PAR_INPUT_EXPRESSION\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_INPUT_EXPRESSION="$2"
+            [ $# -lt 2 ] && ViashError Not enough arguments passed to --input_expression. Use "--help" to get more information on the parameters. && exit 1
+            shift 2
+            ;;
+        --input_expression=*)
+            [ -n "$VIASH_PAR_INPUT_EXPRESSION" ] && ViashError Bad arguments for option \'--input_expression=*\': \'$VIASH_PAR_INPUT_EXPRESSION\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_INPUT_EXPRESSION=$(ViashRemoveFlags "$1")
+            shift 1
+            ;;
+        --input_spatial)
+            [ -n "$VIASH_PAR_INPUT_SPATIAL" ] && ViashError Bad arguments for option \'--input_spatial\': \'$VIASH_PAR_INPUT_SPATIAL\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_INPUT_SPATIAL="$2"
+            [ $# -lt 2 ] && ViashError Not enough arguments passed to --input_spatial. Use "--help" to get more information on the parameters. && exit 1
+            shift 2
+            ;;
+        --input_spatial=*)
+            [ -n "$VIASH_PAR_INPUT_SPATIAL" ] && ViashError Bad arguments for option \'--input_spatial=*\': \'$VIASH_PAR_INPUT_SPATIAL\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_INPUT_SPATIAL=$(ViashRemoveFlags "$1")
+            shift 1
+            ;;
+        --stain)
+            [ -n "$VIASH_PAR_STAIN" ] && ViashError Bad arguments for option \'--stain\': \'$VIASH_PAR_STAIN\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_STAIN="$2"
+            [ $# -lt 2 ] && ViashError Not enough arguments passed to --stain. Use "--help" to get more information on the parameters. && exit 1
+            shift 2
+            ;;
+        --stain=*)
+            [ -n "$VIASH_PAR_STAIN" ] && ViashError Bad arguments for option \'--stain=*\': \'$VIASH_PAR_STAIN\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_STAIN=$(ViashRemoveFlags "$1")
             shift 1
             ;;
         --spot_filter_min_genes)
@@ -1045,18 +2011,6 @@ fi
 
 
 # check whether required parameters exist
-if [ -z ${VIASH_PAR_INPUT_EXPRESSION+x} ]; then
-  ViashError '--input_expression' is a required argument. Use "--help" to get more information on the parameters.
-  exit 1
-fi
-if [ -z ${VIASH_PAR_INPUT_SPATIAL+x} ]; then
-  ViashError '--input_spatial' is a required argument. Use "--help" to get more information on the parameters.
-  exit 1
-fi
-if [ -z ${VIASH_PAR_DATASET+x} ]; then
-  ViashError '--dataset' is a required argument. Use "--help" to get more information on the parameters.
-  exit 1
-fi
 if [ -z ${VIASH_PAR_DATASET_ID+x} ]; then
   ViashError '--dataset_id' is a required argument. Use "--help" to get more information on the parameters.
   exit 1
@@ -1071,6 +2025,66 @@ if [ -z ${VIASH_PAR_DATASET_SUMMARY+x} ]; then
 fi
 if [ -z ${VIASH_PAR_DATASET_DESCRIPTION+x} ]; then
   ViashError '--dataset_description' is a required argument. Use "--help" to get more information on the parameters.
+  exit 1
+fi
+if [ -z ${VIASH_PAR_DATASET_URL+x} ]; then
+  ViashError '--dataset_url' is a required argument. Use "--help" to get more information on the parameters.
+  exit 1
+fi
+if [ -z ${VIASH_PAR_DATASET_LICENSE+x} ]; then
+  ViashError '--dataset_license' is a required argument. Use "--help" to get more information on the parameters.
+  exit 1
+fi
+if [ -z ${VIASH_PAR_DATASET_DATA_ACCESS+x} ]; then
+  ViashError '--dataset_data_access' is a required argument. Use "--help" to get more information on the parameters.
+  exit 1
+fi
+if [ -z ${VIASH_PAR_DATASET_GENOME_REFERENCE+x} ]; then
+  ViashError '--dataset_genome_reference' is a required argument. Use "--help" to get more information on the parameters.
+  exit 1
+fi
+if [ -z ${VIASH_PAR_DATASET_GENE_ANNOTATION+x} ]; then
+  ViashError '--dataset_gene_annotation' is a required argument. Use "--help" to get more information on the parameters.
+  exit 1
+fi
+if [ -z ${VIASH_PAR_DATASET_CELL_FILTERING+x} ]; then
+  ViashError '--dataset_cell_filtering' is a required argument. Use "--help" to get more information on the parameters.
+  exit 1
+fi
+if [ -z ${VIASH_PAR_COUNTS_SOURCE+x} ]; then
+  ViashError '--counts_source' is a required argument. Use "--help" to get more information on the parameters.
+  exit 1
+fi
+if [ -z ${VIASH_PAR_COUNTS_SOURCE_DESCRIPTION+x} ]; then
+  ViashError '--counts_source_description' is a required argument. Use "--help" to get more information on the parameters.
+  exit 1
+fi
+if [ -z ${VIASH_PAR_ORGANISM+x} ]; then
+  ViashError '--organism' is a required argument. Use "--help" to get more information on the parameters.
+  exit 1
+fi
+if [ -z ${VIASH_PAR_ORGANISM_ONTOLOGY_TERM_ID+x} ]; then
+  ViashError '--organism_ontology_term_id' is a required argument. Use "--help" to get more information on the parameters.
+  exit 1
+fi
+if [ -z ${VIASH_PAR_ASSAY_ONTOLOGY_TERM_ID+x} ]; then
+  ViashError '--assay_ontology_term_id' is a required argument. Use "--help" to get more information on the parameters.
+  exit 1
+fi
+if [ -z ${VIASH_PAR_TISSUE_ONTOLOGY_TERM_ID+x} ]; then
+  ViashError '--tissue_ontology_term_id' is a required argument. Use "--help" to get more information on the parameters.
+  exit 1
+fi
+if [ -z ${VIASH_PAR_OUTPUT+x} ]; then
+  ViashError '--output' is a required argument. Use "--help" to get more information on the parameters.
+  exit 1
+fi
+if [ -z ${VIASH_PAR_INPUT_EXPRESSION+x} ]; then
+  ViashError '--input_expression' is a required argument. Use "--help" to get more information on the parameters.
+  exit 1
+fi
+if [ -z ${VIASH_PAR_INPUT_SPATIAL+x} ]; then
+  ViashError '--input_spatial' is a required argument. Use "--help" to get more information on the parameters.
   exit 1
 fi
 if [ -z ${VIASH_META_NAME+x} ]; then
@@ -1095,6 +2109,21 @@ if [ -z ${VIASH_META_CONFIG+x} ]; then
 fi
 if [ -z ${VIASH_META_TEMP_DIR+x} ]; then
   ViashError 'temp_dir' is a required argument. Use "--help" to get more information on the parameters.
+  exit 1
+fi
+
+# filling in defaults
+if [ -z ${VIASH_PAR_STAIN+x} ]; then
+  VIASH_PAR_STAIN="he"
+fi
+
+# check whether required files exist
+if [ ! -z "$VIASH_PAR_INPUT_EXPRESSION" ] && [ ! -e "$VIASH_PAR_INPUT_EXPRESSION" ]; then
+  ViashError "Input file '$VIASH_PAR_INPUT_EXPRESSION' does not exist."
+  exit 1
+fi
+if [ ! -z "$VIASH_PAR_INPUT_SPATIAL" ] && [ ! -e "$VIASH_PAR_INPUT_SPATIAL" ]; then
+  ViashError "Input file '$VIASH_PAR_INPUT_SPATIAL' does not exist."
   exit 1
 fi
 
@@ -1202,18 +2231,283 @@ if [[ -n "$VIASH_META_MEMORY_PIB" ]]; then
   fi
 fi
 
+# check whether value is belongs to a set of choices
+if [ ! -z "$VIASH_PAR_DATASET_DATA_ACCESS" ]; then
+  VIASH_PAR_DATASET_DATA_ACCESS_CHOICES=("open;controlled;not_applicable")
+  IFS=';'
+  set -f
+  if ! [[ ";${VIASH_PAR_DATASET_DATA_ACCESS_CHOICES[*]};" =~ ";$VIASH_PAR_DATASET_DATA_ACCESS;" ]]; then
+    ViashError '--dataset_data_access' specified value of \'$VIASH_PAR_DATASET_DATA_ACCESS\' is not in the list of allowed values. Use "--help" to get more information on the parameters.
+    exit 1
+  fi
+  set +f
+  unset IFS
+fi
+
+if [ ! -z "$VIASH_PAR_DATASET_CELL_FILTERING" ]; then
+  VIASH_PAR_DATASET_CELL_FILTERING_CHOICES=("unfiltered;author_filtered;not_reported")
+  IFS=';'
+  set -f
+  if ! [[ ";${VIASH_PAR_DATASET_CELL_FILTERING_CHOICES[*]};" =~ ";$VIASH_PAR_DATASET_CELL_FILTERING;" ]]; then
+    ViashError '--dataset_cell_filtering' specified value of \'$VIASH_PAR_DATASET_CELL_FILTERING\' is not in the list of allowed values. Use "--help" to get more information on the parameters.
+    exit 1
+  fi
+  set +f
+  unset IFS
+fi
+
+if [ ! -z "$VIASH_PAR_ANNOTATION_COLUMNS_SOURCE" ]; then
+  VIASH_PAR_ANNOTATION_COLUMNS_SOURCE_CHOICES=("author;vendor;third_party;loader")
+  IFS=';'
+  set -f
+  for val in $VIASH_PAR_ANNOTATION_COLUMNS_SOURCE; do
+    if ! [[ ";${VIASH_PAR_ANNOTATION_COLUMNS_SOURCE_CHOICES[*]};" =~ ";${val};" ]]; then
+      ViashError '--annotation_columns_source' specified value of \'${val}\' is not in the list of allowed values. Use "--help" to get more information on the parameters.
+      exit 1
+    fi
+  done
+  set +f
+  unset IFS
+fi
+
+if [ ! -z "$VIASH_PAR_ANNOTATION_COLUMNS_METHOD" ]; then
+  VIASH_PAR_ANNOTATION_COLUMNS_METHOD_CHOICES=("manual;algorithmic;both;unknown")
+  IFS=';'
+  set -f
+  for val in $VIASH_PAR_ANNOTATION_COLUMNS_METHOD; do
+    if ! [[ ";${VIASH_PAR_ANNOTATION_COLUMNS_METHOD_CHOICES[*]};" =~ ";${val};" ]]; then
+      ViashError '--annotation_columns_method' specified value of \'${val}\' is not in the list of allowed values. Use "--help" to get more information on the parameters.
+      exit 1
+    fi
+  done
+  set +f
+  unset IFS
+fi
+
+if [ ! -z "$VIASH_PAR_COUNTS_SOURCE" ]; then
+  VIASH_PAR_COUNTS_SOURCE_CHOICES=("author;vendor;third_party;loader")
+  IFS=';'
+  set -f
+  if ! [[ ";${VIASH_PAR_COUNTS_SOURCE_CHOICES[*]};" =~ ";$VIASH_PAR_COUNTS_SOURCE;" ]]; then
+    ViashError '--counts_source' specified value of \'$VIASH_PAR_COUNTS_SOURCE\' is not in the list of allowed values. Use "--help" to get more information on the parameters.
+    exit 1
+  fi
+  set +f
+  unset IFS
+fi
+
+if [ ! -z "$VIASH_PAR_BATCH_SOURCE" ]; then
+  VIASH_PAR_BATCH_SOURCE_CHOICES=("author;vendor;third_party;loader")
+  IFS=';'
+  set -f
+  if ! [[ ";${VIASH_PAR_BATCH_SOURCE_CHOICES[*]};" =~ ";$VIASH_PAR_BATCH_SOURCE;" ]]; then
+    ViashError '--batch_source' specified value of \'$VIASH_PAR_BATCH_SOURCE\' is not in the list of allowed values. Use "--help" to get more information on the parameters.
+    exit 1
+  fi
+  set +f
+  unset IFS
+fi
+
+if [ ! -z "$VIASH_PAR_CELL_TYPE_SOURCE" ]; then
+  VIASH_PAR_CELL_TYPE_SOURCE_CHOICES=("author;vendor;third_party;loader")
+  IFS=';'
+  set -f
+  if ! [[ ";${VIASH_PAR_CELL_TYPE_SOURCE_CHOICES[*]};" =~ ";$VIASH_PAR_CELL_TYPE_SOURCE;" ]]; then
+    ViashError '--cell_type_source' specified value of \'$VIASH_PAR_CELL_TYPE_SOURCE\' is not in the list of allowed values. Use "--help" to get more information on the parameters.
+    exit 1
+  fi
+  set +f
+  unset IFS
+fi
+
+if [ ! -z "$VIASH_PAR_CELL_TYPE_METHOD" ]; then
+  VIASH_PAR_CELL_TYPE_METHOD_CHOICES=("manual;algorithmic;both;unknown")
+  IFS=';'
+  set -f
+  if ! [[ ";${VIASH_PAR_CELL_TYPE_METHOD_CHOICES[*]};" =~ ";$VIASH_PAR_CELL_TYPE_METHOD;" ]]; then
+    ViashError '--cell_type_method' specified value of \'$VIASH_PAR_CELL_TYPE_METHOD\' is not in the list of allowed values. Use "--help" to get more information on the parameters.
+    exit 1
+  fi
+  set +f
+  unset IFS
+fi
+
+if [ ! -z "$VIASH_PAR_IMAGE_SOURCE" ]; then
+  VIASH_PAR_IMAGE_SOURCE_CHOICES=("author;vendor;third_party;loader")
+  IFS=';'
+  set -f
+  if ! [[ ";${VIASH_PAR_IMAGE_SOURCE_CHOICES[*]};" =~ ";$VIASH_PAR_IMAGE_SOURCE;" ]]; then
+    ViashError '--image_source' specified value of \'$VIASH_PAR_IMAGE_SOURCE\' is not in the list of allowed values. Use "--help" to get more information on the parameters.
+    exit 1
+  fi
+  set +f
+  unset IFS
+fi
+
+if [ ! -z "$VIASH_PAR_HE_IMAGE_SOURCE" ]; then
+  VIASH_PAR_HE_IMAGE_SOURCE_CHOICES=("author;vendor;third_party;loader")
+  IFS=';'
+  set -f
+  if ! [[ ";${VIASH_PAR_HE_IMAGE_SOURCE_CHOICES[*]};" =~ ";$VIASH_PAR_HE_IMAGE_SOURCE;" ]]; then
+    ViashError '--he_image_source' specified value of \'$VIASH_PAR_HE_IMAGE_SOURCE\' is not in the list of allowed values. Use "--help" to get more information on the parameters.
+    exit 1
+  fi
+  set +f
+  unset IFS
+fi
+
+if [ ! -z "$VIASH_PAR_TRANSCRIPTS_SOURCE" ]; then
+  VIASH_PAR_TRANSCRIPTS_SOURCE_CHOICES=("author;vendor;third_party;loader")
+  IFS=';'
+  set -f
+  if ! [[ ";${VIASH_PAR_TRANSCRIPTS_SOURCE_CHOICES[*]};" =~ ";$VIASH_PAR_TRANSCRIPTS_SOURCE;" ]]; then
+    ViashError '--transcripts_source' specified value of \'$VIASH_PAR_TRANSCRIPTS_SOURCE\' is not in the list of allowed values. Use "--help" to get more information on the parameters.
+    exit 1
+  fi
+  set +f
+  unset IFS
+fi
+
+if [ ! -z "$VIASH_PAR_NUCLEUS_SEGMENTATION_SOURCE" ]; then
+  VIASH_PAR_NUCLEUS_SEGMENTATION_SOURCE_CHOICES=("author;vendor;third_party;loader")
+  IFS=';'
+  set -f
+  if ! [[ ";${VIASH_PAR_NUCLEUS_SEGMENTATION_SOURCE_CHOICES[*]};" =~ ";$VIASH_PAR_NUCLEUS_SEGMENTATION_SOURCE;" ]]; then
+    ViashError '--nucleus_segmentation_source' specified value of \'$VIASH_PAR_NUCLEUS_SEGMENTATION_SOURCE\' is not in the list of allowed values. Use "--help" to get more information on the parameters.
+    exit 1
+  fi
+  set +f
+  unset IFS
+fi
+
+if [ ! -z "$VIASH_PAR_NUCLEUS_SEGMENTATION_METHOD" ]; then
+  VIASH_PAR_NUCLEUS_SEGMENTATION_METHOD_CHOICES=("manual;algorithmic;both;unknown")
+  IFS=';'
+  set -f
+  if ! [[ ";${VIASH_PAR_NUCLEUS_SEGMENTATION_METHOD_CHOICES[*]};" =~ ";$VIASH_PAR_NUCLEUS_SEGMENTATION_METHOD;" ]]; then
+    ViashError '--nucleus_segmentation_method' specified value of \'$VIASH_PAR_NUCLEUS_SEGMENTATION_METHOD\' is not in the list of allowed values. Use "--help" to get more information on the parameters.
+    exit 1
+  fi
+  set +f
+  unset IFS
+fi
+
+if [ ! -z "$VIASH_PAR_CELL_SEGMENTATION_SOURCE" ]; then
+  VIASH_PAR_CELL_SEGMENTATION_SOURCE_CHOICES=("author;vendor;third_party;loader")
+  IFS=';'
+  set -f
+  if ! [[ ";${VIASH_PAR_CELL_SEGMENTATION_SOURCE_CHOICES[*]};" =~ ";$VIASH_PAR_CELL_SEGMENTATION_SOURCE;" ]]; then
+    ViashError '--cell_segmentation_source' specified value of \'$VIASH_PAR_CELL_SEGMENTATION_SOURCE\' is not in the list of allowed values. Use "--help" to get more information on the parameters.
+    exit 1
+  fi
+  set +f
+  unset IFS
+fi
+
+if [ ! -z "$VIASH_PAR_CELL_SEGMENTATION_METHOD" ]; then
+  VIASH_PAR_CELL_SEGMENTATION_METHOD_CHOICES=("manual;algorithmic;both;unknown")
+  IFS=';'
+  set -f
+  if ! [[ ";${VIASH_PAR_CELL_SEGMENTATION_METHOD_CHOICES[*]};" =~ ";$VIASH_PAR_CELL_SEGMENTATION_METHOD;" ]]; then
+    ViashError '--cell_segmentation_method' specified value of \'$VIASH_PAR_CELL_SEGMENTATION_METHOD\' is not in the list of allowed values. Use "--help" to get more information on the parameters.
+    exit 1
+  fi
+  set +f
+  unset IFS
+fi
+
+if [ ! -z "$VIASH_PAR_TRANSCRIPT_ASSIGNMENT_SOURCE" ]; then
+  VIASH_PAR_TRANSCRIPT_ASSIGNMENT_SOURCE_CHOICES=("author;vendor;third_party;loader")
+  IFS=';'
+  set -f
+  if ! [[ ";${VIASH_PAR_TRANSCRIPT_ASSIGNMENT_SOURCE_CHOICES[*]};" =~ ";$VIASH_PAR_TRANSCRIPT_ASSIGNMENT_SOURCE;" ]]; then
+    ViashError '--transcript_assignment_source' specified value of \'$VIASH_PAR_TRANSCRIPT_ASSIGNMENT_SOURCE\' is not in the list of allowed values. Use "--help" to get more information on the parameters.
+    exit 1
+  fi
+  set +f
+  unset IFS
+fi
+
+if [ ! -z "$VIASH_PAR_TRANSCRIPT_ASSIGNMENT_METHOD" ]; then
+  VIASH_PAR_TRANSCRIPT_ASSIGNMENT_METHOD_CHOICES=("manual;algorithmic;both;unknown")
+  IFS=';'
+  set -f
+  if ! [[ ";${VIASH_PAR_TRANSCRIPT_ASSIGNMENT_METHOD_CHOICES[*]};" =~ ";$VIASH_PAR_TRANSCRIPT_ASSIGNMENT_METHOD;" ]]; then
+    ViashError '--transcript_assignment_method' specified value of \'$VIASH_PAR_TRANSCRIPT_ASSIGNMENT_METHOD\' is not in the list of allowed values. Use "--help" to get more information on the parameters.
+    exit 1
+  fi
+  set +f
+  unset IFS
+fi
+
+if [ ! -z "$VIASH_PAR_POSITIONS_SOURCE" ]; then
+  VIASH_PAR_POSITIONS_SOURCE_CHOICES=("author;vendor;third_party;loader")
+  IFS=';'
+  set -f
+  if ! [[ ";${VIASH_PAR_POSITIONS_SOURCE_CHOICES[*]};" =~ ";$VIASH_PAR_POSITIONS_SOURCE;" ]]; then
+    ViashError '--positions_source' specified value of \'$VIASH_PAR_POSITIONS_SOURCE\' is not in the list of allowed values. Use "--help" to get more information on the parameters.
+    exit 1
+  fi
+  set +f
+  unset IFS
+fi
+
+if [ ! -z "$VIASH_PAR_SPATIAL_DOMAIN_SOURCE" ]; then
+  VIASH_PAR_SPATIAL_DOMAIN_SOURCE_CHOICES=("author;vendor;third_party;loader")
+  IFS=';'
+  set -f
+  if ! [[ ";${VIASH_PAR_SPATIAL_DOMAIN_SOURCE_CHOICES[*]};" =~ ";$VIASH_PAR_SPATIAL_DOMAIN_SOURCE;" ]]; then
+    ViashError '--spatial_domain_source' specified value of \'$VIASH_PAR_SPATIAL_DOMAIN_SOURCE\' is not in the list of allowed values. Use "--help" to get more information on the parameters.
+    exit 1
+  fi
+  set +f
+  unset IFS
+fi
+
+if [ ! -z "$VIASH_PAR_SPATIAL_DOMAIN_METHOD" ]; then
+  VIASH_PAR_SPATIAL_DOMAIN_METHOD_CHOICES=("manual;algorithmic;both;unknown")
+  IFS=';'
+  set -f
+  if ! [[ ";${VIASH_PAR_SPATIAL_DOMAIN_METHOD_CHOICES[*]};" =~ ";$VIASH_PAR_SPATIAL_DOMAIN_METHOD;" ]]; then
+    ViashError '--spatial_domain_method' specified value of \'$VIASH_PAR_SPATIAL_DOMAIN_METHOD\' is not in the list of allowed values. Use "--help" to get more information on the parameters.
+    exit 1
+  fi
+  set +f
+  unset IFS
+fi
+
+if [ ! -z "$VIASH_PAR_STAIN" ]; then
+  VIASH_PAR_STAIN_CHOICES=("he;if")
+  IFS=';'
+  set -f
+  if ! [[ ";${VIASH_PAR_STAIN_CHOICES[*]};" =~ ";$VIASH_PAR_STAIN;" ]]; then
+    ViashError '--stain' specified value of \'$VIASH_PAR_STAIN\' is not in the list of allowed values. Use "--help" to get more information on the parameters.
+    exit 1
+  fi
+  set +f
+  unset IFS
+fi
+
 # create parent directories of output files, if so desired
-if [ ! -z "$VIASH_PAR_DATASET" ] && [ ! -d "$(dirname "$VIASH_PAR_DATASET")" ]; then
-  mkdir -p "$(dirname "$VIASH_PAR_DATASET")"
+if [ ! -z "$VIASH_PAR_OUTPUT" ] && [ ! -d "$(dirname "$VIASH_PAR_OUTPUT")" ]; then
+  mkdir -p "$(dirname "$VIASH_PAR_OUTPUT")"
 fi
 
 if [[ "$VIASH_ENGINE_TYPE" == "docker" ]]; then
   # detect volumes from file arguments
   VIASH_CHOWN_VARS=()
-if [ ! -z "$VIASH_PAR_DATASET" ]; then
-  VIASH_DIRECTORY_MOUNTS+=( "$(ViashDockerAutodetectMountArg "$VIASH_PAR_DATASET")" )
-  VIASH_PAR_DATASET=$(ViashDockerAutodetectMount "$VIASH_PAR_DATASET")
-  VIASH_CHOWN_VARS+=( "$VIASH_PAR_DATASET" )
+if [ ! -z "$VIASH_PAR_OUTPUT" ]; then
+  VIASH_DIRECTORY_MOUNTS+=( "$(ViashDockerAutodetectMountArg "$VIASH_PAR_OUTPUT")" )
+  VIASH_PAR_OUTPUT=$(ViashDockerAutodetectMount "$VIASH_PAR_OUTPUT")
+  VIASH_CHOWN_VARS+=( "$VIASH_PAR_OUTPUT" )
+fi
+if [ ! -z "$VIASH_PAR_INPUT_EXPRESSION" ]; then
+  VIASH_DIRECTORY_MOUNTS+=( "$(ViashDockerAutodetectMountArg "$VIASH_PAR_INPUT_EXPRESSION")" )
+  VIASH_PAR_INPUT_EXPRESSION=$(ViashDockerAutodetectMount "$VIASH_PAR_INPUT_EXPRESSION")
+fi
+if [ ! -z "$VIASH_PAR_INPUT_SPATIAL" ]; then
+  VIASH_DIRECTORY_MOUNTS+=( "$(ViashDockerAutodetectMountArg "$VIASH_PAR_INPUT_SPATIAL")" )
+  VIASH_PAR_INPUT_SPATIAL=$(ViashDockerAutodetectMount "$VIASH_PAR_INPUT_SPATIAL")
 fi
 if [ ! -z "$VIASH_META_RESOURCES_DIR" ]; then
   VIASH_DIRECTORY_MOUNTS+=( "$(ViashDockerAutodetectMountArg "$VIASH_META_RESOURCES_DIR")" )
@@ -1282,24 +2576,80 @@ function interrupt {
 trap clean_up EXIT
 trap interrupt INT SIGINT
 cat > "\$tempscript" << 'VIASHMAIN'
-import subprocess
-import squidpy as sq
+import json
+import sys
+import tarfile
 import tempfile
-import scanpy as sc
+from pathlib import Path, PurePosixPath
+
+import h5py
+import numpy as np
+import pandas as pd
+import scipy.sparse as sp
+from spatialdata.models import ShapesModel
+from spatialdata_io import visium
 
 ## VIASH START
 # The following code has been auto-generated by Viash.
 par = {
-  'input_expression': $( if [ ! -z ${VIASH_PAR_INPUT_EXPRESSION+x} ]; then echo "r'${VIASH_PAR_INPUT_EXPRESSION//\'/\'\"\'\"r\'}'"; else echo None; fi ),
-  'input_spatial': $( if [ ! -z ${VIASH_PAR_INPUT_SPATIAL+x} ]; then echo "r'${VIASH_PAR_INPUT_SPATIAL//\'/\'\"\'\"r\'}'"; else echo None; fi ),
-  'dataset': $( if [ ! -z ${VIASH_PAR_DATASET+x} ]; then echo "r'${VIASH_PAR_DATASET//\'/\'\"\'\"r\'}'"; else echo None; fi ),
   'dataset_id': $( if [ ! -z ${VIASH_PAR_DATASET_ID+x} ]; then echo "r'${VIASH_PAR_DATASET_ID//\'/\'\"\'\"r\'}'"; else echo None; fi ),
   'dataset_name': $( if [ ! -z ${VIASH_PAR_DATASET_NAME+x} ]; then echo "r'${VIASH_PAR_DATASET_NAME//\'/\'\"\'\"r\'}'"; else echo None; fi ),
-  'dataset_url': $( if [ ! -z ${VIASH_PAR_DATASET_URL+x} ]; then echo "r'${VIASH_PAR_DATASET_URL//\'/\'\"\'\"r\'}'"; else echo None; fi ),
-  'dataset_reference': $( if [ ! -z ${VIASH_PAR_DATASET_REFERENCE+x} ]; then echo "r'${VIASH_PAR_DATASET_REFERENCE//\'/\'\"\'\"r\'}'.split(';')"; else echo None; fi ),
   'dataset_summary': $( if [ ! -z ${VIASH_PAR_DATASET_SUMMARY+x} ]; then echo "r'${VIASH_PAR_DATASET_SUMMARY//\'/\'\"\'\"r\'}'"; else echo None; fi ),
   'dataset_description': $( if [ ! -z ${VIASH_PAR_DATASET_DESCRIPTION+x} ]; then echo "r'${VIASH_PAR_DATASET_DESCRIPTION//\'/\'\"\'\"r\'}'"; else echo None; fi ),
-  'dataset_organism': $( if [ ! -z ${VIASH_PAR_DATASET_ORGANISM+x} ]; then echo "r'${VIASH_PAR_DATASET_ORGANISM//\'/\'\"\'\"r\'}'.split(';')"; else echo None; fi ),
+  'dataset_url': $( if [ ! -z ${VIASH_PAR_DATASET_URL+x} ]; then echo "r'${VIASH_PAR_DATASET_URL//\'/\'\"\'\"r\'}'"; else echo None; fi ),
+  'dataset_reference': $( if [ ! -z ${VIASH_PAR_DATASET_REFERENCE+x} ]; then echo "r'${VIASH_PAR_DATASET_REFERENCE//\'/\'\"\'\"r\'}'.split(';')"; else echo None; fi ),
+  'dataset_source_id': $( if [ ! -z ${VIASH_PAR_DATASET_SOURCE_ID+x} ]; then echo "r'${VIASH_PAR_DATASET_SOURCE_ID//\'/\'\"\'\"r\'}'.split(';')"; else echo None; fi ),
+  'dataset_source_version': $( if [ ! -z ${VIASH_PAR_DATASET_SOURCE_VERSION+x} ]; then echo "r'${VIASH_PAR_DATASET_SOURCE_VERSION//\'/\'\"\'\"r\'}'"; else echo None; fi ),
+  'dataset_license': $( if [ ! -z ${VIASH_PAR_DATASET_LICENSE+x} ]; then echo "r'${VIASH_PAR_DATASET_LICENSE//\'/\'\"\'\"r\'}'"; else echo None; fi ),
+  'dataset_license_url': $( if [ ! -z ${VIASH_PAR_DATASET_LICENSE_URL+x} ]; then echo "r'${VIASH_PAR_DATASET_LICENSE_URL//\'/\'\"\'\"r\'}'"; else echo None; fi ),
+  'dataset_data_access': $( if [ ! -z ${VIASH_PAR_DATASET_DATA_ACCESS+x} ]; then echo "r'${VIASH_PAR_DATASET_DATA_ACCESS//\'/\'\"\'\"r\'}'"; else echo None; fi ),
+  'dataset_genome_reference': $( if [ ! -z ${VIASH_PAR_DATASET_GENOME_REFERENCE+x} ]; then echo "r'${VIASH_PAR_DATASET_GENOME_REFERENCE//\'/\'\"\'\"r\'}'"; else echo None; fi ),
+  'dataset_gene_annotation': $( if [ ! -z ${VIASH_PAR_DATASET_GENE_ANNOTATION+x} ]; then echo "r'${VIASH_PAR_DATASET_GENE_ANNOTATION//\'/\'\"\'\"r\'}'"; else echo None; fi ),
+  'dataset_gene_panel': $( if [ ! -z ${VIASH_PAR_DATASET_GENE_PANEL+x} ]; then echo "r'${VIASH_PAR_DATASET_GENE_PANEL//\'/\'\"\'\"r\'}'"; else echo None; fi ),
+  'dataset_cell_filtering': $( if [ ! -z ${VIASH_PAR_DATASET_CELL_FILTERING+x} ]; then echo "r'${VIASH_PAR_DATASET_CELL_FILTERING//\'/\'\"\'\"r\'}'"; else echo None; fi ),
+  'annotation_columns': $( if [ ! -z ${VIASH_PAR_ANNOTATION_COLUMNS+x} ]; then echo "r'${VIASH_PAR_ANNOTATION_COLUMNS//\'/\'\"\'\"r\'}'.split(';')"; else echo None; fi ),
+  'annotation_columns_source': $( if [ ! -z ${VIASH_PAR_ANNOTATION_COLUMNS_SOURCE+x} ]; then echo "r'${VIASH_PAR_ANNOTATION_COLUMNS_SOURCE//\'/\'\"\'\"r\'}'.split(';')"; else echo None; fi ),
+  'annotation_columns_method': $( if [ ! -z ${VIASH_PAR_ANNOTATION_COLUMNS_METHOD+x} ]; then echo "r'${VIASH_PAR_ANNOTATION_COLUMNS_METHOD//\'/\'\"\'\"r\'}'.split(';')"; else echo None; fi ),
+  'annotation_columns_source_description': $( if [ ! -z ${VIASH_PAR_ANNOTATION_COLUMNS_SOURCE_DESCRIPTION+x} ]; then echo "r'${VIASH_PAR_ANNOTATION_COLUMNS_SOURCE_DESCRIPTION//\'/\'\"\'\"r\'}'.split(';;')"; else echo None; fi ),
+  'counts_source': $( if [ ! -z ${VIASH_PAR_COUNTS_SOURCE+x} ]; then echo "r'${VIASH_PAR_COUNTS_SOURCE//\'/\'\"\'\"r\'}'"; else echo None; fi ),
+  'counts_source_description': $( if [ ! -z ${VIASH_PAR_COUNTS_SOURCE_DESCRIPTION+x} ]; then echo "r'${VIASH_PAR_COUNTS_SOURCE_DESCRIPTION//\'/\'\"\'\"r\'}'"; else echo None; fi ),
+  'batch_source': $( if [ ! -z ${VIASH_PAR_BATCH_SOURCE+x} ]; then echo "r'${VIASH_PAR_BATCH_SOURCE//\'/\'\"\'\"r\'}'"; else echo None; fi ),
+  'batch_source_description': $( if [ ! -z ${VIASH_PAR_BATCH_SOURCE_DESCRIPTION+x} ]; then echo "r'${VIASH_PAR_BATCH_SOURCE_DESCRIPTION//\'/\'\"\'\"r\'}'"; else echo None; fi ),
+  'cell_type_source': $( if [ ! -z ${VIASH_PAR_CELL_TYPE_SOURCE+x} ]; then echo "r'${VIASH_PAR_CELL_TYPE_SOURCE//\'/\'\"\'\"r\'}'"; else echo None; fi ),
+  'cell_type_method': $( if [ ! -z ${VIASH_PAR_CELL_TYPE_METHOD+x} ]; then echo "r'${VIASH_PAR_CELL_TYPE_METHOD//\'/\'\"\'\"r\'}'"; else echo None; fi ),
+  'cell_type_source_description': $( if [ ! -z ${VIASH_PAR_CELL_TYPE_SOURCE_DESCRIPTION+x} ]; then echo "r'${VIASH_PAR_CELL_TYPE_SOURCE_DESCRIPTION//\'/\'\"\'\"r\'}'"; else echo None; fi ),
+  'image_source': $( if [ ! -z ${VIASH_PAR_IMAGE_SOURCE+x} ]; then echo "r'${VIASH_PAR_IMAGE_SOURCE//\'/\'\"\'\"r\'}'"; else echo None; fi ),
+  'image_source_description': $( if [ ! -z ${VIASH_PAR_IMAGE_SOURCE_DESCRIPTION+x} ]; then echo "r'${VIASH_PAR_IMAGE_SOURCE_DESCRIPTION//\'/\'\"\'\"r\'}'"; else echo None; fi ),
+  'he_image_source': $( if [ ! -z ${VIASH_PAR_HE_IMAGE_SOURCE+x} ]; then echo "r'${VIASH_PAR_HE_IMAGE_SOURCE//\'/\'\"\'\"r\'}'"; else echo None; fi ),
+  'he_image_source_description': $( if [ ! -z ${VIASH_PAR_HE_IMAGE_SOURCE_DESCRIPTION+x} ]; then echo "r'${VIASH_PAR_HE_IMAGE_SOURCE_DESCRIPTION//\'/\'\"\'\"r\'}'"; else echo None; fi ),
+  'transcripts_source': $( if [ ! -z ${VIASH_PAR_TRANSCRIPTS_SOURCE+x} ]; then echo "r'${VIASH_PAR_TRANSCRIPTS_SOURCE//\'/\'\"\'\"r\'}'"; else echo None; fi ),
+  'transcripts_source_description': $( if [ ! -z ${VIASH_PAR_TRANSCRIPTS_SOURCE_DESCRIPTION+x} ]; then echo "r'${VIASH_PAR_TRANSCRIPTS_SOURCE_DESCRIPTION//\'/\'\"\'\"r\'}'"; else echo None; fi ),
+  'nucleus_segmentation_source': $( if [ ! -z ${VIASH_PAR_NUCLEUS_SEGMENTATION_SOURCE+x} ]; then echo "r'${VIASH_PAR_NUCLEUS_SEGMENTATION_SOURCE//\'/\'\"\'\"r\'}'"; else echo None; fi ),
+  'nucleus_segmentation_method': $( if [ ! -z ${VIASH_PAR_NUCLEUS_SEGMENTATION_METHOD+x} ]; then echo "r'${VIASH_PAR_NUCLEUS_SEGMENTATION_METHOD//\'/\'\"\'\"r\'}'"; else echo None; fi ),
+  'nucleus_segmentation_source_description': $( if [ ! -z ${VIASH_PAR_NUCLEUS_SEGMENTATION_SOURCE_DESCRIPTION+x} ]; then echo "r'${VIASH_PAR_NUCLEUS_SEGMENTATION_SOURCE_DESCRIPTION//\'/\'\"\'\"r\'}'"; else echo None; fi ),
+  'cell_segmentation_source': $( if [ ! -z ${VIASH_PAR_CELL_SEGMENTATION_SOURCE+x} ]; then echo "r'${VIASH_PAR_CELL_SEGMENTATION_SOURCE//\'/\'\"\'\"r\'}'"; else echo None; fi ),
+  'cell_segmentation_method': $( if [ ! -z ${VIASH_PAR_CELL_SEGMENTATION_METHOD+x} ]; then echo "r'${VIASH_PAR_CELL_SEGMENTATION_METHOD//\'/\'\"\'\"r\'}'"; else echo None; fi ),
+  'cell_segmentation_source_description': $( if [ ! -z ${VIASH_PAR_CELL_SEGMENTATION_SOURCE_DESCRIPTION+x} ]; then echo "r'${VIASH_PAR_CELL_SEGMENTATION_SOURCE_DESCRIPTION//\'/\'\"\'\"r\'}'"; else echo None; fi ),
+  'transcript_assignment_source': $( if [ ! -z ${VIASH_PAR_TRANSCRIPT_ASSIGNMENT_SOURCE+x} ]; then echo "r'${VIASH_PAR_TRANSCRIPT_ASSIGNMENT_SOURCE//\'/\'\"\'\"r\'}'"; else echo None; fi ),
+  'transcript_assignment_method': $( if [ ! -z ${VIASH_PAR_TRANSCRIPT_ASSIGNMENT_METHOD+x} ]; then echo "r'${VIASH_PAR_TRANSCRIPT_ASSIGNMENT_METHOD//\'/\'\"\'\"r\'}'"; else echo None; fi ),
+  'transcript_assignment_source_description': $( if [ ! -z ${VIASH_PAR_TRANSCRIPT_ASSIGNMENT_SOURCE_DESCRIPTION+x} ]; then echo "r'${VIASH_PAR_TRANSCRIPT_ASSIGNMENT_SOURCE_DESCRIPTION//\'/\'\"\'\"r\'}'"; else echo None; fi ),
+  'positions_source': $( if [ ! -z ${VIASH_PAR_POSITIONS_SOURCE+x} ]; then echo "r'${VIASH_PAR_POSITIONS_SOURCE//\'/\'\"\'\"r\'}'"; else echo None; fi ),
+  'positions_source_description': $( if [ ! -z ${VIASH_PAR_POSITIONS_SOURCE_DESCRIPTION+x} ]; then echo "r'${VIASH_PAR_POSITIONS_SOURCE_DESCRIPTION//\'/\'\"\'\"r\'}'"; else echo None; fi ),
+  'spatial_domain_source': $( if [ ! -z ${VIASH_PAR_SPATIAL_DOMAIN_SOURCE+x} ]; then echo "r'${VIASH_PAR_SPATIAL_DOMAIN_SOURCE//\'/\'\"\'\"r\'}'"; else echo None; fi ),
+  'spatial_domain_method': $( if [ ! -z ${VIASH_PAR_SPATIAL_DOMAIN_METHOD+x} ]; then echo "r'${VIASH_PAR_SPATIAL_DOMAIN_METHOD//\'/\'\"\'\"r\'}'"; else echo None; fi ),
+  'spatial_domain_source_description': $( if [ ! -z ${VIASH_PAR_SPATIAL_DOMAIN_SOURCE_DESCRIPTION+x} ]; then echo "r'${VIASH_PAR_SPATIAL_DOMAIN_SOURCE_DESCRIPTION//\'/\'\"\'\"r\'}'"; else echo None; fi ),
+  'organism': $( if [ ! -z ${VIASH_PAR_ORGANISM+x} ]; then echo "r'${VIASH_PAR_ORGANISM//\'/\'\"\'\"r\'}'"; else echo None; fi ),
+  'organism_ontology_term_id': $( if [ ! -z ${VIASH_PAR_ORGANISM_ONTOLOGY_TERM_ID+x} ]; then echo "r'${VIASH_PAR_ORGANISM_ONTOLOGY_TERM_ID//\'/\'\"\'\"r\'}'"; else echo None; fi ),
+  'assay': $( if [ ! -z ${VIASH_PAR_ASSAY+x} ]; then echo "r'${VIASH_PAR_ASSAY//\'/\'\"\'\"r\'}'"; else echo None; fi ),
+  'assay_ontology_term_id': $( if [ ! -z ${VIASH_PAR_ASSAY_ONTOLOGY_TERM_ID+x} ]; then echo "r'${VIASH_PAR_ASSAY_ONTOLOGY_TERM_ID//\'/\'\"\'\"r\'}'"; else echo None; fi ),
+  'tissue': $( if [ ! -z ${VIASH_PAR_TISSUE+x} ]; then echo "r'${VIASH_PAR_TISSUE//\'/\'\"\'\"r\'}'"; else echo None; fi ),
+  'tissue_ontology_term_id': $( if [ ! -z ${VIASH_PAR_TISSUE_ONTOLOGY_TERM_ID+x} ]; then echo "r'${VIASH_PAR_TISSUE_ONTOLOGY_TERM_ID//\'/\'\"\'\"r\'}'"; else echo None; fi ),
+  'disease': $( if [ ! -z ${VIASH_PAR_DISEASE+x} ]; then echo "r'${VIASH_PAR_DISEASE//\'/\'\"\'\"r\'}'"; else echo None; fi ),
+  'disease_ontology_term_id': $( if [ ! -z ${VIASH_PAR_DISEASE_ONTOLOGY_TERM_ID+x} ]; then echo "r'${VIASH_PAR_DISEASE_ONTOLOGY_TERM_ID//\'/\'\"\'\"r\'}'"; else echo None; fi ),
+  'output': $( if [ ! -z ${VIASH_PAR_OUTPUT+x} ]; then echo "r'${VIASH_PAR_OUTPUT//\'/\'\"\'\"r\'}'"; else echo None; fi ),
+  'input_expression': $( if [ ! -z ${VIASH_PAR_INPUT_EXPRESSION+x} ]; then echo "r'${VIASH_PAR_INPUT_EXPRESSION//\'/\'\"\'\"r\'}'"; else echo None; fi ),
+  'input_spatial': $( if [ ! -z ${VIASH_PAR_INPUT_SPATIAL+x} ]; then echo "r'${VIASH_PAR_INPUT_SPATIAL//\'/\'\"\'\"r\'}'"; else echo None; fi ),
+  'stain': $( if [ ! -z ${VIASH_PAR_STAIN+x} ]; then echo "r'${VIASH_PAR_STAIN//\'/\'\"\'\"r\'}'"; else echo None; fi ),
   'spot_filter_min_genes': $( if [ ! -z ${VIASH_PAR_SPOT_FILTER_MIN_GENES+x} ]; then echo "int(r'${VIASH_PAR_SPOT_FILTER_MIN_GENES//\'/\'\"\'\"r\'}')"; else echo None; fi ),
   'spot_filter_min_counts': $( if [ ! -z ${VIASH_PAR_SPOT_FILTER_MIN_COUNTS+x} ]; then echo "int(r'${VIASH_PAR_SPOT_FILTER_MIN_COUNTS//\'/\'\"\'\"r\'}')"; else echo None; fi ),
   'gene_filter_min_spots': $( if [ ! -z ${VIASH_PAR_GENE_FILTER_MIN_SPOTS+x} ]; then echo "int(r'${VIASH_PAR_GENE_FILTER_MIN_SPOTS//\'/\'\"\'\"r\'}')"; else echo None; fi ),
@@ -1332,64 +2682,369 @@ dep = {
 
 ## VIASH END
 
-print(f"Downloading data", flush=True)
-with tempfile.TemporaryDirectory() as tempdir:
-  input_exp = "feature_bc_matrix.h5"
-  input_sp = "image_data.tar.gz"
-  epx_data = subprocess.run(["wget", "-O", f"{tempdir}/{input_exp}", par['input_expression']], stderr=subprocess.STDOUT)
-  sp_data = subprocess.run(["wget", "-O", f"{tempdir}/{input_sp}", par['input_spatial']], stderr=subprocess.STDOUT)
-  extract_spatial = subprocess.run(["tar", "-xzf", f"{tempdir}/{input_sp}", "-C", tempdir], stderr=subprocess.STDOUT)
+sys.path.append(meta["resources_dir"])
+import dataset_metadata
+import source_keys
+import spatialdata_utils
+from spatial_ground_truth import ITEMS, TABLE, check, present_items
 
-  # Read visium data and create anndata object
-  adata = sq.read.visium(path=tempdir, counts_file=input_exp)
+# the name the reader gives the elements and its coordinate system of full-resolution pixels
+LIBRARY = "visium"
+COUNTS_FILE = "filtered_feature_bc_matrix.h5"
+SCALEFACTORS = "scalefactors_json.json"
+HIRES_IMAGE = "tissue_hires_image.png"
+# the tissue positions are in tissue_positions_list.csv before Space Ranger 2.0 and in tissue_positions.csv from 2.0 on
+POSITIONS = ["tissue_positions_list.csv", "tissue_positions.csv"]
+# what the loader does with every file of the spatial outputs, by file name: the files the reader reads, all in one
+# directory, and the files it leaves out, whose names are in \`DROPPED_FILES\` or start with one of \`DROPPED_PREFIXES\`.
+# The names are those of the outputs of Space Ranger 1.0.0 to 2.1.0, checked on the 20 datasets of
+# scripts/create_resources/tenx_visium.py; a file that is in neither stops the loader
+KEPT_FILES = {
+  SCALEFACTORS: "the scale of the images and the spot diameter, for the transformations and the radius of spots",
+  HIRES_IMAGE: "the tissue image, stored as he_image or image (--stain)",
+  **dict.fromkeys(POSITIONS, "the position of each spot on the slide and in the tissue image, the spots and obs"),
+}
+DROPPED_FILES = {
+  "tissue_lowres_image.png": "the same tissue image as tissue_hires_image.png, at a lower resolution",
+  "detected_tissue_image.jpg": (
+    "a quality-control picture of where Space Ranger detected tissue; which spots are under tissue is in the "
+    "tissue positions"
+  ),
+  "aligned_fiducials.jpg": (
+    "a quality-control picture of the fiducial frame that Space Ranger aligned to the tissue image; the result is in "
+    "the spot positions"
+  ),
+  "aligned_tissue_image.jpg": (
+    "a quality-control picture of the CytAssist image registered onto the tissue image; the result is in the spot "
+    "positions"
+  ),
+  "cytassist_image.tiff": (
+    "the low-resolution image that the CytAssist instrument took of the section on the capture area, a second image "
+    "of the same section, which the spec has no element for; the spot positions are mapped onto the tissue image"
+  ),
+  "spatial_enrichment.csv": (
+    "Moran's I of each gene, which Space Ranger computed from the counts and the spot positions: an analysis result"
+  ),
+  "barcode_fluorescence_intensity.csv": (
+    "the mean and standard deviation of the fluorescence intensity of each channel of the immunofluorescence image "
+    "per spot, which Space Ranger measured: a vendor measurement per spot that the spec has no column for yet"
+  ),
+}
+DROPPED_PREFIXES = {"._": "macOS AppleDouble metadata of the file of the same name without '._', no data"}
+# the item, and the element, of the tissue image by stain
+IMAGE_ITEMS = {"he": "he_image", "if": "image"}
+SPOT_ID = "spot_id"
+GENE_EXPRESSION = "Gene Expression"
+# the metadata of the feature-barcode matrix that the reader keeps in uns['spatial'], and where the loader stores it
+SPACERANGER_METADATA = {"software_version": "spaceranger_version", "chemistry_description": "chemistry_description"}
 
-# Make variable names unique
-adata.var_names_make_unique()
+# What the loader does with each key of the table that the reader makes of the feature-barcode matrix and the tissue
+# positions; a key that is in neither stops the loader.
+SOURCE_SLOTS = ("obs", "var", "uns", "obsm", "varm", "obsp", "varp", "layers")
+KEPT = {
+  "obs": {
+    "in_tissue": "obs['in_tissue'], as Space Ranger wrote it (1 for every spot of the filtered matrix)",
+    "array_row": "obs['array_row'], the row of the spot on the slide",
+    "array_col": "obs['array_col'], the column of the spot on the slide",
+    SPOT_ID: "obs['spot_id'], the instance key of the table and the index of spots",
+    "region": "obs['region'], the region key of the table, which becomes 'spots'",
+  },
+  "var": {"gene_ids": "the var names and var['feature_id'] of the table"},
+  "uns": {
+    "spatial": (
+      "the Space Ranger metadata in it: software_version as uns['spaceranger_version'] and chemistry_description as "
+      "uns['chemistry_description']"
+    ),
+    "spatialdata_attrs": "replaced by the link of the table to spots by spot_id",
+  },
+  "obsm": {"spatial": "obsm['spatial'], the spot centres in full-resolution pixels, the units of global"},
+}
+DROPPED = {
+  "var": {
+    "feature_types": f"the feature type, which the loader checks is '{GENE_EXPRESSION}' for every feature",
+    "genome": "the genome reference of each feature, which the loader prints; --dataset_genome_reference records it",
+  },
+}
 
-sc.pp.calculate_qc_metrics(adata, inplace=True)
+# the items that Space Ranger makes from the slide of the vendor, which are the vendor's unless the arguments say
+# otherwise: the spot positions. Who stained and imaged the tissue and who ran Space Ranger to count the reads does not
+# show in its output, so the sources of the image and of the counts are always given
+VENDOR_ITEMS = ["positions"]
+# the items that a Visium output never has; the image of the other stain is added to these
+ABSENT_ITEMS = [
+  "transcripts", "nucleus_segmentation", "cell_segmentation", "transcript_assignment", "batch", "cell_type",
+  "spatial_domain",
+]
 
-print("Filtering spots or genes")
-t0 = adata.shape
-# remove cells with few counts
-if par["spot_filter_min_counts"]:
-  sc.pp.filter_cells(adata, min_counts=par["spot_filter_min_counts"], inplace=True)
-# remove cells with few genes 
-if par["spot_filter_min_genes"]:
-  sc.pp.filter_cells(adata, min_genes=par["spot_filter_min_genes"], inplace=True)
-# remove genes that have few counts
-if par["gene_filter_min_counts"]:
-  sc.pp.filter_genes(adata, min_counts=par["gene_filter_min_counts"], inplace=True)
-# remove genes that are found in few cells
-if par["gene_filter_min_spots"]:
-  sc.pp.filter_genes(adata, min_cells=par["gene_filter_min_spots"], inplace=True)
-t1 = adata.shape
-print(f"Removed {t0[0] - t1[0]} cells and {(t0[1] - t1[1])} genes.")
+# the centres of neighbouring spots on a Visium slide are 100 µm apart; on its hexagonal grid, the neighbours of a spot
+# are two array columns away in the same row, or one row and one column away
+SPOT_DISTANCE = 100
+NEIGHBOURS = [(0, 2), (1, 1), (1, -1)]
 
-if par["remove_mitochondrial"]:
-  print("Removing mitochondrial genes")
-  non_mito_genes_list = [name for name in adata.var_names if not (name.startswith('MT-') or name.startswith('mt-'))]
-  adata = adata[:, non_mito_genes_list]
-  
-# Rename .var columns
-adata.var['feature_name'] = adata.var_names
-adata.var.set_index(adata.var['gene_ids'], inplace=True)
-adata.var.rename(columns={"gene_ids": "feature_id"}, inplace=True)
+# Space Ranger gives the diameter of a spot in full-resolution pixels as that of a 65 µm spot, which only holds for
+# slides that are not processed with CytAssist
+SPOT_DIAMETER = 65
 
-# Move counts to .layers
-print("Add metadata to uns", flush=True)
-adata.layers["counts"] = adata.X
-adata.X = None
+IMAGE_ITEM = IMAGE_ITEMS[par["stain"]]
 
-# Add metadata
-print("Add metadata to uns", flush=True)
-metadata_fields = ["dataset_id", "dataset_name", "dataset_url", "dataset_reference", "dataset_summary", "dataset_description", "dataset_organism"]
-for key in metadata_fields:
-  if key in par:
-    print(f"Setting .uns['{key}']", flush=True)
-    adata.uns[key] = par[key]
 
-print("Writing adata to file", flush=True)
-adata.write_zarr(par["dataset"])
+def provenance(item):
+  return dataset_metadata.provenance_keys(item, ITEMS[item])
+
+
+def with_vendor_sources(items, description):
+  """The arguments, with the sources of the \`items\` that the vendor made: those of \`VENDOR_ITEMS\` whose source is not
+  given as another than \`vendor\`, described by \`description\`; an argument replaces any of these."""
+  defaults = {}
+  for item in [item for item in VENDOR_ITEMS if item in items]:
+    if par.get(f"{item}_source") in [None, "vendor"]:
+      source, *method, description_key = provenance(item)
+      defaults |= {source: "vendor", description_key: description} | dict.fromkeys(method, "algorithmic")
+  return defaults | {key: value for key, value in par.items() if value is not None}
+
+
+def argument_problems():
+  """What is wrong with the arguments, all at once, before anything is read."""
+  problems = dataset_metadata.check_arguments(with_vendor_sources(VENDOR_ITEMS, vendor_description(None)), ITEMS)
+  # who stained and imaged the tissue only the user knows; once one of these is given, \`check_arguments\` names the
+  # others
+  keys = provenance(IMAGE_ITEM)
+  if all(par.get(key) is None for key in keys):
+    problems.append(
+      f"--{keys[0]} and --{keys[1]} are required: a Visium output has a tissue image, stored as {IMAGE_ITEM} "
+      f"(--stain {par['stain']})"
+    )
+  other_image = next(item for item in IMAGE_ITEMS.values() if item != IMAGE_ITEM)
+  problems += [
+    f"--{key} is set, but the image of --stain {par['stain']} is stored as {IMAGE_ITEM}, not {other_image}"
+    for key in provenance(other_image) if par.get(key) is not None
+  ]
+  for item in ABSENT_ITEMS:
+    problems += [
+      f"--{key} is set, but a Visium output has no {ITEMS[item].what}"
+      for key in dict.fromkeys([*provenance(item), f"{item}_method"]) if par.get(key) is not None
+    ]
+  if par.get("annotation_columns"):
+    problems.append("--annotation_columns is set, but this loader keeps no annotated columns")
+  return problems
+
+
+def vendor_description(version):
+  """A sentence on where the items of the vendor come from, that is true for any Space Ranger output."""
+  software = f"Space Ranger {version.removeprefix('spaceranger-')}" if version else "Space Ranger"
+  return f"Taken from the output of {software}, which places the spots of the slide on the tissue image."
+
+
+def dropped_file(name):
+  """Why the loader leaves out the file \`name\` of the spatial outputs, or None when it has no reason to."""
+  base = PurePosixPath(name).name
+  if base in DROPPED_FILES:
+    return DROPPED_FILES[base]
+  return next((reason for prefix, reason in DROPPED_PREFIXES.items() if base.startswith(prefix)), None)
+
+
+def find_spatial_files(names, where):
+  """The files among \`names\` (every file of the spatial outputs, by its path in them) that the reader reads, by file
+  name; they are in one directory. Every file is accounted for: one that the loader neither reads nor leaves out for a
+  reason fails."""
+  found = {}
+  for name in [SCALEFACTORS, HIRES_IMAGE, *POSITIONS]:
+    matches = sorted(path for path in names if PurePosixPath(path).name == name)
+    if len(matches) > 1:
+      raise ValueError(f"Expected at most one {name} in '{where}', found {len(matches)}: {matches[:5]}")
+    if matches:
+      found[name] = matches[0]
+  positions = [name for name in POSITIONS if name in found]
+  missing = [name for name in [SCALEFACTORS, HIRES_IMAGE] if name not in found]
+  if missing or len(positions) != 1:
+    raise ValueError(
+      f"Expected {SCALEFACTORS}, {HIRES_IMAGE} and one of {', '.join(POSITIONS)} in '{where}', found {sorted(found)}"
+    )
+  if len({PurePosixPath(path).parent for path in found.values()}) != 1:
+    raise ValueError(f"The spatial files in '{where}' are in different directories: {sorted(found.values())}")
+  kept = {path: KEPT_FILES[name] for name, path in found.items()}
+  dropped = {path: dropped_file(path) for path in names if path not in kept and dropped_file(path) is not None}
+  source_keys.check({"files": sorted(names)}, {"files": kept}, {"files": dropped})
+  print(f">> The spatial outputs have {spatialdata_utils.count(len(names), 'file')}:", flush=True)
+  for path in sorted(names):
+    print(f"     {path}: {'read' if path in kept else 'left out'}, {kept.get(path) or dropped[path]}", flush=True)
+  return list(found.values())
+
+
+def extract(archive, directory):
+  """Extract the files of \`archive\` that the reader reads into \`directory\`, return their paths."""
+  with tarfile.open(archive) as tf:
+    spatialdata_utils.check_members(tf.getnames(), directory)
+    members = {member.name: member for member in tf.getmembers()}
+    selected = find_spatial_files([name for name, member in members.items() if not member.isdir()], archive)
+    for name in selected:
+      if not members[name].isfile():
+        raise ValueError(f"Archive member '{name}' is not a regular file")
+    print(f">> Extracting {len(selected)} of {len(members)} archive members to '{directory}':", flush=True)
+    for name in selected:
+      print(f"     {name}", flush=True)
+      tf.extract(members[name], directory, filter="data")
+  return [directory / name for name in selected]
+
+
+def reader_directory(expression, spatial_files, directory):
+  """A directory laid out as the reader expects, with links to the counts and the spatial files."""
+  (directory / "spatial").mkdir(parents=True)
+  (directory / COUNTS_FILE).symlink_to(expression.resolve())
+  for path in spatial_files:
+    (directory / "spatial" / path.name).symlink_to(path.resolve())
+  return directory
+
+
+def gene_symbols(path, gene_ids):
+  """The gene symbols of \`gene_ids\` as in the feature-barcode matrix, which the reader makes unique."""
+  with h5py.File(path, "r") as f:
+    features = f["matrix/features"]
+    symbols = dict(zip(features["id"].asstr()[:], features["name"].asstr()[:]))
+  return [symbols[gene_id] for gene_id in gene_ids]
+
+
+def micrometers_per_pixel(table):
+  """The size of a full-resolution pixel, from the distances between the centres of neighbouring spots, or None
+  when no two spots are neighbours."""
+  grid = {(row, col): i for i, (row, col) in enumerate(zip(table.obs["array_row"], table.obs["array_col"]))}
+  coords = np.asarray(table.obsm["spatial"], dtype=float)
+  distances = [
+    np.linalg.norm(coords[i] - coords[grid[(row + d_row, col + d_col)]])
+    for (row, col), i in grid.items()
+    for d_row, d_col in NEIGHBOURS
+    if (row + d_row, col + d_col) in grid
+  ]
+  print(f">> {len(distances)} pairs of neighbouring spots", flush=True)
+  return float(SPOT_DISTANCE / np.mean(distances)) if distances else None
+
+
+def check_counts(counts):
+  """Counts are non-negative whole numbers."""
+  values = sp.csr_matrix(counts).data
+  if not np.array_equal(values, np.round(values)):
+    raise ValueError("The feature-barcode matrix has counts that are not whole numbers")
+  if (values < 0).any():
+    raise ValueError("The feature-barcode matrix has negative counts")
+
+
+def check_feature_types(var):
+  """Only genes: a feature of another type, such as an antibody of a gene and protein dataset, would be stored as a
+  gene."""
+  types = var["feature_types"].astype(str).value_counts()
+  others = types.drop(GENE_EXPRESSION, errors="ignore")
+  if len(others) > 0:
+    listed = ", ".join(f"{n} '{kind}'" for kind, n in others.items())
+    raise ValueError(f"The feature-barcode matrix has features that are not '{GENE_EXPRESSION}': {listed}")
+
+
+def make_table(table, expression, metadata):
+  attrs = table.uns["spatialdata_attrs"]
+  print(f">> The reader links the table to '{attrs['region']}' by '{attrs['instance_key']}'", flush=True)
+  source_keys.check(source_keys.keys(table, SOURCE_SLOTS), KEPT, DROPPED)
+
+  check_feature_types(table.var)
+  if "genome" in table.var:
+    print(f">> Genomes of the features: {sorted(table.var['genome'].astype(str).unique())}", flush=True)
+  print(f">> Chemistry: {metadata.get('chemistry_description')}", flush=True)
+
+  # the gene ids as the index, the gene symbols as in the source
+  feature_id = table.var["gene_ids"].astype(str).to_numpy()
+  feature_name = gene_symbols(expression, feature_id)
+  table.var = pd.DataFrame({"feature_id": feature_id, "feature_name": feature_name}, index=feature_id)
+  table.uns = {name: metadata[key] for key, name in SPACERANGER_METADATA.items() if metadata.get(key)}
+
+  # before filtering, so that every count of the source is checked
+  check_counts(table.X)
+  table = spatialdata_utils.filter_table(table, par, "spot")
+
+  # the counts in layers
+  table.layers["counts"] = sp.csr_matrix(table.X).astype(np.int32)
+  table.X = None
+
+  # the spot centres are in full-resolution pixels, the units of global
+  table.obsm["spatial"] = np.asarray(table.obsm["spatial"], dtype=float)
+
+  spatialdata_utils.add_obs_constants(table, par)
+  return spatialdata_utils.annotate(table, "spots", instance_key=SPOT_ID)
+
+
+def make_spots(spots, table):
+  """The spots of the table, in its order, with their transformations."""
+  return ShapesModel.parse(spots.loc[table.obs[SPOT_ID].to_numpy()])
+
+
+spatialdata_utils.raise_problems(argument_problems(), "The arguments are invalid:")
+
+# extract next to the output, on the same volume, and only what the reader reads
+output = Path(par["output"]).resolve()
+output.parent.mkdir(parents=True, exist_ok=True)
+with tempfile.TemporaryDirectory(dir=output.parent, prefix=".visium_") as temp_dir:
+  temp_dir = Path(temp_dir)
+  source = Path(par["input_spatial"])
+  if source.is_dir():
+    names = [str(path) for path in source.rglob("*") if path.is_file()]
+    spatial_files = [Path(name) for name in find_spatial_files(names, source)]
+  elif tarfile.is_tarfile(source):
+    spatial_files = extract(source, temp_dir / "extracted")
+  else:
+    raise ValueError(f"Expected a Space Ranger spatial tarball or directory, got '{source}'")
+  visium_dir = reader_directory(Path(par["input_expression"]), spatial_files, temp_dir / LIBRARY)
+  print(f">> Reading the Space Ranger output in '{visium_dir}'", flush=True)
+
+  with open(visium_dir / "spatial" / SCALEFACTORS) as f:
+    scalefactors = json.load(f)
+  print(f">> Scale factors: {scalefactors}", flush=True)
+
+  # every feature, so that features that are not genes are refused rather than left out silently
+  sdata = visium(visium_dir, dataset_id=LIBRARY, var_names_make_unique=False, gex_only=False)
+  print(sdata, flush=True)
+
+  metadata = sdata.tables[TABLE].uns["spatial"][LIBRARY]["metadata"]
+  print(f">> Space Ranger metadata: {metadata}", flush=True)
+  version = metadata.get("software_version")
+
+  # the high-resolution image, named after its stain
+  image = sdata.images[f"{LIBRARY}_hires_image"]
+  for name in list(sdata.images):
+    del sdata.images[name]
+  sdata.images[IMAGE_ITEM] = image
+  channels = image.coords["c"].values.tolist()
+  print(f">> Keeping the high-resolution image as '{IMAGE_ITEM}', with channels {channels}", flush=True)
+
+  # global is in full-resolution pixels, whose size the spot grid gives; the spot diameter of the scale factors is
+  # only shown for comparison
+  micrometers_per_unit = micrometers_per_pixel(sdata.tables[TABLE])
+  diameter = scalefactors.get("spot_diameter_fullres")
+  print(
+    f">> {micrometers_per_unit} micrometers per unit of global from the spot grid, "
+    f"{SPOT_DIAMETER / diameter if diameter else None} from the spot diameter",
+    flush=True,
+  )
+
+  print(">> Making the table", flush=True)
+  sdata.tables[TABLE] = make_table(sdata.tables[TABLE], Path(par["input_expression"]), metadata)
+
+  print(">> Making the spots", flush=True)
+  spots = sdata.shapes[LIBRARY]
+  del sdata.shapes[LIBRARY]
+  sdata.shapes["spots"] = make_spots(spots, sdata.tables[TABLE])
+
+  # every element in global only, the full-resolution pixels the spots are in
+  spatialdata_utils.to_global(sdata, source=LIBRARY)
+
+  present = present_items(spatialdata_utils.inventory(sdata))
+  spatialdata_utils.set_dataset_attrs(
+    sdata, with_vendor_sources(present, vendor_description(version)), micrometers_per_unit=micrometers_per_unit
+  )
+
+  spatialdata_utils.raise_problems(check(spatialdata_utils.inventory(sdata)), "The store is inconsistent:")
+
+  print(sdata, flush=True)
+  print(f">> Writing to '{par['output']}'", flush=True)
+  spatialdata_utils.write(sdata, output)
+
+print(">> Done", flush=True)
 VIASHMAIN
 python -B "\$tempscript" &
 wait "\$!"
@@ -1400,8 +3055,14 @@ VIASHEOF
 if [[ "$VIASH_ENGINE_TYPE" == "docker" ]]; then
   # strip viash automount from file paths
   
-  if [ ! -z "$VIASH_PAR_DATASET" ]; then
-    VIASH_PAR_DATASET=$(ViashDockerStripAutomount "$VIASH_PAR_DATASET")
+  if [ ! -z "$VIASH_PAR_OUTPUT" ]; then
+    VIASH_PAR_OUTPUT=$(ViashDockerStripAutomount "$VIASH_PAR_OUTPUT")
+  fi
+  if [ ! -z "$VIASH_PAR_INPUT_EXPRESSION" ]; then
+    VIASH_PAR_INPUT_EXPRESSION=$(ViashDockerStripAutomount "$VIASH_PAR_INPUT_EXPRESSION")
+  fi
+  if [ ! -z "$VIASH_PAR_INPUT_SPATIAL" ]; then
+    VIASH_PAR_INPUT_SPATIAL=$(ViashDockerStripAutomount "$VIASH_PAR_INPUT_SPATIAL")
   fi
   if [ ! -z "$VIASH_META_RESOURCES_DIR" ]; then
     VIASH_META_RESOURCES_DIR=$(ViashDockerStripAutomount "$VIASH_META_RESOURCES_DIR")
@@ -1419,8 +3080,8 @@ fi
 
 
 # check whether required files exist
-if [ ! -z "$VIASH_PAR_DATASET" ] && [ ! -e "$VIASH_PAR_DATASET" ]; then
-  ViashError "Output file '$VIASH_PAR_DATASET' does not exist."
+if [ ! -z "$VIASH_PAR_OUTPUT" ] && [ ! -e "$VIASH_PAR_OUTPUT" ]; then
+  ViashError "Output file '$VIASH_PAR_OUTPUT' does not exist."
   exit 1
 fi
 

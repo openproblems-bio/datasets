@@ -454,9 +454,9 @@ ENV OPENBLAS_NUM_THREADS=4
 ENV MKL_NUM_THREADS=4
 ENV NUMBA_NUM_THREADS=4
 LABEL org.opencontainers.image.description="Companion container for running component loaders/multimodal openproblems_neurips2022_pbmc"
-LABEL org.opencontainers.image.created="2026-12-05T08:11:06Z"
+LABEL org.opencontainers.image.created="2026-12-09T10:24:05Z"
 LABEL org.opencontainers.image.source="https://github.com/openproblems-bio/datasets"
-LABEL org.opencontainers.image.revision="6bc6a59c4685c48255fbd188a410c994b0fc03ed"
+LABEL org.opencontainers.image.revision="9b9aad17d6abca405e1fcb78f3c7e70f430ceca1"
 LABEL org.opencontainers.image.version="build_main"
 
 VIASHDOCKER
@@ -592,29 +592,26 @@ function ViashHelp {
   echo "    --mod1"
   echo "        type: string, required parameter"
   echo "        example: GEX"
-  echo "        Name of the first modality."
+  echo "        choices: [ GEX ]"
+  echo "        Feature type of the gene expression features in the source."
   echo ""
   echo "    --mod2"
   echo "        type: string, required parameter"
   echo "        example: ADT"
-  echo "        Name of the second modality."
+  echo "        choices: [ ADT, ATAC ]"
+  echo "        Feature type of the other modality in the source."
   echo ""
   echo "Metadata:"
   echo "    --dataset_id"
   echo "        type: string, required parameter"
-  echo "        A unique identifier for the dataset"
+  echo "        A unique identifier for the dataset."
+  echo ""
+  echo "Dataset metadata:"
+  echo "    What the dataset is, where it comes from and how it was measured."
   echo ""
   echo "    --dataset_name"
   echo "        type: string, required parameter"
-  echo "        Nicely formatted name."
-  echo ""
-  echo "    --dataset_url"
-  echo "        type: string"
-  echo "        Link to the original source of the dataset."
-  echo ""
-  echo "    --dataset_reference"
-  echo "        type: string, multiple values allowed"
-  echo "        Bibtex reference of the paper in which the dataset was published."
+  echo "        A human-readable name for the dataset."
   echo ""
   echo "    --dataset_summary"
   echo "        type: string, required parameter"
@@ -624,6 +621,141 @@ function ViashHelp {
   echo "        type: string, required parameter"
   echo "        Long description of the dataset."
   echo ""
+  echo "    --dataset_url"
+  echo "        type: string, required parameter"
+  echo "        Link to the record of the original data: the page of the repository,"
+  echo "        portal or vendor it was downloaded from."
+  echo ""
+  echo "    --dataset_reference"
+  echo "        type: string, multiple values allowed"
+  echo "        Publications that describe the dataset: the DOI of each, such as"
+  echo "        \`10.1038/s41587-023-01881-x\`, or the key of its entry in"
+  echo "        \`common/library.bib\` when it has no DOI."
+  echo ""
+  echo "    --dataset_source_id"
+  echo "        type: string, multiple values allowed"
+  echo "        Identifiers of the dataset in the repositories it was deposited in, as"
+  echo "        \`<prefix>:<accession>\` with a [Bioregistry](https://bioregistry.io)"
+  echo "        prefix, such as \`geo:GSE194122\`."
+  echo ""
+  echo "    --dataset_source_version"
+  echo "        type: string"
+  echo "        Version or release of the source that was retrieved, such as the release"
+  echo "        of the CELLxGENE Census, when the source has versions."
+  echo ""
+  echo "    --dataset_license"
+  echo "        type: string, required parameter"
+  echo "        Licence of the original data, as its source states it: an [SPDX"
+  echo "        identifier](https://spdx.org/licenses/) such as \`CC-BY-4.0\`,"
+  echo "        \`LicenseRef-<name>\` for terms without one, or \`NOASSERTION\` when no"
+  echo "        licence was found."
+  echo ""
+  echo "    --dataset_license_url"
+  echo "        type: string"
+  echo "        Link to the statement of the licence. Required unless the licence is"
+  echo "        \`NOASSERTION\`."
+  echo ""
+  echo "    --dataset_data_access"
+  echo "        type: string, required parameter"
+  echo "        choices: [ open, controlled, not_applicable ]"
+  echo "        How the original data of human donors can be accessed: \`open\` (anyone"
+  echo "        can download it), \`controlled\` (it takes an application or a data use"
+  echo "        agreement) or \`not_applicable\` (the dataset has no human data)."
+  echo ""
+  echo "    --dataset_genome_reference"
+  echo "        type: string, required parameter"
+  echo "        Genome assembly that the reads or probes were aligned to, such as"
+  echo "        \`GRCh38\`; \`not_reported\` when the source does not say, \`not_applicable\`"
+  echo "        when nothing was aligned."
+  echo ""
+  echo "    --dataset_gene_annotation"
+  echo "        type: string, required parameter"
+  echo "        Gene annotation that the counts are based on, such as \`GENCODE v32\`;"
+  echo "        \`not_reported\` when the source does not say, \`not_applicable\` when the"
+  echo "        features are not genes of an annotation."
+  echo ""
+  echo "    --dataset_gene_panel"
+  echo "        type: string"
+  echo "        Name of the gene panel of a targeted assay, such as \`Xenium Human"
+  echo "        Multi-Tissue and Cancer Panel\`. Absent for a whole-transcriptome assay."
+  echo ""
+  echo "    --dataset_cell_filtering"
+  echo "        type: string, required parameter"
+  echo "        choices: [ unfiltered, author_filtered, not_reported ]"
+  echo "        Whether observations were removed before the data was published:"
+  echo "        \`unfiltered\` (it has every cell or spot that the instrument or pipeline"
+  echo "        called), \`author_filtered\` (the authors removed observations, for"
+  echo "        example in quality control) or \`not_reported\`."
+  echo ""
+  echo "    --annotation_columns"
+  echo "        type: string, multiple values allowed"
+  echo "        Other columns of the cell table that hold annotations, such as a coarser"
+  echo "        cell type or the labels of the authors. Each has a \`<column>_source\`,"
+  echo "        \`<column>_method\` and \`<column>_source_description\`."
+  echo ""
+  echo "    --annotation_columns_source"
+  echo "        type: string, multiple values allowed"
+  echo "        choices: [ author, vendor, third_party, loader ]"
+  echo "        Who made each of the \`annotation_columns\`, in the same order: \`author\`,"
+  echo "        \`vendor\`, \`third_party\` or \`loader\`."
+  echo ""
+  echo "    --annotation_columns_method"
+  echo "        type: string, multiple values allowed"
+  echo "        choices: [ manual, algorithmic, both, unknown ]"
+  echo "        Method that produced each of the \`annotation_columns\`, in the same"
+  echo "        order: \`manual\`, \`algorithmic\`, \`both\` or \`unknown\`."
+  echo ""
+  echo "    --annotation_columns_source_description"
+  echo "        type: string, multiple values allowed"
+  echo "        Who made each of the \`annotation_columns\`, and how, in one or two"
+  echo "        sentences, in the same order. The descriptions are separated by \`;;\`,"
+  echo "        since a sentence can contain a \`;\`."
+  echo ""
+  echo "Sources:"
+  echo "    Where each item of the dataset comes from."
+  echo ""
+  echo "    --counts_source"
+  echo "        type: string, required parameter"
+  echo "        choices: [ author, vendor, third_party, loader ]"
+  echo "        Who made the counts: \`author\`, \`vendor\`, \`third_party\` or \`loader\`."
+  echo ""
+  echo "    --counts_source_description"
+  echo "        type: string, required parameter"
+  echo "        Who made the counts, and how: the pipeline and its version, in one or"
+  echo "        two sentences."
+  echo ""
+  echo "    --batch_source"
+  echo "        type: string"
+  echo "        choices: [ author, vendor, third_party, loader ]"
+  echo "        Who made the batch labels: \`author\`, \`vendor\`, \`third_party\` or"
+  echo "        \`loader\`."
+  echo "        Absent when the dataset has no batch labels."
+  echo ""
+  echo "    --batch_source_description"
+  echo "        type: string"
+  echo "        What a batch of this dataset is, such as a donor, a sample or a"
+  echo "        sequencing run, and who defined it, in one or two sentences."
+  echo "        Absent when the dataset has no batch labels."
+  echo ""
+  echo "    --cell_type_source"
+  echo "        type: string"
+  echo "        choices: [ author, vendor, third_party, loader ]"
+  echo "        Who made the cell type annotations: \`author\`, \`vendor\`, \`third_party\` or"
+  echo "        \`loader\`."
+  echo "        Absent when the dataset has no cell type annotations."
+  echo ""
+  echo "    --cell_type_method"
+  echo "        type: string"
+  echo "        choices: [ manual, algorithmic, both, unknown ]"
+  echo "        Method that produced the cell type annotations: \`manual\`, \`algorithmic\`,"
+  echo "        \`both\` or \`unknown\`."
+  echo "        Absent when the dataset has no cell type annotations."
+  echo ""
+  echo "    --cell_type_source_description"
+  echo "        type: string"
+  echo "        Who made the cell type annotations, and how, in one or two sentences."
+  echo "        Absent when the dataset has no cell type annotations."
+  echo ""
   echo "Outputs:"
   echo "    --output"
   echo "        type: file, required parameter, output, file must exist"
@@ -632,6 +764,43 @@ function ViashHelp {
   echo "        A MuData store with one modality per measurement (\`rna\`, and \`prot\`"
   echo "        and/or \`atac\`), each with raw counts. Cell metadata is stored once, in"
   echo "        the global \`obs\`."
+  echo "        Dataset metadata is stored in the global \`uns\`. Next to the name and the"
+  echo "        description of the dataset, it records the licence of the original data,"
+  echo "        the identifiers of its source and how the data was measured. A value"
+  echo "        that the source does not report is written as \`not_reported\`, \`unknown\`"
+  echo "        or \`NOASSERTION\`, never guessed."
+  echo "        The organism, assay and tissue are annotated per observation in the"
+  echo "        global \`obs\`, so a dataset can have observations of several organisms."
+  echo "        The dataset metadata summarises each of these columns as"
+  echo "        \`dataset_<column>\`: the value that every observation has, or \`mixed\`"
+  echo "        when the observations differ. Read \`dataset_organism\` first, and look at"
+  echo "        the \`organism\` column only when it is \`mixed\`."
+  echo "        A loader translates the annotations of its source to the columns of this"
+  echo "        format. When it harmonises a column, such as the cell types, it keeps"
+  echo "        the original values in \`author_<column>\`."
+  echo "        The dataset metadata also says where each item of the dataset comes"
+  echo "        from, such as the counts or the cell type annotations: \`<item>_source\`"
+  echo "        is who made it, \`<item>_method\` is how it was made (annotations only)"
+  echo "        and \`<item>_source_description\` describes both in one or two sentences."
+  echo "        An item has these exactly when the dataset has the item. The columns"
+  echo "        that \`annotation_columns\` lists are items too. When a loader harmonised"
+  echo "        a column, the source of that column says who made the original values in"
+  echo "        \`author_<column>\`."
+  echo "        \`<item>_source\` is one of:"
+  echo "        - \`author\`: the people who generated or published the dataset."
+  echo "        - \`vendor\`: the vendor of the platform: its instrument, its analysis"
+  echo "        pipeline or its curators."
+  echo "        - \`third_party\`: someone else, such as a later study or a portal that"
+  echo "        reprocessed or reannotated the data."
+  echo "        - \`loader\`: the OpenProblems loader, which only derives values from"
+  echo "        other items of the dataset."
+  echo "        \`<item>_method\` is one of:"
+  echo "        - \`manual\`: assigned or drawn by people."
+  echo "        - \`algorithmic\`: the output of an algorithm, which nobody verified."
+  echo "        - \`both\`: proposed by an algorithm and then curated or verified by"
+  echo "        people."
+  echo "        - \`unknown\`: not documented."
+  echo "        An annotation is ground truth when its method is \`manual\` or \`both\`."
   echo "        The format of the cell metadata is derived from the [CELLxGENE schema"
   echo "       "
   echo "v4.0.0](https://github.com/chanzuckerberg/single-cell-curation/blob/main/schema/4.0.0/schema.md)."
@@ -752,6 +921,28 @@ while [[ $# -gt 0 ]]; do
             VIASH_PAR_DATASET_NAME=$(ViashRemoveFlags "$1")
             shift 1
             ;;
+        --dataset_summary)
+            [ -n "$VIASH_PAR_DATASET_SUMMARY" ] && ViashError Bad arguments for option \'--dataset_summary\': \'$VIASH_PAR_DATASET_SUMMARY\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_DATASET_SUMMARY="$2"
+            [ $# -lt 2 ] && ViashError Not enough arguments passed to --dataset_summary. Use "--help" to get more information on the parameters. && exit 1
+            shift 2
+            ;;
+        --dataset_summary=*)
+            [ -n "$VIASH_PAR_DATASET_SUMMARY" ] && ViashError Bad arguments for option \'--dataset_summary=*\': \'$VIASH_PAR_DATASET_SUMMARY\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_DATASET_SUMMARY=$(ViashRemoveFlags "$1")
+            shift 1
+            ;;
+        --dataset_description)
+            [ -n "$VIASH_PAR_DATASET_DESCRIPTION" ] && ViashError Bad arguments for option \'--dataset_description\': \'$VIASH_PAR_DATASET_DESCRIPTION\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_DATASET_DESCRIPTION="$2"
+            [ $# -lt 2 ] && ViashError Not enough arguments passed to --dataset_description. Use "--help" to get more information on the parameters. && exit 1
+            shift 2
+            ;;
+        --dataset_description=*)
+            [ -n "$VIASH_PAR_DATASET_DESCRIPTION" ] && ViashError Bad arguments for option \'--dataset_description=*\': \'$VIASH_PAR_DATASET_DESCRIPTION\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_DATASET_DESCRIPTION=$(ViashRemoveFlags "$1")
+            shift 1
+            ;;
         --dataset_url)
             [ -n "$VIASH_PAR_DATASET_URL" ] && ViashError Bad arguments for option \'--dataset_url\': \'$VIASH_PAR_DATASET_URL\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
             VIASH_PAR_DATASET_URL="$2"
@@ -780,26 +971,254 @@ while [[ $# -gt 0 ]]; do
             fi
             shift 1
             ;;
-        --dataset_summary)
-            [ -n "$VIASH_PAR_DATASET_SUMMARY" ] && ViashError Bad arguments for option \'--dataset_summary\': \'$VIASH_PAR_DATASET_SUMMARY\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
-            VIASH_PAR_DATASET_SUMMARY="$2"
-            [ $# -lt 2 ] && ViashError Not enough arguments passed to --dataset_summary. Use "--help" to get more information on the parameters. && exit 1
+        --dataset_source_id)
+            if [ -z "$VIASH_PAR_DATASET_SOURCE_ID" ]; then
+              VIASH_PAR_DATASET_SOURCE_ID="$2"
+            else
+              VIASH_PAR_DATASET_SOURCE_ID="$VIASH_PAR_DATASET_SOURCE_ID;""$2"
+            fi
+            [ $# -lt 2 ] && ViashError Not enough arguments passed to --dataset_source_id. Use "--help" to get more information on the parameters. && exit 1
             shift 2
             ;;
-        --dataset_summary=*)
-            [ -n "$VIASH_PAR_DATASET_SUMMARY" ] && ViashError Bad arguments for option \'--dataset_summary=*\': \'$VIASH_PAR_DATASET_SUMMARY\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
-            VIASH_PAR_DATASET_SUMMARY=$(ViashRemoveFlags "$1")
+        --dataset_source_id=*)
+            if [ -z "$VIASH_PAR_DATASET_SOURCE_ID" ]; then
+              VIASH_PAR_DATASET_SOURCE_ID=$(ViashRemoveFlags "$1")
+            else
+              VIASH_PAR_DATASET_SOURCE_ID="$VIASH_PAR_DATASET_SOURCE_ID;"$(ViashRemoveFlags "$1")
+            fi
             shift 1
             ;;
-        --dataset_description)
-            [ -n "$VIASH_PAR_DATASET_DESCRIPTION" ] && ViashError Bad arguments for option \'--dataset_description\': \'$VIASH_PAR_DATASET_DESCRIPTION\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
-            VIASH_PAR_DATASET_DESCRIPTION="$2"
-            [ $# -lt 2 ] && ViashError Not enough arguments passed to --dataset_description. Use "--help" to get more information on the parameters. && exit 1
+        --dataset_source_version)
+            [ -n "$VIASH_PAR_DATASET_SOURCE_VERSION" ] && ViashError Bad arguments for option \'--dataset_source_version\': \'$VIASH_PAR_DATASET_SOURCE_VERSION\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_DATASET_SOURCE_VERSION="$2"
+            [ $# -lt 2 ] && ViashError Not enough arguments passed to --dataset_source_version. Use "--help" to get more information on the parameters. && exit 1
             shift 2
             ;;
-        --dataset_description=*)
-            [ -n "$VIASH_PAR_DATASET_DESCRIPTION" ] && ViashError Bad arguments for option \'--dataset_description=*\': \'$VIASH_PAR_DATASET_DESCRIPTION\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
-            VIASH_PAR_DATASET_DESCRIPTION=$(ViashRemoveFlags "$1")
+        --dataset_source_version=*)
+            [ -n "$VIASH_PAR_DATASET_SOURCE_VERSION" ] && ViashError Bad arguments for option \'--dataset_source_version=*\': \'$VIASH_PAR_DATASET_SOURCE_VERSION\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_DATASET_SOURCE_VERSION=$(ViashRemoveFlags "$1")
+            shift 1
+            ;;
+        --dataset_license)
+            [ -n "$VIASH_PAR_DATASET_LICENSE" ] && ViashError Bad arguments for option \'--dataset_license\': \'$VIASH_PAR_DATASET_LICENSE\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_DATASET_LICENSE="$2"
+            [ $# -lt 2 ] && ViashError Not enough arguments passed to --dataset_license. Use "--help" to get more information on the parameters. && exit 1
+            shift 2
+            ;;
+        --dataset_license=*)
+            [ -n "$VIASH_PAR_DATASET_LICENSE" ] && ViashError Bad arguments for option \'--dataset_license=*\': \'$VIASH_PAR_DATASET_LICENSE\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_DATASET_LICENSE=$(ViashRemoveFlags "$1")
+            shift 1
+            ;;
+        --dataset_license_url)
+            [ -n "$VIASH_PAR_DATASET_LICENSE_URL" ] && ViashError Bad arguments for option \'--dataset_license_url\': \'$VIASH_PAR_DATASET_LICENSE_URL\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_DATASET_LICENSE_URL="$2"
+            [ $# -lt 2 ] && ViashError Not enough arguments passed to --dataset_license_url. Use "--help" to get more information on the parameters. && exit 1
+            shift 2
+            ;;
+        --dataset_license_url=*)
+            [ -n "$VIASH_PAR_DATASET_LICENSE_URL" ] && ViashError Bad arguments for option \'--dataset_license_url=*\': \'$VIASH_PAR_DATASET_LICENSE_URL\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_DATASET_LICENSE_URL=$(ViashRemoveFlags "$1")
+            shift 1
+            ;;
+        --dataset_data_access)
+            [ -n "$VIASH_PAR_DATASET_DATA_ACCESS" ] && ViashError Bad arguments for option \'--dataset_data_access\': \'$VIASH_PAR_DATASET_DATA_ACCESS\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_DATASET_DATA_ACCESS="$2"
+            [ $# -lt 2 ] && ViashError Not enough arguments passed to --dataset_data_access. Use "--help" to get more information on the parameters. && exit 1
+            shift 2
+            ;;
+        --dataset_data_access=*)
+            [ -n "$VIASH_PAR_DATASET_DATA_ACCESS" ] && ViashError Bad arguments for option \'--dataset_data_access=*\': \'$VIASH_PAR_DATASET_DATA_ACCESS\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_DATASET_DATA_ACCESS=$(ViashRemoveFlags "$1")
+            shift 1
+            ;;
+        --dataset_genome_reference)
+            [ -n "$VIASH_PAR_DATASET_GENOME_REFERENCE" ] && ViashError Bad arguments for option \'--dataset_genome_reference\': \'$VIASH_PAR_DATASET_GENOME_REFERENCE\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_DATASET_GENOME_REFERENCE="$2"
+            [ $# -lt 2 ] && ViashError Not enough arguments passed to --dataset_genome_reference. Use "--help" to get more information on the parameters. && exit 1
+            shift 2
+            ;;
+        --dataset_genome_reference=*)
+            [ -n "$VIASH_PAR_DATASET_GENOME_REFERENCE" ] && ViashError Bad arguments for option \'--dataset_genome_reference=*\': \'$VIASH_PAR_DATASET_GENOME_REFERENCE\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_DATASET_GENOME_REFERENCE=$(ViashRemoveFlags "$1")
+            shift 1
+            ;;
+        --dataset_gene_annotation)
+            [ -n "$VIASH_PAR_DATASET_GENE_ANNOTATION" ] && ViashError Bad arguments for option \'--dataset_gene_annotation\': \'$VIASH_PAR_DATASET_GENE_ANNOTATION\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_DATASET_GENE_ANNOTATION="$2"
+            [ $# -lt 2 ] && ViashError Not enough arguments passed to --dataset_gene_annotation. Use "--help" to get more information on the parameters. && exit 1
+            shift 2
+            ;;
+        --dataset_gene_annotation=*)
+            [ -n "$VIASH_PAR_DATASET_GENE_ANNOTATION" ] && ViashError Bad arguments for option \'--dataset_gene_annotation=*\': \'$VIASH_PAR_DATASET_GENE_ANNOTATION\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_DATASET_GENE_ANNOTATION=$(ViashRemoveFlags "$1")
+            shift 1
+            ;;
+        --dataset_gene_panel)
+            [ -n "$VIASH_PAR_DATASET_GENE_PANEL" ] && ViashError Bad arguments for option \'--dataset_gene_panel\': \'$VIASH_PAR_DATASET_GENE_PANEL\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_DATASET_GENE_PANEL="$2"
+            [ $# -lt 2 ] && ViashError Not enough arguments passed to --dataset_gene_panel. Use "--help" to get more information on the parameters. && exit 1
+            shift 2
+            ;;
+        --dataset_gene_panel=*)
+            [ -n "$VIASH_PAR_DATASET_GENE_PANEL" ] && ViashError Bad arguments for option \'--dataset_gene_panel=*\': \'$VIASH_PAR_DATASET_GENE_PANEL\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_DATASET_GENE_PANEL=$(ViashRemoveFlags "$1")
+            shift 1
+            ;;
+        --dataset_cell_filtering)
+            [ -n "$VIASH_PAR_DATASET_CELL_FILTERING" ] && ViashError Bad arguments for option \'--dataset_cell_filtering\': \'$VIASH_PAR_DATASET_CELL_FILTERING\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_DATASET_CELL_FILTERING="$2"
+            [ $# -lt 2 ] && ViashError Not enough arguments passed to --dataset_cell_filtering. Use "--help" to get more information on the parameters. && exit 1
+            shift 2
+            ;;
+        --dataset_cell_filtering=*)
+            [ -n "$VIASH_PAR_DATASET_CELL_FILTERING" ] && ViashError Bad arguments for option \'--dataset_cell_filtering=*\': \'$VIASH_PAR_DATASET_CELL_FILTERING\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_DATASET_CELL_FILTERING=$(ViashRemoveFlags "$1")
+            shift 1
+            ;;
+        --annotation_columns)
+            if [ -z "$VIASH_PAR_ANNOTATION_COLUMNS" ]; then
+              VIASH_PAR_ANNOTATION_COLUMNS="$2"
+            else
+              VIASH_PAR_ANNOTATION_COLUMNS="$VIASH_PAR_ANNOTATION_COLUMNS;""$2"
+            fi
+            [ $# -lt 2 ] && ViashError Not enough arguments passed to --annotation_columns. Use "--help" to get more information on the parameters. && exit 1
+            shift 2
+            ;;
+        --annotation_columns=*)
+            if [ -z "$VIASH_PAR_ANNOTATION_COLUMNS" ]; then
+              VIASH_PAR_ANNOTATION_COLUMNS=$(ViashRemoveFlags "$1")
+            else
+              VIASH_PAR_ANNOTATION_COLUMNS="$VIASH_PAR_ANNOTATION_COLUMNS;"$(ViashRemoveFlags "$1")
+            fi
+            shift 1
+            ;;
+        --annotation_columns_source)
+            if [ -z "$VIASH_PAR_ANNOTATION_COLUMNS_SOURCE" ]; then
+              VIASH_PAR_ANNOTATION_COLUMNS_SOURCE="$2"
+            else
+              VIASH_PAR_ANNOTATION_COLUMNS_SOURCE="$VIASH_PAR_ANNOTATION_COLUMNS_SOURCE;""$2"
+            fi
+            [ $# -lt 2 ] && ViashError Not enough arguments passed to --annotation_columns_source. Use "--help" to get more information on the parameters. && exit 1
+            shift 2
+            ;;
+        --annotation_columns_source=*)
+            if [ -z "$VIASH_PAR_ANNOTATION_COLUMNS_SOURCE" ]; then
+              VIASH_PAR_ANNOTATION_COLUMNS_SOURCE=$(ViashRemoveFlags "$1")
+            else
+              VIASH_PAR_ANNOTATION_COLUMNS_SOURCE="$VIASH_PAR_ANNOTATION_COLUMNS_SOURCE;"$(ViashRemoveFlags "$1")
+            fi
+            shift 1
+            ;;
+        --annotation_columns_method)
+            if [ -z "$VIASH_PAR_ANNOTATION_COLUMNS_METHOD" ]; then
+              VIASH_PAR_ANNOTATION_COLUMNS_METHOD="$2"
+            else
+              VIASH_PAR_ANNOTATION_COLUMNS_METHOD="$VIASH_PAR_ANNOTATION_COLUMNS_METHOD;""$2"
+            fi
+            [ $# -lt 2 ] && ViashError Not enough arguments passed to --annotation_columns_method. Use "--help" to get more information on the parameters. && exit 1
+            shift 2
+            ;;
+        --annotation_columns_method=*)
+            if [ -z "$VIASH_PAR_ANNOTATION_COLUMNS_METHOD" ]; then
+              VIASH_PAR_ANNOTATION_COLUMNS_METHOD=$(ViashRemoveFlags "$1")
+            else
+              VIASH_PAR_ANNOTATION_COLUMNS_METHOD="$VIASH_PAR_ANNOTATION_COLUMNS_METHOD;"$(ViashRemoveFlags "$1")
+            fi
+            shift 1
+            ;;
+        --annotation_columns_source_description)
+            if [ -z "$VIASH_PAR_ANNOTATION_COLUMNS_SOURCE_DESCRIPTION" ]; then
+              VIASH_PAR_ANNOTATION_COLUMNS_SOURCE_DESCRIPTION="$2"
+            else
+              VIASH_PAR_ANNOTATION_COLUMNS_SOURCE_DESCRIPTION="$VIASH_PAR_ANNOTATION_COLUMNS_SOURCE_DESCRIPTION;;""$2"
+            fi
+            [ $# -lt 2 ] && ViashError Not enough arguments passed to --annotation_columns_source_description. Use "--help" to get more information on the parameters. && exit 1
+            shift 2
+            ;;
+        --annotation_columns_source_description=*)
+            if [ -z "$VIASH_PAR_ANNOTATION_COLUMNS_SOURCE_DESCRIPTION" ]; then
+              VIASH_PAR_ANNOTATION_COLUMNS_SOURCE_DESCRIPTION=$(ViashRemoveFlags "$1")
+            else
+              VIASH_PAR_ANNOTATION_COLUMNS_SOURCE_DESCRIPTION="$VIASH_PAR_ANNOTATION_COLUMNS_SOURCE_DESCRIPTION;;"$(ViashRemoveFlags "$1")
+            fi
+            shift 1
+            ;;
+        --counts_source)
+            [ -n "$VIASH_PAR_COUNTS_SOURCE" ] && ViashError Bad arguments for option \'--counts_source\': \'$VIASH_PAR_COUNTS_SOURCE\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_COUNTS_SOURCE="$2"
+            [ $# -lt 2 ] && ViashError Not enough arguments passed to --counts_source. Use "--help" to get more information on the parameters. && exit 1
+            shift 2
+            ;;
+        --counts_source=*)
+            [ -n "$VIASH_PAR_COUNTS_SOURCE" ] && ViashError Bad arguments for option \'--counts_source=*\': \'$VIASH_PAR_COUNTS_SOURCE\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_COUNTS_SOURCE=$(ViashRemoveFlags "$1")
+            shift 1
+            ;;
+        --counts_source_description)
+            [ -n "$VIASH_PAR_COUNTS_SOURCE_DESCRIPTION" ] && ViashError Bad arguments for option \'--counts_source_description\': \'$VIASH_PAR_COUNTS_SOURCE_DESCRIPTION\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_COUNTS_SOURCE_DESCRIPTION="$2"
+            [ $# -lt 2 ] && ViashError Not enough arguments passed to --counts_source_description. Use "--help" to get more information on the parameters. && exit 1
+            shift 2
+            ;;
+        --counts_source_description=*)
+            [ -n "$VIASH_PAR_COUNTS_SOURCE_DESCRIPTION" ] && ViashError Bad arguments for option \'--counts_source_description=*\': \'$VIASH_PAR_COUNTS_SOURCE_DESCRIPTION\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_COUNTS_SOURCE_DESCRIPTION=$(ViashRemoveFlags "$1")
+            shift 1
+            ;;
+        --batch_source)
+            [ -n "$VIASH_PAR_BATCH_SOURCE" ] && ViashError Bad arguments for option \'--batch_source\': \'$VIASH_PAR_BATCH_SOURCE\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_BATCH_SOURCE="$2"
+            [ $# -lt 2 ] && ViashError Not enough arguments passed to --batch_source. Use "--help" to get more information on the parameters. && exit 1
+            shift 2
+            ;;
+        --batch_source=*)
+            [ -n "$VIASH_PAR_BATCH_SOURCE" ] && ViashError Bad arguments for option \'--batch_source=*\': \'$VIASH_PAR_BATCH_SOURCE\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_BATCH_SOURCE=$(ViashRemoveFlags "$1")
+            shift 1
+            ;;
+        --batch_source_description)
+            [ -n "$VIASH_PAR_BATCH_SOURCE_DESCRIPTION" ] && ViashError Bad arguments for option \'--batch_source_description\': \'$VIASH_PAR_BATCH_SOURCE_DESCRIPTION\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_BATCH_SOURCE_DESCRIPTION="$2"
+            [ $# -lt 2 ] && ViashError Not enough arguments passed to --batch_source_description. Use "--help" to get more information on the parameters. && exit 1
+            shift 2
+            ;;
+        --batch_source_description=*)
+            [ -n "$VIASH_PAR_BATCH_SOURCE_DESCRIPTION" ] && ViashError Bad arguments for option \'--batch_source_description=*\': \'$VIASH_PAR_BATCH_SOURCE_DESCRIPTION\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_BATCH_SOURCE_DESCRIPTION=$(ViashRemoveFlags "$1")
+            shift 1
+            ;;
+        --cell_type_source)
+            [ -n "$VIASH_PAR_CELL_TYPE_SOURCE" ] && ViashError Bad arguments for option \'--cell_type_source\': \'$VIASH_PAR_CELL_TYPE_SOURCE\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_CELL_TYPE_SOURCE="$2"
+            [ $# -lt 2 ] && ViashError Not enough arguments passed to --cell_type_source. Use "--help" to get more information on the parameters. && exit 1
+            shift 2
+            ;;
+        --cell_type_source=*)
+            [ -n "$VIASH_PAR_CELL_TYPE_SOURCE" ] && ViashError Bad arguments for option \'--cell_type_source=*\': \'$VIASH_PAR_CELL_TYPE_SOURCE\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_CELL_TYPE_SOURCE=$(ViashRemoveFlags "$1")
+            shift 1
+            ;;
+        --cell_type_method)
+            [ -n "$VIASH_PAR_CELL_TYPE_METHOD" ] && ViashError Bad arguments for option \'--cell_type_method\': \'$VIASH_PAR_CELL_TYPE_METHOD\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_CELL_TYPE_METHOD="$2"
+            [ $# -lt 2 ] && ViashError Not enough arguments passed to --cell_type_method. Use "--help" to get more information on the parameters. && exit 1
+            shift 2
+            ;;
+        --cell_type_method=*)
+            [ -n "$VIASH_PAR_CELL_TYPE_METHOD" ] && ViashError Bad arguments for option \'--cell_type_method=*\': \'$VIASH_PAR_CELL_TYPE_METHOD\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_CELL_TYPE_METHOD=$(ViashRemoveFlags "$1")
+            shift 1
+            ;;
+        --cell_type_source_description)
+            [ -n "$VIASH_PAR_CELL_TYPE_SOURCE_DESCRIPTION" ] && ViashError Bad arguments for option \'--cell_type_source_description\': \'$VIASH_PAR_CELL_TYPE_SOURCE_DESCRIPTION\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_CELL_TYPE_SOURCE_DESCRIPTION="$2"
+            [ $# -lt 2 ] && ViashError Not enough arguments passed to --cell_type_source_description. Use "--help" to get more information on the parameters. && exit 1
+            shift 2
+            ;;
+        --cell_type_source_description=*)
+            [ -n "$VIASH_PAR_CELL_TYPE_SOURCE_DESCRIPTION" ] && ViashError Bad arguments for option \'--cell_type_source_description=*\': \'$VIASH_PAR_CELL_TYPE_SOURCE_DESCRIPTION\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_CELL_TYPE_SOURCE_DESCRIPTION=$(ViashRemoveFlags "$1")
             shift 1
             ;;
         --output)
@@ -1015,6 +1434,38 @@ if [ -z ${VIASH_PAR_DATASET_DESCRIPTION+x} ]; then
   ViashError '--dataset_description' is a required argument. Use "--help" to get more information on the parameters.
   exit 1
 fi
+if [ -z ${VIASH_PAR_DATASET_URL+x} ]; then
+  ViashError '--dataset_url' is a required argument. Use "--help" to get more information on the parameters.
+  exit 1
+fi
+if [ -z ${VIASH_PAR_DATASET_LICENSE+x} ]; then
+  ViashError '--dataset_license' is a required argument. Use "--help" to get more information on the parameters.
+  exit 1
+fi
+if [ -z ${VIASH_PAR_DATASET_DATA_ACCESS+x} ]; then
+  ViashError '--dataset_data_access' is a required argument. Use "--help" to get more information on the parameters.
+  exit 1
+fi
+if [ -z ${VIASH_PAR_DATASET_GENOME_REFERENCE+x} ]; then
+  ViashError '--dataset_genome_reference' is a required argument. Use "--help" to get more information on the parameters.
+  exit 1
+fi
+if [ -z ${VIASH_PAR_DATASET_GENE_ANNOTATION+x} ]; then
+  ViashError '--dataset_gene_annotation' is a required argument. Use "--help" to get more information on the parameters.
+  exit 1
+fi
+if [ -z ${VIASH_PAR_DATASET_CELL_FILTERING+x} ]; then
+  ViashError '--dataset_cell_filtering' is a required argument. Use "--help" to get more information on the parameters.
+  exit 1
+fi
+if [ -z ${VIASH_PAR_COUNTS_SOURCE+x} ]; then
+  ViashError '--counts_source' is a required argument. Use "--help" to get more information on the parameters.
+  exit 1
+fi
+if [ -z ${VIASH_PAR_COUNTS_SOURCE_DESCRIPTION+x} ]; then
+  ViashError '--counts_source_description' is a required argument. Use "--help" to get more information on the parameters.
+  exit 1
+fi
 if [ -z ${VIASH_PAR_OUTPUT+x} ]; then
   ViashError '--output' is a required argument. Use "--help" to get more information on the parameters.
   exit 1
@@ -1128,6 +1579,131 @@ if [[ -n "$VIASH_META_MEMORY_PIB" ]]; then
   fi
 fi
 
+# check whether value is belongs to a set of choices
+if [ ! -z "$VIASH_PAR_MOD1" ]; then
+  VIASH_PAR_MOD1_CHOICES=("GEX")
+  IFS=';'
+  set -f
+  if ! [[ ";${VIASH_PAR_MOD1_CHOICES[*]};" =~ ";$VIASH_PAR_MOD1;" ]]; then
+    ViashError '--mod1' specified value of \'$VIASH_PAR_MOD1\' is not in the list of allowed values. Use "--help" to get more information on the parameters.
+    exit 1
+  fi
+  set +f
+  unset IFS
+fi
+
+if [ ! -z "$VIASH_PAR_MOD2" ]; then
+  VIASH_PAR_MOD2_CHOICES=("ADT;ATAC")
+  IFS=';'
+  set -f
+  if ! [[ ";${VIASH_PAR_MOD2_CHOICES[*]};" =~ ";$VIASH_PAR_MOD2;" ]]; then
+    ViashError '--mod2' specified value of \'$VIASH_PAR_MOD2\' is not in the list of allowed values. Use "--help" to get more information on the parameters.
+    exit 1
+  fi
+  set +f
+  unset IFS
+fi
+
+if [ ! -z "$VIASH_PAR_DATASET_DATA_ACCESS" ]; then
+  VIASH_PAR_DATASET_DATA_ACCESS_CHOICES=("open;controlled;not_applicable")
+  IFS=';'
+  set -f
+  if ! [[ ";${VIASH_PAR_DATASET_DATA_ACCESS_CHOICES[*]};" =~ ";$VIASH_PAR_DATASET_DATA_ACCESS;" ]]; then
+    ViashError '--dataset_data_access' specified value of \'$VIASH_PAR_DATASET_DATA_ACCESS\' is not in the list of allowed values. Use "--help" to get more information on the parameters.
+    exit 1
+  fi
+  set +f
+  unset IFS
+fi
+
+if [ ! -z "$VIASH_PAR_DATASET_CELL_FILTERING" ]; then
+  VIASH_PAR_DATASET_CELL_FILTERING_CHOICES=("unfiltered;author_filtered;not_reported")
+  IFS=';'
+  set -f
+  if ! [[ ";${VIASH_PAR_DATASET_CELL_FILTERING_CHOICES[*]};" =~ ";$VIASH_PAR_DATASET_CELL_FILTERING;" ]]; then
+    ViashError '--dataset_cell_filtering' specified value of \'$VIASH_PAR_DATASET_CELL_FILTERING\' is not in the list of allowed values. Use "--help" to get more information on the parameters.
+    exit 1
+  fi
+  set +f
+  unset IFS
+fi
+
+if [ ! -z "$VIASH_PAR_ANNOTATION_COLUMNS_SOURCE" ]; then
+  VIASH_PAR_ANNOTATION_COLUMNS_SOURCE_CHOICES=("author;vendor;third_party;loader")
+  IFS=';'
+  set -f
+  for val in $VIASH_PAR_ANNOTATION_COLUMNS_SOURCE; do
+    if ! [[ ";${VIASH_PAR_ANNOTATION_COLUMNS_SOURCE_CHOICES[*]};" =~ ";${val};" ]]; then
+      ViashError '--annotation_columns_source' specified value of \'${val}\' is not in the list of allowed values. Use "--help" to get more information on the parameters.
+      exit 1
+    fi
+  done
+  set +f
+  unset IFS
+fi
+
+if [ ! -z "$VIASH_PAR_ANNOTATION_COLUMNS_METHOD" ]; then
+  VIASH_PAR_ANNOTATION_COLUMNS_METHOD_CHOICES=("manual;algorithmic;both;unknown")
+  IFS=';'
+  set -f
+  for val in $VIASH_PAR_ANNOTATION_COLUMNS_METHOD; do
+    if ! [[ ";${VIASH_PAR_ANNOTATION_COLUMNS_METHOD_CHOICES[*]};" =~ ";${val};" ]]; then
+      ViashError '--annotation_columns_method' specified value of \'${val}\' is not in the list of allowed values. Use "--help" to get more information on the parameters.
+      exit 1
+    fi
+  done
+  set +f
+  unset IFS
+fi
+
+if [ ! -z "$VIASH_PAR_COUNTS_SOURCE" ]; then
+  VIASH_PAR_COUNTS_SOURCE_CHOICES=("author;vendor;third_party;loader")
+  IFS=';'
+  set -f
+  if ! [[ ";${VIASH_PAR_COUNTS_SOURCE_CHOICES[*]};" =~ ";$VIASH_PAR_COUNTS_SOURCE;" ]]; then
+    ViashError '--counts_source' specified value of \'$VIASH_PAR_COUNTS_SOURCE\' is not in the list of allowed values. Use "--help" to get more information on the parameters.
+    exit 1
+  fi
+  set +f
+  unset IFS
+fi
+
+if [ ! -z "$VIASH_PAR_BATCH_SOURCE" ]; then
+  VIASH_PAR_BATCH_SOURCE_CHOICES=("author;vendor;third_party;loader")
+  IFS=';'
+  set -f
+  if ! [[ ";${VIASH_PAR_BATCH_SOURCE_CHOICES[*]};" =~ ";$VIASH_PAR_BATCH_SOURCE;" ]]; then
+    ViashError '--batch_source' specified value of \'$VIASH_PAR_BATCH_SOURCE\' is not in the list of allowed values. Use "--help" to get more information on the parameters.
+    exit 1
+  fi
+  set +f
+  unset IFS
+fi
+
+if [ ! -z "$VIASH_PAR_CELL_TYPE_SOURCE" ]; then
+  VIASH_PAR_CELL_TYPE_SOURCE_CHOICES=("author;vendor;third_party;loader")
+  IFS=';'
+  set -f
+  if ! [[ ";${VIASH_PAR_CELL_TYPE_SOURCE_CHOICES[*]};" =~ ";$VIASH_PAR_CELL_TYPE_SOURCE;" ]]; then
+    ViashError '--cell_type_source' specified value of \'$VIASH_PAR_CELL_TYPE_SOURCE\' is not in the list of allowed values. Use "--help" to get more information on the parameters.
+    exit 1
+  fi
+  set +f
+  unset IFS
+fi
+
+if [ ! -z "$VIASH_PAR_CELL_TYPE_METHOD" ]; then
+  VIASH_PAR_CELL_TYPE_METHOD_CHOICES=("manual;algorithmic;both;unknown")
+  IFS=';'
+  set -f
+  if ! [[ ";${VIASH_PAR_CELL_TYPE_METHOD_CHOICES[*]};" =~ ";$VIASH_PAR_CELL_TYPE_METHOD;" ]]; then
+    ViashError '--cell_type_method' specified value of \'$VIASH_PAR_CELL_TYPE_METHOD\' is not in the list of allowed values. Use "--help" to get more information on the parameters.
+    exit 1
+  fi
+  set +f
+  unset IFS
+fi
+
 # create parent directories of output files, if so desired
 if [ ! -z "$VIASH_PAR_OUTPUT" ] && [ ! -d "$(dirname "$VIASH_PAR_OUTPUT")" ]; then
   mkdir -p "$(dirname "$VIASH_PAR_OUTPUT")"
@@ -1216,7 +1792,10 @@ function interrupt {
 trap clean_up EXIT
 trap interrupt INT SIGINT
 cat > "\$tempscript" << 'VIASHMAIN'
+import sys
+
 import anndata as ad
+import pandas as pd
 from scipy import sparse
 
 ## VIASH START
@@ -1228,10 +1807,30 @@ par = {
   'mod2': $( if [ ! -z ${VIASH_PAR_MOD2+x} ]; then echo "r'${VIASH_PAR_MOD2//\'/\'\"\'\"r\'}'"; else echo None; fi ),
   'dataset_id': $( if [ ! -z ${VIASH_PAR_DATASET_ID+x} ]; then echo "r'${VIASH_PAR_DATASET_ID//\'/\'\"\'\"r\'}'"; else echo None; fi ),
   'dataset_name': $( if [ ! -z ${VIASH_PAR_DATASET_NAME+x} ]; then echo "r'${VIASH_PAR_DATASET_NAME//\'/\'\"\'\"r\'}'"; else echo None; fi ),
-  'dataset_url': $( if [ ! -z ${VIASH_PAR_DATASET_URL+x} ]; then echo "r'${VIASH_PAR_DATASET_URL//\'/\'\"\'\"r\'}'"; else echo None; fi ),
-  'dataset_reference': $( if [ ! -z ${VIASH_PAR_DATASET_REFERENCE+x} ]; then echo "r'${VIASH_PAR_DATASET_REFERENCE//\'/\'\"\'\"r\'}'.split(';')"; else echo None; fi ),
   'dataset_summary': $( if [ ! -z ${VIASH_PAR_DATASET_SUMMARY+x} ]; then echo "r'${VIASH_PAR_DATASET_SUMMARY//\'/\'\"\'\"r\'}'"; else echo None; fi ),
   'dataset_description': $( if [ ! -z ${VIASH_PAR_DATASET_DESCRIPTION+x} ]; then echo "r'${VIASH_PAR_DATASET_DESCRIPTION//\'/\'\"\'\"r\'}'"; else echo None; fi ),
+  'dataset_url': $( if [ ! -z ${VIASH_PAR_DATASET_URL+x} ]; then echo "r'${VIASH_PAR_DATASET_URL//\'/\'\"\'\"r\'}'"; else echo None; fi ),
+  'dataset_reference': $( if [ ! -z ${VIASH_PAR_DATASET_REFERENCE+x} ]; then echo "r'${VIASH_PAR_DATASET_REFERENCE//\'/\'\"\'\"r\'}'.split(';')"; else echo None; fi ),
+  'dataset_source_id': $( if [ ! -z ${VIASH_PAR_DATASET_SOURCE_ID+x} ]; then echo "r'${VIASH_PAR_DATASET_SOURCE_ID//\'/\'\"\'\"r\'}'.split(';')"; else echo None; fi ),
+  'dataset_source_version': $( if [ ! -z ${VIASH_PAR_DATASET_SOURCE_VERSION+x} ]; then echo "r'${VIASH_PAR_DATASET_SOURCE_VERSION//\'/\'\"\'\"r\'}'"; else echo None; fi ),
+  'dataset_license': $( if [ ! -z ${VIASH_PAR_DATASET_LICENSE+x} ]; then echo "r'${VIASH_PAR_DATASET_LICENSE//\'/\'\"\'\"r\'}'"; else echo None; fi ),
+  'dataset_license_url': $( if [ ! -z ${VIASH_PAR_DATASET_LICENSE_URL+x} ]; then echo "r'${VIASH_PAR_DATASET_LICENSE_URL//\'/\'\"\'\"r\'}'"; else echo None; fi ),
+  'dataset_data_access': $( if [ ! -z ${VIASH_PAR_DATASET_DATA_ACCESS+x} ]; then echo "r'${VIASH_PAR_DATASET_DATA_ACCESS//\'/\'\"\'\"r\'}'"; else echo None; fi ),
+  'dataset_genome_reference': $( if [ ! -z ${VIASH_PAR_DATASET_GENOME_REFERENCE+x} ]; then echo "r'${VIASH_PAR_DATASET_GENOME_REFERENCE//\'/\'\"\'\"r\'}'"; else echo None; fi ),
+  'dataset_gene_annotation': $( if [ ! -z ${VIASH_PAR_DATASET_GENE_ANNOTATION+x} ]; then echo "r'${VIASH_PAR_DATASET_GENE_ANNOTATION//\'/\'\"\'\"r\'}'"; else echo None; fi ),
+  'dataset_gene_panel': $( if [ ! -z ${VIASH_PAR_DATASET_GENE_PANEL+x} ]; then echo "r'${VIASH_PAR_DATASET_GENE_PANEL//\'/\'\"\'\"r\'}'"; else echo None; fi ),
+  'dataset_cell_filtering': $( if [ ! -z ${VIASH_PAR_DATASET_CELL_FILTERING+x} ]; then echo "r'${VIASH_PAR_DATASET_CELL_FILTERING//\'/\'\"\'\"r\'}'"; else echo None; fi ),
+  'annotation_columns': $( if [ ! -z ${VIASH_PAR_ANNOTATION_COLUMNS+x} ]; then echo "r'${VIASH_PAR_ANNOTATION_COLUMNS//\'/\'\"\'\"r\'}'.split(';')"; else echo None; fi ),
+  'annotation_columns_source': $( if [ ! -z ${VIASH_PAR_ANNOTATION_COLUMNS_SOURCE+x} ]; then echo "r'${VIASH_PAR_ANNOTATION_COLUMNS_SOURCE//\'/\'\"\'\"r\'}'.split(';')"; else echo None; fi ),
+  'annotation_columns_method': $( if [ ! -z ${VIASH_PAR_ANNOTATION_COLUMNS_METHOD+x} ]; then echo "r'${VIASH_PAR_ANNOTATION_COLUMNS_METHOD//\'/\'\"\'\"r\'}'.split(';')"; else echo None; fi ),
+  'annotation_columns_source_description': $( if [ ! -z ${VIASH_PAR_ANNOTATION_COLUMNS_SOURCE_DESCRIPTION+x} ]; then echo "r'${VIASH_PAR_ANNOTATION_COLUMNS_SOURCE_DESCRIPTION//\'/\'\"\'\"r\'}'.split(';;')"; else echo None; fi ),
+  'counts_source': $( if [ ! -z ${VIASH_PAR_COUNTS_SOURCE+x} ]; then echo "r'${VIASH_PAR_COUNTS_SOURCE//\'/\'\"\'\"r\'}'"; else echo None; fi ),
+  'counts_source_description': $( if [ ! -z ${VIASH_PAR_COUNTS_SOURCE_DESCRIPTION+x} ]; then echo "r'${VIASH_PAR_COUNTS_SOURCE_DESCRIPTION//\'/\'\"\'\"r\'}'"; else echo None; fi ),
+  'batch_source': $( if [ ! -z ${VIASH_PAR_BATCH_SOURCE+x} ]; then echo "r'${VIASH_PAR_BATCH_SOURCE//\'/\'\"\'\"r\'}'"; else echo None; fi ),
+  'batch_source_description': $( if [ ! -z ${VIASH_PAR_BATCH_SOURCE_DESCRIPTION+x} ]; then echo "r'${VIASH_PAR_BATCH_SOURCE_DESCRIPTION//\'/\'\"\'\"r\'}'"; else echo None; fi ),
+  'cell_type_source': $( if [ ! -z ${VIASH_PAR_CELL_TYPE_SOURCE+x} ]; then echo "r'${VIASH_PAR_CELL_TYPE_SOURCE//\'/\'\"\'\"r\'}'"; else echo None; fi ),
+  'cell_type_method': $( if [ ! -z ${VIASH_PAR_CELL_TYPE_METHOD+x} ]; then echo "r'${VIASH_PAR_CELL_TYPE_METHOD//\'/\'\"\'\"r\'}'"; else echo None; fi ),
+  'cell_type_source_description': $( if [ ! -z ${VIASH_PAR_CELL_TYPE_SOURCE_DESCRIPTION+x} ]; then echo "r'${VIASH_PAR_CELL_TYPE_SOURCE_DESCRIPTION//\'/\'\"\'\"r\'}'"; else echo None; fi ),
   'output': $( if [ ! -z ${VIASH_PAR_OUTPUT+x} ]; then echo "r'${VIASH_PAR_OUTPUT//\'/\'\"\'\"r\'}'"; else echo None; fi )
 }
 meta = {
@@ -1260,79 +1859,146 @@ dep = {
 
 ## VIASH END
 
-import sys
 sys.path.append(meta["resources_dir"])
+import dataset_metadata
+import source_keys
 from mudata_utils import MODALITIES, to_mudata
 
+# the cell type of the cells whose cell type the competition did not release
+HIDDEN = "hidden"
 
-def convert_matrix(adata):
-  for key in adata:
-      if isinstance(adata[key], sparse.csr_matrix):
-        adata[key] = sparse.csc_matrix(adata[key])
-      
+# where each key of the merged competition files is stored, per slot of the source; both files of a dataset have the
+# cell metadata, which goes to the global obs
+KEPT = {
+  "obs": {
+    "cell_type": f"obs['cell_type'], where '{HIDDEN}' is missing, with the values of the source in "
+    "obs['author_cell_type']",
+    "batch": "obs['batch']",
+    "donor": "obs['donor_id']",
+    "day": "obs['day']",
+    "kaggle_dataset": "obs['kaggle_dataset']",
+    "total_fragment_counts": "mod['atac'].obs['total_fragment_counts']",
+  },
+  "layers": {
+    "counts": "mod[*].layers['counts']",
+    # dsb takes the background from empty droplets, which the source does not have, so it cannot be computed again
+    "dsb": "mod['prot'].layers['dsb']",
+  },
+}
+ANALYSIS = "of the analysis of the competition, which the processing of the dataset does again"
+HVG = f"a statistic of the selection of highly variable genes {ANALYSIS}"
+# the keys of the source that the loader leaves out, and why
+DROPPED = {
+  "obs": {"log_total_fragment_counts": "the logarithm of total_fragment_counts, which is kept"},
+  "var": {
+    key: HVG
+    for key in [
+      "highly_variable", "means", "dispersions", "dispersions_norm", "highly_variable_nbatches",
+      "highly_variable_intersection",
+    ]
+  },
+  "uns": {
+    "cell_type_colors": "the colours of the cell types in plots, which say nothing about the cells",
+    "donor_colors": "the colours of the donors in plots, which say nothing about the cells",
+    **{key: f"the parameters of a step {ANALYSIS}" for key in ["hvg", "neighbors", "pca", "umap", "lsi", "lsi_full"]},
+  },
+  "obsm": {key: f"an embedding {ANALYSIS}" for key in ["X_pca", "X_umap", "X_lsi", "X_lsi_full"]},
+  "varm": {key: f"the loadings of an embedding {ANALYSIS}" for key in ["PCs", "LSI", "LSI_full"]},
+  "obsp": {key: f"the neighbour graph {ANALYSIS}" for key in ["connectivities", "distances"]},
+  "layers": {"clr": f"the counts normalised by a centred log-ratio transformation, {ANALYSIS}"},
+}
+RENAMED = {"donor": "donor_id"}
 
-print("load dataset modality 1 file", flush=True)
-adata_mod1 = ad.read_h5ad(par["input_mod1"])
-
-print("load dataset modality 2 file", flush=True)
-adata_mod2 = ad.read_h5ad(par["input_mod2"])
-
-# Convert to sparse csc_matrix
-convert_matrix(adata_mod1.layers)
-convert_matrix(adata_mod1.obsm)
-convert_matrix(adata_mod2.layers)
-convert_matrix(adata_mod2.obsm)
+# The GEO series of the competition data, GSE305370, describes the assays as "the 10x Chromium Single Cell Multiome
+# ATAC + Gene Expression technology (Multiome)" and "the 10x Genomics Single Cell Gene Expression with Feature Barcoding
+# technology technology using the TotalSeq-B Human Universal Cocktail, V1.0 (CITEseq)". Terms as (label, term id),
+# checked in the Ontology Lookup Service (https://www.ebi.ac.uk/ols4).
+ASSAYS = {
+  "ADT": ("CITE-seq (cell surface protein profiling)", "EFO:0030008"),
+  "ATAC": ("10x multiome", "EFO:0030059"),
+}
 
 
-# Add is_train to obs (modality 1)
-if "is_train" not in adata_mod1.obs.columns:
-    split_info = adata_mod1.obs["kaggle_dataset"]
+def stop(problems, heading):
+  if problems:
+    raise ValueError("\\n".join([heading, *(f"- {problem}" for problem in problems)]))
+
+
+def argument_problems():
+  """What is wrong with the arguments, all at once, before anything is read."""
+  problems = dataset_metadata.check_arguments(par)
+  # every cell of the source has a batch, and the cell type of most
+  for item in ["batch", "cell_type"]:
+    spec = dataset_metadata.ITEMS[item]
+    problems += [
+      f"--{key} is required: the source has {spec.what}"
+      for key in dataset_metadata.provenance_keys(item, spec) if par.get(key) is None
+    ]
+  return problems
+
+
+def read(path):
+  print(f">> Reading '{path}'", flush=True)
+  adata = ad.read_h5ad(path)
+  source_keys.check(source_keys.keys(adata), KEPT, DROPPED)
+  # X has the values that the competition normalised, which the processing of the dataset computes again
+  adata.X = None
+  adata.obs = adata.obs.drop(columns=[column for column in DROPPED["obs"] if column in adata.obs])
+  adata.var = adata.var.drop(columns=[column for column in DROPPED["var"] if column in adata.var])
+  for slot in ["uns", "obsm", "varm", "obsp", "layers"]:
+    for key in DROPPED[slot]:
+      getattr(adata, slot).pop(key, None)
+  for key, value in adata.layers.items():
+    if isinstance(value, sparse.csr_matrix):
+      adata.layers[key] = sparse.csc_matrix(value)
+  return adata
+
+
+def harmonise(adata, mod):
+  """Translate the cell metadata of a source to the columns of the raw format."""
+  obs = adata.obs
+  if "is_train" not in obs.columns:
     train_sets = ["train", "test_public"]
-    adata_mod1.obs["is_train"] = [ "train" if x in train_sets else "test" for x in split_info ]
+    obs["is_train"] = pd.Categorical(["train" if x in train_sets else "test" for x in obs["kaggle_dataset"]])
+  obs["author_cell_type"] = obs["cell_type"]
+  obs["cell_type"] = obs["cell_type"].astype(str).where(obs["cell_type"].astype(str) != HIDDEN).astype("category")
+  label, term_id = ASSAYS[mod]
+  obs["assay"] = label
+  obs["assay_ontology_term_id"] = term_id
+  obs["organism"] = "Homo sapiens"
+  obs["organism_ontology_term_id"] = "NCBITaxon:9606"
+  adata.obs = obs.rename(columns=RENAMED)
+  adata.obs["donor_id"] = adata.obs["donor_id"].astype(str).astype("category")
 
-# Add is_train to obs if it is missing (modality 2)
-if "is_train" not in adata_mod2.obs.columns:
-    split_info = adata_mod2.obs["kaggle_dataset"]
-    train_sets = ["train", "test_public"]
-    adata_mod2.obs["is_train"] = [ "train" if x in train_sets else "test" for x in split_info ]
 
+stop(argument_problems(), "The arguments are invalid:")
 
-# split up index in modality 1 into feature ID and feature name
-adata_mod1.var['feature_id'] = [str(s).split('_')[0] for s in adata_mod1.var.index.tolist()]
-# the Multiome gene expression has no gene symbols, only Ensembl ids
-adata_mod1.var['feature_name'] = [str(s).split('_', 1)[-1] for s in adata_mod1.var.index.tolist()]
-adata_mod1.var.set_index('feature_id',drop=False, inplace=True)
+adata_mod1 = read(par["input_mod1"])
+adata_mod2 = read(par["input_mod2"])
+for adata in [adata_mod1, adata_mod2]:
+  harmonise(adata, par["mod2"])
+
+# the gene expression features are named \`<Ensembl id>_<gene symbol>\`; the Multiome ones have no gene symbol
+adata_mod1.var["feature_id"] = [str(s).split("_")[0] for s in adata_mod1.var.index]
+adata_mod1.var["feature_name"] = [str(s).split("_", 1)[-1] for s in adata_mod1.var.index]
+adata_mod1.var = adata_mod1.var.set_index("feature_id", drop=False)
 adata_mod1.var.index.name = None
 
-# set feature_name (proteins have only partial ensemble IDs))
-adata_mod2.var['feature_id'] = adata_mod2.var.index.tolist() # feature id needs to be filled in
-adata_mod2.var['feature_name'] = adata_mod2.var.index.tolist()
-adata_mod2.var.set_index('feature_name',drop=False, inplace=True)
+# proteins and peaks have no Ensembl id
+adata_mod2.var["feature_id"] = adata_mod2.var.index.astype(str)
+adata_mod2.var["feature_name"] = adata_mod2.var.index.astype(str)
 adata_mod2.var.index.name = None
 
-
-# remove adata.X
-del adata_mod1.X
-del adata_mod2.X
-
-
-print("Combine the modalities", flush=True)
-for adata in [adata_mod1, adata_mod2]:
-  adata.obs["organism"] = "Homo sapiens"
-  adata.obs["organism_ontology_term_id"] = "NCBITaxon:9606"
-
-metadata_fields = [
-  "dataset_id", "dataset_name", "dataset_url", "dataset_reference",
-  "dataset_summary", "dataset_description"
-]
-uns = {key: par[key] for key in metadata_fields if par.get(key) is not None}
-mdata = to_mudata(
-  {MODALITIES[par["mod1"]]: adata_mod1, MODALITIES[par["mod2"]]: adata_mod2},
-  uns=uns,
-)
+print(">> Combining the modalities", flush=True)
+mdata = to_mudata({MODALITIES[par["mod1"]]: adata_mod1, MODALITIES[par["mod2"]]: adata_mod2}, par)
 print(mdata, flush=True)
 
-print("Writing mudata to file", flush=True)
+stop(
+  dataset_metadata.check(dataset_metadata.inventory(*dataset_metadata.read(mdata))),
+  "The dataset metadata is invalid:",
+)
+
+print(">> Writing the MuData store", flush=True)
 mdata.write_zarr(par["output"])
 VIASHMAIN
 python -B "\$tempscript" &

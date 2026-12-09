@@ -1,0 +1,86 @@
+name: Dataset metadata
+description: What the dataset is, where it comes from and how it was measured.
+arguments:
+  - name: --dataset_name
+    type: string
+    description: A human-readable name for the dataset.
+    required: true
+  - name: --dataset_summary
+    type: string
+    description: Short description of the dataset.
+    required: true
+  - name: --dataset_description
+    type: string
+    description: Long description of the dataset.
+    required: true
+  - name: --dataset_url
+    type: string
+    description: 'Link to the record of the original data: the page of the repository, portal or vendor it was downloaded from.'
+    required: true
+  - name: --dataset_reference
+    type: string
+    description: 'Publications that describe the dataset: the DOI of each, such as `10.1038/s41587-023-01881-x`, or the key of its entry in `common/library.bib` when it has no DOI.'
+    required: false
+    multiple: true
+  - name: --dataset_source_id
+    type: string
+    description: Identifiers of the dataset in the repositories it was deposited in, as `<prefix>:<accession>` with a [Bioregistry](https://bioregistry.io) prefix, such as `geo:GSE194122`.
+    required: false
+    multiple: true
+  - name: --dataset_source_version
+    type: string
+    description: Version or release of the source that was retrieved, such as the release of the CELLxGENE Census, when the source has versions.
+    required: false
+  - name: --dataset_license
+    type: string
+    description: 'Licence of the original data, as its source states it: an [SPDX identifier](https://spdx.org/licenses/) such as `CC-BY-4.0`, `LicenseRef-<name>` for terms without one, or `NOASSERTION` when no licence was found.'
+    required: true
+  - name: --dataset_license_url
+    type: string
+    description: Link to the statement of the licence. Required unless the licence is `NOASSERTION`.
+    required: false
+  - name: --dataset_data_access
+    type: string
+    description: 'How the original data of human donors can be accessed: `open` (anyone can download it), `controlled` (it takes an application or a data use agreement) or `not_applicable` (the dataset has no human data).'
+    required: true
+    choices: [open, controlled, not_applicable]
+  - name: --dataset_genome_reference
+    type: string
+    description: Genome assembly that the reads or probes were aligned to, such as `GRCh38`; `not_reported` when the source does not say, `not_applicable` when nothing was aligned.
+    required: true
+  - name: --dataset_gene_annotation
+    type: string
+    description: Gene annotation that the counts are based on, such as `GENCODE v32`; `not_reported` when the source does not say, `not_applicable` when the features are not genes of an annotation.
+    required: true
+  - name: --dataset_gene_panel
+    type: string
+    description: Name of the gene panel of a targeted assay, such as `Xenium Human Multi-Tissue and Cancer Panel`. Absent for a whole-transcriptome assay.
+    required: false
+  - name: --dataset_cell_filtering
+    type: string
+    description: 'Whether observations were removed before the data was published: `unfiltered` (it has every cell or spot that the instrument or pipeline called), `author_filtered` (the authors removed observations, for example in quality control) or `not_reported`.'
+    required: true
+    choices: [unfiltered, author_filtered, not_reported]
+  - name: --annotation_columns
+    type: string
+    description: Other columns of the cell table that hold annotations, such as a coarser cell type or the labels of the authors. Each has a `<column>_source`, `<column>_method` and `<column>_source_description`.
+    required: false
+    multiple: true
+  - name: --annotation_columns_source
+    type: string
+    description: 'Who made each of the `annotation_columns`, in the same order: `author`, `vendor`, `third_party` or `loader`.'
+    required: false
+    multiple: true
+    choices: [author, vendor, third_party, loader]
+  - name: --annotation_columns_method
+    type: string
+    description: 'Method that produced each of the `annotation_columns`, in the same order: `manual`, `algorithmic`, `both` or `unknown`.'
+    required: false
+    multiple: true
+    choices: [manual, algorithmic, both, unknown]
+  - name: --annotation_columns_source_description
+    type: string
+    description: Who made each of the `annotation_columns`, and how, in one or two sentences, in the same order. The descriptions are separated by `;;`, since a sentence can contain a `;`.
+    required: false
+    multiple: true
+    multiple_sep: ";;"

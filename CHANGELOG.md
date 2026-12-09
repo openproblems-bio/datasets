@@ -1,6 +1,60 @@
 # datasets v0.2.0 (unreleased)
 
-* DEPRECATION: The openproblems v1 loaders and workflows (`openproblems_v1`, `openproblems_v1_multimodal`, `process_openproblems_v1`, `process_openproblems_v1_multimodal`) are deprecated. Published benchmark results that use the v1 datasets remain, but no new v1 datasets are built.
+* MAJOR CHANGE: Every dataset records where it comes from (dataset metadata version 2). The dataset store (`uns`, the global `uns` of a MuData store, the `attrs` of a SpatialData store) gains `dataset_license` (an SPDX identifier, `LicenseRef-<name>` for custom terms, or `NOASSERTION` when the source states none) and `dataset_license_url`, `dataset_source_id`, `dataset_source_version`, `dataset_data_access`, `dataset_genome_reference`, `dataset_gene_annotation`, `dataset_gene_panel`, `dataset_cell_filtering` and `dataset_schema_version`. `dataset_url` is required and points to the record of the data, not to the paper. `dataset_reference` holds DOIs, or the key in `common/library.bib` of a publication without one. `dataset_technology` and `dataset_organ`, which no loader wrote, are removed. The file formats in `src/api` describe every field.
+
+* MAJOR CHANGE: `dataset_organism`, `dataset_assay` and `dataset_tissue` (and their `_ontology_term_id`) are derived from the columns of the cell table: the value that all cells share, or `mixed` when they differ, in which case the value of each cell is in `obs`. `obs['organism']` and `obs['organism_ontology_term_id']` are required in every dataset type. `processors/subsample` and `processors/crop_spatial` derive them again from the cells they keep.
+
+* MAJOR CHANGE: Every dataset says who made its counts, batch labels and cell types, and how. `<item>_source` is `author`, `vendor`, `third_party` or `loader`; `<item>_method` (annotations only) is `manual`, `algorithmic`, `both` or `unknown`; `<item>_source_description` names the people or the tool and its version. Other annotated columns are listed in `annotation_columns` and have the same three keys. An annotation is ground truth when its method is `manual` or `both`. For spatial datasets this replaces the `author`/`vendor` source of the earlier format, `ground_truth_level` is now `rich`, `moderate` or `none`, and a dataset without ground truth is valid.
+
+* NEW FUNCTIONALITY: `src/utils/dataset_metadata.py` defines the dataset metadata (fields, vocabularies, licences) and checks it; the specs in `src/api` and the loader arguments (`arguments_dataset_metadata.yaml`, `arguments_dataset_sources.yaml`, `arguments_spatial_sources.yaml`) are generated from it, and a test keeps them in step. `validation/validate_dataset` runs the check on every dataset type, and also fails when a `counts` layer holds anything but non-negative whole numbers.
+
+* NEW FUNCTIONALITY: `scripts/create_resources/audits/<dataset_id>.yaml` records the licence, identifiers and provenance of each dataset, with a quoted sentence and a URL for every claim. The launch scripts and the test resource scripts pass it to the load workflows, and refuse a dataset whose audit is missing or incomplete. `.claude/agents/dataset-auditor.md` is the brief for writing one. An annotation of the source that a loader keeps besides the cell types is a candidate with `keep_as`, the column it is stored in; the launch passes those as `--annotation_columns` with their sources.
+
+* NEW FUNCTIONALITY: The spatial loaders `loaders/spatial/tenx_visium` (Space Ranger outputs), `zenodo` (h5ad files of Visium, DBiT-seq, MERFISH, seqFISH, Slide-seqV2 and Stereo-seq datasets), `zenodo_slidetags` (Slide-tags tarballs) and `allen_brain_cell_atlas_merfish` (the whole mouse brain MERFISH atlas of Zhang et al. 2023) write raw SpatialData stores with dataset metadata version 2, each through a `load_*` workflow that validates and publishes the store. Like the other loaders, they account for every key, column and file of their source. The Allen loader has not run on real data yet.
+
+* NEW FUNCTIONALITY: `scripts/create_resources/{tenx_visium,tenx_xenium,zenodo,zenodo_slidetags,allen_brain_cell_atlas_merfish}.py` launch the 55 spatial datasets into LaminDB under the `spatial` prefix, and `process_datasets.py` processes them. They replace `tenx_visium.sh`, `zenodo.sh` and `zenodo_slidetags.sh`, which read from and wrote to the private S3 bucket; nothing in the repository refers to that bucket any more. `scripts/create_test_resources/{mouse_brain_coronal,mouse_brain_xenium,slidetags_human_cortex}.py` build the spatial test resources.
+
+* NEW FUNCTIONALITY: The spatial loaders take `--disease` and `--disease_ontology_term_id` (a MONDO term, or `PATO:0000461` for normal), given together or not at all, and write them as constant columns of the table, as they do the tissue; the dataset store has no `dataset_disease`. 18 of the 55 spatial launch entries give them, where a page states the diagnosis of the sample or that it is normal or healthy, with the evidence in `suggested_obs` of the audit file (which can now hold `disease` and `disease_ontology_term_id`): 12 with a disease and 6 normal.
+
+* MINOR CHANGE: The spatial launch entries follow what the audits found in the sources. `tenx_visium/visium/mouse_olfactory_bulb` and `human_prostate_cancer` load the Space Ranger 2.0.0 files that their dataset pages list (they loaded the 1.3.0 files, which no page describes any more), and the prostate section is named as the adjacent normal section it is. The Kuppe heart samples are `heart left ventricle` on `Visium Spatial Gene Expression V1`, and the intestinal cancer section is `large intestine`. The DBiT-seq descriptions name the GEO sample and pixel size of each file, and the two 10 µm E11 samples are no longer called whole body. The Slide-seqV2 cerebellum puck is described as the puck of Cable et al. (2022) that it is. The Slide-tags human cortex description no longer gives a donor age that belongs to another run.
+
+* MINOR CHANGE: `loaders/spatial/tenx_xenium` and `load_tenx_xenium` load a Xenium output without annotations (`--input_annotations` and `--cell_type_column` go together or are both left out); such a dataset has `ground_truth_level` `none`.
+
+* MINOR CHANGE: `spatial_ground_truth.flags` reports what a spatial dataset has (`has_cell_types`, `has_cell_segmentation`, ...) apart from what of it is ground truth (`ground_truth`, the annotations that people made or verified), and `scripts/lamin/annotate_artifacts.py` registers both. Before, a `has_*` flag was only true for ground truth.
+
+* MINOR CHANGE: `loaders/spatial/tenx_visium` accounts for every file of the Space Ranger spatial outputs (1.0.0 to 2.1.0): it reads the scale factors, the high-resolution image and the tissue positions, prints why it leaves out each other file (among them `barcode_fluorescence_intensity.csv`, a vendor measurement per spot that the spec has no column for yet, and `cytassist_image.tiff`), and fails on a file it does not know. `loaders/spatial/zenodo` names the channels of a three-channel tissue image `r`, `g`, `b`, as the Visium loader does.
+
+* MINOR CHANGE: `--annotation_columns_source_description` separates its descriptions by `;;` instead of `;`, since a sentence can contain a `;`.
+
+* MINOR CHANGE: The scripts in `scripts/create_test_resources` take `--max-memory`, which caps the memory that the processes of a local run ask for, so that the test resources can be built on a workstation.
+
+* BUG FIX: The OP3 loader stored the log-normalised values of the source as `layers['counts']`. It now takes the counts from `.raw` of the source, and fails when they are not non-negative whole numbers; the Census loader has the same guard. `--perturbation` filtered on a column that the source does not have, and now filters on `sm_name`.
+
+* MINOR CHANGE: The OP3 loader and `load_openproblems_op3` no longer have defaults for the dataset metadata or the dataset id, and lose the unused `--var_feature_name` and `--data_type`. The loader stores Cell Ontology labels in `cell_type` (the authors' labels are kept in `author_cell_type`), the library as `sample_id`, and no longer writes `uns['dataset_version']`. `load_cellxgene_census` records the build date of the Census it read as `dataset_source_version`, and passes on the count filters of the loader.
+
+* MINOR CHANGE: The loaders account for every `obs`, `var`, `uns`, `obsm`, `varm`, `obsp`, `varp` and `layers` key of their source: each is kept or listed with the reason it is dropped (`src/utils/source_keys.py`), so a source that gains a key stops the loader instead of losing the key silently.
+
+* MINOR CHANGE: The NeurIPS 2021 loader stores the donor as `donor_id` and the sample as `sample_id`, adds ontology terms for the assay, tissue, sex, development stage and self-reported ethnicity of the donors (the authors' values are kept as `author_*`), and drops the BMI, blood type and smoking status of the donors. The NeurIPS 2022 loader stores the `hidden` cell types of the private test set as missing values.
+
+* MINOR CHANGE: The scripts in `scripts/create_test_resources` take `--local`, which builds the test resources into `resources_test/common/` without writing to LaminDB. CI runs their helper tests.
+
+* BUG FIX: The scripts in `scripts/create_test_resources` track their run in LaminDB as the script itself again. Since `helpers.start()` starts the tracking, LaminDB took `helpers.py` for the script, so every test resource was recorded as made by one transform.
+
+* BUG FIX: `scripts/lamin/annotate_artifacts.py` gives a file format that changed a new schema. LaminDB returned the existing schema of the same name and kept its slots, so the fields a file format gained were not recorded on its datasets; schemas are now found by their content only, several versions of a file format share a name, and a schema that comes back with other slots than asked for stops the annotation. The metadata whose values are labels (licence, sources, methods) is validated too: LaminDB only checks a categorical against the labels, and the values are text in `uns`, so their features let the curator convert them.
+
+* MINOR CHANGE: `scripts/lamin/annotate_artifacts.py` registers the new metadata: licence, data access, cell filtering, schema version and the source and method of each item as labels that datasets can be filtered on, and references by DOI. It stops when a feature exists in the instance with another type.
+
+* MINOR CHANGE: The launch scripts in `scripts/create_resources` take `--commit <sha>` to launch one commit of `build/main` instead of its latest. A launch into the production instance `openproblems-bio/openproblems` needs it, and is refused when one of its outputs already exists there (nf-lamin overwrites the files of the previous version), unless `--allow-existing` is passed.
+
+* MINOR CHANGE: The helpers, the audit code and the tests of the launch scripts live in `scripts/create_resources/helpers/`, so the scripts directly in `scripts/create_resources` are one per loader.
+
+* MINOR CHANGE: The scripts in `scripts/create_test_resources` no longer hardcode the LaminDB instance. They write to the instance of `LAMIN_INSTANCE` (the staging instance by default; any other needs `ALLOW_INSTANCE=1`), and stop when another instance is connected. `scripts/lamin/instances.py` holds this rule for the launch scripts too.
+
+* MINOR CHANGE: CI runs the pytest suites in `src/utils`, `scripts/create_resources` and `scripts/lamin`, and pins the test workflow of `edaro/viash-actions` to a commit.
+
+* MINOR CHANGE: Bump `common`, so `scripts/sync_resources.sh` can sync the `lamin://` test resources locally.
+
+* MAJOR CHANGE: Remove the openproblems v1 loaders and workflows (`openproblems_v1`, `openproblems_v1_multimodal`, `process_openproblems_v1`, `process_openproblems_v1_multimodal`), their file formats (`file_multimodal_v1_raw`, `file_multimodal_v1_dataset`) and download helper, and the `pancreas` and `scicar_cell_lines` test resource scripts. Published benchmark results that use the v1 datasets remain, and their test resource collections stay available in LaminDB.
 
 * MINOR CHANGE: Bump Viash to 0.9.7.
 
@@ -16,7 +70,7 @@
 
 * MINOR CHANGE: Pin BLAS, OpenMP and numba to 4 threads in every Docker image. The PCA (and with it the kNN graph) depended on the number of cores of the machine.
 
-* MAJOR CHANGE: The NeurIPS 2021 and 2022 multimodal datasets are MuData stores (`raw.mudata.zarr`, `dataset.mudata.zarr`) with modalities `rna`, `prot` and `atac`, and the cell metadata once, in the global `obs`. `load_openproblems_neurips2021_bmmc` and `load_openproblems_neurips2022_pbmc` (optionally subsample and) write a raw dataset, and `process_multimodal` normalises each modality, computes an SVD embedding and selects highly variable features. They replace `process_openproblems_neurips2021_bmmc` and `process_openproblems_neurips2022_pbmc`. The file formats `file_multimodal_raw` and `file_multimodal_dataset` are now `mudata_zarr`; the deprecated v1 multimodal workflow keeps its two AnnData stores (`file_multimodal_v1_*`).
+* MAJOR CHANGE: The NeurIPS 2021 and 2022 multimodal datasets are MuData stores (`raw.mudata.zarr`, `dataset.mudata.zarr`) with modalities `rna`, `prot` and `atac`, and the cell metadata once, in the global `obs`. `load_openproblems_neurips2021_bmmc` and `load_openproblems_neurips2022_pbmc` (optionally subsample and) write a raw dataset, and `process_multimodal` normalises each modality, computes an SVD embedding and selects highly variable features. They replace `process_openproblems_neurips2021_bmmc` and `process_openproblems_neurips2022_pbmc`. The file formats `file_multimodal_raw` and `file_multimodal_dataset` are now `mudata_zarr`.
 
 * NEW FUNCTIONALITY: `processors/split_mudata` and `processors/combine_mudata` split a MuData store into one AnnData per modality and back, so the single-modality components can process multimodal datasets. `validate_dataset` gains `--input_multimodal_raw` and `--input_multimodal_dataset`.
 

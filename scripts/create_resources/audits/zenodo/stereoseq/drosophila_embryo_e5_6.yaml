@@ -1,0 +1,134 @@
+id: zenodo/stereoseq/drosophila_embryo_e5_6
+metadata:
+  dataset_url: https://db.cngb.org/stomics/datasets/STDS0000060
+  dataset_reference: [10.1016/j.devcel.2022.04.006]
+  dataset_source_id: ["zenodo.record:12785822"]
+  dataset_license: NOASSERTION
+  dataset_data_access: not_applicable
+  dataset_genome_reference: not_reported
+  dataset_gene_annotation: not_reported
+  dataset_cell_filtering: not_reported
+  counts_source: author
+  counts_source_description: >-
+    The authors mapped the Stereo-seq reads to the chip coordinates, aligned the cDNA reads with STAR and summed the
+    expression of each bin of 20 x 20 DNBs (about 10 x 10 µm); the file holds them in `layers['raw_counts']`, through
+    two re-hosts that do not record changing them.
+  positions_source: author
+  positions_source_description: >-
+    The positions of the bins of 20 x 20 DNBs of the authors, in a registered, rotated and centred frame in bin units;
+    which step made that frame (the authors' alignment of the sections or a later re-host) is not recorded.
+  spatial_domain_source: author
+  spatial_domain_method: both
+  spatial_domain_source_description: >-
+    The authors clustered the bins of each section without supervision and assigned each cluster the tissue that best
+    matched its top marker genes in public databases, then validated the annotation by hand.
+evidence:
+  dataset_url:
+    - quote: "Dataset: https://db.genomics.cn/stomics/datasets/STDS0000060"
+      url: https://db.cngb.org/stomics/flysta3d/resource/
+    - quote: "E14-16h_a_count_normal_stereoseq.h5ad 1597.51MB"
+      url: https://db.cngb.org/stomics/flysta3d/download/
+    - quote: "High-resolution spatiotemporal transcriptomic maps of developing Drosophila embryos and larvae (Dataset ID: STDS0000060)"
+      url: https://db.cngb.org/stomics/datasets/STDS0000060
+  dataset_reference:
+    - quote: "Developmental cell vol. 57,10 (2022): 1271-1283.e4. doi:10.1016/j.devcel.2022.04.006"
+      url: https://db.cngb.org/stomics/datasets/STDS0000060
+    - quote: "High-resolution 3D spatiotemporal transcriptomic maps of developing Drosophila embryos and larvae. Developmental Cell, 57(10), 1271-1283. DOI: 10.1016/j.devcel.2022.04.006"
+      url: https://db.cngb.org/stomics/flysta3d/
+  dataset_source_id:
+    - quote: "Systematic benchmarking of computational methods to identify spatially variable genes: Part 1"
+      url: https://zenodo.org/records/12785822
+    - quote: "\"key\": \"Stereo-seq_wang2022high_E14-16h_a_count_normal_stereoseq_data_whole_time_point_5.6.h5ad\""
+      url: https://zenodo.org/api/records/12785822
+  counts_source:
+    - quote: "cDNA sequences were aligned to the reference genome (Dm3) by"
+      url: https://storage.prod.researchhub.com/uploads/papers/2025/11/22/2021.10.21.465301v1.full.pdf
+    - quote: "were divided into bins with 20 × 20 DNBs, while those from L3 were divided into bins with 50 x 50"
+      url: https://storage.prod.researchhub.com/uploads/papers/2025/11/22/2021.10.21.465301v1.full.pdf
+    - quote: "bin (bin 20 × 20 for E14-16, E16-18, L1 and L2, equivalent to ~10 μm × 10 μm; bin 50 × 50 for L3,"
+      url: https://storage.prod.researchhub.com/uploads/papers/2025/11/22/2021.10.21.465301v1.full.pdf
+  positions_source:
+    - quote: "expression matrices with defined X-Y coordinates and positional expression profiles of each bin were"
+      url: https://storage.prod.researchhub.com/uploads/papers/2025/11/22/2021.10.21.465301v1.full.pdf
+    - quote: "All the 2D spatial transcriptomes of each sample were combined to recreate their 3D spatial transcriptomes."
+      url: https://db.cngb.org/stomics/flysta3d/
+  spatial_domain_source:
+    - quote: "Clusters were associated with tissue types according to previously reported marker gene profiles,"
+      url: https://storage.prod.researchhub.com/uploads/papers/2025/11/22/2021.10.21.465301v1.full.pdf
+    - quote: "3D reconstruct tissue-specific spatial transcriptomes by clustering and annotation"
+      url: https://db.cngb.org/stomics/flysta3d/
+  spatial_domain_method:
+    - quote: "followed by manual validation and annotation. Clustering results were consistent with anatomical"
+      url: https://storage.prod.researchhub.com/uploads/papers/2025/11/22/2021.10.21.465301v1.full.pdf
+    - quote: "FlyBase, FlyAtlas1, FlyAtlas2 and FlyMine, as well as other published results. We assigned the tissue"
+      url: https://storage.prod.researchhub.com/uploads/papers/2025/11/22/2021.10.21.465301v1.full.pdf
+    - quote: "type(s) that match the most marker genes of the cluster."
+      url: https://storage.prod.researchhub.com/uploads/papers/2025/11/22/2021.10.21.465301v1.full.pdf
+notes: |
+  Sources. The published article (10.1016/j.devcel.2022.04.006; sciencedirect.com, cell.com and its PDF) returned
+  HTTP 403 and is not in PubMed Central; bioRxiv (10.1101/2021.10.21.465301) also returned 403. The methods quoted
+  here are from the bioRxiv preprint v1 (2021-10-22), fetched from a copy at storage.prod.researchhub.com; its
+  header says "It is made available under aCC-BY-NC-ND 4.0 International license." The preprint is an earlier
+  version: it reconstructs only an E16-18 embryo in 3D, whereas the published version and Flysta3D have 3D models of
+  every sample (E14-16h_a among them). The maintainer should check the methods of the published version (genome,
+  pipeline, clustering) before publishing; the quotes may differ there.
+
+  Original record. Flysta3D (https://db.cngb.org/stomics/flysta3d/), the authors' database in STOmicsDB, offers
+  E14-16h_a_count_normal_stereoseq.h5ad on its download page (https://db.cngb.org/stomics/flysta3d/download/, file at
+  https://ftp.cngb.org/pub/SciRAID/stomics/STDS0000060/stomics/E14-16h_a_count_normal_stereoseq.h5ad); the STOmicsDB
+  dataset is STDS0000060 and lists "Project ID: CNP0002189" (CNGBdb). The preprint (the quote runs over a line break
+  of the PDF, which numbers its lines): "deposited to CNGB Nucleotide Sequence Archive database with accession code:
+  CNP0002189". CNGBdb/CNSA (CNP0002189) and STOmicsDB (STDS0000060)
+  are not in SOURCE_ID_PREFIXES, so they are left out of dataset_source_id; the maintainer may add a prefix (e.g.
+  `cngb`) to the module. The CNGBdb project page and its terms pages render only with JavaScript and gave no text.
+
+  Licence. No page of Flysta3D, STOmicsDB STDS0000060 or the CNGBdb project states a licence for the data, so it is
+  NOASSERTION. The Zenodo re-host declares "Creative Commons Attribution 4.0 International"
+  (https://zenodo.org/records/12785822; API: "license": {"id": "cc-by-4.0"}), which is the re-hoster's, not the
+  authors'. Europe PMC gives the article licence as "cc by", the preprint is CC-BY-NC-ND 4.0: both are of the papers.
+
+  Re-host. Zenodo record 12785822, "Systematic benchmarking of computational methods to identify spatially variable
+  genes: Part 1", by Zhijian Li (Broad Institute), published 2024-07-19 (version v4), the data of Li et al. 2025,
+  Genome Biology, 10.1186/s13059-025-03731-2. The file name follows the naming of SODB (Spatial Omics DataBase):
+  its notebook https://github.com/yuanzhiyuan/SODB_analysis/blob/master/Anndata2SODB/SpatialTranscriptomics/Stereo-seq/explore_wang2022high.ipynb
+  (dataset_short = 'wang2022high', biotech = 'Stereo-seq') reads per-slice files from a folder
+  'developingDrosophilaEmbryos', copies X into layers["counts"], normalises and log-transforms X, and computes HVGs,
+  PCA, neighbours, `leiden` and a 3-dimensional UMAP. The re-hosted file has exactly these (`leiden`, a 3-column
+  `X_umap`, `layers['counts']`), plus `moranI` and `spatial_neighbors` that the SODB notebook does not compute (perhaps
+  the benchmark's). But in the re-hosted file X equals layers['counts'] (whole numbers 0 to 6, checked on the
+  downloaded file), not log-normalised values, so a later step rewrote X; who split the authors' file into slices and
+  what the 0-6 values are (they are not the counts: `layers['raw_counts']` has whole numbers up to 680) is not
+  recorded. So the h5ad is not the authors' file unchanged: it is a per-slice subset re-processed by SODB and
+  possibly the benchmark. `layers['raw_counts']` is taken to hold the authors' counts, but no page says so; an
+  attempt to download the authors' 1.6 GB file to compare stalled (CNGB FTP at a few KB/s).
+  The obs column `leiden` (7 clusters, codes not contiguous) is a third-party algorithmic clustering (SODB), not an
+  annotation; the loader rightly drops it. No other annotation level is in the file.
+
+  Slice and the number 5.6. The obs names of this file are like "E14-16h_a_S09_54400x66780-8", i.e. section S09 of
+  embryo E14-16h_a, with what look like chip coordinates of the bin. The obs column `time_point` is 5.6 for every bin;
+  no page I found says what it is. It is not a developmental time (the embryo is 14-16 h after egg laying). The five
+  values 5.6, 6.3, 7, 9.1 and 10.5 are all multiples of 0.7, i.e. 8, 9, 10, 13 and 15 times 0.7, which fits a z
+  position of a section (S09 -> (9 - 1) x 0.7) — this is my inference, not a stated fact. The dataset ids
+  `e5_6` ... `e10` and names "E5_6" read like an embryonic stage or time, which is misleading: they are one section
+  (slice) of the single embryo E14-16h_a, and the maintainer may rename them (e.g. by section, `s09`).
+
+  Positions. The coordinates of the file are centred and rotated, in bin units (median nearest-neighbour distance
+  1), not the chip coordinates in the obs names; the authors aligned sections and gave each bin an x-y-z coordinate
+  (preprint, for E16-18: "PASTE was run sequentially along the z axis, and each bin was assigned an x-y-z 3D
+  coordinate"), but whether this frame is theirs is not recorded. Unit: the preprint says the DNBs are
+  "photolithographically etched on a modified chip ~500 nm" "away from each other" and a bin is "bin 20 × 20 for
+  E14-16, E16-18, L1 and L2, equivalent to ~10 μm × 10 μm". So one bin unit is about 10 µm, approximately; the
+  maintainer may set micrometers_per_unit to 10 citing this (stated as approximate in the source).
+
+  Genome. The preprint says "cDNA sequences were aligned to the reference genome (Dm3) by"
+  "STAR (Dobin et al., 2013)" (over a line break); the STOmicsDB record says "Species:
+  Drosophila melanogaster (dm6)". The two disagree and the published methods could not be read, so the genome is
+  not_reported; no page gives the annotation release. Gene names are FlyBase symbols without ids.
+
+  Cell filtering. The preprint filters reads ("MID sequences with quality score" "lower than 10 were filtered out", over a line
+  break),
+  but says nothing on removing bins. The per-slice file has 1,263 bins, every one with a tissue annotation, so bins
+  without one (e.g. outside the tissue) may have been removed by the authors or a re-hoster; no page records it:
+  not_reported.
+
+  No human data (Drosophila melanogaster w1118), so dataset_data_access is not_applicable. No donor columns.

@@ -183,16 +183,27 @@ if [ -n "$DO_FETCH$DO_WORK$DO_LOGS" ]; then
   # which goes stale silently and fails with "no route to host".
   if [ -z "$DENBI_HOST" ]; then
     INFO_DIR="$HOME/.config/bibigrid/cluster_info"
-    CLUSTER_FILE=$(grep -l "state: running" "$INFO_DIR"/*.yaml 2>/dev/null | head -1)
+    # `|| true`: under pipefail a grep without matches would otherwise abort the
+    # script right here, before the error below gets a chance to explain why
+    CLUSTER_FILE=$(grep -l "state: running" "$INFO_DIR"/*.yaml 2>/dev/null | head -1 || true)
 
     if [ -z "$CLUSTER_FILE" ]; then
       echo "ERROR: no running cluster found in $INFO_DIR." >&2
+      echo "       Known clusters:" >&2
+      grep -H '^state:' "$INFO_DIR"/*.yaml 2>/dev/null | sed "s|^$INFO_DIR/|         |; s|\.yaml:state:|:|" >&2 || true
       echo "       If the cluster was terminated, /vol/scratch is gone with it." >&2
+      echo "       If it is up but its state was never updated (e.g. stuck at 'starting')," >&2
+      echo "       pass DENBI_HOST=<master floating ip>, or fix state/floating_ip in its yaml." >&2
       exit 1
     fi
 
     CLUSTER_ID=$(basename "$CLUSTER_FILE" .yaml)
-    DENBI_HOST=$(grep '^floating_ip:' "$CLUSTER_FILE" | awk '{print $2}')
+    DENBI_HOST=$(grep '^floating_ip:' "$CLUSTER_FILE" | awk '{print $2}' || true)
+    if [ -z "$DENBI_HOST" ] || [ "$DENBI_HOST" = "null" ]; then
+      echo "ERROR: cluster $CLUSTER_ID has no floating_ip in $CLUSTER_FILE." >&2
+      echo "       Pass DENBI_HOST=<master floating ip>." >&2
+      exit 1
+    fi
     DENBI_KEY="${DENBI_KEY:-$HOME/.config/bibigrid/keys/tempKey_bibi-$CLUSTER_ID}"
     echo "Cluster $CLUSTER_ID at $DENBI_HOST"
   fi

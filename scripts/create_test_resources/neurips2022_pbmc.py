@@ -19,23 +19,26 @@ cells in the private test set of the competition were not released, and are labe
 `hidden`.
 
 The source files are stored in the private LaminDB instance `openproblems-bio/private`, so you
-need access to it to run this script. The test resources themselves are public.
+need access to it to run this script, also with `--local`. The test resources themselves are public.
 
 Run from the root of the repository:
 
-    uv run scripts/create_test_resources/neurips2022_pbmc.py
+    uv run --python 3.13 scripts/create_test_resources/neurips2022_pbmc.py
+
+With `--local`, it puts the test resources in `resources_test/common/` instead of storing them in LaminDB.
 """
 
-import lamindb as ln
 import mudata as md
 
 import helpers
 
 DATASETS = ["pbmc_cite", "pbmc_multiome"]
 
-helpers.check_instance()
-ln.track("fTZVtuOVzHtH", project=helpers.PROJECT)
-helpers.link_to_github("scripts/create_test_resources/neurips2022_pbmc.py")
+args = helpers.parse_args(__doc__)
+# the licence, source and provenance of the full datasets, which hold for these subsets too; read before the run
+# starts, so that a missing or invalid audit file stops the script before anything is tracked
+metadata = {dataset: helpers.audit.read(f"openproblems_neurips2022/{dataset}") for dataset in DATASETS}
+helpers.start(args, "fTZVtuOVzHtH", __file__)
 
 # the training and test data of the competition, merged per modality
 inputs = {
@@ -46,13 +49,9 @@ inputs = {
 # load both datasets, subsampled to 600 cells, evenly across batches, and 1500 features of
 # each modality (all of them for the surface proteins); this gives one raw MuData store per
 # dataset, with modalities rna and prot or atac, and the cell metadata in the global obs
-common = {
-  "dataset_url": "https://www.kaggle.com/competitions/open-problems-multimodal/data",
-  "dataset_reference": "lance2024predicting",
-}
 raw_dir = helpers.run_workflow("multimodal/load_openproblems_neurips2022_pbmc", {
   "param_list": [
-    {
+    helpers.with_metadata({
       "id": "openproblems_neurips2022/pbmc_cite",
       "input_mod1": str(inputs["cite_rna_merged"]),
       "input_mod2": str(inputs["cite_prot_merged"]),
@@ -68,9 +67,8 @@ raw_dir = helpers.run_workflow("multimodal/load_openproblems_neurips2022_pbmc", 
         "abundance of the proteins had to be predicted from gene expression on a later day. The cells were "
         "annotated with seven progenitor cell types."
       ),
-      **common,
-    },
-    {
+    }, metadata["pbmc_cite"]),
+    helpers.with_metadata({
       "id": "openproblems_neurips2022/pbmc_multiome",
       "input_mod1": str(inputs["multiome_rna_merged"]),
       "input_mod2": str(inputs["multiome_atac_merged"]),
@@ -87,8 +85,7 @@ raw_dir = helpers.run_workflow("multimodal/load_openproblems_neurips2022_pbmc", 
         "with seven progenitor cell types; the cell types of the cells in the private test set were not "
         "released."
       ),
-      **common,
-    },
+    }, metadata["pbmc_multiome"]),
   ],
   "do_subsample": True,
   "even": True,
@@ -117,7 +114,7 @@ for dataset in DATASETS:
     print(dataset, file, md.read_zarr(output_dir / "openproblems_neurips2022" / dataset / f"{file}.mudata.zarr"), sep="\n")
 
 # store the raw and processed dataset as artifacts, in one collection
-helpers.save_collection(
+helpers.store(
   output_dir / "openproblems_neurips2022",
   [f"{dataset}/{file}.mudata.zarr" for dataset in DATASETS for file in ["raw", "dataset"]],
   key="resources_test/datasets/openproblems_neurips2022",
@@ -125,4 +122,4 @@ helpers.save_collection(
   modality="multimodal",
 )
 
-ln.finish()
+helpers.finish()

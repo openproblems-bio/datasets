@@ -451,9 +451,9 @@ ENV OPENBLAS_NUM_THREADS=4
 ENV MKL_NUM_THREADS=4
 ENV NUMBA_NUM_THREADS=4
 LABEL org.opencontainers.image.description="Companion container for running component processors replace_table"
-LABEL org.opencontainers.image.created="2026-12-05T08:11:05Z"
+LABEL org.opencontainers.image.created="2026-12-09T10:24:07Z"
 LABEL org.opencontainers.image.source="https://github.com/openproblems-bio/datasets"
-LABEL org.opencontainers.image.revision="6bc6a59c4685c48255fbd188a410c994b0fc03ed"
+LABEL org.opencontainers.image.revision="9b9aad17d6abca405e1fcb78f3c7e70f430ceca1"
 LABEL org.opencontainers.image.version="build_main"
 
 VIASHDOCKER
@@ -579,7 +579,11 @@ function ViashHelp {
   echo "read and stay"
   echo "byte for byte the same. The processed table must annotate the same element as"
   echo "the raw table,"
-  echo "with the same observations in the same order."
+  echo "with the same observations in the same order. The attrs of the raw store are"
+  echo "kept, so the processed"
+  echo "table must keep the columns of \`obs\` that they describe as they are: the"
+  echo "organism, assay, tissue,"
+  echo "batch, cell types, spatial domains and the \`annotation_columns\`."
   echo ""
   echo "Arguments:"
   echo "    --input_raw"
@@ -597,18 +601,45 @@ function ViashHelp {
   echo "        exactly one of \`cell_labels\`, \`cell_boundaries\` or \`cell_circles\` when"
   echo "        the observations are cells, or \`spots\` when they are spots. Which"
   echo "        images, labels, points and shapes exist depends on the technology."
-  echo "        Two attrs say where each item of a dataset comes from: \`<item>_source\`,"
-  echo "        and \`<item>_source_description\` (one or two sentences: who made it and"
-  echo "        how). \`author\` means provided or verified by people: the authors of the"
-  echo "        dataset, or the curators of a vendor. For something that is measured,"
-  echo "        such as an image or the counts, it means that the authors provided their"
-  echo "        own. \`vendor\` means the output of an automated vendor pipeline, such as"
-  echo "        Xenium Onboard Analysis, or of the instrument. Only cell types,"
-  echo "        segmentations and spatial domains are ground truth, and only when they"
-  echo "        are from \`author\`. A dataset must have at least one of these three from"
-  echo "        \`author\`."
-  echo "        Dataset metadata is stored in the \`attrs\` of the store. The format of"
-  echo "        the observation metadata is derived from the [CELLxGENE schema"
+  echo "        Dataset metadata is stored in the \`attrs\` of the store. Next to the name"
+  echo "        and the description of the dataset, it records the licence of the"
+  echo "        original data, the identifiers of its source and how the data was"
+  echo "        measured. A value that the source does not report is written as"
+  echo "        \`not_reported\`, \`unknown\` or \`NOASSERTION\`, never guessed."
+  echo "        The organism, assay and tissue are annotated per observation in the"
+  echo "        \`obs\` of the table, so a dataset can have observations of several"
+  echo "        organisms. The dataset metadata summarises each of these columns as"
+  echo "        \`dataset_<column>\`: the value that every observation has, or \`mixed\`"
+  echo "        when the observations differ. Read \`dataset_organism\` first, and look at"
+  echo "        the \`organism\` column only when it is \`mixed\`."
+  echo "        A loader translates the annotations of its source to the columns of this"
+  echo "        format. When it harmonises a column, such as the cell types, it keeps"
+  echo "        the original values in \`author_<column>\`."
+  echo "        The dataset metadata also says where each item of the dataset comes"
+  echo "        from, such as the counts or the cell type annotations: \`<item>_source\`"
+  echo "        is who made it, \`<item>_method\` is how it was made (annotations only)"
+  echo "        and \`<item>_source_description\` describes both in one or two sentences."
+  echo "        An item has these exactly when the dataset has the item. The columns"
+  echo "        that \`annotation_columns\` lists are items too. When a loader harmonised"
+  echo "        a column, the source of that column says who made the original values in"
+  echo "        \`author_<column>\`."
+  echo "        \`<item>_source\` is one of:"
+  echo "        - \`author\`: the people who generated or published the dataset."
+  echo "        - \`vendor\`: the vendor of the platform: its instrument, its analysis"
+  echo "        pipeline or its curators."
+  echo "        - \`third_party\`: someone else, such as a later study or a portal that"
+  echo "        reprocessed or reannotated the data."
+  echo "        - \`loader\`: the OpenProblems loader, which only derives values from"
+  echo "        other items of the dataset."
+  echo "        \`<item>_method\` is one of:"
+  echo "        - \`manual\`: assigned or drawn by people."
+  echo "        - \`algorithmic\`: the output of an algorithm, which nobody verified."
+  echo "        - \`both\`: proposed by an algorithm and then curated or verified by"
+  echo "        people."
+  echo "        - \`unknown\`: not documented."
+  echo "        An annotation is ground truth when its method is \`manual\` or \`both\`."
+  echo "        The format of the observation metadata is derived from the [CELLxGENE"
+  echo "        schema"
   echo "       "
   echo "v4.0.0](https://github.com/chanzuckerberg/single-cell-curation/blob/main/schema/4.0.0/schema.md)."
   echo ""
@@ -633,18 +664,45 @@ function ViashHelp {
   echo "        exactly one of \`cell_labels\`, \`cell_boundaries\` or \`cell_circles\` when"
   echo "        the observations are cells, or \`spots\` when they are spots. Which"
   echo "        images, labels, points and shapes exist depends on the technology."
-  echo "        Two attrs say where each item of a dataset comes from: \`<item>_source\`,"
-  echo "        and \`<item>_source_description\` (one or two sentences: who made it and"
-  echo "        how). \`author\` means provided or verified by people: the authors of the"
-  echo "        dataset, or the curators of a vendor. For something that is measured,"
-  echo "        such as an image or the counts, it means that the authors provided their"
-  echo "        own. \`vendor\` means the output of an automated vendor pipeline, such as"
-  echo "        Xenium Onboard Analysis, or of the instrument. Only cell types,"
-  echo "        segmentations and spatial domains are ground truth, and only when they"
-  echo "        are from \`author\`. A dataset must have at least one of these three from"
-  echo "        \`author\`."
-  echo "        Dataset metadata is stored in the \`attrs\` of the store. The format of"
-  echo "        the observation metadata is derived from the [CELLxGENE schema"
+  echo "        Dataset metadata is stored in the \`attrs\` of the store. Next to the name"
+  echo "        and the description of the dataset, it records the licence of the"
+  echo "        original data, the identifiers of its source and how the data was"
+  echo "        measured. A value that the source does not report is written as"
+  echo "        \`not_reported\`, \`unknown\` or \`NOASSERTION\`, never guessed."
+  echo "        The organism, assay and tissue are annotated per observation in the"
+  echo "        \`obs\` of the table, so a dataset can have observations of several"
+  echo "        organisms. The dataset metadata summarises each of these columns as"
+  echo "        \`dataset_<column>\`: the value that every observation has, or \`mixed\`"
+  echo "        when the observations differ. Read \`dataset_organism\` first, and look at"
+  echo "        the \`organism\` column only when it is \`mixed\`."
+  echo "        A loader translates the annotations of its source to the columns of this"
+  echo "        format. When it harmonises a column, such as the cell types, it keeps"
+  echo "        the original values in \`author_<column>\`."
+  echo "        The dataset metadata also says where each item of the dataset comes"
+  echo "        from, such as the counts or the cell type annotations: \`<item>_source\`"
+  echo "        is who made it, \`<item>_method\` is how it was made (annotations only)"
+  echo "        and \`<item>_source_description\` describes both in one or two sentences."
+  echo "        An item has these exactly when the dataset has the item. The columns"
+  echo "        that \`annotation_columns\` lists are items too. When a loader harmonised"
+  echo "        a column, the source of that column says who made the original values in"
+  echo "        \`author_<column>\`."
+  echo "        \`<item>_source\` is one of:"
+  echo "        - \`author\`: the people who generated or published the dataset."
+  echo "        - \`vendor\`: the vendor of the platform: its instrument, its analysis"
+  echo "        pipeline or its curators."
+  echo "        - \`third_party\`: someone else, such as a later study or a portal that"
+  echo "        reprocessed or reannotated the data."
+  echo "        - \`loader\`: the OpenProblems loader, which only derives values from"
+  echo "        other items of the dataset."
+  echo "        \`<item>_method\` is one of:"
+  echo "        - \`manual\`: assigned or drawn by people."
+  echo "        - \`algorithmic\`: the output of an algorithm, which nobody verified."
+  echo "        - \`both\`: proposed by an algorithm and then curated or verified by"
+  echo "        people."
+  echo "        - \`unknown\`: not documented."
+  echo "        An annotation is ground truth when its method is \`manual\` or \`both\`."
+  echo "        The format of the observation metadata is derived from the [CELLxGENE"
+  echo "        schema"
   echo "       "
   echo "v4.0.0](https://github.com/chanzuckerberg/single-cell-curation/blob/main/schema/4.0.0/schema.md)."
   echo ""
@@ -1154,10 +1212,13 @@ dep = {
 ### VIASH END
 
 sys.path.append(meta["resources_dir"])
+from dataset_metadata import VALUE_COLUMNS, distinct
 from spatial_ground_truth import TABLE
 from spatialdata_utils import region_as_list, remove_store
 
 TABLE_KEYS = ["region", "region_key", "instance_key"]
+# the columns of obs that the attrs of the store describe, which the attrs of the raw store must keep describing
+DESCRIBED_COLUMNS = [*VALUE_COLUMNS, "spatial_domain"]
 
 # nextflow stages the input as a symlink to the store
 raw_store = Path(par["input_raw"]).resolve()
@@ -1186,6 +1247,16 @@ if not table.obs_names.equals(raw.obs_names):
     f"The obs names of the processed table differ from the raw table's: {len(missing)} missing, {len(extra)} extra, "
     f"{table.n_obs} instead of {raw.n_obs} observations"
   )
+
+# the attrs are copied, so the columns they describe must stay as they are
+annotation_columns = list(zarr.open_group(raw_store, mode="r").attrs.get("annotation_columns") or [])
+for column in [*DESCRIBED_COLUMNS, *annotation_columns]:
+  values = [distinct(obs[column]) if column in obs else None for obs in [raw.obs, table.obs]]
+  if values[0] != values[1]:
+    raise ValueError(
+      f"The processed table changes obs['{column}'], which the attrs of the store describe: keep it as it is in the "
+      "raw table"
+    )
 
 print(">> Copying the raw store, without its table", flush=True)
 output = Path(par["output"])

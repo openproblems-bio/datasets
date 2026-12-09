@@ -3045,84 +3045,30 @@ meta = [
   "version" : "build_main",
   "argument_groups" : [
     {
-      "name" : "Inputs",
-      "arguments" : [
-        {
-          "type" : "string",
-          "name" : "--input_expression",
-          "description" : "URL to the feature / barcode matrix HDF5 of the 10x dataset.",
-          "required" : true,
-          "direction" : "input",
-          "multiple" : false,
-          "multiple_sep" : ";"
-        },
-        {
-          "type" : "string",
-          "name" : "--input_spatial",
-          "description" : "URL to the Spatial imaging data of the 10x dataset.",
-          "required" : true,
-          "direction" : "input",
-          "multiple" : false,
-          "multiple_sep" : ";"
-        }
-      ]
-    },
-    {
-      "name" : "Outputs",
-      "arguments" : [
-        {
-          "type" : "file",
-          "name" : "--dataset",
-          "description" : "Output h5ad file",
-          "example" : [
-            "dataset.h5ad"
-          ],
-          "must_exist" : true,
-          "create_parent" : true,
-          "required" : true,
-          "direction" : "output",
-          "multiple" : false,
-          "multiple_sep" : ";"
-        }
-      ]
-    },
-    {
-      "name" : "Metadata",
+      "name" : "Identifier",
       "arguments" : [
         {
           "type" : "string",
           "name" : "--dataset_id",
-          "description" : "Unique identifier of the dataset.",
+          "description" : "A unique identifier for the dataset. This is different from the `obs.dataset_id` field, which is the identifier for the dataset from which the cell data is derived.",
           "required" : true,
           "direction" : "input",
           "multiple" : false,
           "multiple_sep" : ";"
-        },
+        }
+      ]
+    },
+    {
+      "name" : "Dataset metadata",
+      "description" : "What the dataset is, where it comes from and how it was measured.",
+      "arguments" : [
         {
           "type" : "string",
           "name" : "--dataset_name",
-          "description" : "Nicely formatted name.",
+          "description" : "A human-readable name for the dataset.",
           "required" : true,
           "direction" : "input",
           "multiple" : false,
-          "multiple_sep" : ";"
-        },
-        {
-          "type" : "string",
-          "name" : "--dataset_url",
-          "description" : "Link to the original source of the dataset.",
-          "required" : false,
-          "direction" : "input",
-          "multiple" : false,
-          "multiple_sep" : ";"
-        },
-        {
-          "type" : "string",
-          "name" : "--dataset_reference",
-          "description" : "Bibtex reference of the paper in which the dataset was published.",
-          "required" : false,
-          "direction" : "input",
-          "multiple" : true,
           "multiple_sep" : ";"
         },
         {
@@ -3145,18 +3091,1306 @@ meta = [
         },
         {
           "type" : "string",
-          "name" : "--dataset_organism",
-          "description" : "The organism of the dataset.",
+          "name" : "--dataset_url",
+          "description" : "Link to the record of the original data: the page of the repository, portal or vendor it was downloaded from.",
+          "required" : true,
+          "direction" : "input",
+          "multiple" : false,
+          "multiple_sep" : ";"
+        },
+        {
+          "type" : "string",
+          "name" : "--dataset_reference",
+          "description" : "Publications that describe the dataset: the DOI of each, such as `10.1038/s41587-023-01881-x`, or the key of its entry in `common/library.bib` when it has no DOI.",
           "required" : false,
           "direction" : "input",
           "multiple" : true,
+          "multiple_sep" : ";"
+        },
+        {
+          "type" : "string",
+          "name" : "--dataset_source_id",
+          "description" : "Identifiers of the dataset in the repositories it was deposited in, as `<prefix>:<accession>` with a [Bioregistry](https://bioregistry.io) prefix, such as `geo:GSE194122`.",
+          "required" : false,
+          "direction" : "input",
+          "multiple" : true,
+          "multiple_sep" : ";"
+        },
+        {
+          "type" : "string",
+          "name" : "--dataset_source_version",
+          "description" : "Version or release of the source that was retrieved, such as the release of the CELLxGENE Census, when the source has versions.",
+          "required" : false,
+          "direction" : "input",
+          "multiple" : false,
+          "multiple_sep" : ";"
+        },
+        {
+          "type" : "string",
+          "name" : "--dataset_license",
+          "description" : "Licence of the original data, as its source states it: an [SPDX identifier](https://spdx.org/licenses/) such as `CC-BY-4.0`, `LicenseRef-<name>` for terms without one, or `NOASSERTION` when no licence was found.",
+          "required" : true,
+          "direction" : "input",
+          "multiple" : false,
+          "multiple_sep" : ";"
+        },
+        {
+          "type" : "string",
+          "name" : "--dataset_license_url",
+          "description" : "Link to the statement of the licence. Required unless the licence is `NOASSERTION`.",
+          "required" : false,
+          "direction" : "input",
+          "multiple" : false,
+          "multiple_sep" : ";"
+        },
+        {
+          "type" : "string",
+          "name" : "--dataset_data_access",
+          "description" : "How the original data of human donors can be accessed: `open` (anyone can download it), `controlled` (it takes an application or a data use agreement) or `not_applicable` (the dataset has no human data).",
+          "required" : true,
+          "choices" : [
+            "open",
+            "controlled",
+            "not_applicable"
+          ],
+          "direction" : "input",
+          "multiple" : false,
+          "multiple_sep" : ";"
+        },
+        {
+          "type" : "string",
+          "name" : "--dataset_genome_reference",
+          "description" : "Genome assembly that the reads or probes were aligned to, such as `GRCh38`; `not_reported` when the source does not say, `not_applicable` when nothing was aligned.",
+          "required" : true,
+          "direction" : "input",
+          "multiple" : false,
+          "multiple_sep" : ";"
+        },
+        {
+          "type" : "string",
+          "name" : "--dataset_gene_annotation",
+          "description" : "Gene annotation that the counts are based on, such as `GENCODE v32`; `not_reported` when the source does not say, `not_applicable` when the features are not genes of an annotation.",
+          "required" : true,
+          "direction" : "input",
+          "multiple" : false,
+          "multiple_sep" : ";"
+        },
+        {
+          "type" : "string",
+          "name" : "--dataset_gene_panel",
+          "description" : "Name of the gene panel of a targeted assay, such as `Xenium Human Multi-Tissue and Cancer Panel`. Absent for a whole-transcriptome assay.",
+          "required" : false,
+          "direction" : "input",
+          "multiple" : false,
+          "multiple_sep" : ";"
+        },
+        {
+          "type" : "string",
+          "name" : "--dataset_cell_filtering",
+          "description" : "Whether observations were removed before the data was published: `unfiltered` (it has every cell or spot that the instrument or pipeline called), `author_filtered` (the authors removed observations, for example in quality control) or `not_reported`.",
+          "required" : true,
+          "choices" : [
+            "unfiltered",
+            "author_filtered",
+            "not_reported"
+          ],
+          "direction" : "input",
+          "multiple" : false,
+          "multiple_sep" : ";"
+        },
+        {
+          "type" : "string",
+          "name" : "--annotation_columns",
+          "description" : "Other columns of the cell table that hold annotations, such as a coarser cell type or the labels of the authors. Each has a `<column>_source`, `<column>_method` and `<column>_source_description`.",
+          "required" : false,
+          "direction" : "input",
+          "multiple" : true,
+          "multiple_sep" : ";"
+        },
+        {
+          "type" : "string",
+          "name" : "--annotation_columns_source",
+          "description" : "Who made each of the `annotation_columns`, in the same order: `author`, `vendor`, `third_party` or `loader`.",
+          "required" : false,
+          "choices" : [
+            "author",
+            "vendor",
+            "third_party",
+            "loader"
+          ],
+          "direction" : "input",
+          "multiple" : true,
+          "multiple_sep" : ";"
+        },
+        {
+          "type" : "string",
+          "name" : "--annotation_columns_method",
+          "description" : "Method that produced each of the `annotation_columns`, in the same order: `manual`, `algorithmic`, `both` or `unknown`.",
+          "required" : false,
+          "choices" : [
+            "manual",
+            "algorithmic",
+            "both",
+            "unknown"
+          ],
+          "direction" : "input",
+          "multiple" : true,
+          "multiple_sep" : ";"
+        },
+        {
+          "type" : "string",
+          "name" : "--annotation_columns_source_description",
+          "description" : "Who made each of the `annotation_columns`, and how, in one or two sentences, in the same order. The descriptions are separated by `;;`, since a sentence can contain a `;`.",
+          "required" : false,
+          "direction" : "input",
+          "multiple" : true,
+          "multiple_sep" : ";;"
+        }
+      ]
+    },
+    {
+      "name" : "Sources",
+      "description" : "Where each item of the dataset comes from.",
+      "arguments" : [
+        {
+          "type" : "string",
+          "name" : "--counts_source",
+          "description" : "Who made the counts: `author`, `vendor`, `third_party` or `loader`.",
+          "required" : true,
+          "choices" : [
+            "author",
+            "vendor",
+            "third_party",
+            "loader"
+          ],
+          "direction" : "input",
+          "multiple" : false,
+          "multiple_sep" : ";"
+        },
+        {
+          "type" : "string",
+          "name" : "--counts_source_description",
+          "description" : "Who made the counts, and how: the pipeline and its version, in one or two sentences.",
+          "required" : true,
+          "direction" : "input",
+          "multiple" : false,
+          "multiple_sep" : ";"
+        },
+        {
+          "type" : "string",
+          "name" : "--batch_source",
+          "description" : "Who made the batch labels: `author`, `vendor`, `third_party` or `loader`.\nAbsent when the dataset has no batch labels.\n",
+          "required" : false,
+          "choices" : [
+            "author",
+            "vendor",
+            "third_party",
+            "loader"
+          ],
+          "direction" : "input",
+          "multiple" : false,
+          "multiple_sep" : ";"
+        },
+        {
+          "type" : "string",
+          "name" : "--batch_source_description",
+          "description" : "What a batch of this dataset is, such as a donor, a sample or a sequencing run, and who defined it, in one or two sentences.\nAbsent when the dataset has no batch labels.\n",
+          "required" : false,
+          "direction" : "input",
+          "multiple" : false,
+          "multiple_sep" : ";"
+        },
+        {
+          "type" : "string",
+          "name" : "--cell_type_source",
+          "description" : "Who made the cell type annotations: `author`, `vendor`, `third_party` or `loader`.\nAbsent when the dataset has no cell type annotations.\n",
+          "required" : false,
+          "choices" : [
+            "author",
+            "vendor",
+            "third_party",
+            "loader"
+          ],
+          "direction" : "input",
+          "multiple" : false,
+          "multiple_sep" : ";"
+        },
+        {
+          "type" : "string",
+          "name" : "--cell_type_method",
+          "description" : "Method that produced the cell type annotations: `manual`, `algorithmic`, `both` or `unknown`.\nAbsent when the dataset has no cell type annotations.\n",
+          "required" : false,
+          "choices" : [
+            "manual",
+            "algorithmic",
+            "both",
+            "unknown"
+          ],
+          "direction" : "input",
+          "multiple" : false,
+          "multiple_sep" : ";"
+        },
+        {
+          "type" : "string",
+          "name" : "--cell_type_source_description",
+          "description" : "Who made the cell type annotations, and how, in one or two sentences.\nAbsent when the dataset has no cell type annotations.\n",
+          "required" : false,
+          "direction" : "input",
+          "multiple" : false,
+          "multiple_sep" : ";"
+        }
+      ]
+    },
+    {
+      "name" : "Spatial sources",
+      "description" : "Where each item that only a spatial dataset can have comes from.",
+      "arguments" : [
+        {
+          "type" : "string",
+          "name" : "--image_source",
+          "description" : "Who made the morphology image (`image`): `author`, `vendor`, `third_party` or `loader`.\nAbsent when the dataset has no morphology image (`image`).\n",
+          "required" : false,
+          "choices" : [
+            "author",
+            "vendor",
+            "third_party",
+            "loader"
+          ],
+          "direction" : "input",
+          "multiple" : false,
+          "multiple_sep" : ";"
+        },
+        {
+          "type" : "string",
+          "name" : "--image_source_description",
+          "description" : "Who made the morphology image (`image`), and how, in one or two sentences.\nAbsent when the dataset has no morphology image (`image`).\n",
+          "required" : false,
+          "direction" : "input",
+          "multiple" : false,
+          "multiple_sep" : ";"
+        },
+        {
+          "type" : "string",
+          "name" : "--he_image_source",
+          "description" : "Who made the H&E image (`he_image`): `author`, `vendor`, `third_party` or `loader`.\nAbsent when the dataset has no H&E image (`he_image`).\n",
+          "required" : false,
+          "choices" : [
+            "author",
+            "vendor",
+            "third_party",
+            "loader"
+          ],
+          "direction" : "input",
+          "multiple" : false,
+          "multiple_sep" : ";"
+        },
+        {
+          "type" : "string",
+          "name" : "--he_image_source_description",
+          "description" : "Who made the H&E image (`he_image`), and how, in one or two sentences.\nAbsent when the dataset has no H&E image (`he_image`).\n",
+          "required" : false,
+          "direction" : "input",
+          "multiple" : false,
+          "multiple_sep" : ";"
+        },
+        {
+          "type" : "string",
+          "name" : "--transcripts_source",
+          "description" : "Who made the transcript locations (`transcripts`): `author`, `vendor`, `third_party` or `loader`.\nAbsent when the dataset has no transcript locations (`transcripts`).\n",
+          "required" : false,
+          "choices" : [
+            "author",
+            "vendor",
+            "third_party",
+            "loader"
+          ],
+          "direction" : "input",
+          "multiple" : false,
+          "multiple_sep" : ";"
+        },
+        {
+          "type" : "string",
+          "name" : "--transcripts_source_description",
+          "description" : "Who made the transcript locations (`transcripts`), and how, in one or two sentences.\nAbsent when the dataset has no transcript locations (`transcripts`).\n",
+          "required" : false,
+          "direction" : "input",
+          "multiple" : false,
+          "multiple_sep" : ";"
+        },
+        {
+          "type" : "string",
+          "name" : "--nucleus_segmentation_source",
+          "description" : "Who made the nucleus segmentation (`nucleus_labels`, `nucleus_boundaries`): `author`, `vendor`, `third_party` or `loader`.\nAbsent when the dataset has no nucleus segmentation (`nucleus_labels`, `nucleus_boundaries`).\n",
+          "required" : false,
+          "choices" : [
+            "author",
+            "vendor",
+            "third_party",
+            "loader"
+          ],
+          "direction" : "input",
+          "multiple" : false,
+          "multiple_sep" : ";"
+        },
+        {
+          "type" : "string",
+          "name" : "--nucleus_segmentation_method",
+          "description" : "Method that produced the nucleus segmentation (`nucleus_labels`, `nucleus_boundaries`): `manual`, `algorithmic`, `both` or `unknown`.\nAbsent when the dataset has no nucleus segmentation (`nucleus_labels`, `nucleus_boundaries`).\n",
+          "required" : false,
+          "choices" : [
+            "manual",
+            "algorithmic",
+            "both",
+            "unknown"
+          ],
+          "direction" : "input",
+          "multiple" : false,
+          "multiple_sep" : ";"
+        },
+        {
+          "type" : "string",
+          "name" : "--nucleus_segmentation_source_description",
+          "description" : "Who made the nucleus segmentation (`nucleus_labels`, `nucleus_boundaries`), and how, in one or two sentences.\nAbsent when the dataset has no nucleus segmentation (`nucleus_labels`, `nucleus_boundaries`).\n",
+          "required" : false,
+          "direction" : "input",
+          "multiple" : false,
+          "multiple_sep" : ";"
+        },
+        {
+          "type" : "string",
+          "name" : "--cell_segmentation_source",
+          "description" : "Who made the cell segmentation (`cell_labels`, `cell_boundaries`): `author`, `vendor`, `third_party` or `loader`.\nAbsent when the dataset has no cell segmentation (`cell_labels`, `cell_boundaries`).\n",
+          "required" : false,
+          "choices" : [
+            "author",
+            "vendor",
+            "third_party",
+            "loader"
+          ],
+          "direction" : "input",
+          "multiple" : false,
+          "multiple_sep" : ";"
+        },
+        {
+          "type" : "string",
+          "name" : "--cell_segmentation_method",
+          "description" : "Method that produced the cell segmentation (`cell_labels`, `cell_boundaries`): `manual`, `algorithmic`, `both` or `unknown`.\nAbsent when the dataset has no cell segmentation (`cell_labels`, `cell_boundaries`).\n",
+          "required" : false,
+          "choices" : [
+            "manual",
+            "algorithmic",
+            "both",
+            "unknown"
+          ],
+          "direction" : "input",
+          "multiple" : false,
+          "multiple_sep" : ";"
+        },
+        {
+          "type" : "string",
+          "name" : "--cell_segmentation_source_description",
+          "description" : "Who made the cell segmentation (`cell_labels`, `cell_boundaries`), and how, in one or two sentences.\nAbsent when the dataset has no cell segmentation (`cell_labels`, `cell_boundaries`).\n",
+          "required" : false,
+          "direction" : "input",
+          "multiple" : false,
+          "multiple_sep" : ";"
+        },
+        {
+          "type" : "string",
+          "name" : "--transcript_assignment_source",
+          "description" : "Who made the assignment of transcripts to cells (`cell_id` of the `transcripts`): `author`, `vendor`, `third_party` or `loader`.\nAbsent when the dataset has no assignment of transcripts to cells (`cell_id` of the `transcripts`).\n",
+          "required" : false,
+          "choices" : [
+            "author",
+            "vendor",
+            "third_party",
+            "loader"
+          ],
+          "direction" : "input",
+          "multiple" : false,
+          "multiple_sep" : ";"
+        },
+        {
+          "type" : "string",
+          "name" : "--transcript_assignment_method",
+          "description" : "Method that produced the assignment of transcripts to cells (`cell_id` of the `transcripts`): `manual`, `algorithmic`, `both` or `unknown`.\nAbsent when the dataset has no assignment of transcripts to cells (`cell_id` of the `transcripts`).\n",
+          "required" : false,
+          "choices" : [
+            "manual",
+            "algorithmic",
+            "both",
+            "unknown"
+          ],
+          "direction" : "input",
+          "multiple" : false,
+          "multiple_sep" : ";"
+        },
+        {
+          "type" : "string",
+          "name" : "--transcript_assignment_source_description",
+          "description" : "Who made the assignment of transcripts to cells (`cell_id` of the `transcripts`), and how, in one or two sentences.\nAbsent when the dataset has no assignment of transcripts to cells (`cell_id` of the `transcripts`).\n",
+          "required" : false,
+          "direction" : "input",
+          "multiple" : false,
+          "multiple_sep" : ";"
+        },
+        {
+          "type" : "string",
+          "name" : "--positions_source",
+          "description" : "Who made the cell or spot positions (`cell_circles`, `spots`): `author`, `vendor`, `third_party` or `loader`.\nAbsent when the dataset has no cell or spot positions (`cell_circles`, `spots`).\n",
+          "required" : false,
+          "choices" : [
+            "author",
+            "vendor",
+            "third_party",
+            "loader"
+          ],
+          "direction" : "input",
+          "multiple" : false,
+          "multiple_sep" : ";"
+        },
+        {
+          "type" : "string",
+          "name" : "--positions_source_description",
+          "description" : "Who made the cell or spot positions (`cell_circles`, `spots`), and how, in one or two sentences.\nAbsent when the dataset has no cell or spot positions (`cell_circles`, `spots`).\n",
+          "required" : false,
+          "direction" : "input",
+          "multiple" : false,
+          "multiple_sep" : ";"
+        },
+        {
+          "type" : "string",
+          "name" : "--spatial_domain_source",
+          "description" : "Who made the spatial domain annotations: `author`, `vendor`, `third_party` or `loader`.\nAbsent when the dataset has no spatial domain annotations.\n",
+          "required" : false,
+          "choices" : [
+            "author",
+            "vendor",
+            "third_party",
+            "loader"
+          ],
+          "direction" : "input",
+          "multiple" : false,
+          "multiple_sep" : ";"
+        },
+        {
+          "type" : "string",
+          "name" : "--spatial_domain_method",
+          "description" : "Method that produced the spatial domain annotations: `manual`, `algorithmic`, `both` or `unknown`.\nAbsent when the dataset has no spatial domain annotations.\n",
+          "required" : false,
+          "choices" : [
+            "manual",
+            "algorithmic",
+            "both",
+            "unknown"
+          ],
+          "direction" : "input",
+          "multiple" : false,
+          "multiple_sep" : ";"
+        },
+        {
+          "type" : "string",
+          "name" : "--spatial_domain_source_description",
+          "description" : "Who made the spatial domain annotations, and how, in one or two sentences.\nAbsent when the dataset has no spatial domain annotations.\n",
+          "required" : false,
+          "direction" : "input",
+          "multiple" : false,
+          "multiple_sep" : ";"
+        }
+      ]
+    },
+    {
+      "name" : "Ontology",
+      "arguments" : [
+        {
+          "type" : "string",
+          "name" : "--organism",
+          "description" : "Organism from which the sample is obtained. Stored in `.obs[\\"organism\\"]` of the table.",
+          "required" : true,
+          "direction" : "input",
+          "multiple" : false,
+          "multiple_sep" : ";"
+        },
+        {
+          "type" : "string",
+          "name" : "--organism_ontology_term_id",
+          "description" : "NCBI Taxonomy Ontology (`NCBITaxon:`) term identifier for the organism. Stored in `.obs[\\"organism_ontology_term_id\\"]` of the table.",
+          "required" : true,
+          "direction" : "input",
+          "multiple" : false,
+          "multiple_sep" : ";"
+        },
+        {
+          "type" : "string",
+          "name" : "--assay",
+          "description" : "Type of assay used to generate the data. Stored in `.obs[\\"assay\\"]` of the table.",
+          "required" : false,
+          "direction" : "input",
+          "multiple" : false,
+          "multiple_sep" : ";"
+        },
+        {
+          "type" : "string",
+          "name" : "--assay_ontology_term_id",
+          "description" : "Experimental Factor Ontology (`EFO:`) term identifier for the assay. Stored in `.obs[\\"assay_ontology_term_id\\"]` of the table.",
+          "required" : true,
+          "direction" : "input",
+          "multiple" : false,
+          "multiple_sep" : ";"
+        },
+        {
+          "type" : "string",
+          "name" : "--tissue",
+          "description" : "Tissue from which the sample is obtained. Stored in `.obs[\\"tissue\\"]` of the table.",
+          "required" : false,
+          "direction" : "input",
+          "multiple" : false,
+          "multiple_sep" : ";"
+        },
+        {
+          "type" : "string",
+          "name" : "--tissue_ontology_term_id",
+          "description" : "Uber-anatomy ontology (`UBERON:`) term identifier for the tissue. Stored in `.obs[\\"tissue_ontology_term_id\\"]` of the table.",
+          "required" : true,
+          "direction" : "input",
+          "multiple" : false,
+          "multiple_sep" : ";"
+        },
+        {
+          "type" : "string",
+          "name" : "--disease",
+          "description" : "Disease of the sample as a source states it, such as a diagnosis or `normal`, named by the label of `--disease_ontology_term_id`. Stored in `.obs[\\"disease\\"]` of the table. Given together with `--disease_ontology_term_id`, or not at all.",
+          "required" : false,
+          "direction" : "input",
+          "multiple" : false,
+          "multiple_sep" : ";"
+        },
+        {
+          "type" : "string",
+          "name" : "--disease_ontology_term_id",
+          "description" : "Mondo Disease Ontology (`MONDO:`) term identifier for the disease, or `PATO:0000461` for normal. Stored in `.obs[\\"disease_ontology_term_id\\"]` of the table. Given together with `--disease`, or not at all.",
+          "required" : false,
+          "direction" : "input",
+          "multiple" : false,
+          "multiple_sep" : ";"
+        }
+      ]
+    },
+    {
+      "name" : "Outputs",
+      "arguments" : [
+        {
+          "type" : "file",
+          "name" : "--output",
+          "label" : "Raw spatial dataset",
+          "summary" : "An unprocessed spatial dataset as output by a spatial dataset loader.",
+          "description" : "A SpatialData store with raw counts and metadata as output by a spatial dataset loader.\n\nEvery element stores its coordinates in its own (intrinsic) units and has exactly one transformation, to the coordinate system `global`. Positions from different elements are compared after transforming them to `global`: in a Xenium store, for example, the transcripts and polygons are in micrometers and the table's `obsm['spatial']` is in pixels of the image, which are the units of `global`.\n\nThe observations are stored in one table, `table`, which annotates exactly one of `cell_labels`, `cell_boundaries` or `cell_circles` when the observations are cells, or `spots` when they are spots. Which images, labels, points and shapes exist depends on the technology.\n\nDataset metadata is stored in the `attrs` of the store. Next to the name and the description of the dataset, it records the licence of the original data, the identifiers of its source and how the data was measured. A value that the source does not report is written as `not_reported`, `unknown` or `NOASSERTION`, never guessed.\n\nThe organism, assay and tissue are annotated per observation in the `obs` of the table, so a dataset can have observations of several organisms. The dataset metadata summarises each of these columns as `dataset_<column>`: the value that every observation has, or `mixed` when the observations differ. Read `dataset_organism` first, and look at the `organism` column only when it is `mixed`.\n\nA loader translates the annotations of its source to the columns of this format. When it harmonises a column, such as the cell types, it keeps the original values in `author_<column>`.\n\nThe dataset metadata also says where each item of the dataset comes from, such as the counts or the cell type annotations: `<item>_source` is who made it, `<item>_method` is how it was made (annotations only) and `<item>_source_description` describes both in one or two sentences. An item has these exactly when the dataset has the item. The columns that `annotation_columns` lists are items too. When a loader harmonised a column, the source of that column says who made the original values in `author_<column>`.\n\n`<item>_source` is one of:\n\n- `author`: the people who generated or published the dataset.\n- `vendor`: the vendor of the platform: its instrument, its analysis pipeline or its curators.\n- `third_party`: someone else, such as a later study or a portal that reprocessed or reannotated the data.\n- `loader`: the OpenProblems loader, which only derives values from other items of the dataset.\n\n`<item>_method` is one of:\n\n- `manual`: assigned or drawn by people.\n- `algorithmic`: the output of an algorithm, which nobody verified.\n- `both`: proposed by an algorithm and then curated or verified by people.\n- `unknown`: not documented.\n\nAn annotation is ground truth when its method is `manual` or `both`.\n\nThe format of the observation metadata is derived from the [CELLxGENE schema v4.0.0](https://github.com/chanzuckerberg/single-cell-curation/blob/main/schema/4.0.0/schema.md).\n",
+          "info" : {
+            "format" : {
+              "type" : "spatialdata_zarr",
+              "attrs" : [
+                {
+                  "type" : "string",
+                  "name" : "dataset_id",
+                  "description" : "A unique identifier for the dataset. This is different from the `obs.dataset_id` field, which is the identifier for the dataset from which the cell data is derived.",
+                  "required" : true
+                },
+                {
+                  "type" : "string",
+                  "name" : "dataset_name",
+                  "description" : "A human-readable name for the dataset.",
+                  "required" : true
+                },
+                {
+                  "type" : "string",
+                  "name" : "dataset_summary",
+                  "description" : "Short description of the dataset.",
+                  "required" : true
+                },
+                {
+                  "type" : "string",
+                  "name" : "dataset_description",
+                  "description" : "Long description of the dataset.",
+                  "required" : true
+                },
+                {
+                  "type" : "string",
+                  "name" : "dataset_url",
+                  "description" : "Link to the record of the original data: the page of the repository, portal or vendor it was downloaded from.",
+                  "required" : true
+                },
+                {
+                  "type" : "string",
+                  "name" : "dataset_reference",
+                  "description" : "Publications that describe the dataset: the DOI of each, such as `10.1038/s41587-023-01881-x`, or the key of its entry in `common/library.bib` when it has no DOI.",
+                  "required" : false,
+                  "multiple" : true
+                },
+                {
+                  "type" : "string",
+                  "name" : "dataset_source_id",
+                  "description" : "Identifiers of the dataset in the repositories it was deposited in, as `<prefix>:<accession>` with a [Bioregistry](https://bioregistry.io) prefix, such as `geo:GSE194122`.",
+                  "required" : false,
+                  "multiple" : true
+                },
+                {
+                  "type" : "string",
+                  "name" : "dataset_source_version",
+                  "description" : "Version or release of the source that was retrieved, such as the release of the CELLxGENE Census, when the source has versions.",
+                  "required" : false
+                },
+                {
+                  "type" : "string",
+                  "name" : "dataset_license",
+                  "description" : "Licence of the original data, as its source states it: an [SPDX identifier](https://spdx.org/licenses/) such as `CC-BY-4.0`, `LicenseRef-<name>` for terms without one, or `NOASSERTION` when no licence was found.",
+                  "required" : true
+                },
+                {
+                  "type" : "string",
+                  "name" : "dataset_license_url",
+                  "description" : "Link to the statement of the licence. Required unless the licence is `NOASSERTION`.",
+                  "required" : false
+                },
+                {
+                  "type" : "string",
+                  "name" : "dataset_data_access",
+                  "description" : "How the original data of human donors can be accessed: `open` (anyone can download it), `controlled` (it takes an application or a data use agreement) or `not_applicable` (the dataset has no human data).",
+                  "required" : true
+                },
+                {
+                  "type" : "string",
+                  "name" : "dataset_genome_reference",
+                  "description" : "Genome assembly that the reads or probes were aligned to, such as `GRCh38`; `not_reported` when the source does not say, `not_applicable` when nothing was aligned.",
+                  "required" : true
+                },
+                {
+                  "type" : "string",
+                  "name" : "dataset_gene_annotation",
+                  "description" : "Gene annotation that the counts are based on, such as `GENCODE v32`; `not_reported` when the source does not say, `not_applicable` when the features are not genes of an annotation.",
+                  "required" : true
+                },
+                {
+                  "type" : "string",
+                  "name" : "dataset_gene_panel",
+                  "description" : "Name of the gene panel of a targeted assay, such as `Xenium Human Multi-Tissue and Cancer Panel`. Absent for a whole-transcriptome assay.",
+                  "required" : false
+                },
+                {
+                  "type" : "string",
+                  "name" : "dataset_cell_filtering",
+                  "description" : "Whether observations were removed before the data was published: `unfiltered` (it has every cell or spot that the instrument or pipeline called), `author_filtered` (the authors removed observations, for example in quality control) or `not_reported`.",
+                  "required" : true
+                },
+                {
+                  "type" : "string",
+                  "name" : "dataset_schema_version",
+                  "description" : "Version of the dataset metadata that the dataset follows: `2.0.0`.",
+                  "required" : true
+                },
+                {
+                  "type" : "string",
+                  "name" : "dataset_organism",
+                  "description" : "The `organism` of every observation, or `mixed` when the observations differ: then `obs.organism` says which each has. Present exactly when the cell table has `organism`.",
+                  "required" : true
+                },
+                {
+                  "type" : "string",
+                  "name" : "dataset_organism_ontology_term_id",
+                  "description" : "The `organism_ontology_term_id` of every observation, or `mixed` when the observations differ: then `obs.organism_ontology_term_id` says which each has. Present exactly when the cell table has `organism_ontology_term_id`.",
+                  "required" : true
+                },
+                {
+                  "type" : "string",
+                  "name" : "dataset_assay",
+                  "description" : "The `assay` of every observation, or `mixed` when the observations differ: then `obs.assay` says which each has. Present exactly when the cell table has `assay`.",
+                  "required" : false
+                },
+                {
+                  "type" : "string",
+                  "name" : "dataset_assay_ontology_term_id",
+                  "description" : "The `assay_ontology_term_id` of every observation, or `mixed` when the observations differ: then `obs.assay_ontology_term_id` says which each has. Present exactly when the cell table has `assay_ontology_term_id`.",
+                  "required" : true
+                },
+                {
+                  "type" : "string",
+                  "name" : "dataset_tissue",
+                  "description" : "The `tissue` of every observation, or `mixed` when the observations differ: then `obs.tissue` says which each has. Present exactly when the cell table has `tissue`.",
+                  "required" : false
+                },
+                {
+                  "type" : "string",
+                  "name" : "dataset_tissue_ontology_term_id",
+                  "description" : "The `tissue_ontology_term_id` of every observation, or `mixed` when the observations differ: then `obs.tissue_ontology_term_id` says which each has. Present exactly when the cell table has `tissue_ontology_term_id`.",
+                  "required" : true
+                },
+                {
+                  "type" : "string",
+                  "name" : "image_source",
+                  "description" : "Who made the morphology image (`image`): `author`, `vendor`, `third_party` or `loader`.\nAbsent when the dataset has no morphology image (`image`).\n",
+                  "required" : false
+                },
+                {
+                  "type" : "string",
+                  "name" : "image_source_description",
+                  "description" : "Who made the morphology image (`image`), and how, in one or two sentences.\nAbsent when the dataset has no morphology image (`image`).\n",
+                  "required" : false
+                },
+                {
+                  "type" : "string",
+                  "name" : "he_image_source",
+                  "description" : "Who made the H&E image (`he_image`): `author`, `vendor`, `third_party` or `loader`.\nAbsent when the dataset has no H&E image (`he_image`).\n",
+                  "required" : false
+                },
+                {
+                  "type" : "string",
+                  "name" : "he_image_source_description",
+                  "description" : "Who made the H&E image (`he_image`), and how, in one or two sentences.\nAbsent when the dataset has no H&E image (`he_image`).\n",
+                  "required" : false
+                },
+                {
+                  "type" : "string",
+                  "name" : "transcripts_source",
+                  "description" : "Who made the transcript locations (`transcripts`): `author`, `vendor`, `third_party` or `loader`.\nAbsent when the dataset has no transcript locations (`transcripts`).\n",
+                  "required" : false
+                },
+                {
+                  "type" : "string",
+                  "name" : "transcripts_source_description",
+                  "description" : "Who made the transcript locations (`transcripts`), and how, in one or two sentences.\nAbsent when the dataset has no transcript locations (`transcripts`).\n",
+                  "required" : false
+                },
+                {
+                  "type" : "string",
+                  "name" : "nucleus_segmentation_source",
+                  "description" : "Who made the nucleus segmentation (`nucleus_labels`, `nucleus_boundaries`): `author`, `vendor`, `third_party` or `loader`.\nAbsent when the dataset has no nucleus segmentation (`nucleus_labels`, `nucleus_boundaries`).\n",
+                  "required" : false
+                },
+                {
+                  "type" : "string",
+                  "name" : "nucleus_segmentation_method",
+                  "description" : "Method that produced the nucleus segmentation (`nucleus_labels`, `nucleus_boundaries`): `manual`, `algorithmic`, `both` or `unknown`.\nAbsent when the dataset has no nucleus segmentation (`nucleus_labels`, `nucleus_boundaries`).\n",
+                  "required" : false
+                },
+                {
+                  "type" : "string",
+                  "name" : "nucleus_segmentation_source_description",
+                  "description" : "Who made the nucleus segmentation (`nucleus_labels`, `nucleus_boundaries`), and how, in one or two sentences.\nAbsent when the dataset has no nucleus segmentation (`nucleus_labels`, `nucleus_boundaries`).\n",
+                  "required" : false
+                },
+                {
+                  "type" : "string",
+                  "name" : "cell_segmentation_source",
+                  "description" : "Who made the cell segmentation (`cell_labels`, `cell_boundaries`): `author`, `vendor`, `third_party` or `loader`.\nAbsent when the dataset has no cell segmentation (`cell_labels`, `cell_boundaries`).\n",
+                  "required" : false
+                },
+                {
+                  "type" : "string",
+                  "name" : "cell_segmentation_method",
+                  "description" : "Method that produced the cell segmentation (`cell_labels`, `cell_boundaries`): `manual`, `algorithmic`, `both` or `unknown`.\nAbsent when the dataset has no cell segmentation (`cell_labels`, `cell_boundaries`).\n",
+                  "required" : false
+                },
+                {
+                  "type" : "string",
+                  "name" : "cell_segmentation_source_description",
+                  "description" : "Who made the cell segmentation (`cell_labels`, `cell_boundaries`), and how, in one or two sentences.\nAbsent when the dataset has no cell segmentation (`cell_labels`, `cell_boundaries`).\n",
+                  "required" : false
+                },
+                {
+                  "type" : "string",
+                  "name" : "transcript_assignment_source",
+                  "description" : "Who made the assignment of transcripts to cells (`cell_id` of the `transcripts`): `author`, `vendor`, `third_party` or `loader`.\nAbsent when the dataset has no assignment of transcripts to cells (`cell_id` of the `transcripts`).\n",
+                  "required" : false
+                },
+                {
+                  "type" : "string",
+                  "name" : "transcript_assignment_method",
+                  "description" : "Method that produced the assignment of transcripts to cells (`cell_id` of the `transcripts`): `manual`, `algorithmic`, `both` or `unknown`.\nAbsent when the dataset has no assignment of transcripts to cells (`cell_id` of the `transcripts`).\n",
+                  "required" : false
+                },
+                {
+                  "type" : "string",
+                  "name" : "transcript_assignment_source_description",
+                  "description" : "Who made the assignment of transcripts to cells (`cell_id` of the `transcripts`), and how, in one or two sentences.\nAbsent when the dataset has no assignment of transcripts to cells (`cell_id` of the `transcripts`).\n",
+                  "required" : false
+                },
+                {
+                  "type" : "string",
+                  "name" : "positions_source",
+                  "description" : "Who made the cell or spot positions (`cell_circles`, `spots`): `author`, `vendor`, `third_party` or `loader`.\nAbsent when the dataset has no cell or spot positions (`cell_circles`, `spots`).\n",
+                  "required" : false
+                },
+                {
+                  "type" : "string",
+                  "name" : "positions_source_description",
+                  "description" : "Who made the cell or spot positions (`cell_circles`, `spots`), and how, in one or two sentences.\nAbsent when the dataset has no cell or spot positions (`cell_circles`, `spots`).\n",
+                  "required" : false
+                },
+                {
+                  "type" : "string",
+                  "name" : "counts_source",
+                  "description" : "Who made the counts: `author`, `vendor`, `third_party` or `loader`.",
+                  "required" : true
+                },
+                {
+                  "type" : "string",
+                  "name" : "counts_source_description",
+                  "description" : "Who made the counts, and how: the pipeline and its version, in one or two sentences.",
+                  "required" : true
+                },
+                {
+                  "type" : "string",
+                  "name" : "batch_source",
+                  "description" : "Who made the batch labels: `author`, `vendor`, `third_party` or `loader`.\nAbsent when the dataset has no batch labels.\n",
+                  "required" : false
+                },
+                {
+                  "type" : "string",
+                  "name" : "batch_source_description",
+                  "description" : "What a batch of this dataset is, such as a donor, a sample or a sequencing run, and who defined it, in one or two sentences.\nAbsent when the dataset has no batch labels.\n",
+                  "required" : false
+                },
+                {
+                  "type" : "string",
+                  "name" : "cell_type_source",
+                  "description" : "Who made the cell type annotations: `author`, `vendor`, `third_party` or `loader`.\nAbsent when the dataset has no cell type annotations.\n",
+                  "required" : false
+                },
+                {
+                  "type" : "string",
+                  "name" : "cell_type_method",
+                  "description" : "Method that produced the cell type annotations: `manual`, `algorithmic`, `both` or `unknown`.\nAbsent when the dataset has no cell type annotations.\n",
+                  "required" : false
+                },
+                {
+                  "type" : "string",
+                  "name" : "cell_type_source_description",
+                  "description" : "Who made the cell type annotations, and how, in one or two sentences.\nAbsent when the dataset has no cell type annotations.\n",
+                  "required" : false
+                },
+                {
+                  "type" : "string",
+                  "name" : "spatial_domain_source",
+                  "description" : "Who made the spatial domain annotations: `author`, `vendor`, `third_party` or `loader`.\nAbsent when the dataset has no spatial domain annotations.\n",
+                  "required" : false
+                },
+                {
+                  "type" : "string",
+                  "name" : "spatial_domain_method",
+                  "description" : "Method that produced the spatial domain annotations: `manual`, `algorithmic`, `both` or `unknown`.\nAbsent when the dataset has no spatial domain annotations.\n",
+                  "required" : false
+                },
+                {
+                  "type" : "string",
+                  "name" : "spatial_domain_source_description",
+                  "description" : "Who made the spatial domain annotations, and how, in one or two sentences.\nAbsent when the dataset has no spatial domain annotations.\n",
+                  "required" : false
+                },
+                {
+                  "type" : "string",
+                  "name" : "annotation_columns",
+                  "description" : "Other columns of the cell table that hold annotations, such as a coarser cell type or the labels of the authors. Each has a `<column>_source`, `<column>_method` and `<column>_source_description`.",
+                  "required" : false,
+                  "multiple" : true
+                },
+                {
+                  "type" : "string",
+                  "name" : "ground_truth_level",
+                  "description" : "How much ground truth the dataset has: `rich` (two or more kinds), `moderate` (one kind) or `none` (no ground truth). The kinds of ground truth are cell types, a cell or nucleus segmentation and spatial domains. An annotation is ground truth when its method is `manual` or `both`.",
+                  "required" : true
+                },
+                {
+                  "type" : "double",
+                  "name" : "micrometers_per_unit",
+                  "description" : "Size of one unit of the `global` coordinate system, in micrometers. Absent when the physical scale is unknown.",
+                  "required" : false
+                }
+              ],
+              "images" : [
+                {
+                  "type" : "object",
+                  "name" : "image",
+                  "description" : "Morphology image, e.g. DAPI or another fluorescence stain. Channel 0 is the nuclear stain when there is one.",
+                  "required" : false
+                },
+                {
+                  "type" : "object",
+                  "name" : "he_image",
+                  "description" : "H&E stained image.",
+                  "required" : false
+                }
+              ],
+              "labels" : [
+                {
+                  "type" : "object",
+                  "name" : "cell_labels",
+                  "description" : "Cell segmentation mask.",
+                  "required" : false
+                },
+                {
+                  "type" : "object",
+                  "name" : "nucleus_labels",
+                  "description" : "Nucleus segmentation mask.",
+                  "required" : false
+                }
+              ],
+              "points" : [
+                {
+                  "type" : "dataframe",
+                  "name" : "transcripts",
+                  "description" : "Location of each detected transcript.",
+                  "required" : false,
+                  "columns" : [
+                    {
+                      "type" : "double",
+                      "name" : "x",
+                      "description" : "x-coordinate of the transcript, in the intrinsic units of the element; use its transformation to `global` to compare it with other elements.",
+                      "required" : true
+                    },
+                    {
+                      "type" : "double",
+                      "name" : "y",
+                      "description" : "y-coordinate of the transcript, in the intrinsic units of the element; use its transformation to `global` to compare it with other elements.",
+                      "required" : true
+                    },
+                    {
+                      "type" : "double",
+                      "name" : "z",
+                      "description" : "z-coordinate of the transcript, in the intrinsic units of the element.",
+                      "required" : false
+                    },
+                    {
+                      "type" : "categorical",
+                      "name" : "feature_name",
+                      "description" : "Name of the feature the transcript was detected for. Genes match `feature_name` of the table's `var`; features that are not genes (control probes, blanks) can occur in the transcripts without being in the table.",
+                      "required" : true
+                    },
+                    {
+                      "type" : "string",
+                      "name" : "cell_id",
+                      "description" : "The cell the transcript is assigned to, as an obs name of the table. Missing for transcripts that are not assigned to a cell.\n",
+                      "required" : false
+                    },
+                    {
+                      "type" : "boolean",
+                      "name" : "overlaps_nucleus",
+                      "description" : "Whether the transcript overlaps with a nucleus.",
+                      "required" : false
+                    },
+                    {
+                      "type" : "long",
+                      "name" : "transcript_id",
+                      "description" : "Unique identifier of the transcript.",
+                      "required" : false
+                    },
+                    {
+                      "type" : "double",
+                      "name" : "qv",
+                      "description" : "Quality value of the transcript.",
+                      "required" : false
+                    }
+                  ]
+                }
+              ],
+              "shapes" : [
+                {
+                  "type" : "dataframe",
+                  "name" : "cell_boundaries",
+                  "description" : "Cell boundaries, as polygons.",
+                  "required" : false,
+                  "columns" : [
+                    {
+                      "type" : "object",
+                      "name" : "geometry",
+                      "description" : "Polygon of the cell boundary, in the intrinsic units of the element; use its transformation to `global` to compare it with other elements.",
+                      "required" : true
+                    }
+                  ]
+                },
+                {
+                  "type" : "dataframe",
+                  "name" : "nucleus_boundaries",
+                  "description" : "Nucleus boundaries, as polygons.",
+                  "required" : false,
+                  "columns" : [
+                    {
+                      "type" : "object",
+                      "name" : "geometry",
+                      "description" : "Polygon of the nucleus boundary, in the intrinsic units of the element; use its transformation to `global` to compare it with other elements.",
+                      "required" : true
+                    }
+                  ]
+                },
+                {
+                  "type" : "dataframe",
+                  "name" : "cell_circles",
+                  "description" : "Centroids of the cells or nuclei, as circles, for datasets without cell or nucleus boundaries.",
+                  "required" : false,
+                  "columns" : [
+                    {
+                      "type" : "object",
+                      "name" : "geometry",
+                      "description" : "Centroid of the cell or nucleus, in the intrinsic units of the element; use its transformation to `global` to compare it with other elements.",
+                      "required" : true
+                    },
+                    {
+                      "type" : "double",
+                      "name" : "radius",
+                      "description" : "Radius of the circle, in the intrinsic units of the element.",
+                      "required" : true
+                    }
+                  ]
+                },
+                {
+                  "type" : "dataframe",
+                  "name" : "spots",
+                  "description" : "Spots, beads, bins or grid pixels of a spot-based technology, as circles.",
+                  "required" : false,
+                  "columns" : [
+                    {
+                      "type" : "object",
+                      "name" : "geometry",
+                      "description" : "Centre of the spot, in the intrinsic units of the element; use its transformation to `global` to compare it with other elements.",
+                      "required" : true
+                    },
+                    {
+                      "type" : "double",
+                      "name" : "radius",
+                      "description" : "Radius of the spot, in the intrinsic units of the element.",
+                      "required" : true
+                    }
+                  ]
+                }
+              ],
+              "tables" : [
+                {
+                  "type" : "anndata",
+                  "name" : "table",
+                  "description" : "Raw counts and metadata of the observations (cells or spots). Annotates exactly one of `cell_labels`, `cell_boundaries` or `cell_circles` when the observations are cells, or `spots` when they are spots.",
+                  "required" : true,
+                  "layers" : [
+                    {
+                      "type" : "integer",
+                      "name" : "counts",
+                      "description" : "Raw counts",
+                      "required" : true
+                    }
+                  ],
+                  "obs" : [
+                    {
+                      "type" : "string",
+                      "name" : "assay",
+                      "description" : "Type of assay used to generate the cell data, indicating the methodology or technique employed.",
+                      "required" : false
+                    },
+                    {
+                      "type" : "string",
+                      "name" : "assay_ontology_term_id",
+                      "description" : "Experimental Factor Ontology (`EFO:`) term identifier for the assay, providing a standardized reference to the assay type.",
+                      "required" : true
+                    },
+                    {
+                      "type" : "string",
+                      "name" : "cell_type",
+                      "description" : "Classification of the cell type based on its characteristics and function within the tissue or organism.",
+                      "required" : false
+                    },
+                    {
+                      "type" : "string",
+                      "name" : "cell_type_ontology_term_id",
+                      "description" : "Cell Ontology (`CL:`) term identifier for the cell type, offering a standardized reference to the specific cell classification.",
+                      "required" : false
+                    },
+                    {
+                      "type" : "string",
+                      "name" : "development_stage",
+                      "description" : "Stage of development of the organism or tissue from which the cell is derived, indicating its maturity or developmental phase.",
+                      "required" : false
+                    },
+                    {
+                      "type" : "string",
+                      "name" : "development_stage_ontology_term_id",
+                      "description" : "Ontology term identifier for the developmental stage, providing a standardized reference to the organism's developmental phase.\n\nIf the organism is human (`organism_ontology_term_id == 'NCBITaxon:9606'`), then the Human Developmental Stages (`HsapDv:`) ontology is used.  \nIf the organism is mouse (`organism_ontology_term_id == 'NCBITaxon:10090'`), then the Mouse Developmental Stages (`MmusDv:`) ontology is used.\nOtherwise, the Uberon (`UBERON:`) ontology is used.\n",
+                      "required" : false
+                    },
+                    {
+                      "type" : "string",
+                      "name" : "disease",
+                      "description" : "Information on any disease or pathological condition associated with the cell or donor.",
+                      "required" : false
+                    },
+                    {
+                      "type" : "string",
+                      "name" : "disease_ontology_term_id",
+                      "description" : "Ontology term identifier for the disease, enabling standardized disease classification and referencing.\n\nMust be a term from the Mondo Disease Ontology (`MONDO:`) ontology term, or `PATO:0000461` from the Phenotype And Trait Ontology (`PATO:`).\n",
+                      "required" : false
+                    },
+                    {
+                      "type" : "string",
+                      "name" : "donor_id",
+                      "description" : "Identifier for the donor from whom the cell sample is obtained.",
+                      "required" : false
+                    },
+                    {
+                      "type" : "string",
+                      "name" : "sample_id",
+                      "description" : "Identifier for the sample (a specimen, tissue section or library) from which the cell is obtained, when the source distinguishes samples from donors.",
+                      "required" : false
+                    },
+                    {
+                      "type" : "string",
+                      "name" : "organism",
+                      "description" : "Organism from which the cell sample is obtained.",
+                      "required" : true
+                    },
+                    {
+                      "type" : "string",
+                      "name" : "organism_ontology_term_id",
+                      "description" : "Ontology term identifier for the organism, providing a standardized reference for the organism.\n\nMust be a term from the NCBI Taxonomy Ontology (`NCBITaxon:`) which is a child of `NCBITaxon:33208`.\n",
+                      "required" : true
+                    },
+                    {
+                      "type" : "string",
+                      "name" : "sex",
+                      "description" : "Biological sex of the donor or source organism, crucial for studies involving sex-specific traits or conditions.",
+                      "required" : false
+                    },
+                    {
+                      "type" : "string",
+                      "name" : "sex_ontology_term_id",
+                      "description" : "Ontology term identifier for the biological sex, ensuring standardized classification of sex. Only `PATO:0000383`, `PATO:0000384` and `PATO:0001340` are allowed.",
+                      "required" : false
+                    },
+                    {
+                      "type" : "string",
+                      "name" : "tissue",
+                      "description" : "Specific tissue from which the cells were derived, key for context and specificity in cell studies.",
+                      "required" : false
+                    },
+                    {
+                      "type" : "string",
+                      "name" : "tissue_ontology_term_id",
+                      "description" : "Ontology term identifier for the tissue, providing a standardized reference for the tissue type.\n\nFor organoid or tissue samples, the Uber-anatomy ontology (`UBERON:`) is used. The term ids must be a child term of `UBERON:0001062` (anatomical entity).\nFor cell cultures, the Cell Ontology (`CL:`) is used. The term ids cannot be `CL:0000255`, `CL:0000257` or `CL:0000548`.\n",
+                      "required" : true
+                    },
+                    {
+                      "type" : "string",
+                      "name" : "batch",
+                      "description" : "A batch identifier. This label is very context-dependent and may be a combination of the tissue, assay, donor, etc.",
+                      "required" : false
+                    },
+                    {
+                      "type" : "string",
+                      "name" : "spatial_domain",
+                      "description" : "Region or domain of the tissue the observation belongs to.",
+                      "required" : false
+                    }
+                  ],
+                  "var" : [
+                    {
+                      "type" : "string",
+                      "name" : "feature_id",
+                      "description" : "Unique identifier for the feature, usually a ENSEMBL gene id.",
+                      "required" : false
+                    },
+                    {
+                      "type" : "string",
+                      "name" : "feature_name",
+                      "description" : "A human-readable name for the feature, usually a gene symbol.",
+                      "required" : true
+                    }
+                  ],
+                  "obsm" : [
+                    {
+                      "type" : "double",
+                      "name" : "spatial",
+                      "description" : "Spatial coordinates of the observations in the format `x, y`, in units of the `global` coordinate system.",
+                      "required" : true
+                    }
+                  ],
+                  "uns" : [
+                    {
+                      "type" : "object",
+                      "name" : "spatialdata_attrs",
+                      "description" : "SpatialData's link from the table to the element it annotates (`region`, `region_key` and `instance_key`).",
+                      "required" : true
+                    }
+                  ]
+                }
+              ],
+              "coordinate_systems" : [
+                {
+                  "type" : "object",
+                  "name" : "global",
+                  "description" : "The coordinate system that every element has its one transformation to.",
+                  "required" : true
+                }
+              ]
+            }
+          },
+          "example" : [
+            "raw.spatialdata.zarr"
+          ],
+          "must_exist" : true,
+          "create_parent" : true,
+          "required" : true,
+          "direction" : "output",
+          "multiple" : false,
+          "multiple_sep" : ";"
+        }
+      ]
+    },
+    {
+      "name" : "Inputs",
+      "arguments" : [
+        {
+          "type" : "file",
+          "name" : "--input_expression",
+          "description" : "The filtered feature-barcode matrix of Space Ranger (`filtered_feature_bc_matrix.h5`).\nIn a Nextflow workflow this can also be a URL, which Nextflow downloads.\n",
+          "example" : [
+            "https:/cf.10xgenomics.com/samples/spatial-exp/2.0.0/CytAssist_FFPE_Mouse_Brain_Rep1/CytAssist_FFPE_Mouse_Brain_Rep1_filtered_feature_bc_matrix.h5"
+          ],
+          "must_exist" : true,
+          "create_parent" : true,
+          "required" : true,
+          "direction" : "input",
+          "multiple" : false,
+          "multiple_sep" : ";"
+        },
+        {
+          "type" : "file",
+          "name" : "--input_spatial",
+          "description" : "The spatial outputs of Space Ranger (`spatial.tar.gz`), or the extracted `spatial` directory.\nIn a Nextflow workflow this can also be a URL of the tarball, which Nextflow downloads.\n",
+          "example" : [
+            "https:/cf.10xgenomics.com/samples/spatial-exp/2.0.0/CytAssis''' + '''t_FFPE_Mouse_Brain_Rep1/CytAssist_FFPE_Mouse_Brain_Rep1_spatial.tar.gz"
+          ],
+          "must_exist" : true,
+          "create_parent" : true,
+          "required" : true,
+          "direction" : "input",
+          "multiple" : false,
+          "multiple_sep" : ";"
+        },
+        {
+          "type" : "string",
+          "name" : "--stain",
+          "description" : "What the tissue image shows: `he` for an H&E stain, stored as `he_image` (its source is\n`--he_image_source`), or `if` for an immunofluorescence stain, stored as `image` (its source is\n`--image_source`).\n",
+          "default" : [
+            "he"
+          ],
+          "required" : false,
+          "choices" : [
+            "he",
+            "if"
+          ],
+          "direction" : "input",
+          "multiple" : false,
           "multiple_sep" : ";"
         }
       ]
     },
     {
       "name" : "Gene or spot filtering",
-      "description" : "Arguments related to filtering cells and genes by counts.",
+      "description" : "Arguments related to filtering spots and genes by counts.",
       "arguments" : [
         {
           "type" : "integer",
@@ -3182,7 +4416,7 @@ meta = [
         {
           "type" : "integer",
           "name" : "--gene_filter_min_spots",
-          "description" : "Remove genes expressed in less than this number of cells.",
+          "description" : "Remove genes expressed in less than this number of spots.",
           "example" : [
             50
           ],
@@ -3203,7 +4437,7 @@ meta = [
         {
           "type" : "boolean",
           "name" : "--remove_mitochondrial",
-          "description" : "Remove mitochondrial genes?",
+          "description" : "Remove mitochondrial genes (gene names starting with `MT-`, `mt-` or `mt:`)?",
           "required" : false,
           "direction" : "input",
           "multiple" : false,
@@ -3217,16 +4451,60 @@ meta = [
       "type" : "python_script",
       "path" : "script.py",
       "is_executable" : true
+    },
+    {
+      "type" : "file",
+      "path" : "/src/utils/spatialdata_utils.py"
+    },
+    {
+      "type" : "file",
+      "path" : "/src/utils/spatial_ground_truth.py"
+    },
+    {
+      "type" : "file",
+      "path" : "/src/utils/dataset_metadata.py"
+    },
+    {
+      "type" : "file",
+      "path" : "/src/utils/source_keys.py"
     }
   ],
-  "description" : "Download a SpaceRanger h5 gene expression file and spatial imaging data from the 10x genomics website (or someplace else).\n",
+  "description" : "Load the output of 10x Space Ranger for a Visium dataset as a raw spatial dataset: the\nhigh-resolution tissue image, the spots as circles and a table of the gene expression counts\nper spot. `global` is in pixels of the full-resolution image, whose size in micrometers is\nmeasured on the spot grid: the centres of neighbouring spots are 100 µm apart. The spots are\ncircles of Space Ranger's `spot_diameter_fullres`, which on CytAssist slides is not the\nphysical spot size.\n\nThe spots are the observations. Their positions are those Space Ranger computed on the slide of\nthe vendor, so they are the vendor's: without `--positions_source`, the positions get source\n`vendor` and a description that names the version of Space Ranger. Who stained and imaged the\ntissue, and who ran Space Ranger to make the counts, does not show in the output: the source of\nthe image (`--he_image_source` for an H&E stain, `--image_source` for an immunofluorescence\nstain, with its description) and of the counts are always given. A Visium output has no cell\ntypes, segmentation, transcripts, batches or spatial domains, so its `ground_truth_level` is\n`none`; arguments for those items are refused.\n",
   "test_resources" : [
     {
       "type" : "python_script",
       "path" : "test.py",
       "is_executable" : true
+    },
+    {
+      "type" : "file",
+      "path" : "/src/utils/spatialdata_utils.py"
+    },
+    {
+      "type" : "file",
+      "path" : "/src/utils/spatial_ground_truth.py"
+    },
+    {
+      "type" : "file",
+      "path" : "/src/utils/dataset_metadata.py"
+    },
+    {
+      "type" : "file",
+      "path" : "/src/utils/source_keys.py"
+    },
+    {
+      "type" : "file",
+      "path" : "/src/utils/spatialdata_test_data.py"
     }
   ],
+  "info" : {
+    "type" : "dataset_loader",
+    "type_info" : {
+      "label" : "Spatial dataset loader",
+      "summary" : "A component which generates a \\"Raw spatial dataset\\".",
+      "description" : "A spatial dataset loader will typically have one or more URLs or identifiers as input arguments,\nwhich define where the script needs to download a dataset from, and converts it to a SpatialData store.\n\nA loader never generates annotations or segmentations. It only stores what came with the data, and says where each item comes from in the attrs `<item>_source`, `<item>_method` (annotations only) and `<item>_source_description`.\n\n`<item>_source` is one of:\n\n- `author`: the people who generated or published the dataset.\n- `vendor`: the vendor of the platform: its instrument, its analysis pipeline or its curators.\n- `third_party`: someone else, such as a later study or a portal that reprocessed or reannotated the data.\n- `loader`: the OpenProblems loader, which only derives values from other items of the dataset.\n\n`<item>_method` is one of:\n\n- `manual`: assigned or drawn by people.\n- `algorithmic`: the output of an algorithm, which nobody verified.\n- `both`: proposed by an algorithm and then curated or verified by people.\n- `unknown`: not documented.\n\nAn annotation is ground truth when its method is `manual` or `both`.\n\nA dataset without ground truth is added too: its `ground_truth_level` is `none`.\n"
+    }
+  },
   "status" : "enabled",
   "scope" : {
     "image" : "public",
@@ -3255,6 +4533,11 @@ meta = [
       "type" : "nextflow",
       "id" : "nextflow",
       "directives" : {
+        "label" : [
+          "midmem",
+          "midcpu",
+          "midtime"
+        ],
         "tag" : "$id"
       },
       "auto" : {
@@ -3285,14 +4568,14 @@ meta = [
     {
       "type" : "docker",
       "id" : "docker",
-      "image" : "ghcr.io/openproblems-bio/base_python:1.0.4",
+      "image" : "openproblems/base_python_spatial:1",
       "namespace_separator" : "/",
       "setup" : [
         {
           "type" : "python",
           "user" : false,
           "packages" : [
-            "squidpy"
+            "spatialdata-io==0.7.1"
           ],
           "upgrade" : true
         },
@@ -3315,7 +4598,7 @@ meta = [
     "engine" : "docker",
     "output" : "target/nextflow/loaders/spatial/tenx_visium",
     "viash_version" : "0.9.7",
-    "git_commit" : "6bc6a59c4685c48255fbd188a410c994b0fc03ed",
+    "git_commit" : "9b9aad17d6abca405e1fcb78f3c7e70f430ceca1",
     "git_remote" : "https://github.com/openproblems-bio/datasets"
   },
   "package_config" : {
@@ -3325,17 +4608,17 @@ meta = [
     "info" : {
       "test_resources" : [
         {
-          "path" : "lamin://openproblems-bio/openproblems-staging/collection/Ajn1Lo8zZomVzKtQ0006",
+          "path" : "lamin://openproblems-bio/openproblems-staging/collection/Ajn1Lo8zZomVzKtQ0008",
           "dest" : "resources_test/common/cxg_mouse_pancreas_atlas",
           "strip_prefix" : "resources_test/datasets/cxg_mouse_pancreas_atlas/"
         },
         {
-          "path" : "lamin://openproblems-bio/openproblems-staging/collection/PnooFh88ZnOarg4G0002",
+          "path" : "lamin://openproblems-bio/openproblems-staging/collection/PnooFh88ZnOarg4G0004",
           "dest" : "resources_test/common/openproblems_neurips2021",
           "strip_prefix" : "resources_test/datasets/openproblems_neurips2021/"
         },
         {
-          "path" : "lamin://openproblems-bio/openproblems-staging/collection/b29q5M9pLoKdACrV0001",
+          "path" : "lamin://openproblems-bio/openproblems-staging/collection/b29q5M9pLoKdACrV0002",
           "dest" : "resources_test/common/vannan2025_lung_xenium",
           "strip_prefix" : "resources_test/datasets/vannan2025_lung_xenium/"
         }
@@ -3385,24 +4668,80 @@ def innerWorkflowFactory(args) {
   def rawScript = '''set -e
 tempscript=".viash_script.py"
 cat > "$tempscript" << VIASHMAIN
-import subprocess
-import squidpy as sq
+import json
+import sys
+import tarfile
 import tempfile
-import scanpy as sc
+from pathlib import Path, PurePosixPath
+
+import h5py
+import numpy as np
+import pandas as pd
+import scipy.sparse as sp
+from spatialdata.models import ShapesModel
+from spatialdata_io import visium
 
 ## VIASH START
 # The following code has been auto-generated by Viash.
 par = {
-  'input_expression': $( if [ ! -z ${VIASH_PAR_INPUT_EXPRESSION+x} ]; then echo "r'${VIASH_PAR_INPUT_EXPRESSION//\\'/\\'\\"\\'\\"r\\'}'"; else echo None; fi ),
-  'input_spatial': $( if [ ! -z ${VIASH_PAR_INPUT_SPATIAL+x} ]; then echo "r'${VIASH_PAR_INPUT_SPATIAL//\\'/\\'\\"\\'\\"r\\'}'"; else echo None; fi ),
-  'dataset': $( if [ ! -z ${VIASH_PAR_DATASET+x} ]; then echo "r'${VIASH_PAR_DATASET//\\'/\\'\\"\\'\\"r\\'}'"; else echo None; fi ),
   'dataset_id': $( if [ ! -z ${VIASH_PAR_DATASET_ID+x} ]; then echo "r'${VIASH_PAR_DATASET_ID//\\'/\\'\\"\\'\\"r\\'}'"; else echo None; fi ),
   'dataset_name': $( if [ ! -z ${VIASH_PAR_DATASET_NAME+x} ]; then echo "r'${VIASH_PAR_DATASET_NAME//\\'/\\'\\"\\'\\"r\\'}'"; else echo None; fi ),
-  'dataset_url': $( if [ ! -z ${VIASH_PAR_DATASET_URL+x} ]; then echo "r'${VIASH_PAR_DATASET_URL//\\'/\\'\\"\\'\\"r\\'}'"; else echo None; fi ),
-  'dataset_reference': $( if [ ! -z ${VIASH_PAR_DATASET_REFERENCE+x} ]; then echo "r'${VIASH_PAR_DATASET_REFERENCE//\\'/\\'\\"\\'\\"r\\'}'.split(';')"; else echo None; fi ),
   'dataset_summary': $( if [ ! -z ${VIASH_PAR_DATASET_SUMMARY+x} ]; then echo "r'${VIASH_PAR_DATASET_SUMMARY//\\'/\\'\\"\\'\\"r\\'}'"; else echo None; fi ),
   'dataset_description': $( if [ ! -z ${VIASH_PAR_DATASET_DESCRIPTION+x} ]; then echo "r'${VIASH_PAR_DATASET_DESCRIPTION//\\'/\\'\\"\\'\\"r\\'}'"; else echo None; fi ),
-  'dataset_organism': $( if [ ! -z ${VIASH_PAR_DATASET_ORGANISM+x} ]; then echo "r'${VIASH_PAR_DATASET_ORGANISM//\\'/\\'\\"\\'\\"r\\'}'.split(';')"; else echo None; fi ),
+  'dataset_url': $( if [ ! -z ${VIASH_PAR_DATASET_URL+x} ]; then echo "r'${VIASH_PAR_DATASET_URL//\\'/\\'\\"\\'\\"r\\'}'"; else echo None; fi ),
+  'dataset_reference': $( if [ ! -z ${VIASH_PAR_DATASET_REFERENCE+x} ]; then echo "r'${VIASH_PAR_DATASET_REFERENCE//\\'/\\'\\"\\'\\"r\\'}'.split(';')"; else echo None; fi ),
+  'dataset_source_id': $( if [ ! -z ${VIASH_PAR_DATASET_SOURCE_ID+x} ]; then echo "r'${VIASH_PAR_DATASET_SOURCE_ID//\\'/\\'\\"\\'\\"r\\'}'.split(';')"; else echo None; fi ),
+  'dataset_source_version': $( if [ ! -z ${VIASH_PAR_DATASET_SOURCE_VERSION+x} ]; then echo "r'${VIASH_PAR_DATASET_SOURCE_VERSION//\\'/\\'\\"\\'\\"r\\'}'"; else echo None; fi ),
+  'dataset_license': $( if [ ! -z ${VIASH_PAR_DATASET_LICENSE+x} ]; then echo "r'${VIASH_PAR_DATASET_LICENSE//\\'/\\'\\"\\'\\"r\\'}'"; else echo None; fi ),
+  'dataset_license_url': $( if [ ! -z ${VIASH_PAR_DATASET_LICENSE_URL+x} ]; then echo "r'${VIASH_PAR_DATASET_LICENSE_URL//\\'/\\'\\"\\'\\"r\\'}'"; else echo None; fi ),
+  'dataset_data_access': $( if [ ! -z ${VIASH_PAR_DATASET_DATA_ACCESS+x} ]; then echo "r'${VIASH_PAR_DATASET_DATA_ACCESS//\\'/\\'\\"\\'\\"r\\'}'"; else echo None; fi ),
+  'dataset_genome_reference': $( if [ ! -z ${VIASH_PAR_DATASET_GENOME_REFERENCE+x} ]; then echo "r'${VIASH_PAR_DATASET_GENOME_REFERENCE//\\'/\\'\\"\\'\\"r\\'}'"; else echo None; fi ),
+  'dataset_gene_annotation': $( if [ ! -z ${VIASH_PAR_DATASET_GENE_ANNOTATION+x} ]; then echo "r'${VIASH_PAR_DATASET_GENE_ANNOTATION//\\'/\\'\\"\\'\\"r\\'}'"; else echo None; fi ),
+  'dataset_gene_panel': $( if [ ! -z ${VIASH_PAR_DATASET_GENE_PANEL+x} ]; then echo "r'${VIASH_PAR_DATASET_GENE_PANEL//\\'/\\'\\"\\'\\"r\\'}'"; else echo None; fi ),
+  'dataset_cell_filtering': $( if [ ! -z ${VIASH_PAR_DATASET_CELL_FILTERING+x} ]; then echo "r'${VIASH_PAR_DATASET_CELL_FILTERING//\\'/\\'\\"\\'\\"r\\'}'"; else echo None; fi ),
+  'annotation_columns': $( if [ ! -z ${VIASH_PAR_ANNOTATION_COLUMNS+x} ]; then echo "r'${VIASH_PAR_ANNOTATION_COLUMNS//\\'/\\'\\"\\'\\"r\\'}'.split(';')"; else echo None; fi ),
+  'annotation_columns_source': $( if [ ! -z ${VIASH_PAR_ANNOTATION_COLUMNS_SOURCE+x} ]; then echo "r'${VIASH_PAR_ANNOTATION_COLUMNS_SOURCE//\\'/\\'\\"\\'\\"r\\'}'.split(';')"; else echo None; fi ),
+  'annotation_columns_method': $( if [ ! -z ${VIASH_PAR_ANNOTATION_COLUMNS_METHOD+x} ]; then echo "r'${VIASH_PAR_ANNOTATION_COLUMNS_METHOD//\\'/\\'\\"\\'\\"r\\'}'.split(';')"; else echo None; fi ),
+  'annotation_columns_source_description': $( if [ ! -z ${VIASH_PAR_ANNOTATION_COLUMNS_SOURCE_DESCRIPTION+x} ]; then echo "r'${VIASH_PAR_ANNOTATION_COLUMNS_SOURCE_DESCRIPTION//\\'/\\'\\"\\'\\"r\\'}'.split(';;')"; else echo None; fi ),
+  'counts_source': $( if [ ! -z ${VIASH_PAR_COUNTS_SOURCE+x} ]; then echo "r'${VIASH_PAR_COUNTS_SOURCE//\\'/\\'\\"\\'\\"r\\'}'"; else echo None; fi ),
+  'counts_source_description': $( if [ ! -z ${VIASH_PAR_COUNTS_SOURCE_DESCRIPTION+x} ]; then echo "r'${VIASH_PAR_COUNTS_SOURCE_DESCRIPTION//\\'/\\'\\"\\'\\"r\\'}'"; else echo None; fi ),
+  'batch_source': $( if [ ! -z ${VIASH_PAR_BATCH_SOURCE+x} ]; then echo "r'${VIASH_PAR_BATCH_SOURCE//\\'/\\'\\"\\'\\"r\\'}'"; else echo None; fi ),
+  'batch_source_description': $( if [ ! -z ${VIASH_PAR_BATCH_SOURCE_DESCRIPTION+x} ]; then echo "r'${VIASH_PAR_BATCH_SOURCE_DESCRIPTION//\\'/\\'\\"\\'\\"r\\'}'"; else echo None; fi ),
+  'cell_type_source': $( if [ ! -z ${VIASH_PAR_CELL_TYPE_SOURCE+x} ]; then echo "r'${VIASH_PAR_CELL_TYPE_SOURCE//\\'/\\'\\"\\'\\"r\\'}'"; else echo None; fi ),
+  'cell_type_method': $( if [ ! -z ${VIASH_PAR_CELL_TYPE_METHOD+x} ]; then echo "r'${VIASH_PAR_CELL_TYPE_METHOD//\\'/\\'\\"\\'\\"r\\'}'"; else echo None; fi ),
+  'cell_type_source_description': $( if [ ! -z ${VIASH_PAR_CELL_TYPE_SOURCE_DESCRIPTION+x} ]; then echo "r'${VIASH_PAR_CELL_TYPE_SOURCE_DESCRIPTION//\\'/\\'\\"\\'\\"r\\'}'"; else echo None; fi ),
+  'image_source': $( if [ ! -z ${VIASH_PAR_IMAGE_SOURCE+x} ]; then echo "r'${VIASH_PAR_IMAGE_SOURCE//\\'/\\'\\"\\'\\"r\\'}'"; else echo None; fi ),
+  'image_source_description': $( if [ ! -z ${VIASH_PAR_IMAGE_SOURCE_DESCRIPTION+x} ]; then echo "r'${VIASH_PAR_IMAGE_SOURCE_DESCRIPTION//\\'/\\'\\"\\'\\"r\\'}'"; else echo None; fi ),
+  'he_image_source': $( if [ ! -z ${VIASH_PAR_HE_IMAGE_SOURCE+x} ]; then echo "r'${VIASH_PAR_HE_IMAGE_SOURCE//\\'/\\'\\"\\'\\"r\\'}'"; else echo None; fi ),
+  'he_image_source_description': $( if [ ! -z ${VIASH_PAR_HE_IMAGE_SOURCE_DESCRIPTION+x} ]; then echo "r'${VIASH_PAR_HE_IMAGE_SOURCE_DESCRIPTION//\\'/\\'\\"\\'\\"r\\'}'"; else echo None; fi ),
+  'transcripts_source': $( if [ ! -z ${VIASH_PAR_TRANSCRIPTS_SOURCE+x} ]; then echo "r'${VIASH_PAR_TRANSCRIPTS_SOURCE//\\'/\\'\\"\\'\\"r\\'}'"; else echo None; fi ),
+  'transcripts_source_description': $( if [ ! -z ${VIASH_PAR_TRANSCRIPTS_SOURCE_DESCRIPTION+x} ]; then echo "r'${VIASH_PAR_TRANSCRIPTS_SOURCE_DESCRIPTION//\\'/\\'\\"\\'\\"r\\'}'"; else echo None; fi ),
+  'nucleus_segmentation_source': $( if [ ! -z ${VIASH_PAR_NUCLEUS_SEGMENTATION_SOURCE+x} ]; then echo "r'${VIASH_PAR_NUCLEUS_SEGMENTATION_SOURCE//\\'/\\'\\"\\'\\"r\\'}'"; else echo None; fi ),
+  'nucleus_segmentation_method': $( if [ ! -z ${VIASH_PAR_NUCLEUS_SEGMENTATION_METHOD+x} ]; then echo "r'${VIASH_PAR_NUCLEUS_SEGMENTATION_METHOD//\\'/\\'\\"\\'\\"r\\'}'"; else echo None; fi ),
+  'nucleus_segmentation_source_description': $( if [ ! -z ${VIASH_PAR_NUCLEUS_SEGMENTATION_SOURCE_DESCRIPTION+x} ]; then echo "r'${VIASH_PAR_NUCLEUS_SEGMENTATION_SOURCE_DESCRIPTION//\\'/\\'\\"\\'\\"r\\'}'"; else echo None; fi ),
+  'cell_segmentation_source': $( if [ ! -z ${VIASH_PAR_CELL_SEGMENTATION_SOURCE+x} ]; then echo "r'${VIASH_PAR_CELL_SEGMENTATION_SOURCE//\\'/\\'\\"\\'\\"r\\'}'"; else echo None; fi ),
+  'cell_segmentation_method': $( if [ ! -z ${VIASH_PAR_CELL_SEGMENTATION_METHOD+x} ]; then echo "r'${VIASH_PAR_CELL_SEGMENTATION_METHOD//\\'/\\'\\"\\'\\"r\\'}'"; else echo None; fi ),
+  'cell_segmentation_source_description': $( if [ ! -z ${VIASH_PAR_CELL_SEGMENTATION_SOURCE_DESCRIPTION+x} ]; then echo "r'${VIASH_PAR_CELL_SEGMENTATION_SOURCE_DESCRIPTION//\\'/\\'\\"\\'\\"r\\'}'"; else echo None; fi ),
+  'transcript_assignment_source': $( if [ ! -z ${VIASH_PAR_TRANSCRIPT_ASSIGNMENT_SOURCE+x} ]; then echo "r'${VIASH_PAR_TRANSCRIPT_ASSIGNMENT_SOURCE//\\'/\\'\\"\\'\\"r\\'}'"; else echo None; fi ),
+  'transcript_assignment_method': $( if [ ! -z ${VIASH_PAR_TRANSCRIPT_ASSIGNMENT_METHOD+x} ]; then echo "r'${VIASH_PAR_TRANSCRIPT_ASSIGNMENT_METHOD//\\'/\\'\\"\\'\\"r\\'}'"; else echo None; fi ),
+  'transcript_assignment_source_description': $( if [ ! -z ${VIASH_PAR_TRANSCRIPT_ASSIGNMENT_SOURCE_DESCRIPTION+x} ]; then echo "r'${VIASH_PAR_TRANSCRIPT_ASSIGNMENT_SOURCE_DESCRIPTION//\\'/\\'\\"\\'\\"r\\'}'"; else echo None; fi ),
+  'positions_source': $( if [ ! -z ${VIASH_PAR_POSITIONS_SOURCE+x} ]; then echo "r'${VIASH_PAR_POSITIONS_SOURCE//\\'/\\'\\"\\'\\"r\\'}'"; else echo None; fi ),
+  'positions_source_description': $( if [ ! -z ${VIASH_PAR_POSITIONS_SOURCE_DESCRIPTION+x} ]; then echo "r'${VIASH_PAR_POSITIONS_SOURCE_DESCRIPTION//\\'/\\'\\"\\'\\"r\\'}'"; else echo None; fi ),
+  'spatial_domain_source': $( if [ ! -z ${VIASH_PAR_SPATIAL_DOMAIN_SOURCE+x} ]; then echo "r'${VIASH_PAR_SPATIAL_DOMAIN_SOURCE//\\'/\\'\\"\\'\\"r\\'}'"; else echo None; fi ),
+  'spatial_domain_method': $( if [ ! -z ${VIASH_PAR_SPATIAL_DOMAIN_METHOD+x} ]; then echo "r'${VIASH_PAR_SPATIAL_DOMAIN_METHOD//\\'/\\'\\"\\'\\"r\\'}'"; else echo None; fi ),
+  'spatial_domain_source_description': $( if [ ! -z ${VIASH_PAR_SPATIAL_DOMAIN_SOURCE_DESCRIPTION+x} ]; then echo "r'${VIASH_PAR_SPATIAL_DOMAIN_SOURCE_DESCRIPTION//\\'/\\'\\"\\'\\"r\\'}'"; else echo None; fi ),
+  'organism': $( if [ ! -z ${VIASH_PAR_ORGANISM+x} ]; then echo "r'${VIASH_PAR_ORGANISM//\\'/\\'\\"\\'\\"r\\'}'"; else echo None; fi ),
+  'organism_ontology_term_id': $( if [ ! -z ${VIASH_PAR_ORGANISM_ONTOLOGY_TERM_ID+x} ]; then echo "r'${VIASH_PAR_ORGANISM_ONTOLOGY_TERM_ID//\\'/\\'\\"\\'\\"r\\'}'"; else echo None; fi ),
+  'assay': $( if [ ! -z ${VIASH_PAR_ASSAY+x} ]; then echo "r'${VIASH_PAR_ASSAY//\\'/\\'\\"\\'\\"r\\'}'"; else echo None; fi ),
+  'assay_ontology_term_id': $( if [ ! -z ${VIASH_PAR_ASSAY_ONTOLOGY_TERM_ID+x} ]; then echo "r'${VIASH_PAR_ASSAY_ONTOLOGY_TERM_ID//\\'/\\'\\"\\'\\"r\\'}'"; else echo None; fi ),
+  'tissue': $( if [ ! -z ${VIASH_PAR_TISSUE+x} ]; then echo "r'${VIASH_PAR_TISSUE//\\'/\\'\\"\\'\\"r\\'}'"; else echo None; fi ),
+  'tissue_ontology_term_id': $( if [ ! -z ${VIASH_PAR_TISSUE_ONTOLOGY_TERM_ID+x} ]; then echo "r'${VIASH_PAR_TISSUE_ONTOLOGY_TERM_ID//\\'/\\'\\"\\'\\"r\\'}'"; else echo None; fi ),
+  'disease': $( if [ ! -z ${VIASH_PAR_DISEASE+x} ]; then echo "r'${VIASH_PAR_DISEASE//\\'/\\'\\"\\'\\"r\\'}'"; else echo None; fi ),
+  'disease_ontology_term_id': $( if [ ! -z ${VIASH_PAR_DISEASE_ONTOLOGY_TERM_ID+x} ]; then echo "r'${VIASH_PAR_DISEASE_ONTOLOGY_TERM_ID//\\'/\\'\\"\\'\\"r\\'}'"; else echo None; fi ),
+  'output': $( if [ ! -z ${VIASH_PAR_OUTPUT+x} ]; then echo "r'${VIASH_PAR_OUTPUT//\\'/\\'\\"\\'\\"r\\'}'"; else echo None; fi ),
+  'input_expression': $( if [ ! -z ${VIASH_PAR_INPUT_EXPRESSION+x} ]; then echo "r'${VIASH_PAR_INPUT_EXPRESSION//\\'/\\'\\"\\'\\"r\\'}'"; else echo None; fi ),
+  'input_spatial': $( if [ ! -z ${VIASH_PAR_INPUT_SPATIAL+x} ]; then echo "r'${VIASH_PAR_INPUT_SPATIAL//\\'/\\'\\"\\'\\"r\\'}'"; else echo None; fi ),
+  'stain': $( if [ ! -z ${VIASH_PAR_STAIN+x} ]; then echo "r'${VIASH_PAR_STAIN//\\'/\\'\\"\\'\\"r\\'}'"; else echo None; fi ),
   'spot_filter_min_genes': $( if [ ! -z ${VIASH_PAR_SPOT_FILTER_MIN_GENES+x} ]; then echo "int(r'${VIASH_PAR_SPOT_FILTER_MIN_GENES//\\'/\\'\\"\\'\\"r\\'}')"; else echo None; fi ),
   'spot_filter_min_counts': $( if [ ! -z ${VIASH_PAR_SPOT_FILTER_MIN_COUNTS+x} ]; then echo "int(r'${VIASH_PAR_SPOT_FILTER_MIN_COUNTS//\\'/\\'\\"\\'\\"r\\'}')"; else echo None; fi ),
   'gene_filter_min_spots': $( if [ ! -z ${VIASH_PAR_GENE_FILTER_MIN_SPOTS+x} ]; then echo "int(r'${VIASH_PAR_GENE_FILTER_MIN_SPOTS//\\'/\\'\\"\\'\\"r\\'}')"; else echo None; fi ),
@@ -3435,64 +4774,369 @@ dep = {
 
 ## VIASH END
 
-print(f"Downloading data", flush=True)
-with tempfile.TemporaryDirectory() as tempdir:
-  input_exp = "feature_bc_matrix.h5"
-  input_sp = "image_data.tar.gz"
-  epx_data = subprocess.run(["wget", "-O", f"{tempdir}/{input_exp}", par['input_expression']], stderr=subprocess.STDOUT)
-  sp_data = subprocess.run(["wget", "-O", f"{tempdir}/{input_sp}", par['input_spatial']], stderr=subprocess.STDOUT)
-  extract_spatial = subprocess.run(["tar", "-xzf", f"{tempdir}/{input_sp}", "-C", tempdir], stderr=subprocess.STDOUT)
+sys.path.append(meta["resources_dir"])
+import dataset_metadata
+import source_keys
+import spatialdata_utils
+from spatial_ground_truth import ITEMS, TABLE, check, present_items
 
-  # Read visium data and create anndata object
-  adata = sq.read.visium(path=tempdir, counts_file=input_exp)
+# the name the reader gives the elements and its coordinate system of full-resolution pixels
+LIBRARY = "visium"
+COUNTS_FILE = "filtered_feature_bc_matrix.h5"
+SCALEFACTORS = "scalefactors_json.json"
+HIRES_IMAGE = "tissue_hires_image.png"
+# the tissue positions are in tissue_positions_list.csv before Space Ranger 2.0 and in tissue_positions.csv from 2.0 on
+POSITIONS = ["tissue_positions_list.csv", "tissue_positions.csv"]
+# what the loader does with every file of the spatial outputs, by file name: the files the reader reads, all in one
+# directory, and the files it leaves out, whose names are in \\`DROPPED_FILES\\` or start with one of \\`DROPPED_PREFIXES\\`.
+# The names are those of the outputs of Space Ranger 1.0.0 to 2.1.0, checked on the 20 datasets of
+# scripts/create_resources/tenx_visium.py; a file that is in neither stops the loader
+KEPT_FILES = {
+  SCALEFACTORS: "the scale of the images and the spot diameter, for the transformations and the radius of spots",
+  HIRES_IMAGE: "the tissue image, stored as he_image or image (--stain)",
+  **dict.fromkeys(POSITIONS, "the position of each spot on the slide and in the tissue image, the spots and obs"),
+}
+DROPPED_FILES = {
+  "tissue_lowres_image.png": "the same tissue image as tissue_hires_image.png, at a lower resolution",
+  "detected_tissue_image.jpg": (
+    "a quality-control picture of where Space Ranger detected tissue; which spots are under tissue is in the "
+    "tissue positions"
+  ),
+  "aligned_fiducials.jpg": (
+    "a quality-control picture of the fiducial frame that Space Ranger aligned to the tissue image; the result is in "
+    "the spot positions"
+  ),
+  "aligned_tissue_image.jpg": (
+    "a quality-control picture of the CytAssist image registered onto the tissue image; the result is in the spot "
+    "positions"
+  ),
+  "cytassist_image.tiff": (
+    "the low-resolution image that the CytAssist instrument took of the section on the capture area, a second image "
+    "of the same section, which the spec has no element for; the spot positions are mapped onto the tissue image"
+  ),
+  "spatial_enrichment.csv": (
+    "Moran's I of each gene, which Space Ranger computed from the counts and the spot positions: an analysis result"
+  ),
+  "barcode_fluorescence_intensity.csv": (
+    "the mean and standard deviation of the fluorescence intensity of each channel of the immunofluorescence image "
+    "per spot, which Space Ranger measured: a vendor measurement per spot that the spec has no column for yet"
+  ),
+}
+DROPPED_PREFIXES = {"._": "macOS AppleDouble metadata of the file of the same name without '._', no data"}
+# the item, and the element, of the tissue image by stain
+IMAGE_ITEMS = {"he": "he_image", "if": "image"}
+SPOT_ID = "spot_id"
+GENE_EXPRESSION = "Gene Expression"
+# the metadata of the feature-barcode matrix that the reader keeps in uns['spatial'], and where the loader stores it
+SPACERANGER_METADATA = {"software_version": "spaceranger_version", "chemistry_description": "chemistry_description"}
 
-# Make variable names unique
-adata.var_names_make_unique()
+# What the loader does with each key of the table that the reader makes of the feature-barcode matrix and the tissue
+# positions; a key that is in neither stops the loader.
+SOURCE_SLOTS = ("obs", "var", "uns", "obsm", "varm", "obsp", "varp", "layers")
+KEPT = {
+  "obs": {
+    "in_tissue": "obs['in_tissue'], as Space Ranger wrote it (1 for every spot of the filtered matrix)",
+    "array_row": "obs['array_row'], the row of the spot on the slide",
+    "array_col": "obs['array_col'], the column of the spot on the slide",
+    SPOT_ID: "obs['spot_id'], the instance key of the table and the index of spots",
+    "region": "obs['region'], the region key of the table, which becomes 'spots'",
+  },
+  "var": {"gene_ids": "the var names and var['feature_id'] of the table"},
+  "uns": {
+    "spatial": (
+      "the Space Ranger metadata in it: software_version as uns['spaceranger_version'] and chemistry_description as "
+      "uns['chemistry_description']"
+    ),
+    "spatialdata_attrs": "replaced by the link of the table to spots by spot_id",
+  },
+  "obsm": {"spatial": "obsm['spatial'], the spot centres in full-resolution pixels, the units of global"},
+}
+DROPPED = {
+  "var": {
+    "feature_types": f"the feature type, which the loader checks is '{GENE_EXPRESSION}' for every feature",
+    "genome": "the genome reference of each feature, which the loader prints; --dataset_genome_reference records it",
+  },
+}
 
-sc.pp.calculate_qc_metrics(adata, inplace=True)
+# the items that Space Ranger makes from the slide of the vendor, which are the vendor's unless the arguments say
+# otherwise: the spot positions. Who stained and imaged the tissue and who ran Space Ranger to count the reads does not
+# show in its output, so the sources of the image and of the counts are always given
+VENDOR_ITEMS = ["positions"]
+# the items that a Visium output never has; the image of the other stain is added to these
+ABSENT_ITEMS = [
+  "transcripts", "nucleus_segmentation", "cell_segmentation", "transcript_assignment", "batch", "cell_type",
+  "spatial_domain",
+]
 
-print("Filtering spots or genes")
-t0 = adata.shape
-# remove cells with few counts
-if par["spot_filter_min_counts"]:
-  sc.pp.filter_cells(adata, min_counts=par["spot_filter_min_counts"], inplace=True)
-# remove cells with few genes 
-if par["spot_filter_min_genes"]:
-  sc.pp.filter_cells(adata, min_genes=par["spot_filter_min_genes"], inplace=True)
-# remove genes that have few counts
-if par["gene_filter_min_counts"]:
-  sc.pp.filter_genes(adata, min_counts=par["gene_filter_min_counts"], inplace=True)
-# remove genes that are found in few cells
-if par["gene_filter_min_spots"]:
-  sc.pp.filter_genes(adata, min_cells=par["gene_filter_min_spots"], inplace=True)
-t1 = adata.shape
-print(f"Removed {t0[0] - t1[0]} cells and {(t0[1] - t1[1])} genes.")
+# the centres of neighbouring spots on a Visium slide are 100 µm apart; on its hexagonal grid, the neighbours of a spot
+# are two array columns away in the same row, or one row and one column away
+SPOT_DISTANCE = 100
+NEIGHBOURS = [(0, 2), (1, 1), (1, -1)]
 
-if par["remove_mitochondrial"]:
-  print("Removing mitochondrial genes")
-  non_mito_genes_list = [name for name in adata.var_names if not (name.startswith('MT-') or name.startswith('mt-'))]
-  adata = adata[:, non_mito_genes_list]
-  
-# Rename .var columns
-adata.var['feature_name'] = adata.var_names
-adata.var.set_index(adata.var['gene_ids'], inplace=True)
-adata.var.rename(columns={"gene_ids": "feature_id"}, inplace=True)
+# Space Ranger gives the diameter of a spot in full-resolution pixels as that of a 65 µm spot, which only holds for
+# slides that are not processed with CytAssist
+SPOT_DIAMETER = 65
 
-# Move counts to .layers
-print("Add metadata to uns", flush=True)
-adata.layers["counts"] = adata.X
-adata.X = None
+IMAGE_ITEM = IMAGE_ITEMS[par["stain"]]
 
-# Add metadata
-print("Add metadata to uns", flush=True)
-metadata_fields = ["dataset_id", "dataset_name", "dataset_url", "dataset_reference", "dataset_summary", "dataset_description", "dataset_organism"]
-for key in metadata_fields:
-  if key in par:
-    print(f"Setting .uns['{key}']", flush=True)
-    adata.uns[key] = par[key]
 
-print("Writing adata to file", flush=True)
-adata.write_zarr(par["dataset"])
+def provenance(item):
+  return dataset_metadata.provenance_keys(item, ITEMS[item])
+
+
+def with_vendor_sources(items, description):
+  """The arguments, with the sources of the \\`items\\` that the vendor made: those of \\`VENDOR_ITEMS\\` whose source is not
+  given as another than \\`vendor\\`, described by \\`description\\`; an argument replaces any of these."""
+  defaults = {}
+  for item in [item for item in VENDOR_ITEMS if item in items]:
+    if par.get(f"{item}_source") in [None, "vendor"]:
+      source, *method, description_key = provenance(item)
+      defaults |= {source: "vendor", description_key: description} | dict.fromkeys(method, "algorithmic")
+  return defaults | {key: value for key, value in par.items() if value is not None}
+
+
+def argument_problems():
+  """What is wrong with the arguments, all at once, before anything is read."""
+  problems = dataset_metadata.check_arguments(with_vendor_sources(VENDOR_ITEMS, vendor_description(None)), ITEMS)
+  # who stained and imaged the tissue only the user knows; once one of these is given, \\`check_arguments\\` names the
+  # others
+  keys = provenance(IMAGE_ITEM)
+  if all(par.get(key) is None for key in keys):
+    problems.append(
+      f"--{keys[0]} and --{keys[1]} are required: a Visium output has a tissue image, stored as {IMAGE_ITEM} "
+      f"(--stain {par['stain']})"
+    )
+  other_image = next(item for item in IMAGE_ITEMS.values() if item != IMAGE_ITEM)
+  problems += [
+    f"--{key} is set, but the image of --stain {par['stain']} is stored as {IMAGE_ITEM}, not {other_image}"
+    for key in provenance(other_image) if par.get(key) is not None
+  ]
+  for item in ABSENT_ITEMS:
+    problems += [
+      f"--{key} is set, but a Visium output has no {ITEMS[item].what}"
+      for key in dict.fromkeys([*provenance(item), f"{item}_method"]) if par.get(key) is not None
+    ]
+  if par.get("annotation_columns"):
+    problems.append("--annotation_columns is set, but this loader keeps no annotated columns")
+  return problems
+
+
+def vendor_description(version):
+  """A sentence on where the items of the vendor come from, that is true for any Space Ranger output."""
+  software = f"Space Ranger {version.removeprefix('spaceranger-')}" if version else "Space Ranger"
+  return f"Taken from the output of {software}, which places the spots of the slide on the tissue image."
+
+
+def dropped_file(name):
+  """Why the loader leaves out the file \\`name\\` of the spatial outputs, or None when it has no reason to."""
+  base = PurePosixPath(name).name
+  if base in DROPPED_FILES:
+    return DROPPED_FILES[base]
+  return next((reason for prefix, reason in DROPPED_PREFIXES.items() if base.startswith(prefix)), None)
+
+
+def find_spatial_files(names, where):
+  """The files among \\`names\\` (every file of the spatial outputs, by its path in them) that the reader reads, by file
+  name; they are in one directory. Every file is accounted for: one that the loader neither reads nor leaves out for a
+  reason fails."""
+  found = {}
+  for name in [SCALEFACTORS, HIRES_IMAGE, *POSITIONS]:
+    matches = sorted(path for path in names if PurePosixPath(path).name == name)
+    if len(matches) > 1:
+      raise ValueError(f"Expected at most one {name} in '{where}', found {len(matches)}: {matches[:5]}")
+    if matches:
+      found[name] = matches[0]
+  positions = [name for name in POSITIONS if name in found]
+  missing = [name for name in [SCALEFACTORS, HIRES_IMAGE] if name not in found]
+  if missing or len(positions) != 1:
+    raise ValueError(
+      f"Expected {SCALEFACTORS}, {HIRES_IMAGE} and one of {', '.join(POSITIONS)} in '{where}', found {sorted(found)}"
+    )
+  if len({PurePosixPath(path).parent for path in found.values()}) != 1:
+    raise ValueError(f"The spatial files in '{where}' are in different directories: {sorted(found.values())}")
+  kept = {path: KEPT_FILES[name] for name, path in found.items()}
+  dropped = {path: dropped_file(path) for path in names if path not in kept and dropped_file(path) is not None}
+  source_keys.check({"files": sorted(names)}, {"files": kept}, {"files": dropped})
+  print(f">> The spatial outputs have {spatialdata_utils.count(len(names), 'file')}:", flush=True)
+  for path in sorted(names):
+    print(f"     {path}: {'read' if path in kept else 'left out'}, {kept.get(path) or dropped[path]}", flush=True)
+  return list(found.values())
+
+
+def extract(archive, directory):
+  """Extract the files of \\`archive\\` that the reader reads into \\`directory\\`, return their paths."""
+  with tarfile.open(archive) as tf:
+    spatialdata_utils.check_members(tf.getnames(), directory)
+    members = {member.name: member for member in tf.getmembers()}
+    selected = find_spatial_files([name for name, member in members.items() if not member.isdir()], archive)
+    for name in selected:
+      if not members[name].isfile():
+        raise ValueError(f"Archive member '{name}' is not a regular file")
+    print(f">> Extracting {len(selected)} of {len(members)} archive members to '{directory}':", flush=True)
+    for name in selected:
+      print(f"     {name}", flush=True)
+      tf.extract(members[name], directory, filter="data")
+  return [directory / name for name in selected]
+
+
+def reader_directory(expression, spatial_files, directory):
+  """A directory laid out as the reader expects, with links to the counts and the spatial files."""
+  (directory / "spatial").mkdir(parents=True)
+  (directory / COUNTS_FILE).symlink_to(expression.resolve())
+  for path in spatial_files:
+    (directory / "spatial" / path.name).symlink_to(path.resolve())
+  return directory
+
+
+def gene_symbols(path, gene_ids):
+  """The gene symbols of \\`gene_ids\\` as in the feature-barcode matrix, which the reader makes unique."""
+  with h5py.File(path, "r") as f:
+    features = f["matrix/features"]
+    symbols = dict(zip(features["id"].asstr()[:], features["name"].asstr()[:]))
+  return [symbols[gene_id] for gene_id in gene_ids]
+
+
+def micrometers_per_pixel(table):
+  """The size of a full-resolution pixel, from the distances between the centres of neighbouring spots, or None
+  when no two spots are neighbours."""
+  grid = {(row, col): i for i, (row, col) in enumerate(zip(table.obs["array_row"], table.obs["array_col"]))}
+  coords = np.asarray(table.obsm["spatial"], dtype=float)
+  distances = [
+    np.linalg.norm(coords[i] - coords[grid[(row + d_row, col + d_col)]])
+    for (row, col), i in grid.items()
+    for d_row, d_col in NEIGHBOURS
+    if (row + d_row, col + d_col) in grid
+  ]
+  print(f">> {len(distances)} pairs of neighbouring spots", flush=True)
+  return float(SPOT_DISTANCE / np.mean(distances)) if distances else None
+
+
+def check_counts(counts):
+  """Counts are non-negative whole numbers."""
+  values = sp.csr_matrix(counts).data
+  if not np.array_equal(values, np.round(values)):
+    raise ValueError("The feature-barcode matrix has counts that are not whole numbers")
+  if (values < 0).any():
+    raise ValueError("The feature-barcode matrix has negative counts")
+
+
+def check_feature_types(var):
+  """Only genes: a feature of another type, such as an antibody of a gene and protein dataset, would be stored as a
+  gene."""
+  types = var["feature_types"].astype(str).value_counts()
+  others = types.drop(GENE_EXPRESSION, errors="ignore")
+  if len(others) > 0:
+    listed = ", ".join(f"{n} '{kind}'" for kind, n in others.items())
+    raise ValueError(f"The feature-barcode matrix has features that are not '{GENE_EXPRESSION}': {listed}")
+
+
+def make_table(table, expression, metadata):
+  attrs = table.uns["spatialdata_attrs"]
+  print(f">> The reader links the table to '{attrs['region']}' by '{attrs['instance_key']}'", flush=True)
+  source_keys.check(source_keys.keys(table, SOURCE_SLOTS), KEPT, DROPPED)
+
+  check_feature_types(table.var)
+  if "genome" in table.var:
+    print(f">> Genomes of the features: {sorted(table.var['genome'].astype(str).unique())}", flush=True)
+  print(f">> Chemistry: {metadata.get('chemistry_description')}", flush=True)
+
+  # the gene ids as the index, the gene symbols as in the source
+  feature_id = table.var["gene_ids"].astype(str).to_numpy()
+  feature_name = gene_symbols(expression, feature_id)
+  table.var = pd.DataFrame({"feature_id": feature_id, "feature_name": feature_name}, index=feature_id)
+  table.uns = {name: metadata[key] for key, name in SPACERANGER_METADATA.items() if metadata.get(key)}
+
+  # before filtering, so that every count of the source is checked
+  check_counts(table.X)
+  table = spatialdata_utils.filter_table(table, par, "spot")
+
+  # the counts in layers
+  table.layers["counts"] = sp.csr_matrix(table.X).astype(np.int32)
+  table.X = None
+
+  # the spot centres are in full-resolution pixels, the units of global
+  table.obsm["spatial"] = np.asarray(table.obsm["spatial"], dtype=float)
+
+  spatialdata_utils.add_obs_constants(table, par)
+  return spatialdata_utils.annotate(table, "spots", instance_key=SPOT_ID)
+
+
+def make_spots(spots, table):
+  """The spots of the table, in its order, with their transformations."""
+  return ShapesModel.parse(spots.loc[table.obs[SPOT_ID].to_numpy()])
+
+
+spatialdata_utils.raise_problems(argument_problems(), "The arguments are invalid:")
+
+# extract next to the output, on the same volume, and only what the reader reads
+output = Path(par["output"]).resolve()
+output.parent.mkdir(parents=True, exist_ok=True)
+with tempfile.TemporaryDirectory(dir=output.parent, prefix=".visium_") as temp_dir:
+  temp_dir = Path(temp_dir)
+  source = Path(par["input_spatial"])
+  if source.is_dir():
+    names = [str(path) for path in source.rglob("*") if path.is_file()]
+    spatial_files = [Path(name) for name in find_spatial_files(names, source)]
+  elif tarfile.is_tarfile(source):
+    spatial_files = extract(source, temp_dir / "extracted")
+  else:
+    raise ValueError(f"Expected a Space Ranger spatial tarball or directory, got '{source}'")
+  visium_dir = reader_directory(Path(par["input_expression"]), spatial_files, temp_dir / LIBRARY)
+  print(f">> Reading the Space Ranger output in '{visium_dir}'", flush=True)
+
+  with open(visium_dir / "spatial" / SCALEFACTORS) as f:
+    scalefactors = json.load(f)
+  print(f">> Scale factors: {scalefactors}", flush=True)
+
+  # every feature, so that features that are not genes are refused rather than left out silently
+  sdata = visium(visium_dir, dataset_id=LIBRARY, var_names_make_unique=False, gex_only=False)
+  print(sdata, flush=True)
+
+  metadata = sdata.tables[TABLE].uns["spatial"][LIBRARY]["metadata"]
+  print(f">> Space Ranger metadata: {metadata}", flush=True)
+  version = metadata.get("software_version")
+
+  # the high-resolution image, named after its stain
+  image = sdata.images[f"{LIBRARY}_hires_image"]
+  for name in list(sdata.images):
+    del sdata.images[name]
+  sdata.images[IMAGE_ITEM] = image
+  channels = image.coords["c"].values.tolist()
+  print(f">> Keeping the high-resolution image as '{IMAGE_ITEM}', with channels {channels}", flush=True)
+
+  # global is in full-resolution pixels, whose size the spot grid gives; the spot diameter of the scale factors is
+  # only shown for comparison
+  micrometers_per_unit = micrometers_per_pixel(sdata.tables[TABLE])
+  diameter = scalefactors.get("spot_diameter_fullres")
+  print(
+    f">> {micrometers_per_unit} micrometers per unit of global from the spot grid, "
+    f"{SPOT_DIAMETER / diameter if diameter else None} from the spot diameter",
+    flush=True,
+  )
+
+  print(">> Making the table", flush=True)
+  sdata.tables[TABLE] = make_table(sdata.tables[TABLE], Path(par["input_expression"]), metadata)
+
+  print(">> Making the spots", flush=True)
+  spots = sdata.shapes[LIBRARY]
+  del sdata.shapes[LIBRARY]
+  sdata.shapes["spots"] = make_spots(spots, sdata.tables[TABLE])
+
+  # every element in global only, the full-resolution pixels the spots are in
+  spatialdata_utils.to_global(sdata, source=LIBRARY)
+
+  present = present_items(spatialdata_utils.inventory(sdata))
+  spatialdata_utils.set_dataset_attrs(
+    sdata, with_vendor_sources(present, vendor_description(version)), micrometers_per_unit=micrometers_per_unit
+  )
+
+  spatialdata_utils.raise_problems(check(spatialdata_utils.inventory(sdata)), "The store is inconsistent:")
+
+  print(sdata, flush=True)
+  print(f">> Writing to '{par['output']}'", flush=True)
+  spatialdata_utils.write(sdata, output)
+
+print(">> Done", flush=True)
 VIASHMAIN
 python -B "$tempscript"
 '''
@@ -3877,6 +5521,11 @@ meta["defaults"] = [
     "image" : "openproblems-bio/datasets/loaders/spatial/tenx_visium",
     "tag" : "build_main"
   },
+  "label" : [
+    "midmem",
+    "midcpu",
+    "midtime"
+  ],
   "tag" : "$id"
 }'''),
 

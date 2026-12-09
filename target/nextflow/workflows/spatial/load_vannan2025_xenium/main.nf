@@ -3090,71 +3090,13 @@ meta = [
       ]
     },
     {
-      "name" : "Source descriptions",
-      "description" : "Who made each item of the dataset and how, in one or two sentences. Stored in the `attrs` of the store.\nFor the items that come from the output of the vendor, the default names the software and its version.\n",
+      "name" : "Dataset identifier",
       "arguments" : [
         {
           "type" : "string",
-          "name" : "--image_source_description",
-          "description" : "Who made the morphology image, and how.",
-          "required" : false,
-          "direction" : "input",
-          "multiple" : false,
-          "multiple_sep" : ";"
-        },
-        {
-          "type" : "string",
-          "name" : "--transcripts_source_description",
-          "description" : "Who made the transcripts, and how.",
-          "required" : false,
-          "direction" : "input",
-          "multiple" : false,
-          "multiple_sep" : ";"
-        },
-        {
-          "type" : "string",
-          "name" : "--nucleus_segmentation_source_description",
-          "description" : "Who made the nucleus outlines, and how.",
-          "required" : false,
-          "direction" : "input",
-          "multiple" : false,
-          "multiple_sep" : ";"
-        },
-        {
-          "type" : "string",
-          "name" : "--cell_segmentation_source_description",
-          "description" : "Who made the cell outlines, and how.",
-          "required" : false,
-          "direction" : "input",
-          "multiple" : false,
-          "multiple_sep" : ";"
-        },
-        {
-          "type" : "string",
-          "name" : "--transcript_assignment_source_description",
-          "description" : "Who made the assignment of transcripts to cells, and how.",
-          "required" : false,
-          "direction" : "input",
-          "multiple" : false,
-          "multiple_sep" : ";"
-        },
-        {
-          "type" : "string",
-          "name" : "--counts_source_description",
-          "description" : "Who made the counts, and how.",
-          "required" : false,
-          "direction" : "input",
-          "multiple" : false,
-          "multiple_sep" : ";"
-        },
-        {
-          "type" : "string",
-          "name" : "--cell_type_source_description",
-          "description" : "Who made the cell types, and how. The default holds for every sample.",
-          "default" : [
-            "The authors clustered the nuclei of all 45 samples with the Leiden algorithm, on the transcripts that lie in a nucleus, and clustered again within each lineage and, for epithelial and immune cells, each sublineage. They labelled the clusters using marker genes and spatial information, including cell morphology and histological features, and revised the labels as they split the lineages."
-          ],
-          "required" : false,
+          "name" : "--id",
+          "description" : "A unique identifier for the dataset, stored as `attrs[\\"dataset_id\\"]`.",
+          "required" : true,
           "direction" : "input",
           "multiple" : false,
           "multiple_sep" : ";"
@@ -3163,42 +3105,15 @@ meta = [
     },
     {
       "name" : "Dataset metadata",
-      "description" : "Information about the dataset that will be stored in the `attrs` of the store.",
+      "description" : "What the dataset is, where it comes from and how it was measured.",
       "arguments" : [
         {
           "type" : "string",
-          "name" : "--id",
-          "description" : "Unique identifier of the dataset.",
-          "required" : true,
-          "direction" : "input",
-          "multiple" : false,
-          "multiple_sep" : ";"
-        },
-        {
-          "type" : "string",
           "name" : "--dataset_name",
-          "description" : "Nicely formatted name.",
+          "description" : "A human-readable name for the dataset.",
           "required" : true,
           "direction" : "input",
           "multiple" : false,
-          "multiple_sep" : ";"
-        },
-        {
-          "type" : "string",
-          "name" : "--dataset_url",
-          "description" : "Link to the original source of the dataset.",
-          "required" : false,
-          "direction" : "input",
-          "multiple" : false,
-          "multiple_sep" : ";"
-        },
-        {
-          "type" : "string",
-          "name" : "--dataset_reference",
-          "description" : "Bibtex reference of the paper in which the dataset was published.",
-          "required" : false,
-          "direction" : "input",
-          "multiple" : true,
           "multiple_sep" : ";"
         },
         {
@@ -3218,6 +3133,514 @@ meta = [
           "direction" : "input",
           "multiple" : false,
           "multiple_sep" : ";"
+        },
+        {
+          "type" : "string",
+          "name" : "--dataset_url",
+          "description" : "Link to the record of the original data: the page of the repository, portal or vendor it was downloaded from.",
+          "required" : true,
+          "direction" : "input",
+          "multiple" : false,
+          "multiple_sep" : ";"
+        },
+        {
+          "type" : "string",
+          "name" : "--dataset_reference",
+          "description" : "Publications that describe the dataset: the DOI of each, such as `10.1038/s41587-023-01881-x`, or the key of its entry in `common/library.bib` when it has no DOI.",
+          "required" : false,
+          "direction" : "input",
+          "multiple" : true,
+          "multiple_sep" : ";"
+        },
+        {
+          "type" : "string",
+          "name" : "--dataset_source_id",
+          "description" : "Identifiers of the dataset in the repositories it was deposited in, as `<prefix>:<accession>` with a [Bioregistry](https://bioregistry.io) prefix, such as `geo:GSE194122`.",
+          "required" : false,
+          "direction" : "input",
+          "multiple" : true,
+          "multiple_sep" : ";"
+        },
+        {
+          "type" : "string",
+          "name" : "--dataset_source_version",
+          "description" : "Version or release of the source that was retrieved, such as the release of the CELLxGENE Census, when the source has versions.",
+          "required" : false,
+          "direction" : "input",
+          "multiple" : false,
+          "multiple_sep" : ";"
+        },
+        {
+          "type" : "string",
+          "name" : "--dataset_license",
+          "description" : "Licence of the original data, as its source states it: an [SPDX identifier](https://spdx.org/licenses/) such as `CC-BY-4.0`, `LicenseRef-<name>` for terms without one, or `NOASSERTION` when no licence was found.",
+          "required" : true,
+          "direction" : "input",
+          "multiple" : false,
+          "multiple_sep" : ";"
+        },
+        {
+          "type" : "string",
+          "name" : "--dataset_license_url",
+          "description" : "Link to the statement of the licence. Required unless the licence is `NOASSERTION`.",
+          "required" : false,
+          "direction" : "input",
+          "multiple" : false,
+          "multiple_sep" : ";"
+        },
+        {
+          "type" : "string",
+          "name" : "--dataset_data_access",
+          "description" : "How the original data of human donors can be accessed: `open` (anyone can download it), `controlled` (it takes an application or a data use agreement) or `not_applicable` (the dataset has no human data).",
+          "required" : true,
+          "choices" : [
+            "open",
+            "controlled",
+            "not_applicable"
+          ],
+          "direction" : "input",
+          "multiple" : false,
+          "multiple_sep" : ";"
+        },
+        {
+          "type" : "string",
+          "name" : "--dataset_genome_reference",
+          "description" : "Genome assembly that the reads or probes were aligned to, such as `GRCh38`; `not_reported` when the source does not say, `not_applicable` when nothing was aligned.",
+          "required" : true,
+          "direction" : "input",
+          "multiple" : false,
+          "multiple_sep" : ";"
+        },
+        {
+          "type" : "string",
+          "name" : "--dataset_gene_annotation",
+          "description" : "Gene annotation that the counts are based on, such as `GENCODE v32`; `not_reported` when the source does not say, `not_applicable` when the features are not genes of an annotation.",
+          "required" : true,
+          "direction" : "input",
+          "multiple" : false,
+          "multiple_sep" : ";"
+        },
+        {
+          "type" : "string",
+          "name" : "--dataset_gene_panel",
+          "description" : "Name of the gene panel of a targeted assay, such as `Xenium Human Multi-Tissue and Cancer Panel`. Absent for a whole-transcriptome assay.",
+          "required" : false,
+          "direction" : "input",
+          "multiple" : false,
+          "multiple_sep" : ";"
+        },
+        {
+          "type" : "string",
+          "name" : "--dataset_cell_filtering",
+          "description" : "Whether observations were removed before the data was published: `unfiltered` (it has every cell or spot that the instrument or pipeline called), `author_filtered` (the authors removed observations, for example in quality control) or `not_reported`.",
+          "required" : true,
+          "choices" : [
+            "unfiltered",
+            "author_filtered",
+            "not_reported"
+          ],
+          "direction" : "input",
+          "multiple" : false,
+          "multiple_sep" : ";"
+        },
+        {
+          "type" : "string",
+          "name" : "--annotation_columns",
+          "description" : "Other columns of the cell table that hold annotations, such as a coarser cell type or the labels of the authors. Each has a `<column>_source`, `<column>_method` and `<column>_source_description`.",
+          "required" : false,
+          "direction" : "input",
+          "multiple" : true,
+          "multiple_sep" : ";"
+        },
+        {
+          "type" : "string",
+          "name" : "--annotation_columns_source",
+          "description" : "Who made each of the `annotation_columns`, in the same order: `author`, `vendor`, `third_party` or `loader`.",
+          "required" : false,
+          "choices" : [
+            "author",
+            "vendor",
+            "third_party",
+            "loader"
+          ],
+          "direction" : "input",
+          "multiple" : true,
+          "multiple_sep" : ";"
+        },
+        {
+          "type" : "string",
+          "name" : "--annotation_columns_method",
+          "description" : "Method that produced each of the `annotation_columns`, in the same order: `manual`, `algorithmic`, `both` or `unknown`.",
+          "required" : false,
+          "choices" : [
+            "manual",
+            "algorithmic",
+            "both",
+            "unknown"
+          ],
+          "direction" : "input",
+          "multiple" : true,
+          "multiple_sep" : ";"
+        },
+        {
+          "type" : "string",
+          "name" : "--annotation_columns_source_description",
+          "description" : "Who made each of the `annotation_columns`, and how, in one or two sentences, in the same order. The descriptions are separated by `;;`, since a sentence can contain a `;`.",
+          "required" : false,
+          "direction" : "input",
+          "multiple" : true,
+          "multiple_sep" : ";;"
+        }
+      ]
+    },
+    {
+      "name" : "Sources",
+      "description" : "Where each item of the dataset comes from.",
+      "arguments" : [
+        {
+          "type" : "string",
+          "name" : "--counts_source",
+          "description" : "Who made the counts: `author`, `vendor`, `third_party` or `loader`.",
+          "required" : true,
+          "choices" : [
+            "author",
+            "vendor",
+            "third_party",
+            "loader"
+          ],
+          "direction" : "input",
+          "multiple" : false,
+          "multiple_sep" : ";"
+        },
+        {
+          "type" : "string",
+          "name" : "--counts_source_description",
+          "description" : "Who made the counts, and how: the pipeline and its version, in one or two sentences.",
+          "required" : true,
+          "direction" : "input",
+          "multiple" : false,
+          "multiple_sep" : ";"
+        },
+        {
+          "type" : "string",
+          "name" : "--batch_source",
+          "description" : "Who made the batch labels: `author`, `vendor`, `third_party` or `loader`.\nAbsent when the dataset has no batch labels.\n",
+          "required" : false,
+          "choices" : [
+            "author",
+            "vendor",
+            "third_party",
+            "loader"
+          ],
+          "direction" : "input",
+          "multiple" : false,
+          "multiple_sep" : ";"
+        },
+        {
+          "type" : "string",
+          "name" : "--batch_source_description",
+          "description" : "What a batch of this dataset is, such as a donor, a sample or a sequencing run, and who defined it, in one or two sentences.\nAbsent when the dataset has no batch labels.\n",
+          "required" : false,
+          "direction" : "input",
+          "multiple" : false,
+          "multiple_sep" : ";"
+        },
+        {
+          "type" : "string",
+          "name" : "--cell_type_source",
+          "description" : "Who made the cell type annotations: `author`, `vendor`, `third_party` or `loader`.\nAbsent when the dataset has no cell type annotations.\n",
+          "required" : false,
+          "choices" : [
+            "author",
+            "vendor",
+            "third_party",
+            "loader"
+          ],
+          "direction" : "input",
+          "multiple" : false,
+          "multiple_sep" : ";"
+        },
+        {
+          "type" : "string",
+          "name" : "--cell_type_method",
+          "description" : "Method that produced the cell type annotations: `manual`, `algorithmic`, `both` or `unknown`.\nAbsent when the dataset has no cell type annotations.\n",
+          "required" : false,
+          "choices" : [
+            "manual",
+            "algorithmic",
+            "both",
+            "unknown"
+          ],
+          "direction" : "input",
+          "multiple" : false,
+          "multiple_sep" : ";"
+        },
+        {
+          "type" : "string",
+          "name" : "--cell_type_source_description",
+          "description" : "Who made the cell type annotations, and how, in one or two sentences.\nAbsent when the dataset has no cell type annotations.\n",
+          "required" : false,
+          "direction" : "input",
+          "multiple" : false,
+          "multiple_sep" : ";"
+        }
+      ]
+    },
+    {
+      "name" : "Spatial sources",
+      "description" : "Where each item that only a spatial dataset can have comes from.",
+      "arguments" : [
+        {
+          "type" : "string",
+          "name" : "--image_source",
+          "description" : "Who made the morphology image (`image`): `author`, `vendor`, `third_party` or `loader`.\nAbsent when the dataset has no morphology image (`image`).\n",
+          "required" : false,
+          "choices" : [
+            "author",
+            "vendor",
+            "third_party",
+            "loader"
+          ],
+          "direction" : "input",
+          "multiple" : false,
+          "multiple_sep" : ";"
+        },
+        {
+          "type" : "string",
+          "name" : "--image_source_description",
+          "description" : "Who made the morphology image (`image`), and how, in one or two sentences.\nAbsent when the dataset has no morphology image (`image`).\n",
+          "required" : false,
+          "direction" : "input",
+          "multiple" : false,
+          "multiple_sep" : ";"
+        },
+        {
+          "type" : "string",
+          "name" : "--he_image_source",
+          "description" : "Who made the H&E image (`he_image`): `author`, `vendor`, `third_party` or `loader`.\nAbsent when the dataset has no H&E image (`he_image`).\n",
+          "required" : false,
+          "choices" : [
+            "author",
+            "vendor",
+            "third_party",
+            "loader"
+          ],
+          "direction" : "input",
+          "multiple" : false,
+          "multiple_sep" : ";"
+        },
+        {
+          "type" : "string",
+          "name" : "--he_image_source_description",
+          "description" : "Who made the H&E image (`he_image`), and how, in one or two sentences.\nAbsent when the dataset has no H&E image (`he_image`).\n",
+          "required" : false,
+          "direction" : "input",
+          "multiple" : false,
+          "multiple_sep" : ";"
+        },
+        {
+          "type" : "string",
+          "name" : "--transcripts_source",
+          "description" : "Who made the transcript locations (`transcripts`): `author`, `vendor`, `third_party` or `loader`.\nAbsent when the dataset has no transcript locations (`transcripts`).\n",
+          "required" : false,
+          "choices" : [
+            "author",
+            "vendor",
+            "third_party",
+            "loader"
+          ],
+          "direction" : "input",
+          "multiple" : false,
+          "multiple_sep" : ";"
+        },
+        {
+          "type" : "string",
+          "name" : "--transcripts_source_description",
+          "description" : "Who made the transcript locations (`transcripts`), and how, in one or two sentences.\nAbsent when the dataset has no transcript locations (`transcripts`).\n",
+          "required" : false,
+          "direction" : "input",
+          "multiple" : false,
+          "multiple_sep" : ";"
+        },
+        {
+          "type" : "string",
+          "name" : "--nucleus_segmentation_source",
+          "description" : "Who made the nucleus segmentation (`nucleus_labels`, `nucleus_boundaries`): `author`, `vendor`, `third_party` or `loader`.\nAbsent when the dataset has no nucleus segmentation (`nucleus_labels`, `nucleus_boundaries`).\n",
+          "required" : false,
+          "choices" : [
+            "author",
+            "vendor",
+            "third_party",
+            "loader"
+          ],
+          "direction" : "input",
+          "multiple" : false,
+          "multiple_sep" : ";"
+        },
+        {
+          "type" : "string",
+          "name" : "--nucleus_segmentation_method",
+          "description" : "Method that produced the nucleus segmentation (`nucleus_labels`, `nucleus_boundaries`): `manual`, `algorithmic`, `both` or `unknown`.\nAbsent when the dataset has no nucleus segmentation (`nucleus_labels`, `nucleus_boundaries`).\n",
+          "required" : false,
+          "choices" : [
+            "manual",
+            "algorithmic",
+            "both",
+            "unknown"
+          ],
+          "direction" : "input",
+          "multiple" : false,
+          "multiple_sep" : ";"
+        },
+        {
+          "type" : "string",
+          "name" : "--nucleus_segmentation_source_description",
+          "description" : "Who made the nucleus segmentation (`nucleus_labels`, `nucleus_boundaries`), and how, in one or two sentences.\nAbsent when the dataset has no nucleus segmentation (`nucleus_labels`, `nucleus_boundaries`).\n",
+          "required" : false,
+          "direction" : "input",
+          "multiple" : false,
+          "multiple_sep" : ";"
+        },
+        {
+          "type" : "string",
+          "name" : "--cell_segmentation_source",
+          "description" : "Who made the cell segmentation (`cell_labels`, `cell_boundaries`): `author`, `vendor`, `third_party` or `loader`.\nAbsent when the dataset has no cell segmentation (`cell_labels`, `cell_boundaries`).\n",
+          "required" : false,
+          "choices" : [
+            "author",
+            "vendor",
+            "third_party",
+            "loader"
+          ],
+          "direction" : "input",
+          "multiple" : false,
+          "multiple_sep" : ";"
+        },
+        {
+          "type" : "string",
+          "name" : "--cell_segmentation_method",
+          "description" : "Method that produced the cell segmentation (`cell_labels`, `cell_boundaries`): `manual`, `algorithmic`, `both` or `unknown`.\nAbsent when the dataset has no cell segmentation (`cell_labels`, `cell_boundaries`).\n",
+          "required" : false,
+          "choices" : [
+            "manual",
+            "algorithmic",
+            "both",
+            "unknown"
+          ],
+          "direction" : "input",
+          "multiple" : false,
+          "multiple_sep" : ";"
+        },
+        {
+          "type" : "string",
+          "name" : "--cell_segmentation_source_description",
+          "description" : "Who made the cell segmentation (`cell_labels`, `cell_boundaries`), and how, in one or two sentences.\nAbsent when the dataset has no cell segmentation (`cell_labels`, `cell_boundaries`).\n",
+          "required" : false,
+          "direction" : "input",
+          "multiple" : false,
+          "multiple_sep" : ";"
+        },
+        {
+          "type" : "string",
+          "name" : "--transcript_assignment_source",
+          "description" : "Who made the assignment of transcripts to cells (`cell_id` of the `transcripts`): `author`, `vendor`, `third_party` or `loader`.\nAbsent when the dataset has no assignment of transcripts to cells (`cell_id` of the `transcripts`).\n",
+          "required" : false,
+          "choices" : [
+            "author",
+            "vendor",
+            "third_party",
+            "loader"
+          ],
+          "direction" : "input",
+          "multiple" : false,
+          "multiple_sep" : ";"
+        },
+        {
+          "type" : "string",
+          "name" : "--transcript_assignment_method",
+          "description" : "Method that produced the assignment of transcripts to cells (`cell_id` of the `transcripts`): `manual`, `algorithmic`, `both` or `unknown`.\nAbsent when the dataset has no assignment of transcripts to cells (`cell_id` of the `transcripts`).\n",
+          "required" : false,
+          "choices" : [
+            "manual",
+            "algorithmic",
+            "both",
+            "unknown"
+          ],
+          "direction" : "input",
+          "multiple" : false,
+          "multiple_sep" : ";"
+        },
+        {
+          "type" : "string",
+          "name" : "--transcript_assignment_source_description",
+          "description" : "Who made the assignment of transcripts to cells (`cell_id` of the `transcripts`), and how, in one or two sentences.\nAbsent when the dataset has no assignment of transcripts to cells (`cell_id` of the `transcripts`).\n",
+          "required" : false,
+          "direction" : "input",
+          "multiple" : false,
+          "multiple_sep" : ";"
+        },
+        {
+          "type" : "string",
+          "name" : "--positions_source",
+          "description" : "Who made the cell or spot positions (`cell_circles`, `spots`): `author`, `vendor`, `third_party` or `loader`.\nAbsent when the dataset has no cell or spot positions (`cell_circles`, `spots`).\n",
+          "required" : false,
+          "choices" : [
+            "author",
+            "vendor",
+            "third_party",
+            "loader"
+          ],
+          "direction" : "input",
+          "multiple" : false,
+          "multiple_sep" : ";"
+        },
+        {
+          "type" : "string",
+          "name" : "--positions_source_description",
+          "description" : "Who made the cell or spot positions (`cell_circles`, `spots`), and how, in one or two sentences.\nAbsent when the dataset has no cell or spot positions (`cell_circles`, `spots`).\n",
+          "required" : false,
+          "direction" : "input",
+          "multiple" : false,
+          "multiple_sep" : ";"
+        },
+        {
+          "type" : "string",
+          "name" : "--spatial_domain_source",
+          "description" : "Who made the spatial domain annotations: `author`, `vendor`, `third_party` or `loader`.\nAbsent when the dataset has no spatial domain annotations.\n",
+          "required" : false,
+          "choices" : [
+            "author",
+            "vendor",
+            "third_party",
+            "loader"
+          ],
+          "direction" : "input",
+          "multiple" : false,
+          "multiple_sep" : ";"
+        },
+        {
+          "type" : "string",
+          "name" : "--spatial_domain_method",
+          "description" : "Method that produced the spatial domain annotations: `manual`, `algorithmic`, `both` or `unknown`.\nAbsent when the dataset has no spatial domain annotations.\n",
+          "required" : false,
+          "choices" : [
+            "manual",
+            "algorithmic",
+            "both",
+            "unknown"
+          ],
+          "direction" : "input",
+          "multiple" : false,
+          "multiple_sep" : ";"
+        },
+        {
+          "type" : "string",
+          "name" : "--spatial_domain_source_description",
+          "description" : "Who made the spatial domain annotations, and how, in one or two sentences.\nAbsent when the dataset has no spatial domain annotations.\n",
+          "required" : false,
+          "direction" : "input",
+          "multiple" : false,
+          "multiple_sep" : ";"
         }
       ]
     },
@@ -3228,7 +3651,7 @@ meta = [
           "type" : "string",
           "name" : "--organism",
           "description" : "Organism from which the sample is obtained. Stored in `.obs[\\"organism\\"]` of the table.",
-          "required" : false,
+          "required" : true,
           "direction" : "input",
           "multiple" : false,
           "multiple_sep" : ";"
@@ -3274,6 +3697,24 @@ meta = [
           "name" : "--tissue_ontology_term_id",
           "description" : "Uber-anatomy ontology (`UBERON:`) term identifier for the tissue. Stored in `.obs[\\"tissue_ontology_term_id\\"]` of the table.",
           "required" : true,
+          "direction" : "input",
+          "multiple" : false,
+          "multiple_sep" : ";"
+        },
+        {
+          "type" : "string",
+          "name" : "--disease",
+          "description" : "Disease of the sample as a source states it, such as a diagnosis or `normal`, named by the label of `--disease_ontology_term_id`. Stored in `.obs[\\"disease\\"]` of the table. Given together with `--disease_ontology_term_id`, or not at all.",
+          "required" : false,
+          "direction" : "input",
+          "multiple" : false,
+          "multiple_sep" : ";"
+        },
+        {
+          "type" : "string",
+          "name" : "--disease_ontology_term_id",
+          "description" : "Mondo Disease Ontology (`MONDO:`) term identifier for the disease, or `PATO:0000461` for normal. Stored in `.obs[\\"disease_ontology_term_id\\"]` of the table. Given together with `--disease`, or not at all.",
+          "required" : false,
           "direction" : "input",
           "multiple" : false,
           "multiple_sep" : ";"
@@ -3336,7 +3777,7 @@ meta = [
           "name" : "--output_raw",
           "label" : "Raw spatial dataset",
           "summary" : "An unprocessed spatial dataset as output by a spatial dataset loader.",
-          "description" : "A SpatialData store with raw counts and metadata as output by a spatial dataset loader.\n\nEvery element stores its coordinates in its own (intrinsic) units and has exactly one transformation, to the coordinate system `global`. Positions from different elements are compared after transforming them to `global`: in a Xenium store, for example, the transcripts and polygons are in micrometers and the table's `obsm['spatial']` is in pixels of the image, which are the units of `global`.\n\nThe observations are stored in one table, `table`, which annotates exactly one of `cell_labels`, `cell_boundaries` or `cell_circles` when the observations are cells, or `spots` when they are spots. Which images, labels, points and shapes exist depends on the technology.\n\nTwo attrs say where each item of a dataset comes from: `<item>_source`, and `<item>_source_description` (one or two sentences: who made it and how). `author` means provided or verified by people: the authors of the dataset, or the curators of a vendor. For something that is measured, such as an image or the counts, it means that the authors provided their own. `vendor` means the output of an automated vendor pipeline, such as Xenium Onboard Analysis, or of the instrument. Only cell types, segmentations and spatial domains are ground truth, and only when they are from `author`. A dataset must have at least one of these three from `author`.\n\nDataset metadata is stored in the `attrs` of the store. The format of the observation metadata is derived from the [CELLxGENE schema v4.0.0](https://github.com/chanzuckerberg/single-cell-curation/blob/main/schema/4.0.0/schema.md).\n",
+          "description" : "A SpatialData store with raw counts and metadata as output by a spatial dataset loader.\n\nEvery element stores its coordinates in its own (intrinsic) units and has exactly one transformation, to the coordinate system `global`. Positions from different elements are compared after transforming them to `global`: in a Xenium store, for example, the transcripts and polygons are in micrometers and the table's `obsm['spatial']` is in pixels of the image, which are the units of `global`.\n\nThe observations are stored in one table, `table`, which annotates exactly one of `cell_labels`, `cell_boundaries` or `cell_circles` when the observations are cells, or `spots` when they are spots. Which images, labels, points and shapes exist depends on the technology.\n\nDataset metadata is stored in the `attrs` of the store. Next to the name and the description of the dataset, it records the licence of the original data, the identifiers of its source and how the data was measured. A value that the source does not report is written as `not_reported`, `unknown` or `NOASSERTION`, never guessed.\n\nThe organism, assay and tissue are annotated per observation in the `obs` of the table, so a dataset can have observations of several organisms. The dataset metadata summarises each of these columns as `dataset_<column>`: the value that every observation has, or `mixed` when the observations differ. Read `dataset_organism` first, and look at the `organism` column only when it is `mixed`.\n\nA loader translates the annotations of its source to the columns of this format. When it harmonises a column, such as the cell types, it keeps the original values in `author_<column>`.\n\nThe dataset metadata also says where each item of the dataset comes from, such as the counts or the cell type annotations: `<item>_source` is who made it, `<item>_method` is how it was made (annotations only) and `<item>_source_description` describes both in one or two sentences. An item has these exactly when the dataset has the item. The columns that `annotation_columns` lists are items too. When a loader harmonised a column, the source of that column says who made the original values in `author_<column>`.\n\n`<item>_source` is one of:\n\n- `author`: the people who generated or published the dataset.\n- `vendor`: the vendor of the platform: its instrument, its analysis pipeline or its curators.\n- `third_party`: someone else, such as a later study or a portal that reprocessed or reannotated the data.\n- `loader`: the OpenProblems loader, which only derives values from other items of the dataset.\n\n`<item>_method` is one of:\n\n- `manual`: assigned or drawn by people.\n- `algorithmic`: the output of an algorithm, which nobody verified.\n- `both`: proposed by an algorithm and then curated or verified by people.\n- `unknown`: not documented.\n\nAn annotation is ground truth when its method is `manual` or `both`.\n\nThe format of the observation metadata is derived from the [CELLxGENE schema v4.0.0](https://github.com/chanzuckerberg/single-cell-curation/blob/main/schema/4.0.0/schema.md).\n",
           "info" : {
             "format" : {
               "type" : "spatialdata_zarr",
@@ -3355,19 +3796,6 @@ meta = [
                 },
                 {
                   "type" : "string",
-                  "name" : "dataset_url",
-                  "description" : "Link to the original source of the dataset.",
-                  "required" : false
-                },
-                {
-                  "type" : "string",
-                  "name" : "dataset_reference",
-                  "description" : "Bibtex reference of the paper in which the dataset was published.",
-                  "required" : false,
-                  "multiple" : true
-                },
-                {
-                  "type" : "string",
                   "name" : "dataset_summary",
                   "description" : "Short description of the dataset.",
                   "required" : true
@@ -3379,129 +3807,294 @@ meta = [
                   "required" : true
                 },
                 {
-                  "type" : "double",
-                  "name" : "micrometers_per_unit",
-                  "description" : "Size of one unit of the `global` coordinate system, in micrometers. Absent when the physical scale is unknown.",
+                  "type" : "string",
+                  "name" : "dataset_url",
+                  "description" : "Link to the record of the original data: the page of the repository, portal or vendor it was downloaded from.",
+                  "required" : true
+                },
+                {
+                  "type" : "string",
+                  "name" : "dataset_reference",
+                  "description" : "Publications that describe the dataset: the DOI of each, such as `10.1038/s41587-023-01881-x`, or the key of its entry in `common/library.bib` when it has no DOI.",
+                  "required" : false,
+                  "multiple" : true
+                },
+                {
+                  "type" : "string",
+                  "name" : "dataset_source_id",
+                  "description" : "Identifiers of the dataset in the repositories it was deposited in, as `<prefix>:<accession>` with a [Bioregistry](https://bioregistry.io) prefix, such as `geo:GSE194122`.",
+                  "required" : false,
+                  "multiple" : true
+                },
+                {
+                  "type" : "string",
+                  "name" : "dataset_source_version",
+                  "description" : "Version or release of the source that was retrieved, such as the release of the CELLxGENE Census, when the source has versions.",
                   "required" : false
                 },
                 {
                   "type" : "string",
+                  "name" : "dataset_license",
+                  "description" : "Licence of the original data, as its source states it: an [SPDX identifier](https://spdx.org/licenses/) such as `CC-BY-4.0`, `LicenseRef-<name>` for terms without one, or `NOASSERTION` when no licence was found.",
+                  "required" : true
+                },
+                {
+                  "type" : "string",
+                  "name" : "dataset_license_url",
+                  "description" : "Link to the statement of the licence. Required unless the licence is `NOASSERTION`.",
+                  "required" : false
+                },
+                {
+                  "type" : "string",
+                  "name" : "dataset_data_access",
+                  "description" : "How the original data of human donors can be accessed: `open` (anyone can download it), `controlled` (it takes an application or a data use agreement) or `not_applicable` (the dataset has no human data).",
+                  "required" : true
+                },
+                {
+                  "type" : "string",
+                  "name" : "dataset_genome_reference",
+                  "description" : "Genome assembly that the reads or probes were aligned to, such as `GRCh38`; `not_reported` when the source does not say, `not_applicable` when nothing was aligned.",
+                  "required" : true
+                },
+                {
+                  "type" : "string",
+                  "name" : "dataset_gene_annotation",
+                  "description" : "Gene annotation that the counts are based on, such as `GENCODE v32`; `not_reported` when the source does not say, `not_applicable` when the features are not genes of an annotation.",
+                  "required" : true
+                },
+                {
+                  "type" : "string",
+                  "name" : "dataset_gene_panel",
+                  "description" : "Name of the gene panel of a targeted assay, such as `Xenium Human Multi-Tissue and Cancer Panel`. Absent for a whole-transcriptome assay.",
+                  "required" : false
+                },
+                {
+                  "type" : "string",
+                  "name" : "dataset_cell_filtering",
+                  "description" : "Whether observations were removed before the data was published: `unfiltered` (it has every cell or spot that the instrument or pipeline called), `author_filtered` (the authors removed observations, for example in quality control) or `not_reported`.",
+                  "required" : true
+                },
+                {
+                  "type" : "string",
+                  "name" : "dataset_schema_version",
+                  "description" : "Version of the dataset metadata that the dataset follows: `2.0.0`.",
+                  "required" : true
+                },
+                {
+                  "type" : "string",
+                  "name" : "dataset_organism",
+                  "description" : "The `organism` of every observation, or `mixed` when the observations differ: then `obs.organism` says which each has. Present exactly when the cell table has `organism`.",
+                  "required" : true
+                },
+                {
+                  "type" : "string",
+                  "name" : "dataset_organism_ontology_term_id",
+                  "description" : "The `organism_ontology_term_id` of every observation, or `mixed` when the observations differ: then `obs.organism_ontology_term_id` says which each has. Present exactly when the cell table has `organism_ontology_term_id`.",
+                  "required" : true
+                },
+                {
+                  "type" : "string",
+                  "name" : "dataset_assay",
+                  "description" : "The `assay` of every observation, or `mixed` when the observations differ: then `obs.assay` says which each has. Present exactly when the cell table has `assay`.",
+                  "required" : false
+                },
+                {
+                  "type" : "string",
+                  "name" : "dataset_assay_ontology_term_id",
+                  "description" : "The `assay_ontology_term_id` of every observation, or `mixed` when the observations differ: then `obs.assay_ontology_term_id` says which each has. Present exactly when the cell table has `assay_ontology_term_id`.",
+                  "required" : true
+                },
+                {
+                  "type" : "string",
+                  "name" : "dataset_tissue",
+                  "description" : "The `tissue` of every observation, or `mixed` when the observations differ: then `obs.tissue` says which each has. Present exactly when the cell table has `tissue`.",
+                  "required" : false
+                },
+                {
+                  "type" : "string",
+                  "name" : "dataset_tissue_ontology_term_id",
+                  "description" : "The `tissue_ontology_term_id` of every observation, or `mixed` when the observations differ: then `obs.tissue_ontology_term_id` says which each has. Present exactly when the cell table has `tissue_ontology_term_id`.",
+                  "required" : true
+                },
+                {
+                  "type" : "string",
                   "name" : "image_source",
-                  "description" : "Where the `image` comes from: `author` or `vendor`.\nOnly present when the store has an `image`.\n",
+                  "description" : "Who made the morphology image (`image`): `author`, `vendor`, `third_party` or `loader`.\nAbsent when the dataset has no morphology image (`image`).\n",
                   "required" : false
                 },
                 {
                   "type" : "string",
                   "name" : "image_source_description",
-                  "description" : "Who made the `image`, and how, in one or two sentences.\nOnly present when the store has an `image`.\n",
+                  "description" : "Who made the morphology image (`image`), and how, in one or two sentences.\nAbsent when the dataset has no morphology image (`image`).\n",
                   "required" : false
                 },
                 {
                   "type" : "string",
                   "name" : "he_image_source",
-                  "description" : "Where the `he_image` comes from: `author` or `vendor`.\nOnly present when the store has an `he_image`.\n",
+                  "description" : "Who made the H&E image (`he_image`): `author`, `vendor`, `third_party` or `loader`.\nAbsent when the dataset has no H&E image (`he_image`).\n",
                   "required" : false
                 },
                 {
                   "type" : "string",
                   "name" : "he_image_source_description",
-                  "description" : "Who made the `he_image`, and how, in one or two sentences.\nOnly present when the store has an `he_image`.\n",
+                  "description" : "Who made the H&E image (`he_image`), and how, in one or two sentences.\nAbsent when the dataset has no H&E image (`he_image`).\n",
                   "required" : false
                 },
                 {
                   "type" : "string",
                   "name" : "transcripts_source",
-                  "description" : "Where the `transcripts` come from: `author` or `vendor`.\nOnly present when the store has `transcripts`.\n",
+                  "description" : "Who made the transcript locations (`transcripts`): `author`, `vendor`, `third_party` or `loader`.\nAbsent when the dataset has no transcript locations (`transcripts`).\n",
                   "required" : false
                 },
                 {
                   "type" : "string",
                   "name" : "transcripts_source_description",
-                  "description" : "Who made the `transcripts`, and how, in one or two sentences.\nOnly present when the store has `transcripts`.\n",
+                  "description" : "Who made the transcript locations (`transcripts`), and how, in one or two sentences.\nAbsent when the dataset has no transcript locations (`transcripts`).\n",
                   "required" : false
                 },
                 {
                   "type" : "string",
                   "name" : "nucleus_segmentation_source",
-                  "description" : "Where the nucleus segmentation (`nucleus_labels`, `nucleus_boundaries`) comes from: `author` or `vendor`.\nOnly present when the dataset has a nucleus segmentation.\n",
+                  "description" : "Who made the nucleus segmentation (`nucleus_labels`, `nucleus_boundaries`): `author`, `vendor`, `third_party` or `loader`.\nAbsent when the dataset has no nucleus segmentation (`nucleus_labels`, `nucleus_boundaries`).\n",
+                  "required" : false
+                },
+                {
+                  "type" : "string",
+                  "name" : "nucleus_segmentation_method",
+                  "description" : "Method that produced the nucleus segmentation (`nucleus_labels`, `nucleus_boundaries`): `manual`, `algorithmic`, `both` or `unknown`.\nAbsent when the dataset has no nucleus segmentation (`nucleus_labels`, `nucleus_boundaries`).\n",
                   "required" : false
                 },
                 {
                   "type" : "string",
                   "name" : "nucleus_segmentation_source_description",
-                  "description" : "Who made the nucleus segmentation (`nucleus_labels`, `nucleus_boundaries`), and how, in one or two sentences.\nOnly present when the dataset has a nucleus segmentation.\n",
+                  "description" : "Who made the nucleus segmentation (`nucleus_labels`, `nucleus_boundaries`), and how, in one or two sentences.\nAbsent when the dataset has no nucleus segmentation (`nucleus_labels`, `nucleus_boundaries`).\n",
                   "required" : false
                 },
                 {
                   "type" : "string",
                   "name" : "cell_segmentation_source",
-                  "description" : "Where the cell segmentation (`cell_labels`, `cell_boundaries`) comes from: `author` or `vendor`.\nOnly present when the dataset has a cell segmentation.\n",
+                  "description" : "Who made the cell segmentation (`cell_labels`, `cell_boundaries`): `author`, `vendor`, `third_party` or `loader`.\nAbsent when the dataset has no cell segmentation (`cell_labels`, `cell_boundaries`).\n",
+                  "required" : false
+                },
+                {
+                  "type" : "string",
+                  "name" : "cell_segmentation_method",
+                  "description" : "Method that produced the cell segmentation (`cell_labels`, `cell_boundaries`): `manual`, `algorithmic`, `both` or `unknown`.\nAbsent when the dataset has no cell segmentation (`cell_labels`, `cell_boundaries`).\n",
                   "required" : false
                 },
                 {
                   "type" : "string",
                   "name" : "cell_segmentation_source_description",
-                  "description" : "Who made the cell segmentation (`cell_labels`, `cell_boundaries`), and how, in one or two sentences.\nOnly present when the dataset has a cell segmentation.\n",
+                  "description" : "Who made the cell segmentation (`cell_labels`, `cell_boundaries`), and how, in one or two sentences.\nAbsent when the dataset has no cell segmentation (`cell_labels`, `cell_boundaries`).\n",
                   "required" : false
                 },
                 {
                   "type" : "string",
                   "name" : "transcript_assignment_source",
-                  "description" : "Where the assignment of transcripts to cells (`cell_id` of the `transcripts` points) comes from: `author` or `vendor`.\nOnly present when transcripts are assigned to cells.\n",
+                  "description" : "Who made the assignment of transcripts to cells (`cell_id` of the `transcripts`): `author`, `vendor`, `third_party` or `loader`.\nAbsent when the dataset has no assignment of transcripts to cells (`cell_id` of the `transcripts`).\n",
+                  "required" : false
+                },
+                {
+                  "type" : "string",
+                  "name" : "transcript_assignment_method",
+                  "description" : "Method that produced the assignment of transcripts to cells (`cell_id` of the `transcripts`): `manual`, `algorithmic`, `both` or `unknown`.\nAbsent when the dataset has no assignment of transcripts to cells (`cell_id` of the `transcripts`).\n",
                   "required" : false
                 },
                 {
                   "type" : "string",
                   "name" : "transcript_assignment_source_description",
-                  "description" : "Who made the assignment of transcripts to cells (`cell_id` of the `transcripts` points), and how, in one or two sentences.\nOnly present when transcripts are assigned to cells.\n",
+                  "description" : "Who made the assignment of transcripts to cells (`cell_id` of the `transcripts`), and how, in one or two sentences.\nAbsent when the dataset has no assignment of transcripts to cells (`cell_id` of the `transcripts`).\n",
                   "required" : false
                 },
                 {
                   "type" : "string",
                   "name" : "positions_source",
-                  "description" : "Where the positions of the cells (`cell_circles`) or of the spots (`spots`) come from: `author` or `vendor`.\nOnly present when the store has `cell_circles` or `spots`.\n",
+                  "description" : "Who made the cell or spot positions (`cell_circles`, `spots`): `author`, `vendor`, `third_party` or `loader`.\nAbsent when the dataset has no cell or spot positions (`cell_circles`, `spots`).\n",
                   "required" : false
                 },
                 {
                   "type" : "string",
                   "name" : "positions_source_description",
-                  "description" : "Who made the positions of the cells (`cell_circles`) or of the spots (`spots`), and how, in one or two sentences.\nOnly present when the store has `cell_circles` or `spots`.\n",
+                  "description" : "Who made the cell or spot positions (`cell_circles`, `spots`), and how, in one or two sentences.\nAbsent when the dataset has no cell or spot positions (`cell_circles`, `spots`).\n",
                   "required" : false
                 },
                 {
                   "type" : "string",
                   "name" : "counts_source",
-                  "description" : "Where the `counts` of the table come from: `author` or `vendor`.\n",
+                  "description" : "Who made the counts: `author`, `vendor`, `third_party` or `loader`.",
                   "required" : true
                 },
                 {
                   "type" : "string",
                   "name" : "counts_source_description",
-                  "description" : "Who made the `counts` of the table, and how, in one or two sentences.\n",
+                  "description" : "Who made the counts, and how: the pipeline and its version, in one or two sentences.",
                   "required" : true
                 },
                 {
                   "type" : "string",
+                  "name" : "batch_source",
+                  "description" : "Who made the batch labels: `author`, `vendor`, `third_party` or `loader`.\nAbsent when the dataset has no batch labels.\n",
+                  "required" : false
+                },
+                {
+                  "type" : "string",
+                  "name" : "batch_source_description",
+                  "description" : "What a batch of this dataset is, such as a donor, a sample or a sequencing run, and who defined it, in one or two sentences.\nAbsent when the dataset has no batch labels.\n",
+                  "required" : false
+                },
+                {
+                  "type" : "string",
                   "name" : "cell_type_source",
-                  "description" : "Where the `cell_type` annotations of the table come from. Always `author`.\nOnly present when the table has cell type annotations.\n",
+                  "description" : "Who made the cell type annotations: `author`, `vendor`, `third_party` or `loader`.\nAbsent when the dataset has no cell type annotations.\n",
+                  "required" : false
+                },
+                {
+                  "type" : "string",
+                  "name" : "cell_type_method",
+                  "description" : "Method that produced the cell type annotations: `manual`, `algorithmic`, `both` or `unknown`.\nAbsent when the dataset has no cell type annotations.\n",
                   "required" : false
                 },
                 {
                   "type" : "string",
                   "name" : "cell_type_source_description",
-                  "description" : "Who made the `cell_type` annotations of the table, and how, in one or two sentences.\nOnly present when the table has cell type annotations.\n",
+                  "description" : "Who made the cell type annotations, and how, in one or two sentences.\nAbsent when the dataset has no cell type annotations.\n",
                   "required" : false
                 },
                 {
                   "type" : "string",
                   "name" : "spatial_domain_source",
-                  "description" : "Where the `spatial_domain` annotations of the table come from. Always `author`.\nOnly present when the table has spatial domain annotations.\n",
+                  "description" : "Who made the spatial domain annotations: `author`, `vendor`, `third_party` or `loader`.\nAbsent when the dataset has no spatial domain annotations.\n",
+                  "required" : false
+                },
+                {
+                  "type" : "string",
+                  "name" : "spatial_domain_method",
+                  "description" : "Method that produced the spatial domain annotations: `manual`, `algorithmic`, `both` or `unknown`.\nAbsent when the dataset has no spatial domain annotations.\n",
                   "required" : false
                 },
                 {
                   "type" : "string",
                   "name" : "spatial_domain_source_description",
-                  "description" : "Who made the `spatial_domain` annotations of the table, and how, in one or two sentences.\nOnly present when the table has spatial domain annotations.\n",
+                  "description" : "Who made the spatial domain annotations, and how, in one or two sentences.\nAbsent when the dataset has no spatial domain annotations.\n",
+                  "required" : false
+                },
+                {
+                  "type" : "string",
+                  "name" : "annotation_columns",
+                  "description" : "Other columns of the cell table that hold annotations, such as a coarser cell type or the labels of the authors. Each has a `<column>_source`, `<column>_method` and `<column>_source_description`.",
+                  "required" : false,
+                  "multiple" : true
+                },
+                {
+                  "type" : "string",
+                  "name" : "ground_truth_level",
+                  "description" : "How much ground truth the dataset has: `rich` (two or more kinds), `moderate` (one kind) or `none` (no ground truth). The kinds of ground truth are cell types, a cell or nucleus segmentation and spatial domains. An annotation is ground truth when its method is `manual` or `both`.",
+                  "required" : true
+                },
+                {
+                  "type" : "double",
+                  "name" : "micrometers_per_unit",
+                  "description" : "Size of one unit of the `global` coordinate system, in micrometers. Absent when the physical scale is unknown.",
                   "required" : false
                 }
               ],
@@ -3732,9 +4325,15 @@ meta = [
                     },
                     {
                       "type" : "string",
+                      "name" : "sample_id",
+                      "description" : "Identifier for the sample (a specimen, tissue section or library) from which the cell is obtained, when the source distinguishes samples from donors.",
+                      "required" : false
+                    },
+                    {
+                      "type" : "string",
                       "name" : "organism",
                       "description" : "Organism from which the cell sample is obtained.",
-                      "required" : false
+                      "required" : true
                     },
                     {
                       "type" : "string",
@@ -3776,7 +4375,7 @@ meta = [
                       "type" : "string",
                       "name" : "spatial_domain",
                       "description" : "Region or domain of the tissue the observation belongs to.",
-                      "required" : false
+                      "required" ''' + ''': false
                     }
                   ],
                   "var" : [
@@ -3842,7 +4441,7 @@ meta = [
       "entrypoint" : "run_wf"
     }
   ],
-  "description" : "Load one sample of the Xenium data of Vannan et al. (2025, GEO GSE250346), with the cell types of\nthe authors, and store it as a raw spatial dataset.\n",
+  "description" : "Load one sample of the Xenium data of Vannan et al. (2025, GEO GSE250346), with the cell types of\nthe authors, and store it as a raw spatial dataset. The cell types are `final_CT` of the Seurat\nobject, and its `final_lineage` is kept as `cell_type_lineage`; give that column a source with\n`--annotation_columns cell_type_lineage` and its three lists. Every other argument of\n`workflows/spatial/load_tenx_xenium` is passed on as it is: the provenance of each item comes from\nthe arguments, such as those of the audit file of the sample.\n",
   "status" : "enabled",
   "scope" : {
     "image" : "public",
@@ -3918,7 +4517,7 @@ meta = [
     "engine" : "native",
     "output" : "target/nextflow/workflows/spatial/load_vannan2025_xenium",
     "viash_version" : "0.9.7",
-    "git_commit" : "6bc6a59c4685c48255fbd188a410c994b0fc03ed",
+    "git_commit" : "9b9aad17d6abca405e1fcb78f3c7e70f430ceca1",
     "git_remote" : "https://github.com/openproblems-bio/datasets"
   },
   "package_config" : {
@@ -3928,17 +4527,17 @@ meta = [
     "info" : {
       "test_resources" : [
         {
-          "path" : "lamin://openproblems-bio/openproblems-staging/collection/Ajn1Lo8zZomVzKtQ0006",
+          "path" : "lamin://openproblems-bio/openproblems-staging/collection/Ajn1Lo8zZomVzKtQ0008",
           "dest" : "resources_test/common/cxg_mouse_pancreas_atlas",
           "strip_prefix" : "resources_test/datasets/cxg_mouse_pancreas_atlas/"
         },
         {
-          "path" : "lamin://openproblems-bio/openproblems-staging/collection/PnooFh88ZnOarg4G0002",
+          "path" : "lamin://openproblems-bio/openproblems-staging/collection/PnooFh88ZnOarg4G0004",
           "dest" : "resources_test/common/openproblems_neurips2021",
           "strip_prefix" : "resources_test/datasets/openproblems_neurips2021/"
         },
         {
-          "path" : "lamin://openproblems-bio/openproblems-staging/collection/b29q5M9pLoKdACrV0001",
+          "path" : "lamin://openproblems-bio/openproblems-staging/collection/b29q5M9pLoKdACrV0002",
           "dest" : "resources_test/common/vannan2025_lung_xenium",
           "strip_prefix" : "resources_test/datasets/vannan2025_lung_xenium/"
         }
@@ -3993,6 +4592,23 @@ workflow auto {
     )
 }
 
+// The arguments of `loader`, as `fromState`: each takes the value of the argument of this workflow with the same name,
+// unless `renamed` names another key of the state. The arguments in `fixed` are left out, for `args` to set. Fails when
+// the loader has another argument that this workflow lacks, so that an argument added to the loader is not left unset.
+def loaderArguments(loader, renamed, fixed = []) {
+  def available = meta.config.allArguments.collect { it.plainName }
+  def names = loader.config.allArguments.findAll { it.direction == "input" }.collect { it.plainName } - fixed
+  def missing = names - renamed.keySet() - available
+  assert missing.isEmpty() :
+    "Workflow '${meta.config.name}' has no argument for ${missing.join(', ')} of '${loader.config.name}'"
+  return names.collectEntries { name -> [name, renamed.containsKey(name) ? renamed[name] : name] }
+}
+
+// how the annotations of `vannan2025_annotations` are read, and the arguments of `load_tenx_xenium` that this sets;
+// the lineages are kept as `cell_type_lineage`, which `--annotation_columns` can give a source
+ANNOTATION_ARGUMENTS = [cell_type_column: "cell_type", obs_columns: ["cell_type_lineage"]]
+FIXED = ["cell_id_column", "cell_type_column", "cell_type_missing", "obs_columns"]
+
 workflow run_wf {
   take:
   input_ch
@@ -4011,38 +4627,8 @@ workflow run_wf {
 
     // load the xenium output with those cell types, crop if so desired, and validate
     | load_tenx_xenium.run(
-      fromState: [
-        "id": "id",
-        "input": "input",
-        "input_annotations": "annotations",
-        "cell_type_source_description": "cell_type_source_description",
-        "image_source_description": "image_source_description",
-        "transcripts_source_description": "transcripts_source_description",
-        "nucleus_segmentation_source_description": "nucleus_segmentation_source_description",
-        "cell_segmentation_source_description": "cell_segmentation_source_description",
-        "transcript_assignment_source_description": "transcript_assignment_source_description",
-        "counts_source_description": "counts_source_description",
-        "dataset_name": "dataset_name",
-        "dataset_url": "dataset_url",
-        "dataset_reference": "dataset_reference",
-        "dataset_summary": "dataset_summary",
-        "dataset_description": "dataset_description",
-        "organism": "organism",
-        "organism_ontology_term_id": "organism_ontology_term_id",
-        "assay": "assay",
-        "assay_ontology_term_id": "assay_ontology_term_id",
-        "tissue": "tissue",
-        "tissue_ontology_term_id": "tissue_ontology_term_id",
-        "do_crop": "do_crop",
-        "crop_min_x": "crop_min_x",
-        "crop_max_x": "crop_max_x",
-        "crop_min_y": "crop_min_y",
-        "crop_max_y": "crop_max_y"
-      ],
-      args: [
-        cell_type_column: "cell_type",
-        obs_columns: ["cell_type_lineage"]
-      ],
+      fromState: loaderArguments(load_tenx_xenium, ["input_annotations": "annotations"], FIXED),
+      args: ANNOTATION_ARGUMENTS,
       toState: ["output_raw": "output_raw"]
     )
 

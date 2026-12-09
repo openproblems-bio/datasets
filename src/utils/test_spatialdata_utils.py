@@ -7,26 +7,32 @@ import geopandas as gpd
 import numpy as np
 import pandas as pd
 import pytest
+import scipy.sparse as sp
 import spatialdata as sd
 from spatialdata.models import PointsModel, ShapesModel
 from spatialdata.transformations import Identity, Scale, Sequence, Translation, get_transformation
 
-from spatial_ground_truth import check, flags, source_attrs
+import dataset_metadata
+from spatial_ground_truth import ITEMS, check, flags
 from spatialdata_test_data import cells, imaging, spots, unannotated, vendor_only
 from spatialdata_utils import (
   add_obs_constants,
+  add_obs_disease,
   annotate,
+  check_members,
   check_store,
   circles,
   coords_to_global,
   count,
-  dataset_attrs,
+  filter_table,
   inventory,
   read_table,
   region_as_list,
   remove_store,
   replace_points,
+  set_dataset_attrs,
   to_global,
+  update_attrs,
   write,
 )
 
@@ -36,10 +42,23 @@ PAR = {
   "input": "source.zarr",
   "dataset_id": "x",
   "dataset_name": "X",
-  "dataset_url": None,
-  "dataset_reference": ["@article{a}", "@article{b}"],
   "dataset_summary": "Summary.",
   "dataset_description": "Description.",
+  "dataset_url": "https://example.org/x",
+  "dataset_reference": ["10.1000/a", "10.1000/b"],
+  "dataset_source_id": None,
+  "dataset_license": "CC0-1.0",
+  "dataset_license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "dataset_data_access": "not_applicable",
+  "dataset_genome_reference": "not_reported",
+  "dataset_gene_annotation": "not_reported",
+  "dataset_cell_filtering": "unfiltered",
+  "counts_source": "vendor",
+  "counts_source_description": "Made by a pipeline.",
+  "cell_type_source": "author",
+  "cell_type_method": "manual",
+  "cell_type_source_description": "Made by people.",
+  "spatial_domain_source": None,
   "organism": "Mus musculus",
   "organism_ontology_term_id": "NCBITaxon:10090",
   "assay": None,
@@ -53,19 +72,23 @@ def _table(n_obs=3):
   return ad.AnnData(obs=pd.DataFrame(index=[f"c{i}" for i in range(n_obs)]))
 
 
-@pytest.mark.parametrize(("make", "level"), [(imaging, "moderate"), (spots, "moderate"), (cells, "moderate")])
+@pytest.mark.parametrize(("make", "level"), [
+  (imaging, "moderate"), (spots, "moderate"), (cells, "moderate"), (vendor_only, "none"), (unannotated, "none"),
+])
 def test_test_data_is_consistent(make, level):
-  contents = inventory(make())
-  assert check(contents) == []
-  assert flags(contents)["ground_truth_level"] == level
-
-
-@pytest.mark.parametrize("make", [vendor_only, unannotated])
-def test_test_data_without_ground_truth(make):
   sdata = make()
-  assert flags(inventory(sdata))["ground_truth_level"] is None
-  with pytest.raises(ValueError, match="no ground truth"):
-    check_store(sdata, "The store is inconsistent:")
+  contents = inventory(sdata)
+  assert check(contents) == []
+  check_store(sdata, "The store is inconsistent:")
+  assert flags(contents)["ground_truth_level"] == level == sdata.attrs["ground_truth_level"]
+
+
+@pytest.mark.parametrize(("make", "lost"), [(vendor_only, "cell_type"), (unannotated, "spatial_domain")])
+def test_test_data_without_ground_truth(make, lost):
+  sdata = make()
+  assert not {key for key in sdata.attrs if key.startswith(f"{lost}_")}
+  assert flags(inventory(sdata))["ground_truth"] == []
+  assert not flags(inventory(sdata))[{"cell_type": "has_cell_types", "spatial_domain": "has_spatial_domains"}[lost]]
 
 
 def test_imaging_transcripts_are_assigned_to_cells_of_the_table():
@@ -259,31 +282,153 @@ def test_add_obs_constants():
     assert list(table.obs[key]) == [PAR[key]] * 3, key
 
 
-def test_add_obs_constants_requires_ontology_ids():
-  with pytest.raises(ValueError, match="tissue_ontology_term_id"):
-    add_obs_constants(_table(), {**PAR, "tissue_ontology_term_id": None})
+def test_add_obs_constants_adds_the_disease_when_given():
+  table = _table()
+  add_obs_constants(table, {**PAR, **DISEASE})
+  assert [list(table.obs[key]) for key in DISEASE] == [[value] * 3 for value in DISEASE.values()]
+  table = _table()
+  add_obs_constants(table, PAR)
+  assert not set(dataset_metadata.DISEASE_COLUMNS) & set(table.obs)
+  with pytest.raises(ValueError, match="only given together"):
+    add_obs_constants(_table(), {**PAR, "disease": "melanoma"})
 
 
-def test_dataset_attrs():
-  sources = {"counts": ("vendor", "Made by a pipeline."), "cell_type": ("author", "Made by people.")}
-  attrs = dataset_attrs(PAR, sources, micrometers_per_unit=0.2125, other=None)
-  assert attrs == {
+@pytest.mark.parametrize("key", ["organism", "organism_ontology_term_id", "tissue_ontology_term_id"])
+def test_add_obs_constants_requires_the_organism_and_ontology_ids(key):
+  with pytest.raises(ValueError, match=f"Argument '{key}' is required"):
+    add_obs_constants(_table(), {**PAR, key: None})
+
+
+DISEASE = {"disease": "breast carcinoma", "disease_ontology_term_id": "MONDO:0004989"}
+
+
+def test_add_obs_disease():
+  table = _table()
+  add_obs_disease(table, {**PAR, **DISEASE})
+  for key, value in DISEASE.items():
+    assert isinstance(table.obs[key].dtype, pd.CategoricalDtype), key
+    assert list(table.obs[key]) == [value] * 3, key
+
+
+def test_add_obs_disease_writes_nothing_without_a_disease():
+  table = _table()
+  add_obs_disease(table, {**PAR, "disease": None, "disease_ontology_term_id": None})
+  add_obs_disease(table, PAR)
+  assert not set(dataset_metadata.DISEASE_COLUMNS) & set(table.obs)
+
+
+@pytest.mark.parametrize("key", ["disease", "disease_ontology_term_id"])
+def test_add_obs_disease_needs_both(key):
+  table = _table()
+  with pytest.raises(ValueError, match="disease and disease_ontology_term_id are only given together"):
+    add_obs_disease(table, {**PAR, **DISEASE, key: None})
+  assert not set(dataset_metadata.DISEASE_COLUMNS) & set(table.obs)
+
+
+def _cells_without_attrs():
+  sdata = cells()
+  sdata.attrs = {}
+  return sdata
+
+
+def test_set_dataset_attrs():
+  sdata = _cells_without_attrs()
+  sdata.tables["table"].obs["tissue"] = pd.Categorical(["brain"] * 60 + ["heart"] * (sdata["table"].n_obs - 60))
+  set_dataset_attrs(sdata, {**PAR, "positions_source": "author", "positions_source_description": "Made by people."},
+                    micrometers_per_unit=0.2125, other=None)
+  assert sdata.attrs == {
     "dataset_id": "x",
     "dataset_name": "X",
-    "dataset_reference": ["@article{a}", "@article{b}"],
     "dataset_summary": "Summary.",
     "dataset_description": "Description.",
+    "dataset_url": "https://example.org/x",
+    "dataset_reference": ["10.1000/a", "10.1000/b"],
+    "dataset_license": "CC0-1.0",
+    "dataset_license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "dataset_data_access": "not_applicable",
+    "dataset_genome_reference": "not_reported",
+    "dataset_gene_annotation": "not_reported",
+    "dataset_cell_filtering": "unfiltered",
+    "positions_source": "author",
+    "positions_source_description": "Made by people.",
     "counts_source": "vendor",
     "counts_source_description": "Made by a pipeline.",
     "cell_type_source": "author",
+    "cell_type_method": "manual",
     "cell_type_source_description": "Made by people.",
+    "dataset_schema_version": dataset_metadata.SCHEMA_VERSION,
+    # the values of the table, not of the arguments
+    "dataset_organism": "Mus musculus",
+    "dataset_organism_ontology_term_id": "NCBITaxon:10090",
+    "dataset_assay": "spatial transcriptomics by high-throughput sequencing",
+    "dataset_assay_ontology_term_id": "EFO:0030005",
+    "dataset_tissue": "mixed",
+    "dataset_tissue_ontology_term_id": "UBERON:0000955",
     "micrometers_per_unit": 0.2125,
+    "ground_truth_level": "moderate",
   }
+  check_store(sdata, "The store is inconsistent:")
 
 
-def test_dataset_attrs_refuses_unknown_items():
-  with pytest.raises(ValueError, match="'segmentation'.*expected .*cell_segmentation"):
-    dataset_attrs(PAR, {"segmentation": ("vendor", "Made by a pipeline.")})
+@pytest.mark.parametrize(("method", "level"), [("manual", "moderate"), ("both", "moderate"), ("unknown", "none")])
+def test_set_dataset_attrs_derives_the_ground_truth_level(method, level):
+  sdata = _cells_without_attrs()
+  par = {**PAR, "cell_type_method": method, "positions_source": "author", "positions_source_description": "Made."}
+  set_dataset_attrs(sdata, par)
+  assert sdata.attrs["ground_truth_level"] == level
+  assert "micrometers_per_unit" not in sdata.attrs
+
+
+def test_set_dataset_attrs_needs_the_organism_in_the_table():
+  sdata = _cells_without_attrs()
+  sdata.tables["table"].obs = sdata["table"].obs.drop(columns="organism")
+  set_dataset_attrs(sdata, PAR)
+  assert "dataset_organism" not in sdata.attrs
+  with pytest.raises(ValueError, match="the cell table has no organism column"):
+    check_store(sdata, "The store is inconsistent:")
+
+
+def test_update_attrs_after_losing_an_annotation():
+  sdata = imaging()
+  before = dict(sdata.attrs)
+  obs = sdata["table"].obs
+  for column in ["cell_type", "cell_type_ontology_term_id"]:
+    obs[column] = pd.Categorical([None] * len(obs), categories=["neuron"])
+  obs["organism"] = pd.Categorical(["Homo sapiens"] * len(obs))
+  obs["organism_ontology_term_id"] = pd.Categorical(["NCBITaxon:9606"] * 3 + ["NCBITaxon:10090"] * (len(obs) - 3))
+  with pytest.raises(ValueError, match="cell_type_source"):
+    check_store(sdata, "The store is inconsistent:")
+
+  update_attrs(sdata)
+  lost = {"cell_type_source", "cell_type_method", "cell_type_source_description"}
+  assert set(before) - set(sdata.attrs) == lost
+  assert sdata.attrs["dataset_organism"] == "Homo sapiens"
+  assert sdata.attrs["dataset_organism_ontology_term_id"] == "mixed"
+  assert (before["ground_truth_level"], sdata.attrs["ground_truth_level"]) == ("moderate", "none")
+  unchanged = set(before) - lost - {"dataset_organism", "dataset_organism_ontology_term_id", "ground_truth_level"}
+  assert {key: sdata.attrs[key] for key in unchanged} == {key: before[key] for key in unchanged}
+  # the human observations now ask for how their data can be accessed
+  sdata.attrs["dataset_data_access"] = "open"
+  check_store(sdata, "The store is inconsistent:")
+
+
+def test_update_attrs_after_losing_an_element():
+  sdata = imaging()
+  del sdata.labels["nucleus_labels"]
+  sdata.attrs["nucleus_segmentation_method"] = "manual"
+  sdata.attrs["ground_truth_level"] = "rich"
+  update_attrs(sdata)
+  assert not {key for key in sdata.attrs if key.startswith("nucleus_segmentation_")}
+  assert sdata.attrs["ground_truth_level"] == "moderate"
+  check_store(sdata, "The store is inconsistent:")
+
+
+def test_update_attrs_keeps_a_consistent_store():
+  for make in [imaging, spots, cells, vendor_only, unannotated]:
+    sdata = make()
+    before = dict(sdata.attrs)
+    update_attrs(sdata)
+    assert sdata.attrs == before, make.__name__
 
 
 def test_circles():
@@ -320,6 +465,10 @@ def test_annotate_keeps_instance_key():
 
 def test_inventory():
   contents = inventory(imaging())
+  sdata = imaging()
+  store, obs, slot = dataset_metadata.read(sdata)
+  expected = dataset_metadata.inventory(store, obs, slot)
+  assert {key: contents[key] for key in expected} == expected
 
   assert contents["images"] == ["image"]
   assert sorted(contents["labels"]) == ["cell_labels", "nucleus_labels"]
@@ -329,8 +478,12 @@ def test_inventory():
   assert contents["table"]["n_cell_types"] == 3
   assert contents["table"]["n_spatial_domains"] == 0
   assert contents["table"]["n_obs"] == imaging()["table"].n_obs
-  assert "spatialdata_attrs" not in contents["attrs"]
-  assert contents["attrs"]["cell_segmentation_source"] == "vendor"
+  assert contents["slot"] == "attrs"
+  assert "spatialdata_attrs" not in contents["store"]
+  assert contents["store"]["cell_segmentation_source"] == "vendor"
+  assert contents["obs_columns"] == contents["table"]["obs_columns"]
+  assert contents["values"]["cell_type"] == ["astrocyte", "microglial cell", "neuron"]
+  assert contents["values"]["organism_ontology_term_id"] == ["NCBITaxon:10090"]
   assert set(contents["coordinate_systems"]) == {
     "image", "cell_labels", "nucleus_labels", "transcripts", "cell_boundaries",
   }
@@ -368,9 +521,14 @@ def test_inventory_without_cell_type_ontology_terms():
 @pytest.mark.parametrize("label", ["", " ", "nan", "Unknown"])
 def test_check_store_without_real_cell_types(label):
   sdata = cells()
-  sdata["table"].obs["cell_type"] = pd.Categorical([label] * sdata["table"].n_obs)
-  with pytest.raises(ValueError, match="no cell_type annotations in the table"):
+  # neither the names nor the ontology terms are labels
+  for column in ["cell_type", "cell_type_ontology_term_id"]:
+    sdata["table"].obs[column] = pd.Categorical([label] * sdata["table"].n_obs)
+  with pytest.raises(ValueError, match="'cell_type_source'] is set, but the dataset has no cell type annotations"):
     check_store(sdata, "The store is inconsistent:")
+  update_attrs(sdata)
+  assert sdata.attrs["ground_truth_level"] == "none"
+  check_store(sdata, "The store is inconsistent:")
 
 
 def test_inventory_counts_spatial_domains():
@@ -413,13 +571,23 @@ def test_check_store_lists_every_problem():
   sdata = imaging()
   del sdata.attrs["cell_segmentation_source"]
   sdata.attrs["spatial_domain_source"] = "author"
+  sdata.attrs["ground_truth_level"] = "rich"
   with pytest.raises(ValueError) as error:
     check_store(sdata, "The store is inconsistent:")
   assert str(error.value).splitlines() == [
     "The store is inconsistent:",
     *[f"  - {problem}" for problem in check(inventory(sdata))],
   ]
-  assert len(str(error.value).splitlines()) == 3
+  assert len(str(error.value).splitlines()) == 4
+
+
+def test_check_store_takes_a_store_without_ground_truth():
+  sdata = imaging()
+  sdata.attrs["cell_type_method"] = "algorithmic"
+  with pytest.raises(ValueError, match="'ground_truth_level'] is 'moderate', expected 'none'"):
+    check_store(sdata, "The store is inconsistent:")
+  update_attrs(sdata)
+  check_store(sdata, "The store is inconsistent:")
 
 
 @pytest.mark.parametrize("categorical", [False, True])
@@ -437,6 +605,90 @@ def test_check_store_finds_transcripts_of_cells_not_in_the_table(categorical):
 
 def test_count():
   assert [count(n, "cell") for n in [0, 1, 2]] == ["0 cells", "1 cell", "2 cells"]
+  assert [count(n, "nucleus") for n in [1, 2]] == ["1 nucleus", "2 nuclei"]
+
+
+def _counts(feature_names=("Gene0", "Gene1", "Gene2")):
+  """4 spots x 3 genes: the spots have 10, 3, 2 and 8 counts of 1, 3, 1 and 2 genes, the genes 15, 5 and 3 counts
+  in 3, 2 and 2 spots."""
+  counts = sp.csr_matrix(np.array([[10, 0, 0], [1, 1, 1], [0, 0, 2], [4, 4, 0]], dtype=np.int32))
+  return ad.AnnData(
+    X=counts,
+    obs=pd.DataFrame(index=[f"s{i}" for i in range(4)]),
+    var=pd.DataFrame({"feature_name": list(feature_names)}, index=[f"g{i}" for i in range(3)]),
+  )
+
+
+@pytest.mark.parametrize(("key", "value", "spots", "genes"), [
+  ("spot_filter_min_counts", 5, ["s0", "s3"], ["g0", "g1", "g2"]),
+  ("spot_filter_min_genes", 2, ["s1", "s3"], ["g0", "g1", "g2"]),
+  ("gene_filter_min_counts", 4, ["s0", "s1", "s2", "s3"], ["g0", "g1"]),
+  ("gene_filter_min_spots", 3, ["s0", "s1", "s2", "s3"], ["g0"]),
+])
+@pytest.mark.parametrize("dense", [False, True])
+def test_filter_table(key, value, spots, genes, dense):
+  table = _counts()
+  if dense:
+    table.X = table.X.toarray()
+  table = filter_table(table, {key: value}, "spot")
+  assert list(table.obs_names) == spots
+  assert list(table.var_names) == genes
+  assert not table.is_view
+  assert (sp.csr_matrix(table.X) != _counts()[spots, genes].X).nnz == 0
+
+
+def test_filter_table_filters_genes_on_the_spots_that_are_left():
+  # g1 and g2 are in 2 spots of all 4, but only g0 is in both of the spots with at least 5 counts
+  table = filter_table(_counts(), {"spot_filter_min_counts": 5, "gene_filter_min_spots": 2}, "spot")
+  assert list(table.obs_names) == ["s0", "s3"]
+  assert list(table.var_names) == ["g0"]
+
+
+def test_filter_table_removes_mitochondrial_genes_after_the_filters():
+  # the gene filter leaves only the mitochondrial genes
+  par = {"gene_filter_min_counts": 4, "remove_mitochondrial": True}
+  with pytest.raises(ValueError, match=r"^The filters remove every gene \(remove_mitochondrial\)$"):
+    filter_table(_counts(["mt-Co1", "MT-ND1", "Gene2"]), par, "spot")
+
+
+def test_filter_table_without_filters():
+  for par in [{}, {
+    "spot_filter_min_counts": None, "spot_filter_min_genes": None, "gene_filter_min_counts": None,
+    "gene_filter_min_spots": None, "remove_mitochondrial": False,
+  }]:
+    table = filter_table(_counts(["MT-CO1", "mt-Nd1", "mt:CoI"]), par, "spot")
+    assert list(table.obs_names) == list(_counts().obs_names)
+    assert list(table.var_names) == list(_counts().var_names)
+    assert (table.X != _counts().X).nnz == 0
+
+
+@pytest.mark.parametrize(("key", "value", "message"), [
+  ("spot_filter_min_counts", 100, "every nucleus (spot_filter_min_counts = 100)"),
+  ("spot_filter_min_genes", 4, "every nucleus (spot_filter_min_genes = 4)"),
+  ("gene_filter_min_counts", 100, "every gene (gene_filter_min_counts = 100)"),
+  ("gene_filter_min_spots", 5, "every gene (gene_filter_min_spots = 5)"),
+])
+def test_filter_table_fails_when_nothing_is_left(key, value, message):
+  with pytest.raises(ValueError) as error:
+    filter_table(_counts(), {key: value}, "nucleus")
+  assert str(error.value) == f"The filters remove {message}"
+
+
+@pytest.mark.parametrize("name", ["MT-CO1", "mt-Co1", "mt:CoI"])
+def test_filter_table_removes_mitochondrial_genes(name):
+  table = filter_table(_counts(["Gene0", name, "Mtor"]), {"remove_mitochondrial": True}, "spot")
+  assert list(table.var["feature_name"]) == ["Gene0", "Mtor"]
+  assert list(table.var_names) == ["g0", "g2"]
+
+
+@pytest.mark.parametrize("name", ["../escaped.txt", "a/../../escaped.txt", "/etc/escaped.txt"])
+def test_check_members_refuses_members_outside_the_directory(tmp_path, name):
+  with pytest.raises(ValueError, match=f"Archive member '{name}' would be extracted outside the extraction directory"):
+    check_members(["a/b.txt", name], tmp_path / "extracted")
+
+
+def test_check_members(tmp_path):
+  check_members([".", "a", "a/b.txt", "a/../c.txt"], tmp_path / "extracted")
 
 
 def test_check_store_without_cell_ids():
@@ -448,10 +700,11 @@ def test_check_store_without_cell_ids():
     feature_key="feature_name",
     transformations=get_transformation(points, get_all=True),
   )
-  for key in source_attrs("transcript_assignment"):
-    del sdata.attrs[key]
+  update_attrs(sdata)
+  assert "transcript_assignment_source" not in sdata.attrs
   check_store(sdata, "The store is inconsistent:")
   del sdata.points["transcripts"]
-  for key in source_attrs("transcripts"):
-    del sdata.attrs[key]
+  update_attrs(sdata)
+  assert not {key for key in sdata.attrs if key.startswith("transcripts_")}
   check_store(sdata, "The store is inconsistent:")
+  assert set(dataset_metadata.provenance_keys("counts", ITEMS["counts"])) <= set(sdata.attrs)

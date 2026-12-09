@@ -5,6 +5,19 @@ workflow auto {
     )
 }
 
+// The state that a loader takes: every argument of the loader that the workflow has, by name, and the id as
+// `dataset_id`. A loader argument that the workflow lacks is an error rather than left out, so that an argument
+// added to the loader, such as a field of the dataset metadata, cannot be dropped on the way.
+def loaderState(loader, state) {
+  def workflowArguments = meta.config.allArguments.collect{ it.plainName }
+  def arguments = loader.config.allArguments.collect{ it.plainName } - ["dataset_id", "output"]
+  def missing = arguments - workflowArguments
+  if (missing) {
+    error "Workflow '${meta.config.name}' does not have the arguments ${missing} of loader '${loader.config.name}'"
+  }
+  state.subMap(arguments) + [dataset_id: state.id]
+}
+
 workflow run_wf {
   take:
   input_ch
@@ -14,19 +27,7 @@ workflow run_wf {
 
     // fetch data from OP3 dataset
     | openproblems_op3.run(
-      fromState: [
-        "input": "input",
-        "data_type": "data_type",
-        "donor_id": "donor_id",
-        "cell_type": "cell_type",
-        "perturbation": "perturbation",
-        "dataset_id": "id",
-        "dataset_name": "dataset_name",
-        "dataset_url": "dataset_url",
-        "dataset_reference": "dataset_reference",
-        "dataset_summary": "dataset_summary",
-        "dataset_description": "dataset_description"
-      ],
+      fromState: { id, state -> loaderState(openproblems_op3, state) },
       toState: ["output_raw": "output"]
     )
 

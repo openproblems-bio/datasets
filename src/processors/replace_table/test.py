@@ -126,14 +126,19 @@ assert out_tables.keys() == reference_tables.keys(), set(out_tables) ^ set(refer
 different = [name for name in out_tables if out_tables[name] != reference_tables[name]]
 assert different == [], different
 # a slot of the raw table that the processed table doesn't have
-fewer_slots = processed.copy()
-del fewer_slots.obs["tissue"]
+with_donors = spatialdata_test_data.imaging()
+with_donors.tables["table"].obs["donor_id"] = "d1"
+raw_with_donors = temp_dir / "raw_with_donors.spatialdata.zarr"
+spatialdata_utils.write(with_donors, raw_with_donors)
+fewer_slots = spatialdata_utils.read_table(raw_with_donors)
+del fewer_slots.obs["donor_id"]
 fewer_slots_output = temp_dir / "fewer_slots.spatialdata.zarr"
-out = replace(raw, write_table(fewer_slots, "fewer_slots"), fewer_slots_output)
+out = replace(raw_with_donors, write_table(fewer_slots, "fewer_slots"), fewer_slots_output)
 assert out.returncode == 0, out.stdout + out.stderr
-left = [name for name in hashes(fewer_slots_output, ["tables"]) if name.startswith("tables/table/obs/tissue/")]
+left = [name for name in hashes(fewer_slots_output, ["tables"]) if name.startswith("tables/table/obs/donor_id/")]
 assert left == [], left
-assert "tables/table/obs/tissue" not in consolidated(fewer_slots_output)
+assert "tables/table/obs/donor_id" not in consolidated(fewer_slots_output)
+spatialdata_utils.check_store(sd.read_zarr(fewer_slots_output), "The output is inconsistent:")
 
 print(">> Running twice gives identical outputs", flush=True)
 again = temp_dir / "again.spatialdata.zarr"
@@ -186,6 +191,21 @@ other_region.obs["region"] = other_region.obs["region"].cat.rename_categories(["
 out = replace(raw, write_table(other_region, "other_region"), temp_dir / "other_region.spatialdata.zarr")
 assert out.returncode != 0
 assert "region" in out.stderr and "nucleus_labels" in out.stderr, out.stdout + out.stderr
+
+print(">> A processed table that changes a column that the attrs describe fails", flush=True)
+for column, change in [
+  ("tissue", lambda obs: obs.drop(columns="tissue")),
+  ("cell_type", lambda obs: obs.assign(cell_type=obs["cell_type"].astype(object).where(obs.index != obs.index[0]))),
+  ("organism", lambda obs: obs.assign(organism="Homo sapiens")),
+  ("batch", lambda obs: obs.assign(batch="b1")),
+]:
+  changed = processed.copy()
+  changed.obs = change(changed.obs)
+  failed = temp_dir / f"changed_{column}.spatialdata.zarr"
+  out = replace(raw, write_table(changed, f"changed_{column}"), failed)
+  assert out.returncode != 0
+  assert f"changes obs['{column}'], which the attrs of the store describe" in out.stderr, out.stdout + out.stderr
+  assert not failed.exists()
 
 print(">> The raw store is unchanged by any of the runs", flush=True)
 assert hashes(raw) == raw_hashes

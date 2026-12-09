@@ -7,46 +7,114 @@ import anndata as ad
 import dask.dataframe as dd
 import numpy as np
 import pandas as pd
+import scipy.sparse as sp
 from spatialdata.models import PointsModel, ShapesModel, TableModel
 from spatialdata.transformations import get_transformation, set_transformation
 from xarray import DataTree
 
-from spatial_ground_truth import COORDINATE_SYSTEM, SOURCES, TABLE, check, count_annotations, source_attrs
+import dataset_metadata
+from dataset_metadata import CONSTANTS, DISEASE_COLUMNS, REQUIRED_COLUMNS, count_annotations
+from spatial_ground_truth import COORDINATE_SYSTEM, ITEMS, TABLE, check, flags
 
-DATASET_KEYS = [
-  "dataset_id", "dataset_name", "dataset_url", "dataset_reference", "dataset_summary", "dataset_description",
+
+# the start of the names of mitochondrial genes: human, mouse and Drosophila
+MITOCHONDRIAL_PREFIXES = ("MT-", "mt-", "mt:")
+
+# the nouns whose plural does not end in s
+PLURALS = {"nucleus": "nuclei"}
+
+# the arguments of `filter_table`, in the order it applies them: by observation (axis 1 summed), then by gene
+FILTERS = [
+  ("spot_filter_min_counts", 0, "counts"),
+  ("spot_filter_min_genes", 0, "detected"),
+  ("gene_filter_min_counts", 1, "counts"),
+  ("gene_filter_min_spots", 1, "detected"),
 ]
-
-# the arguments of a spatial loader that are stored as constant columns of the table's `obs`
-OBS_CONSTANTS = ["organism", "assay", "tissue"]
 
 
 def count(n, noun):
   """`n` and `noun`, in the plural unless `n` is one."""
-  return f"{n} {noun}" if n == 1 else f"{n} {noun}s"
+  return f"{n} {noun}" if n == 1 else f"{n} {PLURALS.get(noun, noun + 's')}"
 
 
-def dataset_attrs(par, sources, **extra):
-  """The store attrs of a loader: its `dataset_*` arguments, `sources` (the source and the description of the source
-  by item) and `extra`, leaving out unset values."""
-  attrs = {key: par.get(key) for key in DATASET_KEYS}
-  for item, values in sources.items():
-    if item not in SOURCES:
-      raise ValueError(f"A dataset has no item '{item}', expected one of {', '.join(SOURCES)}")
-    attrs |= dict(zip(source_attrs(item), values, strict=True))
-  attrs |= extra
-  return {key: value for key, value in attrs.items() if value is not None}
+def check_members(names, directory):
+  """Refuse an archive with members `names` that would be extracted outside `directory`."""
+  root = Path(directory).resolve()
+  for member in names:
+    target = (root / member).resolve()
+    if target != root and root not in target.parents:
+      raise ValueError(f"Archive member '{member}' would be extracted outside the extraction directory")
+
+
+def filter_table(table, par, noun):
+  """Apply the arguments of `FILTERS` to the counts in `table.X` one after the other, as `scanpy.pp.filter_cells`
+  and `filter_genes` do, then `remove_mitochondrial`. Raise a ValueError naming the argument when no `noun` (such as
+  'spot') or no gene is left."""
+  shape = table.shape
+  for key, axis, statistic in FILTERS:
+    if not par.get(key):
+      continue
+    counts = sp.csr_matrix(table.X)
+    # observations sum over the genes (axis 1), genes over the observations (axis 0)
+    values = counts.sum(axis=1 - axis) if statistic == "counts" else (counts > 0).sum(axis=1 - axis)
+    keep = np.asarray(values).ravel() >= par[key]
+    table = table[keep] if axis == 0 else table[:, keep]
+    if table.n_obs == 0:
+      raise ValueError(f"The filters remove every {noun} ({key} = {par[key]})")
+    if table.n_vars == 0:
+      raise ValueError(f"The filters remove every gene ({key} = {par[key]})")
+  print(
+    f">> Removed {count(shape[0] - table.n_obs, noun)} and {count(shape[1] - table.n_vars, 'gene')}", flush=True
+  )
+  if par.get("remove_mitochondrial"):
+    mitochondrial = table.var["feature_name"].astype(str).str.startswith(MITOCHONDRIAL_PREFIXES).to_numpy()
+    print(f">> Removing {count(mitochondrial.sum(), 'mitochondrial gene')}", flush=True)
+    table = table[:, ~mitochondrial]
+    if table.n_vars == 0:
+      raise ValueError("The filters remove every gene (remove_mitochondrial)")
+  return table.copy()
 
 
 def add_obs_constants(table, par):
-  """Store the organism, assay and tissue of a loader as constant categorical columns of `table.obs`."""
-  for label in OBS_CONSTANTS:
+  """Store the organism, assay and tissue of a loader as constant categorical columns of `table.obs`, and its disease
+  when it is given one (see `add_obs_disease`)."""
+  for label in CONSTANTS:
     term_id = f"{label}_ontology_term_id"
-    if par.get(term_id) is None:
-      raise ValueError(f"Argument '{term_id}' is required")
     for key in [label, term_id]:
+      if par.get(key) is None and (key == term_id or key in REQUIRED_COLUMNS):
+        raise ValueError(f"Argument '{key}' is required")
       if par.get(key) is not None:
         table.obs[key] = pd.Categorical([par[key]] * table.n_obs)
+  add_obs_disease(table, par)
+
+
+def add_obs_disease(table, par):
+  """Store the disease of a loader and its ontology term id as constant categorical columns of `table.obs`, when it is
+  given them; they are given together or not at all (see `dataset_metadata.disease_problems`)."""
+  problems = dataset_metadata.disease_problems(par)
+  if problems:
+    raise ValueError("; ".join(problems))
+  for key in DISEASE_COLUMNS:
+    if par.get(key) is not None:
+      table.obs[key] = pd.Categorical([par[key]] * table.n_obs)
+
+
+def set_dataset_attrs(sdata, par, **extra):
+  """Give `sdata` the attrs of a loader with arguments `par`: the dataset store of its table (see
+  `dataset_metadata.dataset_store`), `extra` without its unset values, and the `ground_truth_level` of its content.
+  The organism, assay and tissue must be in the `obs` of the table already (see `add_obs_constants`)."""
+  attrs = dataset_metadata.dataset_store(par, sdata.tables[TABLE].obs, ITEMS)
+  sdata.attrs = attrs | {key: value for key, value in extra.items() if value is not None}
+  sdata.attrs["ground_truth_level"] = flags(inventory(sdata))["ground_truth_level"]
+
+
+def update_attrs(sdata):
+  """Bring the attrs of `sdata` back in line with its content after that changed, for example after a crop: the
+  organism, assay and tissue of the observations that are left, no sources of the items that are gone, and the
+  `ground_truth_level` of what remains."""
+  dataset_metadata.update_constants(sdata)
+  dataset_metadata.drop_absent(sdata.attrs, inventory(sdata), ITEMS)
+  sdata.attrs["ground_truth_level"] = flags(inventory(sdata))["ground_truth_level"]
 
 
 def to_global(sdata, source=None):
@@ -151,12 +219,15 @@ def _n_annotations(obs, column):
 
 
 def inventory(sdata):
-  """What a SpatialData object contains, as the plain dict that `spatial_ground_truth` works on."""
+  """What a SpatialData object contains, as the plain dict that `spatial_ground_truth` works on: what
+  `dataset_metadata.inventory` lists of its attrs and the `obs` of its table, and its elements."""
+  store, obs, slot = dataset_metadata.read(sdata)
+  # the version of the format that spatialdata writes, not dataset metadata
+  store = {key: value for key, value in store.items() if key != "spatialdata_attrs"}
   table = sdata.tables[TABLE]
   region = table.uns[TableModel.ATTRS_KEY]["region"]
-  obs = table.obs
   return {
-    "attrs": {key: value for key, value in sdata.attrs.items() if key != "spatialdata_attrs"},
+    **dataset_metadata.inventory(store, obs, slot),
     "images": list(sdata.images),
     "labels": list(sdata.labels),
     "points": {name: list(points.columns) for name, points in sdata.points.items()},

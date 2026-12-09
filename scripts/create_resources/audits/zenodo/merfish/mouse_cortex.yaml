@@ -1,0 +1,161 @@
+id: zenodo/merfish/mouse_cortex
+metadata:
+  dataset_url: https://datadryad.org/dataset/doi:10.5061/dryad.x3ffbg7mw
+  dataset_reference: [10.1126/science.abm1741]
+  dataset_source_id: ["doi:10.5061/dryad.x3ffbg7mw", "zenodo.record:12785822"]
+  dataset_license: CC0-1.0
+  dataset_license_url: https://datadryad.org/api/v2/datasets/doi%3A10.5061%2Fdryad.x3ffbg7mw
+  dataset_data_access: not_applicable
+  dataset_genome_reference: not_applicable
+  dataset_gene_annotation: not_reported
+  dataset_gene_panel: 242-gene MERFISH panel of the mouse primary motor cortex (MOp) of Zhang et al. (2021)
+  dataset_cell_filtering: author_filtered
+  counts_source: author
+  counts_source_description: >-
+    The authors decoded the individual RNA molecules in the MERFISH images of this unexpanded mouse section and
+    assigned them to segmented cells, decoding as described for their earlier mouse MOp study, whose image analysis
+    used MERlin.
+  positions_source: author
+  positions_source_description: >-
+    The positions of the cells that the authors segmented from DAPI and polyA RNA images, as given in the file
+    (`global.x`, `global.y`).
+  cell_type_source: author
+  cell_type_method: both
+  cell_type_source_description: >-
+    Subclasses of the authors (`cluster_L2`): they clustered the 242-gene MERFISH data jointly with SMART-seq data
+    (Leiden clustering in an integrated embedding) and annotated the clusters by canonical marker genes.
+evidence:
+  dataset_url:
+    - quote: "MERFISH data are available at Dryad"
+      url: https://pmc.ncbi.nlm.nih.gov/articles/PMC9262715/
+    - quote: "mouse1.AUD_TEA_VIS.242.unexpand.matrix.csv"
+      url: https://datadryad.org/dataset/doi:10.5061/dryad.x3ffbg7mw
+  dataset_reference:
+    - quote: "doi: 10.1126/science.abm1741"
+      url: https://pmc.ncbi.nlm.nih.gov/articles/PMC9262715/
+    - quote: "Fang, Rongxin et al. (2022), Conservation and divergence of cortical cell organization in human and mouse revealed by MERFISH, Science, Journal-article, https://doi.org/10.1126/science.abm1741"
+      url: https://datadryad.org/dataset/doi:10.5061/dryad.x3ffbg7mw
+  dataset_source_id:
+    - quote: "Fang, Rongxin (2022). Conservation and divergence of cortical cell organization in human and mouse revealed by MERFISH [Dataset]. Dryad. https://doi.org/10.5061/dryad.x3ffbg7mw"
+      url: https://datadryad.org/dataset/doi:10.5061/dryad.x3ffbg7mw
+    - quote: '"title": "Systematic benchmarking of computational methods to identify spatially variable genes: Part 1"'
+      url: https://zenodo.org/api/records/12785822
+  dataset_license:
+    - quote: '"license":"https://spdx.org/licenses/CC0-1.0.html"'
+      url: https://datadryad.org/api/v2/datasets/doi%3A10.5061%2Fdryad.x3ffbg7mw
+  dataset_gene_panel:
+    - quote: "For MERFISH imaging of the mouse VIS, AUD and TEa, we used a gene panel similar to that previously described for the mouse MOp (17). This MOp panel included 242 genes for MERFISH imaging and 16 genes for sequential, two-color FISH imaging following the MERFISH run. Only the 242 genes were imaged here."
+      url: https://pmc-oa-opendata.s3.amazonaws.com/PMC9262715.1/NIHMS1820958-supplement-Supplementary_Materials.pdf
+    - quote: "17. Zhang M et al. , Spatially resolved cell atlas of the mouse primary motor cortex by MERFISH. Nature. 598, 137–143 (2021)."
+      url: https://pmc.ncbi.nlm.nih.gov/articles/PMC9262715/
+    - quote: "These 16 genes were imaged in a set of eight sequential, two-colour FISH imaging rounds, following the MERFISH run that imaged the remaining 242 genes."
+      url: https://pmc.ncbi.nlm.nih.gov/articles/PMC8494645/
+  dataset_cell_filtering:
+    - quote: "Cell classification for the mouse VIS, AUD and TEa regions were performed by integrated analysis of the 242-gene mouse MERFISH data and SMART-seq data, in the same manner as we did for 4,000-gene human MERFISH data."
+      url: https://pmc-oa-opendata.s3.amazonaws.com/PMC9262715.1/NIHMS1820958-supplement-Supplementary_Materials.pdf
+    - quote: "We first filtered any cells with segmentation appeared in less than three z-planes to avoid spurious segmentations. Second, we filtered cells whose centroid positions were within 100 pixels to the edge of a FOV to avoid edge effect."
+      url: https://pmc-oa-opendata.s3.amazonaws.com/PMC9262715.1/NIHMS1820958-supplement-Supplementary_Materials.pdf
+    - quote: "We removed any clusters whose z-score was larger than 3 or smaller than -3."
+      url: https://pmc-oa-opendata.s3.amazonaws.com/PMC9262715.1/NIHMS1820958-supplement-Supplementary_Materials.pdf
+  counts_source:
+    - quote: "Decoding of the MERFISH images of mouse brain samples were performed as described previously (17)."
+      url: https://pmc-oa-opendata.s3.amazonaws.com/PMC9262715.1/NIHMS1820958-supplement-Supplementary_Materials.pdf
+    - quote: "All MERFISH image analysis was performed using MERlin"
+      url: https://pmc.ncbi.nlm.nih.gov/articles/PMC8494645/
+    - quote: "For mouse cortex analysis, we imaged four sections from two mouse brains (male, 57-63 days old) without sample expansion."
+      url: https://pmc-oa-opendata.s3.amazonaws.com/PMC9262715.1/NIHMS1820958-supplement-Supplementary_Materials.pdf
+  positions_source:
+    - quote: "We performed cell segmentation using co-staining of DAPI and polyA RNA as demonstrated previously for MERFISH analysis (44)."
+      url: https://pmc-oa-opendata.s3.amazonaws.com/PMC9262715.1/NIHMS1820958-supplement-Supplementary_Materials.pdf
+  cell_type_source:
+    - quote: "Cell classification for the mouse VIS, AUD and TEa regions were performed by integrated analysis of the 242-gene mouse MERFISH data and SMART-seq data, in the same manner as we did for 4,000-gene human MERFISH data."
+      url: https://pmc-oa-opendata.s3.amazonaws.com/PMC9262715.1/NIHMS1820958-supplement-Supplementary_Materials.pdf
+    - quote: "The inhibitory and excitatory neurons and major subclasses of non-neuronal cells identified by integrated analysis of MERFISH and SMART-seq data. Cells were colored by subclasses (left) or technological platforms (right)."
+      url: https://pmc-oa-opendata.s3.amazonaws.com/PMC9262715.1/NIHMS1820958-supplement-Supplementary_Materials.pdf
+  cell_type_method:
+    - quote: "We first annotated identified clusters to major cell types based on the expression of canonical marker genes (fig. S5)."
+      url: https://pmc-oa-opendata.s3.amazonaws.com/PMC9262715.1/NIHMS1820958-supplement-Supplementary_Materials.pdf
+    - quote: "In the joint space, we identified clusters using graph-based clustering method (Leiden)."
+      url: https://pmc-oa-opendata.s3.amazonaws.com/PMC9262715.1/NIHMS1820958-supplement-Supplementary_Materials.pdf
+annotation_candidates:
+  - column: cluster_L1
+    what: >-
+      Coarsest level of the cell types of the file: excitatory neurons (EXC), inhibitory neurons (INC) and the major
+      non-neuronal subclasses (9 values), matching the classes of fig. S8C of the paper
+    source: author
+    method: both
+    keep_as: cluster_L1
+    source_description: >-
+      Classes of the authors (excitatory neurons, inhibitory neurons and major non-neuronal subclasses), from their
+      joint clustering of the 242-gene MERFISH data with SMART-seq data and annotation of the clusters by marker genes.
+    evidence:
+      - quote: "The inhibitory and excitatory neurons and major subclasses of non-neuronal cells identified by integrated analysis of MERFISH and SMART-seq data."
+        url: https://pmc-oa-opendata.s3.amazonaws.com/PMC9262715.1/NIHMS1820958-supplement-Supplementary_Materials.pdf
+      - quote: "We first annotated identified clusters to major cell types based on the expression of canonical marker genes (fig. S5)."
+        url: https://pmc-oa-opendata.s3.amazonaws.com/PMC9262715.1/NIHMS1820958-supplement-Supplementary_Materials.pdf
+  - column: cluster_L3
+    what: >-
+      Finest level of the cell types of the file: numbered neuronal clusters within each subclass (such as
+      `eL2/3.IT.1`); non-neuronal cells keep their subclass (75 values)
+    source: author
+    method: both
+    keep_as: cluster_L3
+    source_description: >-
+      Neuronal clusters of the authors, from their joint Leiden clustering of the 242-gene MERFISH data with SMART-seq
+      data; non-neuronal cells keep their subclass.
+    evidence:
+      - quote: "The excitatory (E) and inhibitory (F) neuronal clusters identified by integrated analysis of the MERFISH and SMART-seq data."
+        url: https://pmc-oa-opendata.s3.amazonaws.com/PMC9262715.1/NIHMS1820958-supplement-Supplementary_Materials.pdf
+      - quote: "In the joint space, we identified clusters using graph-based clustering method (Leiden)."
+        url: https://pmc-oa-opendata.s3.amazonaws.com/PMC9262715.1/NIHMS1820958-supplement-Supplementary_Materials.pdf
+notes: |
+  Sources read: Dryad API record and landing page, the paper (PMC9262715) and its Supplementary Materials PDF (the
+  PMC page answers with a proof-of-work challenge, Science and bioRxiv with a browser check; the PDF was read from
+  the PMC Article Datasets copy on AWS, pmc-oa-opendata), and the earlier mouse MOp paper the supplement refers to
+  as (17), Zhang et al. 2021, Nature, doi 10.1038/s41586-021-03705-x (PMC8494645). The Dryad README.txt and
+  sample_metadata.csv still cannot be downloaded (API: "Unauthorized, must have current bearer token"; file_stream:
+  403; no Internet Archive copy).
+
+  Sample. The file is the Dryad sample mouse1.AUD_TEA_VIS.242.unexpand (files mouse1.AUD_TEA_VIS.242.unexpand.
+  {barcodes.csv.gz,features,genes,matrix}.csv on the Dryad file list; a mouse2 sample is also deposited). Matched by
+  name only (the CSVs were not downloaded); the h5ad has 13,222 cells x 242 genes, which fits the 242-gene panel.
+  The mice were "male, 57-63 days old" and two consecutive 10 um slices were cut per mouse: the file's global.y is
+  bimodal (about 16-2,900 and 10,500-11,900), so it very probably holds the two sections of mouse1. No section
+  column exists, so the dataset has no batch item; the maintainer may decide whether to derive one.
+
+  Data access: no human data, so not_applicable. The Dryad record is public ("visibility":"public") under CC0.
+  Re-host: Zenodo record 12785822 (CC-BY-4.0, the re-host's licence, not the data's). The benchmark notebook
+  https://github.com/pinellolab/SVG_Benchmarking/blob/main/prepare_reference_data/38_MERFISH_Mouse_cortex.ipynb reads
+  this file and already shows obs leiden and uns moranI/umap/pca, so a third party converted the Dryad CSVs to h5ad
+  and analysed them; the loader drops those additions. Whether cluster_L1/L2/L3 and global.x/y are the Dryad
+  columns unchanged could not be checked (README not downloadable); the `author` sources assume the converter copied
+  them.
+
+  Cell types. The supplement says the mouse labels were made "in the same manner as" the 4,000-gene human data:
+  Leiden clustering in a joint MERFISH/SMART-seq embedding (Seurat CCA), resolution chosen by KNN cross-validation,
+  removal of outlier clusters, merging of clusters without DE genes, and annotation of clusters by canonical marker
+  genes, so `both`. Which mouse SMART-seq data was used is not named. The level mapping (L1 class, L2 subclass, L3
+  cluster) is my reading of the values against fig. S8 (C: neurons and non-neuronal subclasses; E-F: neuronal
+  clusters); no page names the columns. The levels are not strictly nested: for the non-neuronal cells cluster_L1
+  and cluster_L2 disagree for about 5% of cells (e.g. 131 cells oMURAL in L2 but oVLMC in L1), and 11 cells are
+  iPVALB in L2 but iSST.x in L3. The maintainer should know this when keeping L1/L3.
+
+  Cell filtering (author_filtered) rests on the "same manner" sentence plus the human preprocessing filters
+  (<3 z-planes, centroid within 100 px of the FOV edge, area, RNA density) and outlier-cluster removal; the data
+  agree: fov.x and fov.y range from 100.2 to 1947.9, i.e. no centroid within 100 px of the edge of a 2048 px FOV,
+  and every cell has a label. Whether the area/density filters were applied to the mouse data is not stated.
+
+  Counts. "Decoding ... of mouse brain samples were performed as described previously (17)"; Zhang et al. used
+  MERlin (v0.1.6 cited there). Whether Fang's MERlin fork v0.2.0_20220413 was used for the mouse data is not
+  stated, so no version is given. The counts are integers and n_counts equals the row sums. Whether the matrix
+  counts molecules in the whole cell or only the nucleus (the human clustering used nuclear RNA) is not stated.
+  Segmentation: the supplement's Cellpose segmentation section does not say whether it applies to the mouse
+  sections; Zhang et al. describe their own segmentation for the MOp. Hence the positions description does not
+  name the algorithm.
+
+  Units. No page gives the unit of global.x/y. The 10 um slice thickness and fov.x/y in 100-1948 (pixels) are the
+  only scale hints; the launch's micrometers_per_unit 1.0 (median nearest-neighbour distance 12) remains unverified.
+
+  Gene annotation: Zhang et al. Supplementary Table 2 lists an "Ensembl transcript identifier" per gene without a
+  release, and this study used a panel "similar to" theirs, so not_reported. Genome reference not_applicable
+  (MERFISH aligns no reads). Sensitive columns: none (no donor columns in obs).

@@ -5,6 +5,18 @@ workflow auto {
     )
 }
 
+// The arguments of `loader`, as `fromState`: each takes the value of the argument of this workflow with the same name,
+// unless `renamed` names another key of the state. The arguments in `fixed` are left out, for `args` to set. Fails when
+// the loader has another argument that this workflow lacks, so that an argument added to the loader is not left unset.
+def loaderArguments(loader, renamed, fixed = []) {
+  def available = meta.config.allArguments.collect { it.plainName }
+  def names = loader.config.allArguments.findAll { it.direction == "input" }.collect { it.plainName } - fixed
+  def missing = names - renamed.keySet() - available
+  assert missing.isEmpty() :
+    "Workflow '${meta.config.name}' has no argument for ${missing.join(', ')} of '${loader.config.name}'"
+  return names.collectEntries { name -> [name, renamed.containsKey(name) ? renamed[name] : name] }
+}
+
 workflow run_wf {
   take:
   input_ch
@@ -14,33 +26,7 @@ workflow run_wf {
 
     // load the xenium output as a raw spatial dataset
     | tenx_xenium.run(
-      fromState: [
-        "input": "input",
-        "input_annotations": "input_annotations",
-        "cell_id_column": "cell_id_column",
-        "cell_type_column": "cell_type_column",
-        "cell_type_missing": "cell_type_missing",
-        "obs_columns": "obs_columns",
-        "cell_type_source_description": "cell_type_source_description",
-        "image_source_description": "image_source_description",
-        "transcripts_source_description": "transcripts_source_description",
-        "nucleus_segmentation_source_description": "nucleus_segmentation_source_description",
-        "cell_segmentation_source_description": "cell_segmentation_source_description",
-        "transcript_assignment_source_description": "transcript_assignment_source_description",
-        "counts_source_description": "counts_source_description",
-        "dataset_id": "id",
-        "dataset_name": "dataset_name",
-        "dataset_url": "dataset_url",
-        "dataset_reference": "dataset_reference",
-        "dataset_summary": "dataset_summary",
-        "dataset_description": "dataset_description",
-        "organism": "organism",
-        "organism_ontology_term_id": "organism_ontology_term_id",
-        "assay": "assay",
-        "assay_ontology_term_id": "assay_ontology_term_id",
-        "tissue": "tissue",
-        "tissue_ontology_term_id": "tissue_ontology_term_id"
-      ],
+      fromState: loaderArguments(tenx_xenium, ["dataset_id": "id"]),
       toState: ["output_raw": "output"]
     )
 

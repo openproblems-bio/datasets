@@ -37,9 +37,11 @@ resources:
   - type: python_script
     path: script.py
   - path: /src/utils/mudata_utils.py
+  - path: /src/utils/dataset_metadata.py
 test_resources:
   - type: python_script
     path: test_script.py
+  - path: /src/utils/dataset_metadata.py
   - path: /resources_test/common/cxg_mouse_pancreas_atlas
 engines:
   - type: docker

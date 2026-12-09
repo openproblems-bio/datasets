@@ -1,0 +1,149 @@
+id: zenodo_slidetags/slidetags/human_skin_melanoma
+metadata:
+  dataset_url: https://singlecell.broadinstitute.org/single_cell/study/SCP2171
+  dataset_reference: [10.1038/s41586-023-06837-4]
+  dataset_source_id: ["zenodo.record:12785822"]
+  dataset_license: LicenseRef-SCP-Terms-of-Service
+  dataset_license_url: https://singlecell.broadinstitute.org/single_cell/terms_of_service
+  dataset_data_access: open
+  dataset_genome_reference: GRCh38
+  dataset_gene_annotation: not_reported
+  dataset_cell_filtering: author_filtered
+  counts_source: author
+  counts_source_description: >-
+    The authors aligned the reads to GRCh38 with Cell Ranger 6.1.2, including intronic reads, counted UMIs per nucleus
+    with Cell Ranger count and called cells with CellBender 0.2.0; the source does not say whether the deposited
+    integer matrix is the CellBender-corrected one.
+  positions_source: author
+  positions_source_description: >-
+    The authors placed each nucleus at the UMI-weighted centroid of the in situ-sequenced positions of the spatial
+    barcodes it captured, after removing noise barcodes with DBSCAN; nuclei without exactly one signal cluster have no
+    position.
+  cell_type_source: author
+  cell_type_method: both
+  cell_type_source_description: >-
+    The authors clustered the nuclei with Seurat (Louvain, resolution 1) and annotated the clusters with the help of
+    marker genes, as immune, stromal and two tumour cell types.
+evidence:
+  dataset_url:
+    - quote: "Slide-tags datasets have been deposited at the Broad Institute Single Cell Portal under the following accession numbers: SCP2162 (mouse brain), SCP2170 (mouse embryonic brain), SCP2167 (human brain), SCP2169 (human tonsil), SCP2171 (human melanoma) and SCP2176 (human melanoma multiome)."
+      url: https://www.nature.com/articles/s41586-023-06837-4
+    - quote: "Slide-tags snRNA-seq data on human melanoma"
+      url: https://singlecell.broadinstitute.org/single_cell/study/SCP2171
+  dataset_reference:
+    - quote: "https://doi.org/10.1038/s41586-023-06837-4"
+      url: https://www.nature.com/articles/s41586-023-06837-4
+  dataset_source_id:
+    - quote: "\"title\": \"Systematic benchmarking of computational methods to identify spatially variable genes: Part 1\""
+      url: https://zenodo.org/api/records/12785822
+    - quote: "\"key\": \"slidetag_human_skin_melanoma.tar.gz\""
+      url: https://zenodo.org/api/records/12785822
+  dataset_license:
+    - quote: "All data submitted to SCP under a public study, including any names and contact info provided with the data, will be made available for unrestricted public view, redistribution and reuse."
+      url: https://singlecell.broadinstitute.org/single_cell/terms_of_service
+  dataset_data_access:
+    - quote: "Public studies generally allow anyone visiting SCP to view the study and related data, and anyone logged into SCP can download related data"
+      url: https://singlecell.broadinstitute.org/single_cell/terms_of_service
+    - quote: "\"public\":true"
+      url: https://singlecell.broadinstitute.org/single_cell/api/v1/site/studies/SCP2171
+  dataset_genome_reference:
+    - quote: "We aligned these reads to either the human GRCh38 or mouse mm10 genome while including intronic reads with --include-introns, and quantified gene counts as UMIs using Cell Ranger count (10x Genomics)."
+      url: https://www.nature.com/articles/s41586-023-06837-4
+  dataset_cell_filtering:
+    - quote: "We recovered 10,960 nuclei after dissociation from 7 mm 2 of tissue, sequencing 6,464 of these nuclei and spatially mapping 4,804 high-quality snRNA-seq profiles (2,110 median UMIs per nucleus and 1,317 median genes per nucleus)."
+      url: https://www.nature.com/articles/s41586-023-06837-4
+    - quote: "We did not assign spatial positions to nuclei with all spatial barcodes denoted noise, or to nuclei with multiple signal clusters."
+      url: https://www.nature.com/articles/s41586-023-06837-4
+    - quote: "4804 total cells"
+      url: https://singlecell.broadinstitute.org/single_cell/study/SCP2171
+  counts_source:
+    - quote: "We used Cell Ranger (v.6.1.2)"
+      url: https://www.nature.com/articles/s41586-023-06837-4
+    - quote: "We aligned these reads to either the human GRCh38 or mouse mm10 genome while including intronic reads with --include-introns, and quantified gene counts as UMIs using Cell Ranger count (10x Genomics)."
+      url: https://www.nature.com/articles/s41586-023-06837-4
+    - quote: "For mouse embryo, human brain, tonsil and melanoma, we used CellBender v.0.2.0 for background noise correction and cell calling"
+      url: https://www.nature.com/articles/s41586-023-06837-4
+  positions_source:
+    - quote: "We did not assign spatial positions to nuclei with all spatial barcodes denoted noise, or to nuclei with multiple signal clusters."
+      url: https://www.nature.com/articles/s41586-023-06837-4
+    - quote: "From the remaining nuclei with one distinct spatial barcode signal cluster, we filtered out noise spatial barcodes and computed a UMI-weighted centroid of spatial barcode coordinates in the signal cluster."
+      url: https://www.nature.com/articles/s41586-023-06837-4
+  cell_type_source:
+    - quote: "The Cell Ranger output was filtered by CellBender and read into R (v.4.1.1) using Seurat (v.4.3.0)"
+      url: https://www.nature.com/articles/s41586-023-06837-4
+    - quote: "Unsupervised clustering of snRNA-seq and multiome data identified immune, stromal and tumour cell types"
+      url: https://www.nature.com/articles/s41586-023-06837-4
+  cell_type_method:
+    - quote: "Clusters of similar cells were detected using the Louvain method for community detection, implemented using FindClusters, with resolution = 1. Annotation of de novo clusters was aided by marker genes."
+      url: https://www.nature.com/articles/s41586-023-06837-4
+    - quote: "e , Expression of select cell type marker genes and melanoma cell state marker genes."
+      url: https://www.nature.com/articles/s41586-023-06837-4
+suggested_obs:
+  disease_ontology_term_id:
+    value: "MONDO:0005105"
+    label: melanoma
+    evidence:
+      - quote: "Samples were acquired from a patient who underwent axillary lymphadenectomy for metastatic BRAF-mutant melanoma before starting PD-1 inhibitor."
+        url: https://www.nature.com/articles/s41586-023-06837-4
+      - quote: "{\"name\":\"disease__ontology_label\",\"type\":\"group\",\"values\":[\"melanoma\"]"
+        url: https://singlecell.broadinstitute.org/single_cell/api/v1/studies/SCP2171/explore
+notes: |
+  Shape and the licence / source-id decisions follow the pilot (human_cortex) and the orchestrator's rules; every quote
+  above was re-read in this session on the page of its url (Nature HTML fetched with curl, SCP study page, SCP API,
+  SCP terms of service, Zenodo API).
+
+  Which SCP study. The tarball (md5 9b7f0748ed6c72291175256c2f0c0353, 45,108,552 bytes, as in the Zenodo API) comes
+  from SCP2171 (snRNA-seq), not SCP2176 (multiome). Byte sizes vs
+  https://singlecell.broadinstitute.org/single_cell/api/v1/site/studies/SCP2171: matrix.mtx.gz 44616759 (=SCP2171;
+  SCP2176's is 90157152), features.tsv.gz 333437 (=SCP2171; SCP2176's is 1758928), spatial.csv 318272 =
+  SCP2171's HumanMelanomaRNA_spatial.csv (renamed; the tar's macOS kMDItemWhereFroms xattr records the source path
+  `2023_03_SVGBenchmarking/data/reference_data/42_slide_tag_human_skin_melanoma/HumanMelanomaRNA_spatial.csv`).
+  barcodes.tsv.gz DIFFERS: 28392 bytes in the tar vs 33785 on SCP2171. Its gzip header says it was written on
+  2024-04-12, whereas matrix/features carry 2022-11-08: the re-hoster rewrote (at least recompressed) the barcodes file.
+  It has 6,466 barcodes (with "-1" suffix), matching the 6,466 columns of the matrix, and all 4,804 barcodes of
+  spatial.csv are among them, so the content is consistent; whether the SCP original differed in content (e.g. the
+  suffix) was not checked, since SCP downloads need a sign-in. No checksum comparison was possible.
+  spatial.csv has 4,804 rows = SCP2171's "4804 total cells", columns NAME, X, Y, cell_type, all rows labelled, with
+  the same 12 values as SCP2171's `cell_type` annotation (explore API): CD8_T 2119, tumour_1 812, mono-mac 692,
+  plasma 602, CD4_T 198, T_reg 123, tumour_2 87, B_cell 52, fibroblast 50, pDC 26, mDC 25, endothelial 18.
+  Matrix header: "software_version": "cellranger-6.1.2", integer counts, 36,601 genes x 6,466 barcodes (the paper
+  says 6,464 sequenced nuclei). x spans 306-3,152, y 793-3,441 (no page states units; consistent with micrometers).
+
+  Re-host. Zenodo 12785822 is the SVG-benchmark deposit (see pilot); it declares CC-BY-4.0
+  (`"license": {"id": "cc-by-4.0"}` in the API), which is the re-host's declaration and not used. SCP has no prefix
+  in SOURCE_ID_PREFIXES, so SCP2171 is not in dataset_source_id (maintainer may add an `scp:` prefix). No human raw
+  reads are deposited anywhere: the paper's data availability only names GEO GSE244355 for "Raw and processed mouse
+  data".
+
+  Licence / access. SCP2171 states no licence; LicenseRef-SCP-Terms-of-Service per the orchestrator's rule. The terms
+  of service also say "The content hosted on SCP is experimental / academic in nature, and should only be used for
+  research purposes." SCP2171 is public (`"public":true`); downloading needs a free sign-in, no application, so
+  `open`, although this is human patient tissue. The paper's statement on the tissue: "The use of the tissue at the
+  Broad Institute was approved by the Office of Research Subject Protection project NHSR-4182." No page states the
+  patient's consent to open sharing; the maintainer may want to weigh that.
+
+  Tissue: confirmed lymph node, not skin. Paper methods: "Human metastatic melanoma Samples were acquired from a
+  patient who underwent axillary lymphadenectomy for metastatic BRAF -mutant melanoma before starting PD-1
+  inhibitor." The launch's UBERON:0001097 is "axillary lymph node" on OLS4 (checked). SCP2171's metadata has organ
+  UBERON:0000029 "lymph node" (less specific). The dataset id keeps "skin" (maintainer may rename).
+
+  Donor (SCP2171 metadata, via explore API; not in the tarball, not read by the loader): donor_id human_melanoma1,
+  biosample_id melanoma_rna, sex unknown, disease MONDO:0005105 melanoma, library_preparation_protocol EFO_0009922
+  (10x 3' v3). Paper: BRAF-mutant metastatic melanoma, before PD-1 inhibitor; "The sample was embedded in OCT,
+  snap-frozen after surgery and stored at −80 °C." No age stated. No sensitive columns in the tarball (it has only
+  NAME, X, Y, cell_type).
+
+  Cell type method `both`. The melanoma "Quality control and cell type assignment / snRNA-seq data" section: Seurat
+  4.3.0, CP10K, 2,000 HVGs, 30 PCs, Louvain (resolution 1), then "Annotation of de novo clusters was aided by marker
+  genes." That supports clustering plus marker-based annotation by people (both); the paper does not say "manually"
+  as for the brain. The tumour_1 / tumour_2 split is the authors' ("The tumour cells were split into two
+  subpopulations, denoted as tumour cluster 1 and tumour cluster 2"); inferCNV was used to support tumour identity,
+  not to label. The multiome (SCP2176) labels were made differently (integration and co-clustering with these
+  snRNA-seq cells) and do not concern this dataset. The SCP `cluster` annotation has the same 12 values as
+  `cell_type`, so it is no separate candidate.
+
+  dataset_cell_filtering author_filtered: the authors give positions (spatial.csv) only to the 4,804 "high-quality"
+  nuclei with one signal cluster out of 6,464 sequenced; the loader keeps only nuclei with a position. No melanoma
+  -specific mitochondrial threshold is stated (the 5% rule quoted in the pilot is in the human brain section).
+
+  Gene annotation: not_reported (36,601 features would fit 10x GRCh38-2020-A, but no page says so).

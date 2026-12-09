@@ -18,12 +18,13 @@ The test resources are a crop of 671 cells, as a raw and a processed SpatialData
 
 Run from the root of the repository:
 
-    uv run scripts/create_test_resources/vannan2025_lung_xenium.py
+    uv run --python 3.13 scripts/create_test_resources/vannan2025_lung_xenium.py
+
+With `--local`, it puts the test resources in `resources_test/common/` instead of storing them in LaminDB.
 """
 
 import sys
 
-import lamindb as ln
 import spatialdata as sd
 
 import helpers
@@ -34,16 +35,18 @@ from spatial_ground_truth import TABLE, flags  # noqa: E402
 
 DATASET_ID = "vannan2025/xenium/human_lung_vuhd116a"
 
-helpers.check_instance()
-ln.track("zhZqSfptoKZR", project=helpers.PROJECT)
-helpers.link_to_github("scripts/create_test_resources/vannan2025_lung_xenium.py")
+args = helpers.parse_args(__doc__)
+# the licence, source and provenance of the sample, and who made each item and how, which hold for this crop too;
+# read before the run starts, so that a missing or invalid audit file stops the script before anything is tracked
+metadata = helpers.audit.read(DATASET_ID)
+helpers.start(args, "zhZqSfptoKZR", __file__)
 
 # load the morphology image, the segmentation, the transcripts, the counts per cell and the cell
 # types of the authors, and crop them to a box. Global is in pixels of the morphology image
 # (0.2125 µm). The box is 425 x 340 µm, and was chosen for its number of cell types with at least 15
 # cells: it keeps 671 of the 12,915 cells, 635 of them with one of 33 cell types. Reading the Seurat
 # object peaks at about 16 GB of memory, the loader at about 6 GB.
-output_dir = helpers.run_workflow("spatial/load_vannan2025_xenium", {
+output_dir = helpers.run_workflow("spatial/load_vannan2025_xenium", helpers.with_metadata({
   "id": DATASET_ID,
   "input": (
     "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM7990nnn/GSM7990540/suppl/"
@@ -55,7 +58,6 @@ output_dir = helpers.run_workflow("spatial/load_vannan2025_xenium", {
   ),
   "sample": "VUHD116A",
   "dataset_name": "Xenium human lung VUHD116A",
-  "dataset_url": "https://doi.org/10.1038/s41588-025-02080-x",
   "dataset_summary": (
     "Lung tissue of an unaffected donor (sample VUHD116A), profiled with Xenium, with the cell types of the authors."
   ),
@@ -67,25 +69,6 @@ output_dir = helpers.run_workflow("spatial/load_vannan2025_xenium", {
     "clusters; cells that are not in their final object have no label. The counts are those of whole cells, so they "
     "are not the counts of nuclei that the labels are based on. Some gene names were swapped in the data of the "
     "preprint: according to the README in GEO this is corrected in the current files. No licence for the data was found."
-  ),
-  # who made each item and how; the one of the cell types is the default of the workflow
-  "image_source_description": "DAPI morphology image (`morphology_mip`) in the output of the Xenium instrument.",
-  "transcripts_source_description": (
-    "Detected by Xenium Onboard Analysis 1.1.0.2, and relabelled with an updated gene panel with Xenium Ranger 1.7.0.2."
-  ),
-  "nucleus_segmentation_source_description": (
-    "Xenium Onboard Analysis 1.1.0.2 outlined the nuclei in the DAPI image."
-  ),
-  "cell_segmentation_source_description": (
-    "Xenium Onboard Analysis 1.1.0.2 expanded the outlines of the nuclei by up to 15 µm, to approximate the cells."
-  ),
-  "transcript_assignment_source_description": (
-    "Xenium Ranger 1.7.0.2 assigned the relabelled transcripts to cells, using the cell outlines of Xenium Onboard "
-    "Analysis 1.1.0.2."
-  ),
-  "counts_source_description": (
-    "Xenium Ranger 1.7.0.2 counted the transcripts with a quality of 20 or more in each whole cell. The counts depend "
-    "on the cell outlines of Xenium Onboard Analysis 1.1.0.2."
   ),
   "organism": "Homo sapiens",
   "organism_ontology_term_id": "NCBITaxon:9606",
@@ -99,7 +82,7 @@ output_dir = helpers.run_workflow("spatial/load_vannan2025_xenium", {
   "crop_min_y": 10600,
   "crop_max_y": 12200,
   "output_raw": "$id/raw.spatialdata.zarr",
-}, highmem="32.GB", lowmem="20.GB")
+}, metadata), highmem="32.GB", lowmem="20.GB")
 
 # normalise the counts to log CP10k, select highly variable genes (all 343 of the panel),
 # compute a PCA on them and a kNN graph on the PCA, and copy every other element
@@ -115,14 +98,12 @@ for file in ["raw", "dataset"]:
   print(flags(spatialdata_utils.inventory(sdata)))
 
 # store the raw and the processed dataset as artifacts, in a collection
-helpers.save_collection(
+helpers.store(
   output_dir / DATASET_ID,
   ["raw.spatialdata.zarr", "dataset.spatialdata.zarr"],
   key="resources_test/datasets/vannan2025_lung_xenium",
   description="10x Xenium human lung (Vannan et al. 2025, sample VUHD116A), cropped to 671 cells",
   modality="spatial",
-  # the annotation script gets a SpatialData reader in a follow-up
-  annotate=False,
 )
 
-ln.finish()
+helpers.finish()

@@ -1,0 +1,160 @@
+id: tenx_visium/visium/human_normal_prostate
+metadata:
+  dataset_url: https://www.10xgenomics.com/datasets/normal-human-prostate-ffpe-1-standard-1-3-0
+  dataset_license: CC-BY-4.0
+  dataset_license_url: https://www.10xgenomics.com/datasets/normal-human-prostate-ffpe-1-standard-1-3-0
+  dataset_data_access: open
+  dataset_genome_reference: GRCh38
+  dataset_gene_annotation: GENCODE v32 (10x Genomics reference GRCh38-2020-A)
+  dataset_cell_filtering: unfiltered
+  he_image_source: vendor
+  he_image_source_description: >-
+    10x Genomics placed 5 µm FFPE sections of human prostate tissue (from Indivumed) on a Visium slide, H&E-stained
+    them and imaged them with a MetaSystems Metafer slide scanner (Zeiss 20x objective); Space Ranger 1.3.0
+    downsampled this image to the high-resolution image.
+  positions_source: vendor
+  positions_source_description: >-
+    Space Ranger 1.3.0, run by 10x Genomics, placed the spots on the H&E image and called the 2,543 spots under
+    tissue; the dataset page lists no manual alignment file among the inputs.
+  counts_source: vendor
+  counts_source_description: >-
+    10x Genomics counted UMIs per spot with Space Ranger 1.3.0 (`spaceranger count`, chemistry Spatial 3' v1) against
+    the Visium Human Transcriptome Probe Set on reference GRCh38-2020-A, with probe filtering on; the matrix holds the
+    2,543 spots under tissue.
+evidence:
+  dataset_url:
+    - quote: "Spatial Gene Expression dataset analyzed using Space Ranger 1.3.0"
+      url: https://web.archive.org/web/20260714093034/https://www.10xgenomics.com/datasets/normal-human-prostate-ffpe-1-standard-1-3-0
+    - quote: "\"title\":\"Feature / barcode matrix HDF5 (filtered)\",\"url\":\"https://cf.10xgenomics.com/samples/spatial-exp/1.3.0/Visium_FFPE_Human_Normal_Prostate/Visium_FFPE_Human_Normal_Prostate_filtered_feature_bc_matrix.h5\""
+      url: https://web.archive.org/web/20260714093034/https://www.10xgenomics.com/datasets/normal-human-prostate-ffpe-1-standard-1-3-0
+    - quote: "\"title\":\"Spatial imaging data\",\"url\":\"https://cf.10xgenomics.com/samples/spatial-exp/1.3.0/Visium_FFPE_Human_Normal_Prostate/Visium_FFPE_Human_Normal_Prostate_spatial.tar.gz\""
+      url: https://web.archive.org/web/20260714093034/https://www.10xgenomics.com/datasets/normal-human-prostate-ffpe-1-standard-1-3-0
+  dataset_license:
+    - quote: "This dataset is licensed under the Creative Commons Attribution 4.0 International (CC BY 4.0) license."
+      url: https://web.archive.org/web/20260714093034/https://www.10xgenomics.com/datasets/normal-human-prostate-ffpe-1-standard-1-3-0
+  dataset_data_access:
+    - quote: "\"title\":\"Feature / barcode matrix HDF5 (filtered)\",\"url\":\"https://cf.10xgenomics.com/samples/spatial-exp/1.3.0/Visium_FFPE_Human_Normal_Prostate/Visium_FFPE_Human_Normal_Prostate_filtered_feature_bc_matrix.h5\""
+      url: https://web.archive.org/web/20260714093034/https://www.10xgenomics.com/datasets/normal-human-prostate-ffpe-1-standard-1-3-0
+    - quote: "\"title\":\"Spatial imaging data\",\"url\":\"https://cf.10xgenomics.com/samples/spatial-exp/1.3.0/Visium_FFPE_Human_Normal_Prostate/Visium_FFPE_Human_Normal_Prostate_spatial.tar.gz\""
+      url: https://web.archive.org/web/20260714093034/https://www.10xgenomics.com/datasets/normal-human-prostate-ffpe-1-standard-1-3-0
+    - quote: "\"title\":\"FASTQs\",\"url\":\"https://cf.10xgenomics.com/samples/spatial-exp/1.3.0/Visium_FFPE_Human_Normal_Prostate/Visium_FFPE_Human_Normal_Prostate_fastqs.tar\""
+      url: https://web.archive.org/web/20260714093034/https://www.10xgenomics.com/datasets/normal-human-prostate-ffpe-1-standard-1-3-0
+  dataset_genome_reference:
+    - quote: "#reference_genome=GRCh38"
+      url: https://cf.10xgenomics.com/samples/spatial-exp/1.3.0/Visium_FFPE_Human_Normal_Prostate/Visium_FFPE_Human_Normal_Prostate_probe_set.csv
+    - quote: "[\"Transcriptome\", \"GRCh38-2020-A\"]"
+      url: https://cf.10xgenomics.com/samples/spatial-exp/1.3.0/Visium_FFPE_Human_Normal_Prostate/Visium_FFPE_Human_Normal_Prostate_web_summary.html
+  dataset_gene_annotation:
+    - quote: "#reference_version=2020-A"
+      url: https://cf.10xgenomics.com/samples/spatial-exp/1.3.0/Visium_FFPE_Human_Normal_Prostate/Visium_FFPE_Human_Normal_Prostate_probe_set.csv
+    - quote: "[\"Reference Path\", \"/mnt/scratch2/spaceranger-1.3.0/refdata-gex-GRCh38-2020-A\"]"
+      url: https://cf.10xgenomics.com/samples/spatial-exp/1.3.0/Visium_FFPE_Human_Normal_Prostate/Visium_FFPE_Human_Normal_Prostate_web_summary.html
+    - quote: "Human GRCh38 (GENCODE v32/Ensembl98)"
+      url: https://web.archive.org/web/20260618102639/https://www.10xgenomics.com/support/software/cell-ranger/latest/release-notes/cr-reference-release-notes
+    - quote: "Transcriptome annotations updated from Ensembl 93 to GENCODE v32 (human) and vM23 (mouse), which are equivalent to Ensembl 98."
+      url: https://web.archive.org/web/20260618102639/https://www.10xgenomics.com/support/software/cell-ranger/latest/release-notes/cr-reference-release-notes
+  dataset_cell_filtering:
+    - quote: "Contains only tissue-associated barcodes. For Visium probe-based assays, genes not in the filtered probe set are removed from the filtered matrix by default."
+      url: https://web.archive.org/web/20260516175846/https://www.10xgenomics.com/support/software/space-ranger/2.1/analysis/outputs/space-ranger-feature-barcode-matrices
+    - quote: "Spots detected under tissue: 2,543"
+      url: https://web.archive.org/web/20260714093034/https://www.10xgenomics.com/datasets/normal-human-prostate-ffpe-1-standard-1-3-0
+    - quote: "\"filtered_bcs_transcriptome_union\": {\"threshold\": \"pass\", \"metric\": \"2,543\", \"name\": \"Number of Spots Under Tissue\"}"
+      url: https://cf.10xgenomics.com/samples/spatial-exp/1.3.0/Visium_FFPE_Human_Normal_Prostate/Visium_FFPE_Human_Normal_Prostate_web_summary.html
+  he_image_source:
+    - quote: "10x Genomics obtained FFPE human prostate tissue from"
+      url: https://web.archive.org/web/20260714093034/https://www.10xgenomics.com/datasets/normal-human-prostate-ffpe-1-standard-1-3-0
+    - quote: "Tissue sections of 5 µm were placed on Visium Gene Expression slides, then stained following Deparaffinization, H&E Staining, Imaging & Decrosslinking Demonstrated Protocol ("
+      url: https://web.archive.org/web/20260714093034/https://www.10xgenomics.com/datasets/normal-human-prostate-ffpe-1-standard-1-3-0
+    - quote: "The H&E image was acquired using Metafer Slide Scanning Microscope from MetaSystems with these settings:"
+      url: https://web.archive.org/web/20260714093034/https://www.10xgenomics.com/datasets/normal-human-prostate-ffpe-1-standard-1-3-0
+    - quote: "Zeiss Plan-Apochromat 20x objective"
+      url: https://web.archive.org/web/20260714093034/https://www.10xgenomics.com/datasets/normal-human-prostate-ffpe-1-standard-1-3-0
+  positions_source:
+    - quote: "[\"Pipeline Version\", \"spaceranger-1.3.0\"]"
+      url: https://cf.10xgenomics.com/samples/spatial-exp/1.3.0/Visium_FFPE_Human_Normal_Prostate/Visium_FFPE_Human_Normal_Prostate_web_summary.html
+    - quote: "[\"Slide Serial Number\", \"V11J26-011-D1\"]"
+      url: https://cf.10xgenomics.com/samples/spatial-exp/1.3.0/Visium_FFPE_Human_Normal_Prostate/Visium_FFPE_Human_Normal_Prostate_web_summary.html
+    - quote: "\"inputs\":[{\"bytes\":5069527040,\"md5sum\":\"f297fcea77811a5e1ef247ed2c632d0c\",\"title\":\"FASTQs\""
+      url: https://web.archive.org/web/20260714093034/https://www.10xgenomics.com/datasets/normal-human-prostate-ffpe-1-standard-1-3-0
+  counts_source:
+    - quote: "Spatial Gene Expression dataset analyzed using Space Ranger 1.3.0"
+      url: https://web.archive.org/web/20260714093034/https://www.10xgenomics.com/datasets/normal-human-prostate-ffpe-1-standard-1-3-0
+    - quote: "[\"Pipeline Version\", \"spaceranger-1.3.0\"]"
+      url: https://cf.10xgenomics.com/samples/spatial-exp/1.3.0/Visium_FFPE_Human_Normal_Prostate/Visium_FFPE_Human_Normal_Prostate_web_summary.html
+    - quote: "[\"Chemistry\", \"Spatial 3' v1\"]"
+      url: https://cf.10xgenomics.com/samples/spatial-exp/1.3.0/Visium_FFPE_Human_Normal_Prostate/Visium_FFPE_Human_Normal_Prostate_web_summary.html
+    - quote: "[\"Probe Set Name\", \"Visium Human Transcriptome Probe Set\"]"
+      url: https://cf.10xgenomics.com/samples/spatial-exp/1.3.0/Visium_FFPE_Human_Normal_Prostate/Visium_FFPE_Human_Normal_Prostate_web_summary.html
+    - quote: "[\"Probe Filter Mode\", \"On\"]"
+      url: https://cf.10xgenomics.com/samples/spatial-exp/1.3.0/Visium_FFPE_Human_Normal_Prostate/Visium_FFPE_Human_Normal_Prostate_web_summary.html
+annotation_candidates:
+  - column: analysis/clustering/graphclust/clusters.csv (and kmeans_2_clusters to kmeans_10_clusters of the same tarball)
+    what: >-
+      Space Ranger's graph-based and k-means (K=2 to 10) clusters of the spots, in the separate analysis tarball
+      (`Visium_FFPE_Human_Normal_Prostate_analysis.tar.gz`) that the loader does not download; not verified by anyone,
+      so not ground truth
+    source: vendor
+    method: algorithmic
+    evidence:
+      - quote: "\"title\":\"Clustering analysis\",\"url\":\"https://cf.10xgenomics.com/samples/spatial-exp/1.3.0/Visium_FFPE_Human_Normal_Prostate/Visium_FFPE_Human_Normal_Prostate_analysis.tar.gz\""
+        url: https://web.archive.org/web/20260714093034/https://www.10xgenomics.com/datasets/normal-human-prostate-ffpe-1-standard-1-3-0
+      - quote: "These are the assignments of each spot-barcode to clusters by an automated clustering algorithm."
+        url: https://cf.10xgenomics.com/samples/spatial-exp/1.3.0/Visium_FFPE_Human_Normal_Prostate/Visium_FFPE_Human_Normal_Prostate_web_summary.html
+suggested_obs:
+  disease_ontology_term_id:
+    value: "PATO:0000461"
+    label: normal
+    evidence:
+      - quote: "Normal Human Prostate (FFPE)"
+        url: https://web.archive.org/web/20260714093034/https://www.10xgenomics.com/datasets/normal-human-prostate-ffpe-1-standard-1-3-0
+      - quote: "\"diseaseStates\":[\"Normal\"]"
+        url: https://web.archive.org/web/20260714093034/https://www.10xgenomics.com/datasets/normal-human-prostate-ffpe-1-standard-1-3-0
+notes: |
+  Pages read. The dataset page is the orchestrator's raw Internet Archive copy (snapshot 2026-07-14) of
+  https://www.10xgenomics.com/datasets/normal-human-prostate-ffpe-1-standard-1-3-0; its output list holds the two
+  files the launch entry downloads (1.3.0/Visium_FFPE_Human_Normal_Prostate filtered_feature_bc_matrix.h5 and
+  spatial.tar.gz), so it is this dataset. web_summary.html, probe_set.csv and metrics_summary.csv were downloaded from
+  cf.10xgenomics.com. The 10x reference release notes and the feature-barcode-matrix documentation are the cached
+  shared copies. Downloads of the spatial tarball, the matrix and the analysis tarball from cf.10xgenomics.com stalled
+  today, so their contents (image size and scale factor, tissue_positions_list.csv, cluster file names) were not
+  checked; the cluster names come from the web summary ("graphclust", "kmeans_2_clusters" ... "kmeans_10_clusters").
+
+  dataset_reference: left out. The page cites no publication or DOI, only the generic "10x citation guidelines"; no
+  entry in common/library.bib (the maintainer could add a @misc entry for the page). dataset_source_id: left out;
+  10x Genomics' site has no prefix in SOURCE_ID_PREFIXES. dataset_source_version: left out (page not versioned;
+  Space Ranger 1.3.0 is in the counts description).
+
+  Licence: stated on the dataset page itself (linking https://creativecommons.org/licenses/by/4.0/).
+
+  Data access: open. The processed files and also the raw reads (FASTQs, 5.07 GB) are listed with direct download
+  URLs on cf.10xgenomics.com; no application is needed.
+
+  Gene annotation: the web summary and probe-set header name the 10x reference GRCh38-2020-A; that it is GENCODE v32
+  (= Ensembl 98) comes from 10x's Cell Ranger reference release notes (reference packages shared with Space Ranger).
+
+  Gene panel: left out, as in the pilot. The assay is probe-based (Visium for FFPE) but whole-transcriptome: the web
+  summary gives "Probe Set Name" "Visium Human Transcriptome Probe Set" with 17,943 genes targeted (probe CSV header
+  "#panel_type=predesigned", no version). If probe-based assays should name their probe set, the value would be
+  "Visium Human Transcriptome Probe Set". Metrics summary: 16,527 genes detected.
+
+  Cell filtering / positions: the loader reads the filtered matrix, the 2,543 spots Space Ranger 1.3.0 called under
+  tissue (page and web summary agree; metrics summary: fraction of spots under tissue 0.509 of 4,992). The page's
+  inputs are only FASTQs, "Image (JPG)" and "Probe Set" (no manual alignment JSON, no TIFF), so the fiducial
+  alignment and tissue detection were presumably Space Ranger's automatic ones; no page states this explicitly. The
+  page's generic list of possible input filenames includes "alignment_file.json", but no such file is offered for
+  this dataset. Web summary: "Image Reorientation" "Off". The input H&E image is the JPG (369.7 MB) the hi-res image
+  was downsampled from (not checked, tarball download stalled). The launch's spot_filter_min_genes /
+  gene_filter_min_spots / remove_mitochondrial are later processing, not the source.
+
+  Tissue and donor (the dataset has no donor columns; no sensitive columns): FFPE human prostate tissue from the
+  tissue vendor Indivumed ("Indivumed Human Tissue Specimens"); "Block 1E333_Tn17"; "Sex: Male"; page metadata
+  "Disease State Normal", "Donor Count 1", "Anatomical Entity Prostate", "Preservation Method FFPE", "Date Published
+  2021-06-09". No age or diagnosis beyond "Normal". Libraries: CG000407 Rev A; Illumina NovaSeq, 28,464 reads per
+  spot; slide V11J26-011, area D1.
+
+  Comparison with the launch entry: dataset_description matches the page's first three sentences verbatim;
+  dataset_summary matches the web summary's "Sample Description". Species human (NCBITaxon:9606) matches "Species
+  Human". Tissue UBERON:0002367 "prostate gland" (checked on OLS4) matches "Anatomical Entity Prostate". Assay
+  EFO:0022857 "Visium Spatial Gene Expression V1" (checked on OLS4: manual sample placement, 4,992 spots, 6.5 mm) is
+  consistent with chemistry "Spatial 3' v1" and "Visium Gene Expression slides" (no CytAssist). No suggested_obs; I
+  did not look for an FFPE-specific Visium term in EFO (the maintainer may want to).

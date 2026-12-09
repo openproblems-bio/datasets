@@ -7,37 +7,35 @@ info:
       A spatial dataset loader will typically have one or more URLs or identifiers as input arguments,
       which define where the script needs to download a dataset from, and converts it to a SpatialData store.
 
-      A loader never generates annotations or segmentations. It only stores what came with the data, and says where each item comes from in two attrs: `<item>_source` and `<item>_source_description`.
-      `author` means provided or verified by people (the authors of the dataset, or the curators of a vendor), `vendor` means the output of an automated vendor pipeline or of the instrument. Only cell types, segmentations and spatial domains are ground truth, and only when they are from `author`.
-      A dataset without any of these three from `author` is not added to OpenProblems.
+      A loader never generates annotations or segmentations. It only stores what came with the data, and says where each item comes from in the attrs `<item>_source`, `<item>_method` (annotations only) and `<item>_source_description`.
+
+      `<item>_source` is one of:
+
+      - `author`: the people who generated or published the dataset.
+      - `vendor`: the vendor of the platform: its instrument, its analysis pipeline or its curators.
+      - `third_party`: someone else, such as a later study or a portal that reprocessed or reannotated the data.
+      - `loader`: the OpenProblems loader, which only derives values from other items of the dataset.
+
+      `<item>_method` is one of:
+
+      - `manual`: assigned or drawn by people.
+      - `algorithmic`: the output of an algorithm, which nobody verified.
+      - `both`: proposed by an algorithm and then curated or verified by people.
+      - `unknown`: not documented.
+
+      An annotation is ground truth when its method is `manual` or `both`.
+
+      A dataset without ground truth is added too: its `ground_truth_level` is `none`.
 argument_groups:
-  - name: Metadata
+  - name: Identifier
     arguments:
       - name: --dataset_id
         type: string
-        description: A unique identifier for the dataset
+        description: A unique identifier for the dataset. This is different from the `obs.dataset_id` field, which is the identifier for the dataset from which the cell data is derived.
         required: true
-      - name: --dataset_name
-        type: string
-        description: Nicely formatted name.
-        required: true
-      - name: --dataset_url
-        type: string
-        description: Link to the original source of the dataset.
-        required: false
-      - name: --dataset_reference
-        type: string
-        multiple: true
-        description: Bibtex reference of the paper in which the dataset was published.
-        required: false
-      - name: --dataset_summary
-        type: string
-        description: Short description of the dataset.
-        required: true
-      - name: --dataset_description
-        type: string
-        description: Long description of the dataset.
-        required: true
+  - __merge__: arguments_dataset_metadata.yaml
+  - __merge__: arguments_dataset_sources.yaml
+  - __merge__: arguments_spatial_sources.yaml
   - __merge__: arguments_spatial_ontology.yaml
   - name: Outputs
     arguments:

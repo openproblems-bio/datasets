@@ -1,0 +1,148 @@
+id: zenodo/seqfish/mouse_organogenesis_z2
+metadata:
+  dataset_url: https://content.cruk.cam.ac.uk/jmlab/SpatialMouseAtlas2020/
+  dataset_reference: [10.1038/s41587-021-01006-2]
+  dataset_source_id: ["zenodo.record:12785822", "doi:10.6084/m9.figshare.13604189.v1"]
+  dataset_license: NOASSERTION
+  dataset_data_access: not_applicable
+  dataset_genome_reference: not_applicable
+  dataset_gene_annotation: not_reported
+  dataset_gene_panel: The 351 barcoded seqFISH genes of the 387-gene probe library of Lohoff et al. 2022 (the 36 smFISH genes are not in the file)
+  dataset_cell_filtering: author_filtered
+  counts_source: author
+  counts_source_description: >-
+    The authors segmented the cells per z-slice from membrane stains (Ilastik probability maps, then Multicut), decoded
+    the seqFISH barcodes and assigned the transcripts to the segmented cells to count them per cell; squidpy copied
+    this count matrix unchanged for embryo 1.
+  positions_source: author
+  positions_source_description: >-
+    The authors' affine-scaled cell positions of embryo 1 (`x_global_affine`, `y_global_affine`: coordinates divided
+    by the width of a field of view, centred and rotated per embryo), which squidpy copied to `obsm['spatial']`.
+  cell_type_source: author
+  cell_type_method: both
+  cell_type_source_description: >-
+    The authors labelled each cell with the majority cell type of its 25 nearest neighbours in the batch-corrected
+    joint space with the E8.5 Gastrulation atlas, then manually re-annotated joint subclusters, flagged low-quality
+    subclusters and relabelled virtually dissected gut tube cells (`celltype_mapped_refined`).
+evidence:
+  dataset_url:
+    - quote: "Processed Data Download: is available to download here https://content.cruk.cam.ac.uk/jmlab/SpatialMouseAtlas2020/"
+      url: https://raw.githubusercontent.com/MarioniLab/SpatialMouseAtlas2020/main/README.md
+    - quote: "Processed gene expression data with segmentation information and associated metadata is also available to download and explore online at"
+      url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8763645/fullTextXML
+    - quote: "counts.Rds contains the count matrix for all seqFISH genes in all identified cells."
+      url: https://content.cruk.cam.ac.uk/jmlab/SpatialMouseAtlas2020/readme.md
+    - quote: 'sce <- SingleCellExperiment(list(counts=counts),'
+      url: https://raw.githubusercontent.com/theislab/squidpy_reproducibility/master/notebooks/prepare_data/seqfish.R
+  dataset_reference:
+    - quote: '<article-id pub-id-type="doi">10.1038/s41587-021-01006-2</article-id>'
+      url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8763645/fullTextXML
+  dataset_source_id:
+    - quote: '"doi": "10.5281/zenodo.12785822"'
+      url: https://zenodo.org/api/records/12785822
+    - quote: '"doi": "10.6084/m9.figshare.13604189.v1"'
+      url: https://api.figshare.com/v2/articles/13604189
+    - quote: '"computed_md5": "18e2963e125b319e08374bd1e24488f9"'
+      url: https://api.figshare.com/v2/articles/13604189
+  dataset_gene_panel:
+    - quote: "In total we selected 387 genes, of which 351 genes were detected using seqFISH and 36 using non-barcoded sequential single molecular FISH (smFISH) imaging."
+      url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8763645/fullTextXML
+    - quote: "objects contain 351 genes for the barcoded genes, not the extra 36 smFISH"
+      url: https://raw.githubusercontent.com/MarioniLab/SpatialMouseAtlas2020/main/scripts/E8.5_combine_sce.Rmd
+  dataset_cell_filtering:
+    - quote: "We then removed segmented regions most likely to correspond to empty space rather than cell-containing regions"
+      url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8763645/fullTextXML
+    - quote: "we considered segments containing at least 10 detected mRNA molecules corresponding to at least 5 unique genes as true cells."
+      url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8763645/fullTextXML
+    - quote: '"sel = adata.obs[\"celltype_mapped_refined\"].value_counts()[adata.obs[\"celltype_mapped_refined\"].value_counts() > 50].index.values\n",'
+      url: https://raw.githubusercontent.com/theislab/squidpy_reproducibility/master/notebooks/prepare_data/seqfish.ipynb
+  counts_source:
+    - quote: "N.P. performed image processing including registration, cell segmentation and mRNA spot decoding, with input from L.C.."
+      url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8763645/fullTextXML
+    - quote: "an interactive supervised machine learning toolkit, to output probability maps"
+      url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8763645/fullTextXML
+    - quote: "to produce 2D labeled cells for each z-slice."
+      url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8763645/fullTextXML
+    - quote: "The transcript spots were assigned to the corresponding labeled cells according to location, thereby generating a genecell count table."
+      url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8763645/fullTextXML
+    - quote: 'sce <- SingleCellExperiment(list(counts=counts),'
+      url: https://raw.githubusercontent.com/theislab/squidpy_reproducibility/master/notebooks/prepare_data/seqfish.R
+  positions_source:
+    - quote: "x_global_affine = affine scaled x-position (largest values correspond to the tail region)"
+      url: https://content.cruk.cam.ac.uk/jmlab/SpatialMouseAtlas2020/readme.md
+    - quote: '"adata.obsm[\"spatial\"] = adata.obs[[\"x_global_affine\", \"y_global_affine\"]].to_numpy()\n",'
+      url: https://raw.githubusercontent.com/theislab/squidpy_reproducibility/master/notebooks/prepare_data/seqfish.ipynb
+    - quote: "divide by the width/height of the fov square, here entered manually"
+      url: https://raw.githubusercontent.com/MarioniLab/SpatialMouseAtlas2020/main/scripts/E8.5_combine_sce.Rmd
+  cell_type_source:
+    - quote: "celltype_mapped_refined = factor(celltype_mapped_manual),"
+      url: https://raw.githubusercontent.com/MarioniLab/SpatialMouseAtlas2020/main/scripts/E8.5_manual_reannotation.Rmd
+    - quote: "S.G. performed pre-processing, low-level analyses, batch correction, clustering, integration with other datasets"
+      url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8763645/fullTextXML
+  cell_type_method:
+    - quote: "To assign a cell type label to each seqFISH cell, we considered the Gastrulation atlas cells that it was closest to in the batch-corrected space."
+      url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8763645/fullTextXML
+    - quote: "We set the number of nearest neighbors, k, to 25."
+      url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8763645/fullTextXML
+    - quote: "We further manually refined this automated cell type classification using a cell type’s anatomical location and by performing joint clustering of both datasets and comparing their relative cell type contribution and gene expression profiles"
+      url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8763645/fullTextXML
+    - quote: "We then inspected the relative contribution of cells to each subcluster as well as the expression of marker genes in order to identify subclusters that potentially required manual re-annotation, either due to small differences in composition in the reference atlas or in the gene expression profile"
+      url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8763645/fullTextXML
+    - quote: "We also identified a set of subclusters that were likely associated with low quality cells, defined by lower total mRNA counts."
+      url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8763645/fullTextXML
+    - quote: "Furthermore, we performed virtual dissection on regions corresponding anatomically to the developing gut tube, and for these cells re-classified those that were “Surface ectoderm” as “Gut tube”."
+      url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8763645/fullTextXML
+    - quote: "I then reassign the KNN based cell type labels based on manual reannotation"
+      url: https://raw.githubusercontent.com/MarioniLab/SpatialMouseAtlas2020/main/scripts/E8.5_manual_reannotation.Rmd
+notes: |
+  Re-host. The loader downloads seqfish.h5ad from Zenodo record 12785822, "Systematic benchmarking of computational
+  methods to identify spatially variable genes: Part 1" (creator Zhijian Li, Broad Institute), which declares
+  '"license": {"id": "cc-by-4.0"}' (https://zenodo.org/api/records/12785822). That is the licence of the re-host, not
+  of the authors' data. The file is byte-identical to squidpy's `seqfish` dataset: the Zenodo md5
+  18e2963e125b319e08374bd1e24488f9 equals the "computed_md5" of figshare article 13604189 "Seqfish Mouse Gastrulation"
+  (author Giovanni Palla; '"description": "Cite original article https://doi.org/10.1101/2020.11.20.391896"', no
+  licence in its metadata), and both downloads (Zenodo and https://exampledata.scverse.org/squidpy/seqfish.h5ad) have
+  the sha256 7e544c0e... that squidpy's registry lists for it ("Pre-processed subset seqFISH dataset from `Lohoff et al
+  ...`", https://raw.githubusercontent.com/scverse/squidpy/main/src/squidpy/datasets/datasets.yaml). The Squidpy paper
+  (Palla et al. 2022, 10.1038/s41592-021-01358-2) says "The preprocessed datasets have been deposited at
+  10.6084/m9.figshare.c.5273297.v1". Not added to dataset_reference; the maintainer may add it.
+
+  What squidpy did (https://raw.githubusercontent.com/theislab/squidpy_reproducibility/master/notebooks/prepare_data/
+  seqfish.R and seqfish.ipynb): read the authors' counts.Rds and metadata.Rds (columns 1-12), set obsm['spatial'] to
+  the authors' x_global_affine/y_global_affine and obsm['X_umap'] to their UMAP1/UMAP2, kept embryo1 only, kept only
+  cell types with more than 50 cells (counted over both planes of embryo 1; which types were dropped is not recorded),
+  dropped the other metadata columns, and set .raw to a copy. No normalisation: X holds whole numbers. So the values
+  of every kept item are the authors'; squidpy (third party) only subset them, so counts/positions/cell_type are
+  `author`, and dataset_cell_filtering is author_filtered (author QC) plus squidpy's subsetting.
+
+  Embryo and section: obs names are embryo1_Pos<fov>_cell<n>_z2/_z5, and squidpy's notebook keeps
+  'adata.obs.embryo==\"embryo1\"'. The paper says embryos 1 and 2 were on "the first tissue section, containing embryo
+  1 and 2" (20 μm sagittal sections; Extended Data Fig. 2). The paper says images were "acquired with 4 μm z-steps for
+  6 z-slices" and "we selected two z-slices (denoted 1 and 2 hereafter) for further analysis, corresponding to two
+  parallel tissue layers 12um apart". That z2 and z5 of the file are those two slices (3 steps x 4 μm = 12 μm) is my
+  inference; no page states the mapping. The authors' readme only says "z = z-slice".
+
+  Coordinates: the readme says "x_global_affine = affine scaled x-position". E8.5_combine_sce.Rmd: the affine scaling
+  is "divide by the width/height of the fov square, here entered manually", then centre on the midpoint and flip/
+  rotate per embryo, with "scaleFactor_x = c(31,31,64)" (embryo1 = 31; angle 0 for embryo1). The unit of x_global
+  (before division) and the pixel size are not stated on any page I read, so micrometers_per_unit stays unknown. The
+  readme says "Area = cell area in square pixels".
+
+  Licence: the authors' download directory and its readme state no licence; the paper's data-availability section
+  states none; the GitHub code repository MarioniLab/SpatialMouseAtlas2020 is MIT (code, not data). The authors' data
+  is also distributed in the Bioconductor package MouseGastrulationData (DOI 10.18129/B9.bioc.MouseGastrulationData,
+  "License GPL-3" on https://bioconductor.org/packages/release/data/experiment/html/MouseGastrulationData.html). That
+  is a package licence of a different distribution, so I left the licence NOASSERTION; the maintainer may decide that
+  the GPL-3 statement applies. The Bioconductor DOI is not in dataset_source_id because the h5ad was not made from it.
+  The original deposit (the CRUK directory) has no accession.
+
+  Genome: probes were designed using "The mask genome and annotation from the University of Santa Cruz (UCSC)" with no
+  assembly or version, so the gene annotation is not_reported; nothing was aligned, so the genome reference is
+  not_applicable, as the field defines it.
+
+  Cell types: "Low quality" is the authors' label for subclusters of low-count cells (paper quote above), which the
+  loader treats as missing; the original values stay in author_cell_type. The authors' source (metadata.Rds and
+  analysis outputs, not this file) also has the unrefined automated kNN label `celltype_mapped`, the alternative label,
+  the mapping score and the joint subclusters (E8.5_manual_reannotation.Rmd, MGA_joint_UMAP.Rds); squidpy dropped them,
+  so the loader cannot keep them from this file. No annotation_candidates and no sensitive columns (mouse; the file
+  has only `Area` and `celltype_mapped_refined` in obs).

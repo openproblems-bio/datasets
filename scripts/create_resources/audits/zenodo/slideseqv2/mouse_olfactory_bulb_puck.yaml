@@ -1,0 +1,126 @@
+id: zenodo/slideseqv2/mouse_olfactory_bulb_puck
+metadata:
+  dataset_url: https://singlecell.broadinstitute.org/single_cell/study/SCP815
+  dataset_reference: [10.1038/s41587-020-0739-1]
+  dataset_source_id: ["zenodo.record:12785822"]
+  dataset_license: LicenseRef-SCP-Terms-of-Service
+  dataset_license_url: https://singlecell.broadinstitute.org/single_cell/terms_of_service
+  dataset_data_access: not_applicable
+  dataset_genome_reference: GRCm38
+  dataset_gene_annotation: not_reported
+  dataset_cell_filtering: not_reported
+  counts_source: author
+  counts_source_description: >-
+    The authors' Slide-seq tools pipeline aligned the reads with STAR (to GRCm38.81 in the methods' example run) and
+    counted UMIs per bead barcode with Drop-seq tools; the digital gene expression matrix of puck 200127_15 is
+    deposited in SCP815 and was converted to h5ad by a third party (the Zenodo re-host). No pipeline version is given.
+  positions_source: author
+  positions_source_description: >-
+    The bead positions of the authors' bead locations file of puck 200127_15 (SCP815), obtained by in situ sequencing
+    of the bead barcodes and matched to the Illumina barcodes by the Slide-seq tools pipeline; the unit is not stated.
+evidence:
+  dataset_url:
+    - quote: "All data is available at: https://singlecell.broadinstitute.org/single_cell/study/SCP815/sensitive-spatial-genome-wide-expression-profiling-at-cellular-resolution#study-summary"
+      url: https://pmc.ncbi.nlm.nih.gov/articles/PMC8606189/
+    - quote: "\"name\":\"Puck_200127_15.digital_expression.txt.gz\""
+      url: https://singlecell.broadinstitute.org/single_cell/api/v1/site/studies/SCP815
+    - quote: "\"name\":\"Puck_200127_15_bead_locations.csv\""
+      url: https://singlecell.broadinstitute.org/single_cell/api/v1/site/studies/SCP815
+    - quote: "Puck_200115_08 (mouse hippocampus), visium data is coronal section from 10x website, Puck_200127_15 (mouse olfactory bulb), HDST data is from published data"
+      url: https://singlecell.broadinstitute.org/single_cell/api/v1/site/studies/SCP815
+  dataset_reference:
+    - quote: "Highly sensitive spatial transcriptomics at near-cellular resolution with Slide-seqV2"
+      url: https://pmc.ncbi.nlm.nih.gov/articles/PMC8606189/
+    - quote: "citation_doi\" content=\"10.1038/s41587-020-0739-1"
+      url: https://pmc.ncbi.nlm.nih.gov/articles/PMC8606189/
+    - quote: "We found that in the mouse olfactory bulb, Slide-seqV2 recovered significantly more transcripts per 10 μm feature than HDST"
+      url: https://pmc.ncbi.nlm.nih.gov/articles/PMC8606189/
+  dataset_source_id:
+    - quote: "\"title\": \"Systematic benchmarking of computational methods to identify spatially variable genes: Part 1\""
+      url: https://zenodo.org/api/records/12785822
+    - quote: "\"key\": \"Slide-seqV2_stickels2020highly_stickels2021highly_SlideSeqV2_Mouse_Olfactory_bulb_Puck_200127_15_data_whole.h5ad\""
+      url: https://zenodo.org/api/records/12785822
+  dataset_license:
+    - quote: "All data submitted to SCP under a public study, including any names and contact info provided with the data, will be made available for unrestricted public view, redistribution and reuse."
+      url: https://singlecell.broadinstitute.org/single_cell/terms_of_service
+  dataset_genome_reference:
+    - quote: "Reads were aligned to GRCm38.81 genome sequence."
+      url: https://pmc.ncbi.nlm.nih.gov/articles/PMC8606189/
+  counts_source:
+    - quote: "For each Slide-seqV2 puck used, we have provided a raw counts digital gene expression (DGE) matrix (.txt.gz) and a bead barcode locations file (.csv)."
+      url: https://singlecell.broadinstitute.org/single_cell/api/v1/site/studies/SCP815
+    - quote: "\"description\":\"DGE olfactory bulb\""
+      url: https://singlecell.broadinstitute.org/single_cell/api/v1/site/studies/SCP815
+    - quote: "We developed the Slide-seq tools pipeline for processing Slide-seq data."
+      url: https://pmc.ncbi.nlm.nih.gov/articles/PMC8606189/
+    - quote: "in Drop-seq tools to generate the digital gene expression matrix"
+      url: https://pmc.ncbi.nlm.nih.gov/articles/PMC8606189/
+    - quote: "Reads were aligned to GRCm38.81 genome sequence."
+      url: https://pmc.ncbi.nlm.nih.gov/articles/PMC8606189/
+  positions_source:
+    - quote: "\"description\":\"bead locations for olfactory bulb\""
+      url: https://singlecell.broadinstitute.org/single_cell/api/v1/site/studies/SCP815
+    - quote: "This pipeline provides statistics on the alignment of imaging and short read data, in addition to the gene expression matrix and spatial locations of each barcode, with minimal user intervention."
+      url: https://pmc.ncbi.nlm.nih.gov/articles/PMC8606189/
+notes: |
+  Pages read in this session (copies under /var/tmp/op-datasets-scratch/agents/zenodo_slideseqv2_mouse_olfactory_bulb_puck/):
+  the Zenodo API record 12785822; the SCP815 study through the Single Cell Portal API
+  (https://singlecell.broadinstitute.org/single_cell/api/v1/site/studies/SCP815; the study page is a JavaScript app)
+  and the SCP Terms of Service; the Stickels et al. author manuscript on PMC (PMC8606189); the benchmark's notebook
+  prepare_reference_data/21_slide_seqv2_Mouse_Olfactory_Bulb.ipynb of github.com/pinellolab/SVG_Benchmarking (main).
+  No cell types: the file has only the re-host's `leiden` clustering, which the loader drops; there is no labels file
+  for this puck, so no cell_type keys and no squidpy reference (unlike the hippocampus pilot).
+
+  Puck. SCP815 lists "Puck_200127_15.digital_expression.txt.gz" (description "DGE olfactory bulb", 13,424,508 bytes),
+  "Puck_200127_15_bead_locations.csv" ("bead locations for olfactory bulb", 749,201 bytes), and the BAM and BAI. The
+  study's figure table maps it to Supplementary Fig. S3: "Puck_200127_15 (mouse olfactory bulb)", the comparison with
+  HDST; the paper: "compared to Slide-seqV2 data collected from an equivalent region (mouse olfactory bulb)". The
+  paper never names the puck itself.
+
+  Match of the h5ad with the deposit: not shown. The SCP download URLs answer HTTP 401 without a Google sign-in, so the
+  deposited DGE and bead file could not be read. The benchmark notebook reads the same file
+  ("../../data/from_spatial_omics/Slide-seqV2/Slide-seqV2_stickels2020highly_stickels2021highly_SlideSeqV2_Mouse_Olfactory_bulb_Puck_200127_15_data_whole.h5ad")
+  and prints "AnnData object with n_obs × n_vars = 21724 × 21220" with obs 'leiden' and uns 'hvg', 'leiden',
+  'log1p', 'moranI', 'neighbors', 'pca', 'spatial_neighbors', 'umap'. The bead file of puck 200115_08 is 1,522,142
+  bytes for 53,208 beads (pilot), about 28.6 bytes a bead; at that rate 749,201 bytes would be about 26,000 beads, so
+  the h5ad's 21,724 beads may be fewer than the deposited bead file (row length varies, so this is only a rough
+  check). Whether the re-host (the "from_spatial_omics" path suggests an intermediate collection, not identified)
+  removed beads or genes is not known; the `log1p` key in uns raises the question whether X is raw, which the
+  loader's whole-number check settles at load time. I downloaded the h5ad (119,273,208 bytes, as the Zenodo API
+  says) and read it with h5py: X is a CSR matrix of 21,724 beads x 21,220 genes (gene symbols) with whole-number
+  values from 1 to 378, every bead has at least 10 UMIs (matching the pipeline's "minimum number of transcripts per
+  cell for selecting top cells was set to 10" of the example run, which suggests the deposit already kept only beads
+  with 10 or more UMIs), obs names are 14-base bead barcodes (the first is "TTTTTTTTTTTTTT", a poly-T barcode that is
+  probably an artefact bead), and obsm['spatial'] ranges about 10 to 6013 (x) and 425 to 5458 (y), consistent with
+  pixels of the 6030 x 6030 stitched puck images. There is no `.raw`.
+
+  Re-host. Zenodo 12785822 ("Systematic benchmarking of computational methods to identify spatially variable genes:
+  Part 1", Zhijian Li) declares `"id": "cc-by-4.0"` for the whole record; that is the re-host's declaration and is not
+  used as dataset_license. The re-host added a `leiden` clustering, highly-variable-gene statistics, PCA/UMAP, Moran's
+  I and neighbour graphs, which the loader drops. The benchmark paper (Genome Biology 2025, 10.1186/s13059-025-03731-2)
+  is not a reference of the data. The file name's "stickels2021highly" tag names no other publication that I could
+  find; only Stickels et al. (10.1038/s41587-020-0739-1) is cited.
+
+  Original record. SCP815 description: "Data supporting the findings above is available for download through this
+  study, produced in the labs of Fei Chen and Evan Macosko." The Single Cell Portal has no prefix in
+  SOURCE_ID_PREFIXES, so SCP815 is not in dataset_source_id; the maintainer could add one. Mouse data, so
+  dataset_data_access is not_applicable (SCP downloads need a free sign-in).
+
+  Licence. SCP815 states no licence; the portal's Terms of Service give the sentence quoted under dataset_license, and
+  also say "The content hosted on SCP is experimental / academic in nature, and should only be used for research
+  purposes." (the maintainer should weigh that restriction). The Stickels manuscript on PMC is an author manuscript;
+  its licence covers the article only.
+
+  Genome and annotation. "Reads were aligned to GRCm38.81 genome sequence." is in the Slide-seq tools paragraph of an
+  example run on other libraries (190926_01/02/03/06); that it applies to puck 200127_15 is assumed. ".81" probably
+  means Ensembl release 81, but no page says so, so dataset_gene_annotation is not_reported.
+
+  Cell filtering: not_reported. SCP calls the DGE "raw counts", and the methods' example run says "The minimum number
+  of transcripts per cell for selecting top cells was set to 10 as well.", but no page states whether beads of this
+  puck were removed before deposit (nor by the re-host, see above).
+
+  Coordinate unit. Not stated by SCP815 or the paper. The paper gives the imaging ("The final stitched images were
+  6030 pixels by 6030 pixels.", 10x objective, Andor Zyla 4.2 Plus camera); 0.65 µm per pixel would be a derivation,
+  so micrometers_per_unit stays unset.
+
+  Sensitive columns: none (mouse; no donor columns).

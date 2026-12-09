@@ -1,0 +1,135 @@
+name: Spatial sources
+description: Where each item that only a spatial dataset can have comes from.
+arguments:
+  - name: --image_source
+    type: string
+    description: |
+      Who made the morphology image (`image`): `author`, `vendor`, `third_party` or `loader`.
+      Absent when the dataset has no morphology image (`image`).
+    required: false
+    choices: [author, vendor, third_party, loader]
+  - name: --image_source_description
+    type: string
+    description: |
+      Who made the morphology image (`image`), and how, in one or two sentences.
+      Absent when the dataset has no morphology image (`image`).
+    required: false
+  - name: --he_image_source
+    type: string
+    description: |
+      Who made the H&E image (`he_image`): `author`, `vendor`, `third_party` or `loader`.
+      Absent when the dataset has no H&E image (`he_image`).
+    required: false
+    choices: [author, vendor, third_party, loader]
+  - name: --he_image_source_description
+    type: string
+    description: |
+      Who made the H&E image (`he_image`), and how, in one or two sentences.
+      Absent when the dataset has no H&E image (`he_image`).
+    required: false
+  - name: --transcripts_source
+    type: string
+    description: |
+      Who made the transcript locations (`transcripts`): `author`, `vendor`, `third_party` or `loader`.
+      Absent when the dataset has no transcript locations (`transcripts`).
+    required: false
+    choices: [author, vendor, third_party, loader]
+  - name: --transcripts_source_description
+    type: string
+    description: |
+      Who made the transcript locations (`transcripts`), and how, in one or two sentences.
+      Absent when the dataset has no transcript locations (`transcripts`).
+    required: false
+  - name: --nucleus_segmentation_source
+    type: string
+    description: |
+      Who made the nucleus segmentation (`nucleus_labels`, `nucleus_boundaries`): `author`, `vendor`, `third_party` or `loader`.
+      Absent when the dataset has no nucleus segmentation (`nucleus_labels`, `nucleus_boundaries`).
+    required: false
+    choices: [author, vendor, third_party, loader]
+  - name: --nucleus_segmentation_method
+    type: string
+    description: |
+      Method that produced the nucleus segmentation (`nucleus_labels`, `nucleus_boundaries`): `manual`, `algorithmic`, `both` or `unknown`.
+      Absent when the dataset has no nucleus segmentation (`nucleus_labels`, `nucleus_boundaries`).
+    required: false
+    choices: [manual, algorithmic, both, unknown]
+  - name: --nucleus_segmentation_source_description
+    type: string
+    description: |
+      Who made the nucleus segmentation (`nucleus_labels`, `nucleus_boundaries`), and how, in one or two sentences.
+      Absent when the dataset has no nucleus segmentation (`nucleus_labels`, `nucleus_boundaries`).
+    required: false
+  - name: --cell_segmentation_source
+    type: string
+    description: |
+      Who made the cell segmentation (`cell_labels`, `cell_boundaries`): `author`, `vendor`, `third_party` or `loader`.
+      Absent when the dataset has no cell segmentation (`cell_labels`, `cell_boundaries`).
+    required: false
+    choices: [author, vendor, third_party, loader]
+  - name: --cell_segmentation_method
+    type: string
+    description: |
+      Method that produced the cell segmentation (`cell_labels`, `cell_boundaries`): `manual`, `algorithmic`, `both` or `unknown`.
+      Absent when the dataset has no cell segmentation (`cell_labels`, `cell_boundaries`).
+    required: false
+    choices: [manual, algorithmic, both, unknown]
+  - name: --cell_segmentation_source_description
+    type: string
+    description: |
+      Who made the cell segmentation (`cell_labels`, `cell_boundaries`), and how, in one or two sentences.
+      Absent when the dataset has no cell segmentation (`cell_labels`, `cell_boundaries`).
+    required: false
+  - name: --transcript_assignment_source
+    type: string
+    description: |
+      Who made the assignment of transcripts to cells (`cell_id` of the `transcripts`): `author`, `vendor`, `third_party` or `loader`.
+      Absent when the dataset has no assignment of transcripts to cells (`cell_id` of the `transcripts`).
+    required: false
+    choices: [author, vendor, third_party, loader]
+  - name: --transcript_assignment_method
+    type: string
+    description: |
+      Method that produced the assignment of transcripts to cells (`cell_id` of the `transcripts`): `manual`, `algorithmic`, `both` or `unknown`.
+      Absent when the dataset has no assignment of transcripts to cells (`cell_id` of the `transcripts`).
+    required: false
+    choices: [manual, algorithmic, both, unknown]
+  - name: --transcript_assignment_source_description
+    type: string
+    description: |
+      Who made the assignment of transcripts to cells (`cell_id` of the `transcripts`), and how, in one or two sentences.
+      Absent when the dataset has no assignment of transcripts to cells (`cell_id` of the `transcripts`).
+    required: false
+  - name: --positions_source
+    type: string
+    description: |
+      Who made the cell or spot positions (`cell_circles`, `spots`): `author`, `vendor`, `third_party` or `loader`.
+      Absent when the dataset has no cell or spot positions (`cell_circles`, `spots`).
+    required: false
+    choices: [author, vendor, third_party, loader]
+  - name: --positions_source_description
+    type: string
+    description: |
+      Who made the cell or spot positions (`cell_circles`, `spots`), and how, in one or two sentences.
+      Absent when the dataset has no cell or spot positions (`cell_circles`, `spots`).
+    required: false
+  - name: --spatial_domain_source
+    type: string
+    description: |
+      Who made the spatial domain annotations: `author`, `vendor`, `third_party` or `loader`.
+      Absent when the dataset has no spatial domain annotations.
+    required: false
+    choices: [author, vendor, third_party, loader]
+  - name: --spatial_domain_method
+    type: string
+    description: |
+      Method that produced the spatial domain annotations: `manual`, `algorithmic`, `both` or `unknown`.
+      Absent when the dataset has no spatial domain annotations.
+    required: false
+    choices: [manual, algorithmic, both, unknown]
+  - name: --spatial_domain_source_description
+    type: string
+    description: |
+      Who made the spatial domain annotations, and how, in one or two sentences.
+      Absent when the dataset has no spatial domain annotations.
+    required: false

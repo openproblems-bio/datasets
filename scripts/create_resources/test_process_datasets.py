@@ -12,6 +12,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 import process_datasets  # noqa: E402
 
 UID = "abcdefghijklmnop0000"
+STAGING = "openproblems-bio/openproblems-staging"
 
 
 def test_scrnaseq_key():
@@ -43,10 +44,93 @@ def test_rejects_test_resource_key():
     process_datasets.raw_key_to_param("resources_test/datasets/cxg_mouse_pancreas_atlas/raw.anndata.zarr", UID, "openproblems-bio/openproblems-staging")
 
 
+def test_spatialdata_key():
+  assert process_datasets.raw_key_to_param("spatial/tenx_xenium/xenium/mouse_brain_rep1/raw.spatialdata.zarr", UID, STAGING) == {
+    "id": "tenx_xenium/xenium/mouse_brain_rep1",
+    "input": f"lamin://{STAGING}/artifact/{UID}",
+    "output_dataset": "$id/dataset.spatialdata.zarr",
+  }
+
+
+@pytest.mark.parametrize("key", [
+  "spatial/tenx_xenium/xenium/mouse_brain_rep1/raw.anndata.zarr",
+  "scrnaseq/cellxgene_census/hlca/raw.spatialdata.zarr",
+  "multimodal/openproblems_neurips2021/bmmc_cite/raw.anndata.zarr",
+  "scrnaseq/cellxgene_census/hlca/raw.mudata.zarr",
+])
+def test_rejects_format_of_another_modality(key):
+  with pytest.raises(ValueError, match="format"):
+    process_datasets.raw_key_to_param(key, UID, STAGING)
+
+
+class FakeArtifact:
+  """`ln.Artifact.connect(instance).filter(...)`, returning artifacts with these keys."""
+
+  def __init__(self, keys):
+    self.keys = keys
+
+  def connect(self, instance):
+    return self
+
+  def filter(self, key__startswith, is_latest):
+    assert is_latest
+    return [
+      type("Artifact", (), {"key": key, "uid": f"uid{i:017d}"})
+      for i, key in enumerate(self.keys)
+      if key.startswith(key__startswith)
+    ]
+
+
+def fake_lamindb(monkeypatch, keys):
+  monkeypatch.setitem(sys.modules, "lamindb", type(sys)("lamindb"))
+  sys.modules["lamindb"].Artifact = FakeArtifact(keys)
+
+
+def test_latest_raw_datasets_skips_other_keys(monkeypatch):
+  fake_lamindb(monkeypatch, [
+    "spatial/b/raw.spatialdata.zarr",
+    "spatial/b/dataset.spatialdata.zarr",
+    "spatial/a/raw.spatialdata.zarr",
+    "scrnaseq/c/raw.anndata.zarr",
+  ])
+  datasets = process_datasets.latest_raw_datasets(STAGING, "spatial")
+  assert [dataset["id"] for dataset in datasets] == ["a", "b"]
+  assert datasets[0]["input"] == f"lamin://{STAGING}/artifact/uid00000000000000002"
+
+
+def test_latest_raw_datasets_refuses_the_format_of_another_modality(monkeypatch):
+  fake_lamindb(monkeypatch, ["spatial/a/raw.spatialdata.zarr", "spatial/b/raw.anndata.zarr"])
+  with pytest.raises(ValueError, match="spatial/b/raw.anndata.zarr"):
+    process_datasets.latest_raw_datasets(STAGING, "spatial")
+
+
+def test_load_scripts():
+  names = {module.__name__ for module in process_datasets.LOAD_SCRIPTS}
+  assert {"cellxgene_census", "openproblems_op3", "openproblems_neurips2021_bmmc", "openproblems_neurips2022_pbmc"} <= names
+  assert not names & {"helpers", "audit", "process_datasets", "test_helpers"}
+
+
 def test_large_ids_come_from_the_load_scripts():
-  assert process_datasets.LARGE_IDS == {
+  assert process_datasets.LARGE_IDS >= {
     "cellxgene_census/tabula_sapiens",
     "cellxgene_census/human_retina_cell_atlas",
     "openproblems_op3",
     "openproblems_neurips2022/pbmc_multiome",
   }
+  assert "cellxgene_census/hlca" not in process_datasets.LARGE_IDS
+
+
+@pytest.mark.parametrize("modality,workflow", [
+  ("scrnaseq", "scrnaseq/process_scrnaseq"),
+  ("multimodal", "multimodal/process_multimodal"),
+  ("spatial", "spatial/process_spatial"),
+])
+def test_process_workflow(modality, workflow, monkeypatch):
+  launched = []
+  monkeypatch.delenv("LAMIN_INSTANCE", raising=False)
+  monkeypatch.delenv("ALLOW_INSTANCE", raising=False)
+  monkeypatch.setattr(sys, "argv", ["process_datasets.py", modality, "--dry-run"])
+  monkeypatch.setattr(process_datasets, "latest_raw_datasets", lambda instance, modality: [{"id": "foo"}])
+  monkeypatch.setattr(process_datasets.helpers, "launch_datasets", lambda *args: launched.append(args[:4]))
+  process_datasets.main()
+  assert launched == [(workflow, [{"id": "foo", "large": False}], {}, modality)]

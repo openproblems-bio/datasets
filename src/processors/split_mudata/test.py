@@ -12,6 +12,7 @@ meta = {
 ## VIASH END
 
 sys.path.append(meta["resources_dir"])
+import dataset_metadata
 from test_data import make_mudata
 
 print(">> Split a CITE-seq-like store", flush=True)
@@ -25,9 +26,16 @@ assert path.exists("rna.zarr") and path.exists("prot.zarr"), "rna and prot are w
 assert not path.exists("atac.zarr"), "a modality the store doesn't have is not written"
 
 rna = ad.read_zarr("rna.zarr")
-assert list(rna.obs.columns) == ["rna_qc", "cell_type", "batch"], f"global obs is joined in, got {list(rna.obs.columns)}"
+expected = ["rna_qc", *raw.obs.columns]
+assert list(rna.obs.columns) == expected, f"global obs is joined in, got {list(rna.obs.columns)}"
 assert list(rna.obs["cell_type"]) == list(raw.obs["cell_type"])
 assert rna.uns["dataset_id"] == "test" and rna.uns["source"] == "rna", "global uns is copied in"
+
+# the components for single-modality data read the dataset metadata from the AnnData
+global_uns = {key: dataset_metadata.plain(value) for key, value in raw.uns.items()}
+assert {key: dataset_metadata.plain(rna.uns[key]) for key in global_uns} == global_uns, "every key of the global uns"
+assert isinstance(dataset_metadata.plain(rna.uns["dataset_reference"]), list)
+assert dataset_metadata.check(dataset_metadata.inventory(*dataset_metadata.read(rna))) == []
 assert list(rna.var_names) == list(raw["rna"].var_names)
 assert "counts" in rna.layers
 

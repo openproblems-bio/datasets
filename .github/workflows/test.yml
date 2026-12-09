@@ -11,4 +11,54 @@ permissions:
 
 jobs:
   test:
-    uses: edaro/viash-actions/.github/workflows/test.yaml@v7
+    uses: edaro/viash-actions/.github/workflows/test.yaml@7223dd29a5ebefaaedf9234abda73a42b332f203 # v7
+
+  pytest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # scripts/create_resources reads common/nextflow_helpers/labels_denbi.config
+          submodules: recursive
+
+      - name: Install uv and Python
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          # the Python of openproblems/base_python:1
+          python-version: "3.12"
+          activate-environment: true
+          enable-cache: true
+          cache-dependency-glob: requirements-test.txt
+
+      - name: Install dependencies
+        id: deps
+        run: uv pip install -r requirements-test.txt
+
+      # scripts/create_resources/test_workflow_arguments.py checks the dataset parameters
+      # against the built workflow configs, and skips them if they are not built
+      - name: Install Viash
+        uses: edaro/viash-actions/setup@7223dd29a5ebefaaedf9234abda73a42b332f203 # v7
+
+      - name: Build the workflow configs
+        run: viash ns build --runner nextflow --query '^workflows/'
+
+      # one run per directory: each adds its own directory to sys.path, and module names
+      # such as `helpers` exist in more than one of them
+      - name: pytest src/utils
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        run: pytest src/utils
+
+      - name: pytest scripts/create_resources
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        run: pytest scripts/create_resources
+
+      - name: pytest scripts/lamin
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        run: pytest scripts/lamin
+
+      - name: pytest scripts/create_test_resources
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        run: pytest scripts/create_test_resources

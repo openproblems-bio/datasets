@@ -2,7 +2,11 @@ name: load_vannan2025_xenium
 namespace: workflows/spatial
 description: |
   Load one sample of the Xenium data of Vannan et al. (2025, GEO GSE250346), with the cell types of
-  the authors, and store it as a raw spatial dataset.
+  the authors, and store it as a raw spatial dataset. The cell types are `final_CT` of the Seurat
+  object, and its `final_lineage` is kept as `cell_type_lineage`; give that column a source with
+  `--annotation_columns cell_type_lineage` and its three lists. Every other argument of
+  `workflows/spatial/load_tenx_xenium` is passed on as it is: the provenance of each item comes from
+  the arguments, such as those of the audit file of the sample.
 argument_groups:
   - name: Input options
     arguments:
@@ -27,47 +31,15 @@ argument_groups:
         description: The name of the sample in the Seurat object, which is the one in the name of its Xenium archive.
         required: true
         example: VUHD116A
-  - __merge__: /src/api/arguments_xenium_source_descriptions.yaml
-    description: |
-      Who made each item of the dataset and how, in one or two sentences. Stored in the `attrs` of the store.
-      For the items that come from the output of the vendor, the default names the software and its version.
-    arguments:
-      - name: --cell_type_source_description
-        type: string
-        description: Who made the cell types, and how. The default holds for every sample.
-        default: >-
-          The authors clustered the nuclei of all 45 samples with the Leiden algorithm, on the transcripts that lie in
-          a nucleus, and clustered again within each lineage and, for epithelial and immune cells, each sublineage.
-          They labelled the clusters using marker genes and spatial information, including cell morphology and
-          histological features, and revised the labels as they split the lineages.
-  - name: Dataset metadata
-    description: Information about the dataset that will be stored in the `attrs` of the store.
+  - name: Dataset identifier
     arguments:
       - name: --id
         type: string
-        description: Unique identifier of the dataset.
+        description: A unique identifier for the dataset, stored as `attrs["dataset_id"]`.
         required: true
-      - name: --dataset_name
-        type: string
-        description: Nicely formatted name.
-        required: true
-      - name: --dataset_url
-        type: string
-        description: Link to the original source of the dataset.
-        required: false
-      - name: --dataset_reference
-        type: string
-        multiple: true
-        description: Bibtex reference of the paper in which the dataset was published.
-        required: false
-      - name: --dataset_summary
-        type: string
-        description: Short description of the dataset.
-        required: true
-      - name: --dataset_description
-        type: string
-        description: Long description of the dataset.
-        required: true
+  - __merge__: /src/api/arguments_dataset_metadata.yaml
+  - __merge__: /src/api/arguments_dataset_sources.yaml
+  - __merge__: /src/api/arguments_spatial_sources.yaml
   - __merge__: /src/api/arguments_spatial_ontology.yaml
   - __merge__: /src/workflows/spatial/arguments_crop.yaml
   - name: Outputs

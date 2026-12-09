@@ -1,0 +1,118 @@
+id: zenodo/dbitseq/mouse_e10_whole_body
+metadata:
+  dataset_url: https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSM4096262
+  dataset_reference: [10.1016/j.cell.2020.10.026]
+  dataset_source_id: ["geo:GSE137986", "geo:GSM4096262", "insdc.sra:SRX6902850", "zenodo.record:12785822"]
+  dataset_license: NOASSERTION
+  dataset_data_access: not_applicable
+  dataset_genome_reference: GRCm38
+  dataset_gene_annotation: GENCODE M11
+  dataset_cell_filtering: author_filtered
+  counts_source: author
+  counts_source_description: >-
+    The authors demultiplexed, trimmed and mapped the reads and counted UMIs per gene and pixel with the ST pipeline
+    v1.7.2 (GENCODE M11 annotation); the file has the counts of GEO sample GSM4096262 unchanged.
+  positions_source: author
+  positions_source_description: >-
+    Each spot is a pixel of the 50 x 50 barcoding grid, named by its spatial barcodes A and B; the coordinates are
+    these two barcode indices, one unit per grid step.
+evidence:
+  dataset_url:
+    - quote: "The accession number for the sequencing data reported in this paper is submitted to GEO: https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE137986"
+      url: https://pmc.ncbi.nlm.nih.gov/articles/PMC7736559/
+    - quote: "We applied DBiT-seq to an E10 whole mouse embryo tissue slide at a pixel size of 50μm to computationally construct a spatial multi-omics atlas."
+      url: https://pmc.ncbi.nlm.nih.gov/articles/PMC7736559/
+    - quote: "!Sample_characteristics_ch1 = resolution: 50 micron"
+      url: https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSM4096262&targ=self&form=text&view=quick
+  dataset_reference:
+    - quote: "High-Spatial-Resolution Multi-Omics Sequencing via Deterministic Barcoding in Tissue"
+      url: https://pmc.ncbi.nlm.nih.gov/articles/PMC7736559/
+    - quote: "10.1016/j.cell.2020.10.026"
+      url: https://pmc.ncbi.nlm.nih.gov/articles/PMC7736559/
+  dataset_source_id:
+    - quote: "The accession number for the sequencing data reported in this paper is submitted to GEO: https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE137986"
+      url: https://pmc.ncbi.nlm.nih.gov/articles/PMC7736559/
+    - quote: "!Series_sample_id = GSM4096262"
+      url: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE137nnn/GSE137986/soft/GSE137986_family.soft.gz
+    - quote: "!Sample_title = 0725e10cL"
+      url: https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSM4096262&targ=self&form=text&view=quick
+    - quote: "!Sample_characteristics_ch1 = developmental stage: Embryonic day 10"
+      url: https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSM4096262&targ=self&form=text&view=quick
+    - quote: "!Sample_characteristics_ch1 = resolution: 50 micron"
+      url: https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSM4096262&targ=self&form=text&view=quick
+    - quote: "!Sample_relation = SRA: https://www.ncbi.nlm.nih.gov/sra?term=SRX6902850"
+      url: https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSM4096262&targ=self&form=text&view=quick
+    - quote: "\"title\": \"Systematic benchmarking of computational methods to identify spatially variable genes: Part 1\""
+      url: https://zenodo.org/api/records/12785822
+  dataset_genome_reference:
+    - quote: "MAP=/database/GRCm38_86/StarIndex"
+      url: https://raw.githubusercontent.com/MingyuYang-Yale/DBiT-seq/master/README.md
+    - quote: "ANN=/database/GRCm38_86/gencode.vM11.annotation.gtf"
+      url: https://raw.githubusercontent.com/MingyuYang-Yale/DBiT-seq/master/README.md
+  dataset_gene_annotation:
+    - quote: "The processed reads were demultiplexed, trimmed, and mapped against the mouse genome (GRCh38, Gencode M11 annotation) using the ST pipeline reported previously (Navarro et al., 2017)."
+      url: https://pmc.ncbi.nlm.nih.gov/articles/PMC7736559/
+    - quote: "!Sample_data_processing = The processed read was trimmed, mapped against the mouse genome (GRCh38), demultiplexed and annotated (Gencode release M11) using the ST pipeline v1.7.2."
+      url: https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSM4096262&targ=self&form=text&view=quick
+    - quote: "ANN=/database/GRCm38_86/gencode.vM11.annotation.gtf"
+      url: https://raw.githubusercontent.com/MingyuYang-Yale/DBiT-seq/master/README.md
+  dataset_cell_filtering:
+    - quote: "Now that we have an stdata file containing all the gene expression data for all the squares, we would like to remove all the squares that are not located under the tissue."
+      url: https://raw.githubusercontent.com/MingyuYang-Yale/DBiT-seq/master/README.md
+  counts_source:
+    - quote: "The processed read 1 was trimmed, mapped against the mouse genome(GRCh38), demultiplexed and annotated (Gencode release M11) using the ST pipeline v1.7.2 (Navarro et al., 2017), which generated the digital gene expression matrix for down-stream analysis."
+      url: https://pmc.ncbi.nlm.nih.gov/articles/PMC7736559/
+    - quote: "!Sample_data_processing = Supplementary_files_format_and_content: *tsv: Tab-delimited text files include counts for each pixels for each Sample."
+      url: https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSM4096262&targ=self&form=text&view=quick
+  positions_source:
+    - quote: "The rows of the gene matrix correspond to pixels, defined by their location info (barcode A × barcode B) and columns correspond to genes."
+      url: https://pmc.ncbi.nlm.nih.gov/articles/PMC7736559/
+    - quote: "!Sample_data_processing = The file barcodes.merge.sort.txt includes the barcode for each position. Column 1 = barcode, Column 2 = X coordinate, Column 3 = Y coordinate."
+      url: https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSM4096262&targ=self&form=text&view=quick
+notes: |
+  Which sample. The h5ad of the re-host (DBiT-seq_liu2020high_E10_whole_gene_best_data.h5ad, 96,971,082 bytes, md5
+  a294cba8a70ec1634e594ad2b33514d9 as the Zenodo API states) is GEO sample GSM4096262 (title 0725e10cL, E10,
+  "resolution: 50 micron", library strategy RNA-Seq). I checked it on 2026-12-08: the file has 936 pixels x 22,802
+  genes, and so does GSM4096262_0725cL.tsv.gz. The pixel names (such as 41x14), the gene names and every count are the
+  same (0 differing values; total 11,525,934 UMIs). The other two E10 50 µm RNA samples do not match:
+  GSM4189611 (50t) has 902 pixels x 22,243 genes (721 pixels and 20,493 genes shared) and GSM4189613 (0702cL) has
+  901 pixels x 22,846 genes (583 pixels and 20,884 genes shared). GSM4189612 (0628cL) is also 50 µm but E12.
+  GSM4202310 (0725e10aL, library strategy OTHER) is by its title the protein library of the same section; it is not
+  in this file. GEO says only "tissue: Embryo"; no page says "whole embryo" for GSM4096262. The paper describes an E10
+  whole embryo at 50 µm (Figure 2), but GEO has three E10 50 µm RNA samples, and no page I could read says which of
+  them Figure 2 shows.
+
+  Re-host. Zenodo record 12785822 ("Systematic benchmarking of computational methods to identify spatially variable
+  genes: Part 1") re-hosts files of many studies and declares "license": {"id": "cc-by-4.0"}; that is the licence of
+  the re-host, not of the original data. X holds the authors' GEO counts unchanged (whole numbers, max 1487). Someone
+  else added obs 'leiden', var highly-variable-gene statistics, obsm X_pca and X_umap (and obsm 'spatial', the
+  barcode indices of the pixel names); no page says who made the h5ad or how, and the loader drops the additions.
+
+  Licence. Neither GEO GSE137986/GSM4096262 nor the paper's data-availability section states a licence for the data.
+  The authors' GitHub repository has no licence ("license": null in the GitHub API). So NOASSERTION. The PMC page
+  carries only the publisher's notices for the article.
+
+  Genome. The paper and GEO say "mouse genome (GRCh38)" (and GEO "Genome_build: GRCh38"). GRCh38 is a human assembly;
+  the annotation they name is the mouse GENCODE M11. The authors' README runs the ST pipeline with
+  "MAP=/database/GRCm38_86/StarIndex" and "ANN=/database/GRCm38_86/gencode.vM11.annotation.gtf", so the value is
+  GRCm38. That README command is an example (for sample 10t), not for 0725e10cL. The maintainer may prefer
+  not_reported, given the contradiction.
+
+  Cell filtering. The GEO matrix has 936 of the 2,500 (50 x 50) pixels (barcode indices 3-46 and 10-47). The authors'
+  README describes removing the squares that are not under the tissue (Adobe Illustrator alignment, then scripts that
+  keep the expression of the pixels under the tissue). No page says how this was done for 0725e10cL. The 1,564
+  missing pixels are my own count.
+
+  Grid step. The paper gives channel widths ("A microfluidic chip with parallel channels (10, 25 or 50μm in width)
+  was placed directly against a fixed tissue slide ...") and, for this experiment, "(A) Pan-mRNA and
+  pan-protein-panel spatial expression maps (pixel size 50μm) reconstructed from DBiT-seq"; also "The measured pixel
+  size agreed with the microchannel size." GEO gives "resolution: 50 micron". I found no centre-to-centre pitch or gap
+  between channels in the paper text or in GEO, so micrometers_per_unit stays unknown; 50 µm per unit would be right
+  only if neighbouring channels touch.
+
+  Not fetched. As for the pilot, I did not get the PMC supplements (Table S4, sample details); the quotes come from
+  the PMC article HTML (author manuscript).
+
+  No annotations are kept: the file has only the re-host's 'leiden' clustering. The paper's NMF clusters of the 50 µm
+  embryo data (Figure 2) are not in the file. Organism, assay and tissue are written by the launch entry. No donor
+  columns. dataset_source_id also lists the SRA experiment of the raw reads, SRX6902850.

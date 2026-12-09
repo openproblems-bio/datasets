@@ -18,31 +18,30 @@ giving a nested batch structure.
 
 Run from the root of the repository:
 
-    uv run scripts/create_test_resources/neurips2021_bmmc.py
+    uv run --python 3.13 scripts/create_test_resources/neurips2021_bmmc.py
+
+With `--local`, it puts the test resources in `resources_test/common/` instead of storing them in LaminDB.
 """
 
-import lamindb as ln
 import mudata as md
 
 import helpers
 
 DATASETS = ["bmmc_cite", "bmmc_multiome"]
 
-helpers.check_instance()
-ln.track("aBQ5etnzMzCR", project=helpers.PROJECT)
-helpers.link_to_github("scripts/create_test_resources/neurips2021_bmmc.py")
+args = helpers.parse_args(__doc__)
+# the licence, source and provenance of the full datasets, which hold for these subsets too; read before the run
+# starts, so that a missing or invalid audit file stops the script before anything is tracked
+metadata = {dataset: helpers.audit.read(f"openproblems_neurips2021/{dataset}") for dataset in DATASETS}
+helpers.start(args, "aBQ5etnzMzCR", __file__)
 
 # load both datasets, subsampled to 600 cells, evenly across batches, and 1500 features of
 # each modality (all of them for the surface proteins); this gives one raw MuData store per
 # dataset, with modalities rna and prot or atac, and the cell metadata in the global obs
 geo = "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE194nnn/GSE194122/suppl"
-common = {
-  "dataset_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE194122",
-  "dataset_reference": "luecken2021neurips",
-}
 raw_dir = helpers.run_workflow("multimodal/load_openproblems_neurips2021_bmmc", {
   "param_list": [
-    {
+    helpers.with_metadata({
       "id": "openproblems_neurips2021/bmmc_cite",
       "input": f"{geo}/GSE194122%5Fopenproblems%5Fneurips2021%5Fcite%5FBMMC%5Fprocessed%2Eh5ad%2Egz",
       "mod1": "GEX",
@@ -58,9 +57,8 @@ raw_dir = helpers.run_workflow("multimodal/load_openproblems_neurips2021_bmmc", 
         "dataset was designed with a nested batch layout such that some donor samples were measured at multiple "
         "sites with some donors measured at a single site."
       ),
-      **common,
-    },
-    {
+    }, metadata["bmmc_cite"]),
+    helpers.with_metadata({
       "id": "openproblems_neurips2021/bmmc_multiome",
       "input": f"{geo}/GSE194122%5Fopenproblems%5Fneurips2021%5Fmultiome%5FBMMC%5Fprocessed%2Eh5ad%2Egz",
       "mod1": "GEX",
@@ -75,8 +73,7 @@ raw_dir = helpers.run_workflow("multimodal/load_openproblems_neurips2021_bmmc", 
         "remove doublets. The dataset was designed with a nested batch layout such that some donor samples were "
         "measured at multiple sites with some donors measured at a single site."
       ),
-      **common,
-    },
+    }, metadata["bmmc_multiome"]),
   ],
   "do_subsample": True,
   "even": True,
@@ -105,7 +102,7 @@ for dataset in DATASETS:
     print(dataset, file, md.read_zarr(output_dir / "openproblems_neurips2021" / dataset / f"{file}.mudata.zarr"), sep="\n")
 
 # store the raw and processed dataset as artifacts, in one collection
-helpers.save_collection(
+helpers.store(
   output_dir / "openproblems_neurips2021",
   [f"{dataset}/{file}.mudata.zarr" for dataset in DATASETS for file in ["raw", "dataset"]],
   key="resources_test/datasets/openproblems_neurips2021",
@@ -113,4 +110,4 @@ helpers.save_collection(
   modality="multimodal",
 )
 
-ln.finish()
+helpers.finish()

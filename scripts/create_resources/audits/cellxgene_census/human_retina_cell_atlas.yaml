@@ -1,0 +1,202 @@
+id: cellxgene_census/human_retina_cell_atlas
+metadata:
+  dataset_url: https://cellxgene.cziscience.com/collections/4c6eaf5c-6d57-4c76-b1e9-60df8c655f1e
+  dataset_reference: [10.1101/2023.11.07.566105, 10.1038/s41588-025-02454-1]
+  dataset_source_id:
+    - "cellxgene.collection:4c6eaf5c-6d57-4c76-b1e9-60df8c655f1e"
+    - "geo:GSE265801"
+    - "geo:GSE265774"
+    - "geo:GSE281526"
+  dataset_source_version: "2025-11-08"
+  dataset_license: CC-BY-4.0
+  dataset_license_url: https://cellxgene.cziscience.com/docs/032__Contribute%20and%20Publish%20Data
+  dataset_data_access: open
+  dataset_genome_reference: GRCh38
+  dataset_gene_annotation: Ensembl 98 (10x Genomics reference refdata-gex-GRCh38-2020-A)
+  dataset_cell_filtering: author_filtered
+  counts_source: author
+  counts_source_description: >-
+    The authors processed all newly generated and public samples with one pipeline: Cell Ranger 7.0.1 on the 10x
+    Genomics GRCh38-2020-A reference, cell calling with EmptyDrops and dropkick, ambient RNA correction with SoupX and
+    doublet removal with DoubletFinder; CELLxGENE serves these counts, which the Census stores as its raw count matrix.
+  batch_source: loader
+  batch_source_description: >-
+    Each donor is a batch: the loader copies `donor_id` of the CELLxGENE record (104 donors in Census 2025-11-08).
+  cell_type_source: author
+  cell_type_method: both
+  cell_type_source_description: >-
+    The authors predicted major classes per sample with a scPred classifier, clustered the scVI-integrated nuclei with
+    Leiden at manually examined resolutions and annotated the clusters by known markers; at CELLxGENE curation these
+    labels were mapped to Cell Ontology terms (31 in this dataset).
+evidence:
+  dataset_url:
+    - quote: '"collection_url":"https://cellxgene.cziscience.com/collections/4c6eaf5c-6d57-4c76-b1e9-60df8c655f1e"'
+      url: https://api.cellxgene.cziscience.com/curation/v1/collections/4c6eaf5c-6d57-4c76-b1e9-60df8c655f1e
+  dataset_reference:
+    - quote: "Publication: https://doi.org/10.1101/2023.11.07.566105 Dataset Version: https://datasets.cellxgene.cziscience.com/b4b58102-d03b-47b9-93b1-ed419b042de7.h5ad curated and distributed by CZ CELLxGENE Discover in Collection: https://cellxgene.cziscience.com/collections/4c6eaf5c-6d57-4c76-b1e9-60df8c655f1e"
+      url: https://cellxgene-census-public-us-west-2.s3.us-west-2.amazonaws.com/cell-census/2025-11-08/h5ads/d6505c89-c43d-4c28-8c4f-7351a5fd5528.h5ad
+    - quote: '"citation":"Publication: https://doi.org/10.1038/s41588-025-02454-1 Dataset Version: https://datasets.cellxgene.cziscience.com/25f1558d-c1f8-49f8-addc-b778d8cbd4aa.h5ad curated and distributed by CZ CELLxGENE Discover in Collection: https://cellxgene.cziscience.com/collections/4c6eaf5c-6d57-4c76-b1e9-60df8c655f1e"'
+      url: https://api.cellxgene.cziscience.com/curation/v1/collections/4c6eaf5c-6d57-4c76-b1e9-60df8c655f1e/datasets/d6505c89-c43d-4c28-8c4f-7351a5fd5528
+  dataset_source_id:
+    - quote: '"collection_url":"https://cellxgene.cziscience.com/collections/4c6eaf5c-6d57-4c76-b1e9-60df8c655f1e"'
+      url: https://api.cellxgene.cziscience.com/curation/v1/collections/4c6eaf5c-6d57-4c76-b1e9-60df8c655f1e
+    - quote: '{"link_name":"GSE265801","link_type":"RAW_DATA","link_url":"https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE265801"}'
+      url: https://api.cellxgene.cziscience.com/curation/v1/collections/4c6eaf5c-6d57-4c76-b1e9-60df8c655f1e
+    - quote: "The raw sequencing reads of the newly generated data have been deposited in GEO under accession numbers GSE265774 and GSE281526 , and are included in the SuperSeries GSE265801 , which contains all the human eye data produced in our lab."
+      url: https://pmc.ncbi.nlm.nih.gov/articles/PMC13050529/
+  dataset_source_version:
+    - quote: "Census schema version 2.4.0 Census build date 2025-11-08 Dataset schema version 7.0.0 Number of datasets 1845"
+      url: https://chanzuckerberg.github.io/cellxgene-census/cellxgene_census_docsite_data_release_info.html
+  dataset_license:
+    - quote: "If I choose to publish this data publicly on CELLxGENE Discover, I understand that (1) anyone will be able to access it subject to a CC-BY 4.0 license, meaning they can download, share, and use the data without restriction beyond providing attribution to the original data contributor(s)"
+      url: https://cellxgene.cziscience.com/docs/032__Contribute%20and%20Publish%20Data
+  dataset_data_access:
+    - quote: "The datasets made available in the service are publicly available and should not be personally identifiable"
+      url: https://cellxgene.cziscience.com/tos
+    - quote: "Additionally, raw and normalized count matrices, cell type annotations, and embeddings are also publicly available through the CELLxGENE collection"
+      url: https://pmc.ncbi.nlm.nih.gov/articles/PMC13050529/
+    - quote: "!Series_status = Public on Apr 25 2024"
+      url: https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE265801&targ=self&form=text&view=brief
+  dataset_genome_reference:
+    - quote: "utilizing the hg38 genome reference obtained from 10x Genomics ( https://cf.10xgenomics.com/supp/cell-exp/refdata-gex-GRCh38-2020-A.tar.gz )"
+      url: https://pmc.ncbi.nlm.nih.gov/articles/PMC13050529/
+    - quote: "GRCh38"
+      url: https://cellxgene-census-public-us-west-2.s3.us-west-2.amazonaws.com/cell-census/2025-11-08/h5ads/d6505c89-c43d-4c28-8c4f-7351a5fd5528.h5ad
+  dataset_gene_annotation:
+    - quote: "utilizing the hg38 genome reference obtained from 10x Genomics ( https://cf.10xgenomics.com/supp/cell-exp/refdata-gex-GRCh38-2020-A.tar.gz )"
+      url: https://pmc.ncbi.nlm.nih.gov/articles/PMC13050529/
+    - quote: "v98"
+      url: https://cellxgene-census-public-us-west-2.s3.us-west-2.amazonaws.com/cell-census/2025-11-08/h5ads/d6505c89-c43d-4c28-8c4f-7351a5fd5528.h5ad
+  dataset_cell_filtering:
+    - quote: "The real cells retained were those identified by both EmptyDrops and dropkick (version 1.2.5), and they were preserved for downstream analysis."
+      url: https://pmc.ncbi.nlm.nih.gov/articles/PMC13050529/
+    - quote: "Cells predicted to be multiplets with high proportions of artificial neighbors were ruled out."
+      url: https://pmc.ncbi.nlm.nih.gov/articles/PMC13050529/
+    - quote: "Following cell filtering criteria of ≥ 300 features, ≥ 500 transcript counts, and ≤10% (or ≤ 5% for snRNA) of reads mapped to mitochondrial genes, the retained cells constituted the clean cells for downstream analysis."
+      url: https://pmc.ncbi.nlm.nih.gov/articles/PMC13050529/
+  counts_source:
+    - quote: "Along with unpublished generated datasets, data samples were processed using the same versions of software and databases by a quality control pipeline"
+      url: https://pmc.ncbi.nlm.nih.gov/articles/PMC13050529/
+    - quote: "Raw sequencing reads were first analyzed using 10x Genomics Cell Ranger (version 7.0.1)"
+      url: https://pmc.ncbi.nlm.nih.gov/articles/PMC13050529/
+    - quote: "SoupX (version 1.6.2) was used to estimate a global contamination fraction across cells and to correct gene expression profiles by subtracting the contaminations"
+      url: https://pmc.ncbi.nlm.nih.gov/articles/PMC13050529/
+    - quote: "Cell Ranger count v7.0.1"
+      url: https://cellxgene-census-public-us-west-2.s3.us-west-2.amazonaws.com/cell-census/2025-11-08/h5ads/d6505c89-c43d-4c28-8c4f-7351a5fd5528.h5ad
+    - quote: "| scRNA-seq (UMI, e.g. 10x multiome, 10x v3, Slide-seqV2) | REQUIRED. Values MUST be de-duplicated molecule counts."
+      url: https://raw.githubusercontent.com/chanzuckerberg/single-cell-curation/main/schema/7.0.0/schema.md
+    - quote: "These counts MUST be encoded as `float32` in this `SOMASparseNDArray` with a fill value of zero (0), and no explicitly stored zero values."
+      url: https://raw.githubusercontent.com/chanzuckerberg/cellxgene-census/main/docs/cellxgene_census_schema.md
+  cell_type_source:
+    - quote: "J.L. performed atlas construction, annotation, and data dissemination of the atlas."
+      url: https://pmc.ncbi.nlm.nih.gov/articles/PMC13050529/
+    - quote: "Additionally, raw and normalized count matrices, cell type annotations, and embeddings are also publicly available through the CELLxGENE collection"
+      url: https://pmc.ncbi.nlm.nih.gov/articles/PMC13050529/
+  cell_type_method:
+    - quote: "To annotate major retinal cell classes, a pre-trained multi-class classifier was applied using scPred (version 1.9.2) to predict a type for each cell"
+      url: https://pmc.ncbi.nlm.nih.gov/articles/PMC13050529/
+    - quote: "To determine the optimal resolution for the Leiden clustering, a range of resolution values were evaluated and manually examined by the resulting cell clusters using a UMAP plot."
+      url: https://pmc.ncbi.nlm.nih.gov/articles/PMC13050529/
+    - quote: "For example, HAC10 was annotated as an ON Starburst AC based on CHAT and MEGF10 expression, while HAC31 was annotated as an OFF Starburst AC based on CHAT and TENM3 expression."
+      url: https://pmc.ncbi.nlm.nih.gov/articles/PMC13050529/
+annotation_candidates:
+  - column: author_cell_type
+    what: >-
+      The authors' own cell type labels (123 values, e.g. DB1, H1, HAC2, AII), finer than the Cell Ontology
+      `cell_type`. Only in the CELLxGENE h5ad, not in the Census obs that the loader reads.
+    source: author
+    method: both
+    evidence:
+      - quote: "Based on additional previously characterized markers"
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC13050529/
+      - quote: "The names of BC types are extracted from macaque BC types."
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC13050529/
+  - column: majorclass
+    what: >-
+      Major retinal class (10 values: AC, Astrocyte, BC, Cone, HC, MG, Microglia, RGC, RPE, Rod). Only in the
+      CELLxGENE h5ad.
+    source: author
+    method: algorithmic
+    evidence:
+      - quote: "Major retinal classes, including astrocytes, amacrine cells (AC), bipolar cells (BC), cones, horizontal cells (HC), Müller glia (MG), microglia, retinal ganglion cells (RGC), retinal pigment epithelium (RPE), and rods, were annotated in individual samples using a high-level label prediction method"
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC13050529/
+      - quote: "To annotate major retinal cell classes, a pre-trained multi-class classifier was applied using scPred (version 1.9.2) to predict a type for each cell"
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC13050529/
+  - column: BC_subclass
+    what: Bipolar cell subclass (OFF, ON, RB). Only in the CELLxGENE h5ad.
+    source: author
+    method: unknown
+    evidence:
+      - quote: "BC subclasses are in RB, OFF and ON."
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC13050529/
+  - column: AC_subclass
+    what: Amacrine cell subclass by neurotransmitter (GABAergic, Glycinergic, Both). Only in the CELLxGENE h5ad.
+    source: author
+    method: both
+    evidence:
+      - quote: "Ten clusters expressed both markers and were classified as “Both” AC types, as described in mice"
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC13050529/
+  - column: AC_cluster
+    what: Amacrine cell cluster (95 values HAC1..., in the Census version). Only in the CELLxGENE h5ad.
+    source: author
+    method: algorithmic
+    evidence:
+      - quote: "Furthermore, a two-level clustering method was used to capture the cellular diversities of BC, AC, and RGC when performing subclass clustering."
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC13050529/
+  - column: RGC_cluster
+    what: Retinal ganglion cell cluster (12 values HRGC1-HRGC12, in the Census version). Only in the CELLxGENE h5ad.
+    source: author
+    method: algorithmic
+    evidence:
+      - quote: "Furthermore, a two-level clustering method was used to capture the cellular diversities of BC, AC, and RGC when performing subclass clustering."
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC13050529/
+sensitive_columns:
+  - column: development_stage
+    what: >-
+      In the Census obs (read by the loader): HsapDv stage that encodes the exact age in years for most donors (e.g.
+      "86-year-old stage").
+  - column: donor_age
+    what: Exact age of the donor in years (CELLxGENE h5ad only).
+  - column: donor_cause_of_death
+    what: Cause of death of the donor, e.g. "Myocardial Infarction" (CELLxGENE h5ad only).
+  - column: tissue_handling_interval
+    what: Time between death and tissue processing (CELLxGENE h5ad only).
+  - column: tissue_source
+    what: Eye bank or institution that supplied the tissue (CELLxGENE h5ad only).
+  - column: self_reported_ethnicity
+    what: Self-reported ethnicity of the donor (in the Census obs).
+notes: |
+  Version: the Census 2025-11-08 holds dataset version b4b58102-d03b-47b9-93b1-ed419b042de7 (CELLxGENE schema 7.0.0,
+  citing the bioRxiv preprint 10.1101/2023.11.07.566105). The collection was revised on 2026-06-11: the current
+  version is 25f1558d-c1f8-49f8-addc-b778d8cbd4aa (schema 7.1.0, citing Nat Genet 10.1038/s41588-025-02454-1), with
+  the same 3,177,310 cells. I list both DOIs; the launch script's key li2023integrated is the preprint. The methods
+  quotes come from the PMC author manuscript of the Nature Genetics paper; the bioRxiv full text (and its JATS XML)
+  was behind a Cloudflare check and could not be fetched, and the nature.com page does not show the methods.
+
+  Duplicates: the dataset has is_primary_data True and False ('"is_primary_data":[true,false]',
+  '"primary_cell_count":2907910' on the curation API; the Census 2025-11-08 obs gives the same 2,907,910 of
+  3,177,310). About 269,400 cells are also in another CELLxGENE dataset, and the loader does not filter on
+  is_primary_data. The maintainer has to decide whether to keep them.
+
+  Counts: the authors applied SoupX to "correct gene expression profiles by subtracting the contaminations". I could
+  not find whether the counts deposited at CELLxGENE are before or after SoupX; CELLxGENE requires integer
+  de-duplicated molecule counts, so if SoupX was applied they were rounded. Values from the h5ad (reference_genome,
+  gene_annotation_version, alignment_software) are per-cell obs values of the Census h5ad of this release, read
+  remotely, not sentences on a web page.
+
+  Gene annotation: the paper names the 10x reference refdata-gex-GRCh38-2020-A and the h5ad gives
+  gene_annotation_version v98 (Ensembl 98). I could not fetch the 10x reference release notes (Vercel checkpoint /
+  HTTP 429) to quote that 2020-A is GENCODE v32 / Ensembl 98, so the value names Ensembl 98 and the 10x package only.
+  CELLxGENE further requires the feature ids to be in its own gene reference (GENCODE v48 / Ensembl 114 for schema
+  7.0.0), so genes absent from that reference were dropped at curation.
+
+  Source ids: GSE265801 is the SuperSeries of the authors' newly generated data; the collection also links the HCA Data
+  Portal project 4bcc16b5-7a47-45bb-b9c0-be9d5336df2d (no prefix for the HCA portal in SOURCE_ID_PREFIXES; consider
+  adding one) and Zenodo records (code/models, not data). The atlas also includes public studies (h5ad study_name:
+  Chen_b_GSE226108, Chen_c_GSE247157, Shekhar_GSE237204), whose accessions I did not verify on a page.
+
+  Batch: the paper used the sample ("sampleID") as the batch key for scVI; obs columns sample_id / sampleid exist in
+  the h5ad but only donor_id is in the Census obs. The `annotation_candidates` and most `sensitive_columns` are in the
+  CELLxGENE h5ad but not in the Census obs, so the current loader cannot keep them. The Census obs already has assay
+  (10x 3' v3, EFO:0009922), tissue (four retina regions, so `mixed`) and suspension_type (nucleus), so no
+  suggested_obs is given.

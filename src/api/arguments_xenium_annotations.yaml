@@ -1,6 +1,7 @@
 name: Annotations
 description: |
-  Which columns of `--input_annotations` to use. Values are copied as text; an empty value or `NA` (in any case) is missing.
+  Which columns of `--input_annotations` to use, when it is given. Values are copied as text; an empty value or `NA`
+  (in any case) is missing.
 arguments:
   - name: --cell_id_column
     type: string
@@ -9,9 +10,10 @@ arguments:
   - name: --cell_type_column
     type: string
     description: |
-      The column that holds the cell types, stored as `obs['cell_type']`. They must be provided or verified by
-      people, so they get source `author`. Computed clusterings (`leiden`, `louvain`) are refused.
-    required: true
+      The column that holds the cell types, stored as `obs['cell_type']`. Who made them and how is required:
+      `--cell_type_source`, `--cell_type_method` and `--cell_type_source_description`. Computed clusterings (`leiden`,
+      `louvain`) are refused. Goes together with `--input_annotations`.
+    required: false
     example: final_CT
   - name: --cell_type_missing
     type: string
@@ -22,12 +24,8 @@ arguments:
   - name: --obs_columns
     type: string
     multiple: true
-    description: Other columns to keep, under their own names, as categoricals. Computed clusterings (`leiden`, `louvain`) are refused.
+    description: |
+      Other columns to keep, under their own names, as categoricals. The `--annotation_columns` are kept as well.
+      Computed clusterings (`leiden`, `louvain`) are refused.
     required: false
     example: [final_lineage]
-  - name: --cell_type_source_description
-    type: string
-    description: |
-      Who made the cell types and how, in one or two sentences. Stored in the `attrs` of the store.
-    required: true
-    example: The authors clustered the cells and labelled the clusters using marker genes.

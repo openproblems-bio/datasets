@@ -17,8 +17,10 @@ description: |
   hold a few objects without a row in the table. Transcripts that are assigned to a cell that is
   not in the table get a missing `cell_id`.
 
-  A box that removes an element, or every annotation of a kind, is an error that names the
-  `<item>_source` attrs it leaves without content.
+  The attrs follow what the crop keeps: the organism, assay and tissue are those of the observations
+  that are left, an item that the box removes entirely (an element, or every annotation of a kind)
+  loses its `<item>_source`, `<item>_method` and `<item>_source_description`, and the
+  `ground_truth_level` is derived again. The dataset id gets the suffix `_crop`.
 arguments:
   - name: --input
     __merge__: /src/api/file_spatial_raw.yaml
@@ -49,10 +51,12 @@ resources:
     path: script.py
   - path: /src/utils/spatialdata_utils.py
   - path: /src/utils/spatial_ground_truth.py
+  - path: /src/utils/dataset_metadata.py
 test_resources:
   - type: python_script
     path: test.py
   - path: /src/utils/spatial_ground_truth.py
+  - path: /src/utils/dataset_metadata.py
   - path: /src/utils/spatialdata_utils.py
   - path: /src/utils/spatialdata_test_data.py
 engines:

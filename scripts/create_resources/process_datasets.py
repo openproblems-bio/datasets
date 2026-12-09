@@ -4,10 +4,10 @@
 # ///
 """Process the latest raw datasets of a modality in LaminDB on de.NBI.
 
-Finds the latest version of every `<modality>/<id>/raw.{anndata,mudata}.zarr` artifact in the
-instance and launches `process_<modality>` on them, reading each raw dataset by its uid so
-LaminDB links the processed dataset to it. Datasets marked `large` in the load scripts get
-more memory and time.
+Finds the latest version of every `<modality>/<id>/raw.{anndata,mudata,spatialdata}.zarr`
+artifact in the instance and launches `process_<modality>` on them, reading each raw dataset by
+its uid so LaminDB links the processed dataset to it. Datasets marked `large` in the load
+scripts get more memory and time.
 
 Run from the root of the repository, after the load runs have finished:
 
@@ -18,22 +18,42 @@ and annotate the results once the runs have finished:
     uv run scripts/lamin/annotate_artifacts.py --instance openproblems-bio/openproblems-staging --key-prefix scrnaseq/
 """
 
+import importlib
 import re
+from pathlib import Path
 
-import cellxgene_census
 import helpers
-import openproblems_neurips2021_bmmc
-import openproblems_neurips2022_pbmc
-import openproblems_op3
 
-LARGE_IDS = {
-  dataset["id"]
-  for module in [cellxgene_census, openproblems_op3, openproblems_neurips2021_bmmc, openproblems_neurips2022_pbmc]
-  for dataset in module.DATASETS
-  if dataset.get("large")
-}
+DIRECTORY = Path(__file__).resolve().parent
 
-RAW_KEY = re.compile(r"(?P<modality>scrnaseq|multimodal)/(?P<id>.+)/raw\.(?P<format>anndata|mudata)\.zarr")
+
+def load_scripts():
+  """The load scripts in this directory, as modules: those that launch the datasets of their `DATASETS`."""
+  names = sorted(
+    file.stem for file in DIRECTORY.glob("*.py")
+    if file.name != Path(__file__).name and not file.name.startswith("test_")
+    and "helpers.launch_datasets(" in file.read_text()
+  )
+  return [importlib.import_module(name) for name in names]
+
+
+LOAD_SCRIPTS = load_scripts()
+LAUNCH = re.compile(r'helpers\.launch_datasets\(\s*"([^"]+)"')
+
+
+def workflow_of(module):
+  """The workflow that a load script launches."""
+  return LAUNCH.search(Path(module.__file__).read_text())[1]
+
+
+LARGE_IDS = {dataset["id"] for module in LOAD_SCRIPTS for dataset in module.DATASETS if dataset.get("large")}
+
+# the format of the datasets of each modality
+FORMATS = {"scrnaseq": "anndata", "multimodal": "mudata", "spatial": "spatialdata"}
+
+RAW_KEY = re.compile(
+  rf"(?P<modality>{'|'.join(FORMATS)})/(?P<id>.+)/raw\.(?P<format>{'|'.join(FORMATS.values())})\.zarr"
+)
 
 
 def raw_key_to_param(key, uid, instance):
@@ -41,6 +61,11 @@ def raw_key_to_param(key, uid, instance):
   match = RAW_KEY.fullmatch(key)
   if match is None:
     raise ValueError(f"Not the key of a raw dataset: '{key}'")
+  if match["format"] != FORMATS[match["modality"]]:
+    raise ValueError(
+      f"'{key}' is a raw {match['modality']} dataset in the {match['format']} format, "
+      f"but {match['modality']} datasets are in the {FORMATS[match['modality']]} format"
+    )
   return {
     "id": match["id"],
     "input": f"lamin://{instance}/artifact/{uid}",
@@ -53,10 +78,9 @@ def latest_raw_datasets(instance, modality):
 
   datasets = []
   for artifact in ln.Artifact.connect(instance).filter(key__startswith=f"{modality}/", is_latest=True):
-    try:
+    # skip the processed datasets, but refuse a raw dataset in the format of another modality
+    if RAW_KEY.fullmatch(artifact.key) is not None:
       datasets.append(raw_key_to_param(artifact.key, artifact.uid, instance))
-    except ValueError:
-      continue
   return sorted(datasets, key=lambda dataset: dataset["id"])
 
 
@@ -66,6 +90,7 @@ def main():
   args = parser.parse_args()
 
   instance = helpers.resolve_instance(args.instance)
+  helpers.check_commit(instance, args.commit)  # before querying the instance
   datasets = [
     {**dataset, "large": dataset["id"] in LARGE_IDS}
     for dataset in latest_raw_datasets(instance, args.modality)

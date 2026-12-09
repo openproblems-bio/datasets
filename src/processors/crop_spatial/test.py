@@ -17,6 +17,7 @@ meta = {
 ## VIASH END
 
 sys.path.append(meta["resources_dir"])
+import dataset_metadata
 import spatial_ground_truth
 import spatialdata_test_data
 import spatialdata_utils
@@ -204,7 +205,21 @@ for box in [
   assert out.returncode != 0
   assert "must be smaller than" in out.stderr, out.stdout + out.stderr
 
-print(">> A crop that removes an item entirely fails, and names the attrs of what is gone", flush=True)
+def crop_store(sdata, name):
+  """Crop `sdata` with the box of the imaging store, which must succeed; the input and the output."""
+  output = temp_dir / f"{name}_crop.spatialdata.zarr"
+  out = crop(write_store(sdata, name), output, BOXES["imaging"])
+  assert out.returncode == 0, out.stdout + out.stderr
+  cropped = sd.read_zarr(output)
+  spatialdata_utils.check_store(cropped, "The crop is inconsistent:")
+  return out, sd.read_zarr(temp_dir / f"{name}.spatialdata.zarr"), cropped
+
+
+def keys(item):
+  return dataset_metadata.provenance_keys(item, spatial_ground_truth.ITEMS[item])
+
+
+print(">> A crop that removes an element entirely drops the attrs of what is gone", flush=True)
 sdata = spatialdata_test_data.imaging()
 points = sdata.points["transcripts"]
 transcripts = points.compute()
@@ -213,42 +228,57 @@ sdata.points["transcripts"] = spatialdata_utils.replace_points(points, transcrip
 no_image = spatialdata_test_data.imaging()
 set_transformation(no_image.images["image"], {"global": Translation([2000, 2000], axes=("x", "y"))}, set_all=True)
 for name, store, items in [("no_transcripts", sdata, ["transcripts", "transcript_assignment"]), ("no_image", no_image, ["image"])]:
-  output = temp_dir / f"{name}_crop.spatialdata.zarr"
-  out = crop(write_store(store, name), output, BOXES["imaging"])
-  assert out.returncode != 0 and not output.exists()
-  assert "Cropping leaves an inconsistent dataset:" in out.stderr, out.stdout + out.stderr
-  problems = [line for line in out.stderr.splitlines() if line.startswith("  - ")]
-  expected = [key for item in items for key in spatial_ground_truth.source_attrs(item)]
-  assert len(problems) == len(expected), out.stdout + out.stderr
-  for problem, key in zip(problems, expected):
-    assert problem.startswith(f"  - attrs['{key}'] is set, but the dataset has no "), problem
+  out, sdata_in, sdata_out = crop_store(store, name)
+  gone = [key for item in items for key in keys(item)]
+  assert set(sdata_in.attrs) - set(sdata_out.attrs) == set(gone), set(sdata_in.attrs) ^ set(sdata_out.attrs)
+  assert {key: value for key, value in sdata_in.attrs.items() if key not in gone} == {
+    **sdata_out.attrs, "dataset_id": sdata_in.attrs["dataset_id"],
+  }
+  for key in gone:
+    assert f"Removing attrs['{key}']" in out.stdout, out.stdout
 
-print(">> Cropping a store without ground truth fails, and does not blame the crop", flush=True)
-sdata = spatialdata_test_data.vendor_only()
-out = crop(write_store(sdata, "vendor_only"), temp_dir / "vendor_only_crop.spatialdata.zarr", BOXES["imaging"])
-assert out.returncode != 0
-assert "the dataset has no ground truth" in out.stderr, out.stdout + out.stderr
-assert "The input does not follow the rules for a spatial dataset:" in out.stderr, out.stdout + out.stderr
-assert "Cropping leaves" not in out.stderr, out.stdout + out.stderr
+print(">> A crop that loses every cell of an annotation and of an organism updates the attrs", flush=True)
+sdata = spatialdata_test_data.imaging()
+table = sdata.tables["table"]
+in_box = table.obs["instance_id"].isin(intersecting(sdata, "cell_labels", BOXES["imaging"])).to_numpy()
+# the cell types are only outside the box, where the cells are of another organism and tissue
+for column in ["cell_type", "cell_type_ontology_term_id"]:
+  table.obs[column] = table.obs[column].where(~in_box)
+for column, outside in [
+  ("organism", "Rattus norvegicus"), ("organism_ontology_term_id", "NCBITaxon:10116"), ("tissue", "heart"),
+  ("tissue_ontology_term_id", "UBERON:0000948"),
+]:
+  table.obs[column] = table.obs[column].astype(object).where(in_box, outside).astype("category")
+spatialdata_utils.update_attrs(sdata)
+assert sdata.attrs["dataset_organism"] == "mixed" and sdata.attrs["ground_truth_level"] == "moderate"
+out, sdata_in, sdata_out = crop_store(sdata, "labels_left")
+assert not set(keys("cell_type")) & set(sdata_out.attrs), sdata_out.attrs
+expected = {
+  "dataset_organism": "Mus musculus", "dataset_organism_ontology_term_id": "NCBITaxon:10090", "dataset_tissue": "brain",
+  "dataset_tissue_ontology_term_id": "UBERON:0000955", "ground_truth_level": "none",
+}
+assert {key: sdata_out.attrs[key] for key in expected} == expected
+assert "Changing attrs['ground_truth_level'] from 'moderate' to 'none'" in out.stdout, out.stdout
+cropped_flags = spatial_ground_truth.flags(spatialdata_utils.inventory(sdata_out))
+assert cropped_flags["has_cell_types"] is False and cropped_flags["ground_truth"] == [], cropped_flags
+changed = {*keys("cell_type"), *expected, "dataset_id"}
+assert {key: value for key, value in sdata_out.attrs.items() if key not in changed} == {
+  key: value for key, value in sdata_in.attrs.items() if key not in changed
+}
 
-print(">> Cropping a store with another problem than its ground truth has the same header", flush=True)
+print(">> A store without ground truth is cropped", flush=True)
+out, sdata_in, sdata_out = crop_store(spatialdata_test_data.vendor_only(), "vendor_only")
+assert sdata_out.attrs["ground_truth_level"] == "none"
+assert {**sdata_out.attrs, "dataset_id": sdata_in.attrs["dataset_id"]} == sdata_in.attrs
+
+print(">> Cropping an inconsistent store fails, and does not blame the crop", flush=True)
 sdata = spatialdata_test_data.imaging()
 sdata.attrs |= {"spatial_domain_source": "author", "spatial_domain_source_description": "Made by someone."}
 out = crop(write_store(sdata, "no_domains"), temp_dir / "no_domains_crop.spatialdata.zarr", BOXES["imaging"])
 assert out.returncode != 0
 assert "The input does not follow the rules for a spatial dataset:" in out.stderr, out.stdout + out.stderr
-assert "spatial_domain_source" in out.stderr and "ground truth" not in out.stderr, out.stdout + out.stderr
-
-print(">> A crop that removes all ground truth fails, and blames the crop", flush=True)
-sdata = spatialdata_test_data.imaging()
-table = sdata.tables["table"]
-in_box = table.obs["instance_id"].isin(intersecting(sdata, "cell_labels", BOXES["imaging"]))
-table.obs["cell_type"] = table.obs["cell_type"].where(~in_box)
-out = crop(write_store(sdata, "labels_left"), temp_dir / "no_labels.spatialdata.zarr", BOXES["imaging"])
-assert out.returncode != 0
-assert "the dataset has no ground truth" in out.stderr, out.stdout + out.stderr
-assert "Cropping leaves an inconsistent dataset" in out.stderr, out.stdout + out.stderr
-assert "The input does not follow" not in out.stderr, out.stdout + out.stderr
+assert "attrs['spatial_domain_source'] is set" in out.stderr, out.stdout + out.stderr
+assert "Cropping leaves" not in out.stderr, out.stdout + out.stderr
 
 print(">> A table without a row for an instance in the box fails", flush=True)
 sdata = spatialdata_test_data.imaging()

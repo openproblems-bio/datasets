@@ -1,0 +1,76 @@
+__merge__: /src/api/comp_spatial_loader.yaml
+name: allen_brain_cell_atlas_merfish
+namespace: loaders/spatial
+description: |
+  Load one experiment of the whole mouse brain MERFISH atlas of the Zhuang lab (Zhang et al. 2023) as a raw spatial
+  dataset: the DAPI frames of the Brain Image Library stitched into one image, the cell polygons of the source, the
+  decoded transcripts assigned to the polygons they lie in, and a table of the raw counts per cell with the cell types
+  of the Allen Brain Cell Atlas taxonomy at four levels.
+
+  `cell_type` is the subclass; the class, supertype and cluster are kept as `cell_type_class`, `cell_type_supertype`
+  and `cell_type_cluster`, which `--annotation_columns` must list, each with its source, method and description. The
+  section of each cell (`brain_section_label`) and the confidence of its cell type (`subclass_confidence_score`,
+  `cluster_confidence_score`, `high_quality_transfer`) of the atlas are kept as columns of the table too, and so are
+  its donor (`donor_id`) and sex (`sex` and `sex_ontology_term_id`, as the labels and terms of CELLxGENE).
+
+  Who made the image, the transcripts, the cell polygons, the counts and the cell types is always given as arguments.
+  The loader itself assigns the transcripts to the polygons, so that assignment is `loader` and `algorithmic`. A
+  dataset of this loader never has an H&E image, a nucleus segmentation, cell circles, batch labels or spatial
+  domains, and arguments for those are refused.
+
+  Every element is placed in the pixel grid of the stitched image (`global`, 0.109 µm per pixel); the polygons and
+  transcripts keep the micrometers of the source. Before reading all frames, the loader checks on the fields of view
+  with the most cells that the DAPI image lines up with the cell polygons, and fails when it does not. It fails as
+  well when a table it reads has a column it does not know, or when the counts are not non-negative whole numbers.
+argument_groups:
+  - name: Inputs
+    arguments:
+      - name: --mouse
+        type: string
+        description: The animal, as named on the Brain Image Library.
+        required: true
+        choices: [mouse1_coronal, mouse2_coronal, mouse3_sagittal, mouse4_sagittal]
+      - name: --experiment_id
+        type: string
+        description: The experiment (one coverslip with one or more sections), as in `experiment_metadata.csv`.
+        required: true
+        example: 220422_wb3_co1_1B_6z18R_merfish5
+      - name: --abca_version
+        type: string
+        description: The release of the Allen Brain Cell Atlas metadata to take the cell types and gene ids from.
+        default: "20231215"
+      - name: --base_url
+        type: string
+        description: |
+          The location of the Brain Image Library dataset: a URL, or a local directory (or `file://` URL) with the
+          same layout.
+        default: https://download.brainimagelibrary.org/29/3c/293cc39ceea87f6d
+      - name: --abc_url
+        type: string
+        description: |
+          The location of the Allen Brain Cell Atlas bucket: a URL, or a local directory (or `file://` URL) with the
+          same layout.
+        default: https://allen-brain-cell-atlas.s3-us-west-2.amazonaws.com
+resources:
+  - type: python_script
+    path: script.py
+  - path: /src/utils/spatialdata_utils.py
+  - path: /src/utils/spatial_ground_truth.py
+  - path: /src/utils/dataset_metadata.py
+  - path: /src/utils/source_keys.py
+test_resources:
+  - type: python_script
+    path: test.py
+  - path: script.py
+  - path: /src/utils/spatialdata_utils.py
+  - path: /src/utils/spatial_ground_truth.py
+  - path: /src/utils/dataset_metadata.py
+  - path: /src/utils/source_keys.py
+engines:
+  - type: docker
+    image: openproblems/base_python_spatial:1
+runners:
+  - type: executable
+  - type: nextflow
+    directives:
+      label: [veryhighmem, midcpu, veryhightime]

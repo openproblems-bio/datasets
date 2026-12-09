@@ -114,9 +114,13 @@ def start(args, transform, script):
   import lamindb as ln
 
   check_instance()
-  ln.track(transform, project=PROJECT)
+  script = Path(script).resolve()
+  # lamindb takes the file that calls track() as the script, which is this one: all scripts would share one transform
+  ln.track(transform, project=PROJECT, path=script)
+  if Path(ln.context.transform.key).name != script.name:
+    raise RuntimeError(f"The run of {script.name} is tracked as '{ln.context.transform.key}'")
   tracked = True
-  link_to_github(Path(script).resolve().relative_to(REPO_ROOT).as_posix())
+  link_to_github(script.relative_to(REPO_ROOT).as_posix())
 
 
 def finish():

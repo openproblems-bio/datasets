@@ -1,0 +1,145 @@
+id: tenx_visium/visium/mouse_brain_coronal
+metadata:
+  dataset_url: https://www.10xgenomics.com/datasets/mouse-brain-coronal-section-1-ffpe-2-standard
+  dataset_license: CC-BY-4.0
+  dataset_license_url: https://www.10xgenomics.com/datasets/mouse-brain-coronal-section-1-ffpe-2-standard
+  dataset_data_access: not_applicable
+  dataset_genome_reference: mm10
+  dataset_gene_annotation: GENCODE vM23 (10x Genomics reference mm10-2020-A)
+  dataset_cell_filtering: unfiltered
+  he_image_source: vendor
+  he_image_source_description: >-
+    10x Genomics H&E-stained a 5 µm FFPE section of a mouse brain block (from Avaden Biosciences) and imaged it with an
+    Olympus VS200 slide scanner at 20x; Space Ranger 2.0.0 downsampled this image to the high-resolution image.
+  positions_source: vendor
+  positions_source_description: >-
+    Space Ranger 2.0.0 placed the spots on the H&E image from a manual alignment file made in Loupe Browser, in which
+    the fiducials and the CytAssist image were aligned and the spots under tissue were selected.
+  counts_source: vendor
+  counts_source_description: >-
+    10x Genomics counted UMIs per spot with Space Ranger 2.0.0 (`spaceranger count`) against the Visium Mouse
+    Transcriptome Probe Set on reference mm10-2020-A, with probe filtering on; the matrix holds the 2,310 spots under
+    tissue.
+evidence:
+  dataset_url:
+    - quote: "Spatial Gene Expression dataset analyzed using Space Ranger 2.0.0"
+      url: https://web.archive.org/web/20260719035158/https://www.10xgenomics.com/datasets/mouse-brain-coronal-section-1-ffpe-2-standard
+    - quote: "\"title\":\"Feature / barcode matrix HDF5 (filtered)\",\"url\":\"https://cf.10xgenomics.com/samples/spatial-exp/2.0.0/CytAssist_FFPE_Mouse_Brain_Rep1/CytAssist_FFPE_Mouse_Brain_Rep1_filtered_feature_bc_matrix.h5\""
+      url: https://web.archive.org/web/20260719035158/https://www.10xgenomics.com/datasets/mouse-brain-coronal-section-1-ffpe-2-standard
+    - quote: "\"title\":\"Spatial imaging data\",\"url\":\"https://cf.10xgenomics.com/samples/spatial-exp/2.0.0/CytAssist_FFPE_Mouse_Brain_Rep1/CytAssist_FFPE_Mouse_Brain_Rep1_spatial.tar.gz\""
+      url: https://web.archive.org/web/20260719035158/https://www.10xgenomics.com/datasets/mouse-brain-coronal-section-1-ffpe-2-standard
+  dataset_license:
+    - quote: "This dataset is licensed under the Creative Commons Attribution 4.0 International (CC BY 4.0) license."
+      url: https://web.archive.org/web/20260719035158/https://www.10xgenomics.com/datasets/mouse-brain-coronal-section-1-ffpe-2-standard
+  dataset_genome_reference:
+    - quote: "#reference_genome=mm10"
+      url: https://cf.10xgenomics.com/samples/spatial-exp/2.0.0/CytAssist_FFPE_Mouse_Brain_Rep1/CytAssist_FFPE_Mouse_Brain_Rep1_probe_set.csv
+    - quote: "[\"Transcriptome\",\"mm10-2020-A\"]"
+      url: https://cf.10xgenomics.com/samples/spatial-exp/2.0.0/CytAssist_FFPE_Mouse_Brain_Rep1/CytAssist_FFPE_Mouse_Brain_Rep1_web_summary.html
+  dataset_gene_annotation:
+    - quote: "#reference_version=2020-A"
+      url: https://cf.10xgenomics.com/samples/spatial-exp/2.0.0/CytAssist_FFPE_Mouse_Brain_Rep1/CytAssist_FFPE_Mouse_Brain_Rep1_probe_set.csv
+    - quote: "[\"Reference Path\",\"/mnt/scratch2/spaceranger-2.0.0/refdata-gex-mm10-2020-A\"]"
+      url: https://cf.10xgenomics.com/samples/spatial-exp/2.0.0/CytAssist_FFPE_Mouse_Brain_Rep1/CytAssist_FFPE_Mouse_Brain_Rep1_web_summary.html
+    - quote: "Mouse mm10 (GENCODE vM23/Ensembl98)"
+      url: https://web.archive.org/web/20260618102639/https://www.10xgenomics.com/support/software/cell-ranger/latest/release-notes/cr-reference-release-notes
+    - quote: "Transcriptome annotations updated from Ensembl 93 to GENCODE v32 (human) and vM23 (mouse), which are equivalent to Ensembl 98."
+      url: https://web.archive.org/web/20260618102639/https://www.10xgenomics.com/support/software/cell-ranger/latest/release-notes/cr-reference-release-notes
+  dataset_cell_filtering:
+    - quote: "Contains only tissue-associated barcodes. For Visium probe-based assays, genes not in the filtered probe set are removed from the filtered matrix by default."
+      url: https://web.archive.org/web/20260516175846/https://www.10xgenomics.com/support/software/space-ranger/2.1/analysis/outputs/space-ranger-feature-barcode-matrices
+    - quote: "Spots detected under tissue: 2,310"
+      url: https://web.archive.org/web/20260719035158/https://www.10xgenomics.com/datasets/mouse-brain-coronal-section-1-ffpe-2-standard
+    - quote: "\"filtered_bcs_transcriptome_union\":{\"threshold\":\"pass\",\"metric\":\"2,310\",\"name\":\"Number of Spots Under Tissue\"}"
+      url: https://cf.10xgenomics.com/samples/spatial-exp/2.0.0/CytAssist_FFPE_Mouse_Brain_Rep1/CytAssist_FFPE_Mouse_Brain_Rep1_web_summary.html
+  he_image_source:
+    - quote: "10x Genomics obtained FFPE Mouse Brain tissue blocks from Avaden Biosciences."
+      url: https://web.archive.org/web/20260719035158/https://www.10xgenomics.com/datasets/mouse-brain-coronal-section-1-ffpe-2-standard
+    - quote: "Tissue sections of 5 µm was placed on a standard glass slide, then H&E-stained following deparaffinization."
+      url: https://web.archive.org/web/20260719035158/https://www.10xgenomics.com/datasets/mouse-brain-coronal-section-1-ffpe-2-standard
+    - quote: "The H&E image was acquired using Olympus VS200 Slide Scanning Microscope with these settings:"
+      url: https://web.archive.org/web/20260719035158/https://www.10xgenomics.com/datasets/mouse-brain-coronal-section-1-ffpe-2-standard
+    - quote: "Olympus Objective magnification: 20x UPLXAPO Objective"
+      url: https://web.archive.org/web/20260719035158/https://www.10xgenomics.com/datasets/mouse-brain-coronal-section-1-ffpe-2-standard
+  positions_source:
+    - quote: "\"title\":\"Manual alignment file\""
+      url: https://web.archive.org/web/20260719035158/https://www.10xgenomics.com/datasets/mouse-brain-coronal-section-1-ffpe-2-standard
+    - quote: "{\"x\":6625,\"y\":30942,\"row\":10,\"col\":36,\"dia\":15.261788,\"imageX\":676.53125,\"imageY\":930.6045,\"tissue\":true}"
+      url: https://cf.10xgenomics.com/samples/spatial-exp/2.0.0/CytAssist_FFPE_Mouse_Brain_Rep1/CytAssist_FFPE_Mouse_Brain_Rep1_alignment_file.json
+    - quote: "Manually identify the fiducials in your Visium image and select spots under tissue. You will then export a JSON file for Space Ranger analysis."
+      url: https://web.archive.org/web/20250423141856/https://www.10xgenomics.com/support/software/space-ranger/3.0/analysis/inputs/manual-alignment
+    - quote: "[\"Pipeline Version\",\"spaceranger-2.0.0\"]"
+      url: https://cf.10xgenomics.com/samples/spatial-exp/2.0.0/CytAssist_FFPE_Mouse_Brain_Rep1/CytAssist_FFPE_Mouse_Brain_Rep1_web_summary.html
+  counts_source:
+    - quote: "Spatial Gene Expression dataset analyzed using Space Ranger 2.0.0"
+      url: https://web.archive.org/web/20260719035158/https://www.10xgenomics.com/datasets/mouse-brain-coronal-section-1-ffpe-2-standard
+    - quote: "[\"Pipeline Version\",\"spaceranger-2.0.0\"]"
+      url: https://cf.10xgenomics.com/samples/spatial-exp/2.0.0/CytAssist_FFPE_Mouse_Brain_Rep1/CytAssist_FFPE_Mouse_Brain_Rep1_web_summary.html
+    - quote: "[\"Probe Set Name\",\"Visium Mouse Transcriptome Probe Set\"]"
+      url: https://cf.10xgenomics.com/samples/spatial-exp/2.0.0/CytAssist_FFPE_Mouse_Brain_Rep1/CytAssist_FFPE_Mouse_Brain_Rep1_web_summary.html
+    - quote: "[\"Filter Probes\",\"On\"]"
+      url: https://cf.10xgenomics.com/samples/spatial-exp/2.0.0/CytAssist_FFPE_Mouse_Brain_Rep1/CytAssist_FFPE_Mouse_Brain_Rep1_web_summary.html
+annotation_candidates:
+  - column: analysis/clustering/gene_expression_graphclust/clusters.csv (and gene_expression_kmeans_2_clusters to _10_clusters)
+    what: >-
+      Space Ranger's graph-based and k-means (K=2 to 10) clusters of the spots, in the separate analysis tarball
+      (`CytAssist_FFPE_Mouse_Brain_Rep1_analysis.tar.gz`) that the loader does not download; not verified by anyone, so
+      not ground truth
+    source: vendor
+    method: algorithmic
+    evidence:
+      - quote: "\"title\":\"Clustering analysis\""
+        url: https://web.archive.org/web/20260719035158/https://www.10xgenomics.com/datasets/mouse-brain-coronal-section-1-ffpe-2-standard
+      - quote: "Spots that have similar expression profiles are clustered together based on their projection into PCA space for gene expression and antibody features."
+        url: https://web.archive.org/web/20260813155400/https://www.10xgenomics.com/support/software/space-ranger/2.1/analysis/outputs/secondary-analysis-csv
+suggested_obs:
+  disease_ontology_term_id:
+    value: "PATO:0000461"
+    label: normal
+    evidence:
+      - quote: "\"diseaseStates\":[\"healthy\"]"
+        url: https://web.archive.org/web/20260719035158/https://www.10xgenomics.com/datasets/mouse-brain-coronal-section-1-ffpe-2-standard
+notes: |
+  Pages read. The live 10x Genomics pages (dataset page, documentation) answer HTTP 429 with a Vercel Security
+  Checkpoint to both curl and WebFetch, so every 10x web page is quoted from its Internet Archive copy (fetched raw with
+  the `id_` flag; the archive URL is given as the evidence URL). The data files on cf.10xgenomics.com (probe_set.csv,
+  web_summary.html, metrics_summary.csv, alignment_file.json, the filtered matrix .h5 and spatial.tar.gz) download
+  without restriction and are quoted directly. The archived dataset page (snapshot 2026-07-19) links exactly the two
+  files the launch entry names (2.0.0/CytAssist_FFPE_Mouse_Brain_Rep1, Space Ranger 2.0.0), so it is this dataset.
+
+  dataset_reference: left out. The dataset page cites no publication and gives no DOI; it only links the generic
+  "10x citation guidelines". `10x2022brain` is not in common/library.bib; the maintainer could add a @misc entry for
+  this dataset page (like 10x2018pbmc) if a reference is wanted.
+  dataset_source_id: left out; the dataset is only on 10x Genomics' site, which has no Bioregistry prefix in
+  SOURCE_ID_PREFIXES. dataset_source_version: left out (the page is not versioned; Space Ranger 2.0.0 is in the
+  counts description).
+
+  Licence: stated on the dataset page itself (not a shared terms page), linking https://creativecommons.org/licenses/by/4.0/.
+  dataset_license_url is the dataset page, as the rule asks for the page on which the source states the licence.
+
+  Gene annotation: the web summary and probe-set header name the 10x reference mm10-2020-A; that it is GENCODE vM23
+  (= Ensembl 98) comes from 10x's Cell Ranger reference release notes, the shared reference packages of Cell Ranger and
+  Space Ranger. The h5 features are Ensembl gene ids (genome attribute `mm10`), 19,465 genes.
+
+  Gene panel: left out. The assay is probe-based but whole-transcriptome ("Visium Mouse Transcriptome Probe Set",
+  19,465 genes targeted per the web summary). If the maintainer wants probe-based assays to name their probe set, the
+  value would be "Visium Mouse Transcriptome Probe Set" (the probe CSV has no version number in its header).
+
+  Cell filtering (maintainer to decide): the loader reads the filtered matrix, which Space Ranger restricts to the spots
+  it calls under tissue (2,310 of the 4,992 spots of the capture area). That is a call of the pipeline, so `unfiltered`
+  by the field's definition. Caveat: the under-tissue call here was not purely automatic. The inputs include a
+  "Manual alignment file" (Loupe Browser JSON) in which exactly 2,310 of the 4,992 oligo spots carry `"tissue":true`,
+  i.e. the spots under tissue were selected (or at least confirmed) by a person at 10x. If manual tissue selection
+  counts as removal of observations by the authors, the value would be `author_filtered`.
+
+  Positions: given explicitly (source vendor) rather than left to the loader's default, because the default
+  description does not mention the manual alignment. Positions have no `_method` in the schema, so the manual
+  alignment can only be said in the description.
+
+  H&E image: the hi-res PNG in the spatial tarball is 2000 px on its long side with tissue_hires_scalef 0.0579, so it
+  is a downsample of the ~34,500 px microscope image (Olympus VS200), not of the CytAssist camera image
+  (cytassist_image.tiff, also in the tarball). The web summary records "Image Reorientation: Rotation + Mirror".
+
+  The 10x page also states: tissue from Avaden Biosciences; Disease State healthy; Date Published 2022-07-13; slide
+  V42A20-353, area A1; chemistry "Visium V4 Slide - FFPE v2" (CytAssist 6.5 mm, consistent with the launch's assay).
+  No donor columns (mouse; no sensitive columns). Organism, assay and tissue are already set in the launch entry.

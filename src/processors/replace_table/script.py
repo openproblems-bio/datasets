@@ -20,10 +20,13 @@ meta = {
 ### VIASH END
 
 sys.path.append(meta["resources_dir"])
+from dataset_metadata import VALUE_COLUMNS, distinct
 from spatial_ground_truth import TABLE
 from spatialdata_utils import region_as_list, remove_store
 
 TABLE_KEYS = ["region", "region_key", "instance_key"]
+# the columns of obs that the attrs of the store describe, which the attrs of the raw store must keep describing
+DESCRIBED_COLUMNS = [*VALUE_COLUMNS, "spatial_domain"]
 
 # nextflow stages the input as a symlink to the store
 raw_store = Path(par["input_raw"]).resolve()
@@ -52,6 +55,16 @@ if not table.obs_names.equals(raw.obs_names):
     f"The obs names of the processed table differ from the raw table's: {len(missing)} missing, {len(extra)} extra, "
     f"{table.n_obs} instead of {raw.n_obs} observations"
   )
+
+# the attrs are copied, so the columns they describe must stay as they are
+annotation_columns = list(zarr.open_group(raw_store, mode="r").attrs.get("annotation_columns") or [])
+for column in [*DESCRIBED_COLUMNS, *annotation_columns]:
+  values = [distinct(obs[column]) if column in obs else None for obs in [raw.obs, table.obs]]
+  if values[0] != values[1]:
+    raise ValueError(
+      f"The processed table changes obs['{column}'], which the attrs of the store describe: keep it as it is in the "
+      "raw table"
+    )
 
 print(">> Copying the raw store, without its table", flush=True)
 output = Path(par["output"])

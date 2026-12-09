@@ -23,8 +23,6 @@ DATASETS = [
       "The OP3 dataset is to-date the largest single-cell small molecule perturbation dataset in "
       "primary tissue with multiple donor replicates."
     ),
-    "dataset_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE279945",
-    "dataset_reference": "GSE279945",
     "large": True,
   },
 ]

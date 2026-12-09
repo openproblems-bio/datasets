@@ -1,0 +1,140 @@
+id: tenx_visium/visium/mouse_olfactory_bulb
+metadata:
+  dataset_url: https://www.10xgenomics.com/datasets/adult-mouse-olfactory-bulb-1-standard-1
+  dataset_license: CC-BY-4.0
+  dataset_license_url: https://www.10xgenomics.com/datasets/adult-mouse-olfactory-bulb-1-standard-1
+  dataset_data_access: not_applicable
+  dataset_genome_reference: mm10
+  dataset_gene_annotation: GENCODE vM23 (10x Genomics reference mm10-2020-A)
+  dataset_cell_filtering: unfiltered
+  he_image_source: vendor
+  he_image_source_description: >-
+    10x Genomics cryosectioned (10 µm) fresh frozen mouse olfactory bulb tissue from BioIVT onto a Visium Gene
+    Expression slide, methanol-fixed and H&E-stained it, and imaged it with a Hamamatsu NanoZoomer S60 slide scanner
+    (brightfield, 20x); Space Ranger 2.0.0 downsampled this image to the high-resolution image.
+  positions_source: vendor
+  positions_source_description: >-
+    Space Ranger 2.0.0 placed the spots on the H&E image from a manual alignment file made in Loupe Browser, in which
+    the fiducials were aligned and the 1,185 spots under tissue were selected.
+  counts_source: vendor
+  counts_source_description: >-
+    10x Genomics re-analysed the Visium V1 (3') library with Space Ranger 2.0.0 (`spaceranger count`) against the
+    reference mm10-2020-A; the matrix holds the 1,185 spots under tissue.
+evidence:
+  dataset_url:
+    - quote: "Spatial Gene Expression dataset analyzed using Space Ranger 2.0.0"
+      url: https://web.archive.org/web/20260713121229/https://www.10xgenomics.com/datasets/adult-mouse-olfactory-bulb-1-standard-1
+    - quote: "\"title\":\"Feature / barcode matrix HDF5 (filtered)\",\"url\":\"https://cf.10xgenomics.com/samples/spatial-exp/2.0.0/Visium_Mouse_Olfactory_Bulb/Visium_Mouse_Olfactory_Bulb_filtered_feature_bc_matrix.h5\""
+      url: https://web.archive.org/web/20260713121229/https://www.10xgenomics.com/datasets/adult-mouse-olfactory-bulb-1-standard-1
+    - quote: "\"title\":\"Spatial imaging data\",\"url\":\"https://cf.10xgenomics.com/samples/spatial-exp/2.0.0/Visium_Mouse_Olfactory_Bulb/Visium_Mouse_Olfactory_Bulb_spatial.tar.gz\""
+      url: https://web.archive.org/web/20260713121229/https://www.10xgenomics.com/datasets/adult-mouse-olfactory-bulb-1-standard-1
+  dataset_license:
+    - quote: "This dataset is licensed under the Creative Commons Attribution 4.0 International (CC BY 4.0) license."
+      url: https://web.archive.org/web/20260713121229/https://www.10xgenomics.com/datasets/adult-mouse-olfactory-bulb-1-standard-1
+  dataset_genome_reference:
+    - quote: "[\"Transcriptome\",\"mm10-2020-A\"]"
+      url: https://cf.10xgenomics.com/samples/spatial-exp/2.0.0/Visium_Mouse_Olfactory_Bulb/Visium_Mouse_Olfactory_Bulb_web_summary.html
+    - quote: "Mouse mm10 (GENCODE vM23/Ensembl98)"
+      url: https://web.archive.org/web/20260618102639/https://www.10xgenomics.com/support/software/cell-ranger/latest/release-notes/cr-reference-release-notes
+  dataset_gene_annotation:
+    - quote: "[\"Reference Path\",\"/mnt/scratch2/spaceranger-2.0.0/refdata-gex-mm10-2020-A\"]"
+      url: https://cf.10xgenomics.com/samples/spatial-exp/2.0.0/Visium_Mouse_Olfactory_Bulb/Visium_Mouse_Olfactory_Bulb_web_summary.html
+    - quote: "Mouse mm10 (GENCODE vM23/Ensembl98)"
+      url: https://web.archive.org/web/20260618102639/https://www.10xgenomics.com/support/software/cell-ranger/latest/release-notes/cr-reference-release-notes
+    - quote: "Transcriptome annotations updated from Ensembl 93 to GENCODE v32 (human) and vM23 (mouse), which are equivalent to Ensembl 98."
+      url: https://web.archive.org/web/20260618102639/https://www.10xgenomics.com/support/software/cell-ranger/latest/release-notes/cr-reference-release-notes
+  dataset_cell_filtering:
+    - quote: "Contains only tissue-associated barcodes."
+      url: https://web.archive.org/web/20260516175846/https://www.10xgenomics.com/support/software/space-ranger/2.1/analysis/outputs/space-ranger-feature-barcode-matrices
+    - quote: "Spots detected under tissue: 1,185"
+      url: https://web.archive.org/web/20260713121229/https://www.10xgenomics.com/datasets/adult-mouse-olfactory-bulb-1-standard-1
+    - quote: "\"filtered_bcs_transcriptome_union\":{\"threshold\":\"pass\",\"metric\":\"1,185\",\"name\":\"Number of Spots Under Tissue\"}"
+      url: https://cf.10xgenomics.com/samples/spatial-exp/2.0.0/Visium_Mouse_Olfactory_Bulb/Visium_Mouse_Olfactory_Bulb_web_summary.html
+  he_image_source:
+    - quote: "10X Genomics obtained fresh frozen mouse olfactory bulb tissue from BioIVT."
+      url: https://web.archive.org/web/20260713121229/https://www.10xgenomics.com/datasets/adult-mouse-olfactory-bulb-1-standard-1
+    - quote: "Tissue sections of 10µm were placed on Visium Gene Expression slides, then fixed and stained following Methanol Fixation, H&E Staining & Imaging for Visium Spatial Protocols (CG000160)."
+      url: https://web.archive.org/web/20260713121229/https://www.10xgenomics.com/datasets/adult-mouse-olfactory-bulb-1-standard-1
+    - quote: "The H&E image was acquired using a Hamamatsu NanoZoomer S60 digital slide scanner with the following settings:"
+      url: https://web.archive.org/web/20260713121229/https://www.10xgenomics.com/datasets/adult-mouse-olfactory-bulb-1-standard-1
+    - quote: "20X objective"
+      url: https://web.archive.org/web/20260713121229/https://www.10xgenomics.com/datasets/adult-mouse-olfactory-bulb-1-standard-1
+  positions_source:
+    - quote: "\"title\":\"Manual alignment file\""
+      url: https://web.archive.org/web/20260713121229/https://www.10xgenomics.com/datasets/adult-mouse-olfactory-bulb-1-standard-1
+    - quote: "{\"x\":6775,\"y\":32596,\"row\":29,\"col\":39,\"dia\":73.61433,\"imageX\":3956.94,\"imageY\":6456.2617,\"tissue\":true}"
+      url: https://cf.10xgenomics.com/samples/spatial-exp/2.0.0/Visium_Mouse_Olfactory_Bulb/Visium_Mouse_Olfactory_Bulb_alignment_file.json
+    - quote: "Manually identify the fiducials in your Visium image and select spots under tissue. You will then export a JSON file for Space Ranger analysis."
+      url: https://web.archive.org/web/20250423141856/https://www.10xgenomics.com/support/software/space-ranger/3.0/analysis/inputs/manual-alignment
+    - quote: "[\"Pipeline Version\",\"spaceranger-2.0.0\"]"
+      url: https://cf.10xgenomics.com/samples/spatial-exp/2.0.0/Visium_Mouse_Olfactory_Bulb/Visium_Mouse_Olfactory_Bulb_web_summary.html
+  counts_source:
+    - quote: "Spatial Gene Expression dataset analyzed using Space Ranger 2.0.0"
+      url: https://web.archive.org/web/20260713121229/https://www.10xgenomics.com/datasets/adult-mouse-olfactory-bulb-1-standard-1
+    - quote: "[\"Pipeline Version\",\"spaceranger-2.0.0\"]"
+      url: https://cf.10xgenomics.com/samples/spatial-exp/2.0.0/Visium_Mouse_Olfactory_Bulb/Visium_Mouse_Olfactory_Bulb_web_summary.html
+    - quote: "[\"Chemistry\",\"Visium V1 Slide - 3'\"]"
+      url: https://cf.10xgenomics.com/samples/spatial-exp/2.0.0/Visium_Mouse_Olfactory_Bulb/Visium_Mouse_Olfactory_Bulb_web_summary.html
+annotation_candidates:
+  - column: analysis/clustering/gene_expression_graphclust/clusters.csv (and gene_expression_kmeans_2_clusters to _10_clusters)
+    what: >-
+      Space Ranger's graph-based and k-means (K=2 to 10) clusters of the spots, in the separate analysis tarball
+      (`Visium_Mouse_Olfactory_Bulb_analysis.tar.gz`) that the loader does not download; not verified by anyone, so
+      not ground truth
+    source: vendor
+    method: algorithmic
+    evidence:
+      - quote: "\"title\":\"Clustering analysis\""
+        url: https://web.archive.org/web/20260713121229/https://www.10xgenomics.com/datasets/adult-mouse-olfactory-bulb-1-standard-1
+suggested_obs:
+  disease_ontology_term_id:
+    value: "PATO:0000461"
+    label: normal
+    evidence:
+      - quote: "\"diseaseStates\":[\"healthy\"]"
+        url: https://web.archive.org/web/20260713121229/https://www.10xgenomics.com/datasets/adult-mouse-olfactory-bulb-1-standard-1
+notes: |
+  Pages read. The dataset page is quoted from the orchestrator's cached raw Internet Archive copy (snapshot
+  2026-07-13; the live 10x pages answer HTTP 429). The shared 10x documentation (reference release notes, filtered
+  matrix, manual alignment) is quoted from the cached archive copies of /var/tmp/op-datasets-scratch/pages/tenx/docs.
+  The web_summary.html, metrics_summary.csv and alignment_file.json were downloaded directly from cf.10xgenomics.com.
+  Unlike the pilot, this page lists no probe set (whole-transcriptome poly-A capture, not probe-based), so there is no
+  probe_set.csv; the reference comes from the web summary only.
+
+  Version of the files. The dataset page lists only the Space Ranger 2.0.0 re-analysis
+  (spatial-exp/2.0.0/Visium_Mouse_Olfactory_Bulb/...), and the launch entry downloads those two files. Until
+  2026-12-08 the launch entry used the Space Ranger 1.3.0 files (spatial-exp/1.3.0/Visium_Mouse_Olfactory_Bulb/...).
+  Both versions are still online on cf.10xgenomics.com with different contents: the filtered .h5 has the same size
+  (7,521,734 bytes) but a different ETag (1.3.0 8e52c226..., 2.0.0 f556d4a6...), and the spatial tarball differs in
+  size (1.3.0 8,000,397 bytes, 2.0.0 7,806,681 bytes). No page I read describes the 1.3.0 files.
+
+  dataset_reference: left out. The page cites no publication or DOI, only the generic "10x citation guidelines"; no
+  entry for this dataset is in common/library.bib. dataset_source_id: left out (10x Genomics has no prefix in
+  SOURCE_ID_PREFIXES). dataset_source_version: left out (page not versioned; Space Ranger 2.0.0 is in the
+  descriptions).
+
+  Licence: stated on the dataset page itself (linking https://creativecommons.org/licenses/by/4.0/). Mouse tissue,
+  so dataset_data_access is not_applicable.
+
+  Gene annotation: the web summary names the 10x reference mm10-2020-A; that it is GENCODE vM23 (= Ensembl 98) comes
+  from the Cell Ranger reference release notes (shared reference packages of Cell Ranger and Space Ranger). Total genes
+  detected 19,332 (web summary). Gene panel: left out (whole-transcriptome assay).
+
+  Cell filtering (maintainer to decide, as in the pilot): the loader reads the filtered matrix, which keeps the spots
+  under tissue (1,185 of the 4,992 spots of the capture area; metrics_summary.csv "Fraction of Spots Under Tissue"
+  0.237). The page's inputs include a "Manual alignment file" in which exactly 1,185 of the 4,992 oligo spots carry
+  "tissue":true, so a person at 10x selected or confirmed the spots under tissue in Loupe Browser. By the settled rule
+  that is `unfiltered`; if manual tissue selection counts as removal by the authors, it would be `author_filtered`.
+
+  Positions: given explicitly because the selection under tissue came from the manual alignment file. The web summary
+  records "Image Reorientation: Rotation + Mirror". The 2.0.0 spatial tarball's scalefactors_json.json has
+  tissue_hires_scalef 0.2, so the hi-res PNG is a downsample of the full-resolution scanner image (the page's
+  "Image (TIFF)" input).
+
+  Comparison with the launch entry. Species (Mus musculus), tissue (olfactory bulb, UBERON:0002264; page "Anatomical
+  Entity Olfactory Bulb") and assay (Visium Spatial Gene Expression V1, EFO:0022857; web summary chemistry "Visium V1
+  Slide - 3'", slide V10N30-322-A1, 4,992 spots) agree with the page. The launch summary and description are taken from
+  the page's description text and agree with it. The page also states: Sex Male, Age >8 weeks, Strain C57BL/6, Section
+  Orientation Coronal, Disease State healthy, Preservation Method Fresh Frozen, Date Published 2022-07-12; sequencing on
+  an Illumina NovaSeq 6000, 39,560 mean reads per spot, median 4,790 genes and 16,029 UMIs per spot. No donor columns;
+  no sensitive columns. No suggested_obs.

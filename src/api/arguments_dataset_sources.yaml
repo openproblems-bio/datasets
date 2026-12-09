@@ -1,0 +1,45 @@
+name: Sources
+description: Where each item of the dataset comes from.
+arguments:
+  - name: --counts_source
+    type: string
+    description: 'Who made the counts: `author`, `vendor`, `third_party` or `loader`.'
+    required: true
+    choices: [author, vendor, third_party, loader]
+  - name: --counts_source_description
+    type: string
+    description: 'Who made the counts, and how: the pipeline and its version, in one or two sentences.'
+    required: true
+  - name: --batch_source
+    type: string
+    description: |
+      Who made the batch labels: `author`, `vendor`, `third_party` or `loader`.
+      Absent when the dataset has no batch labels.
+    required: false
+    choices: [author, vendor, third_party, loader]
+  - name: --batch_source_description
+    type: string
+    description: |
+      What a batch of this dataset is, such as a donor, a sample or a sequencing run, and who defined it, in one or two sentences.
+      Absent when the dataset has no batch labels.
+    required: false
+  - name: --cell_type_source
+    type: string
+    description: |
+      Who made the cell type annotations: `author`, `vendor`, `third_party` or `loader`.
+      Absent when the dataset has no cell type annotations.
+    required: false
+    choices: [author, vendor, third_party, loader]
+  - name: --cell_type_method
+    type: string
+    description: |
+      Method that produced the cell type annotations: `manual`, `algorithmic`, `both` or `unknown`.
+      Absent when the dataset has no cell type annotations.
+    required: false
+    choices: [manual, algorithmic, both, unknown]
+  - name: --cell_type_source_description
+    type: string
+    description: |
+      Who made the cell type annotations, and how, in one or two sentences.
+      Absent when the dataset has no cell type annotations.
+    required: false

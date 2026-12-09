@@ -21,20 +21,44 @@ par = {
   "cell_id_column": "cell_id",
   "cell_type_column": "final_CT",
   "cell_type_missing": ["Low quality"],
-  "obs_columns": ["final_lineage"],
-  "cell_type_source_description": "The authors labelled the cells.",
+  "obs_columns": None,
+  "annotation_columns": ["final_lineage"],
+  "annotation_columns_source": ["author"],
+  "annotation_columns_method": ["manual"],
+  "annotation_columns_source_description": ["The authors grouped the cell types into lineages."],
+  "cell_type_source": "author",
+  "cell_type_method": "both",
+  "cell_type_source_description": "The authors clustered the cells and labelled the clusters using marker genes.",
+  "counts_source": "vendor",
+  "counts_source_description": "Counted by Xenium Onboard Analysis 4.0.0.",
+  "image_source": None,
   "image_source_description": None,
+  "transcripts_source": None,
   "transcripts_source_description": None,
+  "nucleus_segmentation_source": None,
+  "nucleus_segmentation_method": None,
   "nucleus_segmentation_source_description": None,
+  "cell_segmentation_source": None,
+  "cell_segmentation_method": None,
   "cell_segmentation_source_description": None,
+  "transcript_assignment_source": None,
+  "transcript_assignment_method": None,
   "transcript_assignment_source_description": None,
-  "counts_source_description": None,
   "dataset_id": "tenx_xenium_ovary_tiny",
   "dataset_name": "Xenium human ovary (tiny)",
-  "dataset_url": "https://www.10xgenomics.com/support/software/xenium-onboard-analysis/latest/resources/xenium-example-data",
-  "dataset_reference": None,
   "dataset_summary": "A small Xenium dataset.",
   "dataset_description": "A small Xenium dataset.",
+  "dataset_url": "https://www.10xgenomics.com/support/software/xenium-onboard-analysis/latest/resources/xenium-example-data",
+  "dataset_reference": None,
+  "dataset_source_id": None,
+  "dataset_source_version": None,
+  "dataset_license": "CC-BY-4.0",
+  "dataset_license_url": "https://creativecommons.org/licenses/by/4.0/",
+  "dataset_data_access": "open",
+  "dataset_genome_reference": "not_applicable",
+  "dataset_gene_annotation": "GENCODE v32",
+  "dataset_gene_panel": "Xenium Prime 5K Human Pan Tissue & Pathways Panel",
+  "dataset_cell_filtering": "unfiltered",
   "organism": "Homo sapiens",
   "organism_ontology_term_id": "NCBITaxon:9606",
   "assay": "10x Xenium",
@@ -49,8 +73,10 @@ meta = {
 ## VIASH END
 
 sys.path.append(meta["resources_dir"])
+import dataset_metadata
 import spatialdata_utils
-from spatial_ground_truth import SOURCES, TABLE, check, is_blank, is_label, present_items, source_attrs
+from dataset_metadata import is_label
+from spatial_ground_truth import ITEMS, TABLE, check, present_items
 
 # the images of a Xenium output, in order of preference; only one is kept
 IMAGES = ["morphology_mip", "morphology_focus"]
@@ -66,6 +92,13 @@ CLUSTERINGS = ["leiden", "louvain"]
 SPECS = "experiment.xenium"
 # the command of Xenium Ranger that replaces the outlines with ones from elsewhere, which people may have made
 IMPORT_SEGMENTATION = "import-segmentation"
+
+# the items that Xenium Onboard Analysis or the instrument makes, which are the vendor's unless the arguments say
+# otherwise; annotations among them are made by algorithms. The counts are too, but their source is always given:
+# whether the output was processed again, by Xenium Ranger for example, only shows in its files
+VENDOR_ITEMS = ["image", "transcripts", "nucleus_segmentation", "cell_segmentation", "transcript_assignment"]
+# the items that a Xenium output, with the cell types of the annotations file, never has
+ABSENT_ITEMS = ["he_image", "positions", "batch", "spatial_domain"]
 
 # the cell id of transcripts that are not assigned to a cell: "-1" before Xenium Onboard Analysis 1.3.0, whose cell ids
 # are integers, "UNASSIGNED" from 1.3.0 on
@@ -157,22 +190,67 @@ def extract(archive, where, directory):
   return directory.joinpath(*prefix)
 
 
+# whether the cells get the labels of an annotations file; without one, the dataset is the output of the vendor
+ANNOTATED = par["input_annotations"] is not None
+# the columns of the annotations file that are kept besides the cell types: the annotation columns are columns of
+# the table, so they are kept too
+OBS_COLUMNS = list(dict.fromkeys([*(par["obs_columns"] or []), *(par.get("annotation_columns") or [])]))
 # the columns of the annotations file that hold labels: the cell types first
-LABEL_COLUMNS = [par["cell_type_column"], *(par["obs_columns"] or [])]
+LABEL_COLUMNS = [*([par["cell_type_column"]] if par["cell_type_column"] is not None else []), *OBS_COLUMNS]
+# the arguments that only an annotations file gives a meaning
+ANNOTATION_ARGUMENTS = [
+  "cell_type_missing", "obs_columns", "annotation_columns", "annotation_columns_source", "annotation_columns_method",
+  "annotation_columns_source_description",
+]
 
 
-def check_arguments():
+def provenance(item):
+  return dataset_metadata.provenance_keys(item, ITEMS[item])
+
+
+def with_vendor_sources(items, description):
+  """The arguments, with the sources of the `items` that the vendor made: those of `VENDOR_ITEMS` whose source is not
+  given as another than `vendor`. They are made by algorithms and described by `description`; an argument replaces
+  any of these."""
+  defaults = {}
+  for item in [item for item in VENDOR_ITEMS if item in items]:
+    if par.get(f"{item}_source") in [None, "vendor"]:
+      source, *method, description_key = provenance(item)
+      defaults |= {source: "vendor", description_key: description} | dict.fromkeys(method, "algorithmic")
+  return defaults | {key: value for key, value in par.items() if value is not None}
+
+
+def argument_problems():
+  """What is wrong with the arguments, all at once, before anything is read."""
+  problems = dataset_metadata.check_arguments(with_vendor_sources(VENDOR_ITEMS, vendor_description({})), ITEMS)
   computed = [column for column in LABEL_COLUMNS if column in CLUSTERINGS]
   if computed:
-    raise ValueError(
-      f"--cell_type_column or --obs_columns names {', '.join(computed)}: computed clusterings are not kept"
+    problems.append(
+      f"--cell_type_column, --obs_columns or --annotation_columns names {', '.join(computed)}: computed clusterings "
+      "are not kept"
     )
-  if SPATIAL_DOMAIN in (par["obs_columns"] or []):
-    raise ValueError(f"--obs_columns names {SPATIAL_DOMAIN}, which this loader does not store")
-  for item in SOURCES:
-    key = source_attrs(item)[1]
-    if par.get(key) is not None and is_blank(par[key]):
-      raise ValueError(f"--{key} is blank")
+  if SPATIAL_DOMAIN in OBS_COLUMNS:
+    problems.append(f"--obs_columns or --annotation_columns names {SPATIAL_DOMAIN}, which this loader does not store")
+  if (par["input_annotations"] is None) != (par["cell_type_column"] is None):
+    problems.append("--input_annotations and --cell_type_column go together: give both, or neither")
+  if not ANNOTATED:
+    problems += [
+      f"--{key} is set, but without --input_annotations the dataset has no annotations"
+      for key in [*provenance(CELL_TYPE), *ANNOTATION_ARGUMENTS] if par.get(key) not in [None, []]
+    ]
+  # whether the cell types are ground truth depends on how they were made, which only the user knows; once one of
+  # these is given, `check_arguments` names the others
+  elif all(par.get(key) is None for key in provenance(CELL_TYPE)):
+    keys = [f"--{key}" for key in provenance(CELL_TYPE)]
+    problems.append(
+      f"{', '.join(keys[:-1])} and {keys[-1]} are required: the cell types of --cell_type_column are loaded"
+    )
+  for item in ABSENT_ITEMS:
+    problems += [
+      f"--{key} is set, but a Xenium output has no {ITEMS[item].what}"
+      for key in provenance(item) if par.get(key) is not None
+    ]
+  return problems
 
 
 def read_annotations(path):
@@ -204,17 +282,16 @@ def add_annotations(table, annotations):
     raise ValueError(
       f"The annotations file has {spatialdata_utils.count(len(unknown), 'annotated cell')} not in the data: {unknown[:5]}"
     )
-  obs_columns = par["obs_columns"] or []
-  replaced = [column for column in obs_columns if column == CELL_TYPE or column in table.obs]
+  replaced = [column for column in OBS_COLUMNS if column == CELL_TYPE or column in table.obs]
   if replaced:
-    raise ValueError(f"--obs_columns {replaced} would replace columns the loader writes")
+    raise ValueError(f"--obs_columns or --annotation_columns {replaced} would replace columns the loader writes")
 
   joined = annotations.reindex(table.obs_names).astype(object)
   cell_types = joined[par["cell_type_column"]]
   cell_types = cell_types.mask(cell_types.isin(par["cell_type_missing"] or []))
   table.obs[CELL_TYPE] = pd.Categorical(cell_types)
   print(f">> Cell types: {table.obs[CELL_TYPE].value_counts(dropna=False).to_dict()}", flush=True)
-  for column in obs_columns:
+  for column in OBS_COLUMNS:
     table.obs[column] = pd.Categorical(joined[column])
 
   # the same rule as the ground truth checks
@@ -246,18 +323,6 @@ def vendor_description(experiment):
   if ranger:
     sentence += f", later processed with {software('Xenium Ranger', ranger.get('version'))}"
   return f"{sentence}."
-
-
-def make_sources(sdata, experiment):
-  """The source of each item of `sdata`, and the description of that source: the cell types are from people, the
-  rest from the vendor, described by the arguments or by the same sentence for all items."""
-  sources = {}
-  for item in present_items(spatialdata_utils.inventory(sdata)):
-    if item != CELL_TYPE:
-      description = par.get(source_attrs(item)[1])
-      sources[item] = ("vendor", vendor_description(experiment) if description is None else description)
-  sources[CELL_TYPE] = ("author", par[source_attrs(CELL_TYPE)[1]])
-  return sources
 
 
 def reads_mip(experiment):
@@ -353,7 +418,8 @@ def make_table(sdata, experiment, annotations):
   table = spatialdata_utils.annotate(table, region, instance_key=instance_key)
 
   # last, so that no column is replaced
-  add_annotations(table, annotations)
+  if annotations is not None:
+    add_annotations(table, annotations)
   return table
 
 
@@ -391,11 +457,15 @@ def make_transcripts(points, table):
   return spatialdata_utils.replace_points(points, df[[*first, *sorted(set(df.columns) - set(first))]])
 
 
-check_arguments()
+spatialdata_utils.raise_problems(argument_problems(), "The arguments are invalid:")
 
 # first, so that a mistake in the annotations file fails before the slow steps
-print(f">> Reading the annotations in '{par['input_annotations']}'", flush=True)
-annotations = read_annotations(par["input_annotations"])
+annotations = None
+if ANNOTATED:
+  print(f">> Reading the annotations in '{par['input_annotations']}'", flush=True)
+  annotations = read_annotations(par["input_annotations"])
+else:
+  print(">> No annotations: the dataset is the output of the vendor", flush=True)
 
 # extract next to the output, on the same volume, and only what the reader reads
 output = Path(par["output"]).resolve()
@@ -456,8 +526,9 @@ with tempfile.TemporaryDirectory(dir=output.parent, prefix=".xenium_") as temp_d
   if not np.allclose(np.diag(scale), 1 / micrometers_per_unit):
     raise ValueError(f"cell_boundaries are not scaled by 1 / pixel_size ({micrometers_per_unit}) to global: {scale}")
 
-  sdata.attrs = spatialdata_utils.dataset_attrs(
-    par, make_sources(sdata, experiment), micrometers_per_unit=micrometers_per_unit
+  present = present_items(spatialdata_utils.inventory(sdata))
+  spatialdata_utils.set_dataset_attrs(
+    sdata, with_vendor_sources(present, vendor_description(experiment)), micrometers_per_unit=micrometers_per_unit
   )
 
   # transcripts of cells that are not in the table were refused by make_transcripts

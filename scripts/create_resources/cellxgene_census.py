@@ -33,8 +33,6 @@ DATASETS = [
       "fields is available in anndata uns field 'field_descriptions' and on "
       "https://github.com/theislab/mm_pancreas_atlas_rep/blob/main/resources/cellxgene.md."
     ),
-    "dataset_url": "https://cellxgene.cziscience.com/collections/296237e2-393d-4e31-b590-b03f74ac5070",
-    "dataset_reference": "hrovatin2023delineating",
   },
   {
     "id": "cellxgene_census/hlca",
@@ -52,8 +50,6 @@ DATASETS = [
       "consensus across 6 independent experts, as well as demographic, biological and technical "
       "metadata."
     ),
-    "dataset_url": "https://cellxgene.cziscience.com/collections/6f6d381a-7701-4781-935c-db10d30de293",
-    "dataset_reference": "sikkema2023integrated",
   },
   {
     "id": "cellxgene_census/tabula_sapiens",
@@ -63,16 +59,13 @@ DATASETS = [
     "dataset_name": "Tabula Sapiens",
     "dataset_summary": "A multiple-organ, single-cell transcriptomic atlas of humans",
     "dataset_description": (
-      "Tabula Sapiens is a benchmark, first-draft human cell atlas of nearly 500,000 cells from "
-      "24 organs of 15 normal human subjects. This work is the product of the Tabula Sapiens "
-      "Consortium. Taking the organs from the same individual controls for genetic background, "
-      "age, environment, and epigenetic effects and allows detailed analysis and comparison of "
-      "cell types that are shared between tissues. Our work creates a detailed portrait of cell "
-      "types as well as their distribution and variation in gene expression across tissues and "
-      "within the endothelial, epithelial, stromal and immune compartments."
+      "Tabula Sapiens is a human cell atlas of the Tabula Sapiens Consortium. This is its second "
+      "version, Tabula Sapiens 2.0: 1,136,218 cells from 28 tissues of 24 donors. It adds nine "
+      "donors and four tissues to the first version, which had nearly 500,000 cells from 15 "
+      "donors. Taking several organs from the same individual controls for genetic background, "
+      "age, environment and epigenetic effects, and allows cell types that are shared between "
+      "tissues to be compared."
     ),
-    "dataset_url": "https://cellxgene.cziscience.com/collections/e5f58829-1a66-40b5-a624-9046778e74f5",
-    "dataset_reference": "consortium2022tabula",
     "large": True,
   },
   {
@@ -95,8 +88,6 @@ DATASETS = [
       "leveraging a common reference dataset, tissue-integrated expression analysis, and antigen "
       "receptor sequencing."
     ),
-    "dataset_url": "https://cellxgene.cziscience.com/collections/62ef75e4-cbea-454e-a0ce-998ec40223d3",
-    "dataset_reference": "dominguez2022crosstissue",
   },
   {
     "id": "cellxgene_census/gtex_v9",
@@ -128,8 +119,6 @@ DATASETS = [
       "describe will enable the generation of large-scale studies of how cellular and molecular "
       "processes vary across individuals and populations."
     ),
-    "dataset_url": "https://cellxgene.cziscience.com/collections/a3ffde6c-7ad2-498a-903c-d58e732f7470",
-    "dataset_reference": "eraslan2022singlenucleus",
   },
   {
     "id": "cellxgene_census/human_retina_cell_atlas",
@@ -168,8 +157,6 @@ DATASETS = [
       "part of the human cell atlas project, this resource lays the foundation for further "
       "research in understanding retina biology and diseases."
     ),
-    "dataset_url": "https://cellxgene.cziscience.com/collections/4c6eaf5c-6d57-4c76-b1e9-60df8c655f1e",
-    "dataset_reference": "li2023integrated",
     "large": True,
   },
   {
@@ -209,8 +196,6 @@ DATASETS = [
       "tubule ATAC peaks with a predicted allele-specific effect was enriched for eGFR, "
       "suggesting that genetic background may modify DKD progression in a cell-specific manner."
     ),
-    "dataset_url": "https://cellxgene.cziscience.com/collections/b3e2c6e3-9b05-4da9-8f42-da38a664b45b",
-    "dataset_reference": "wilson2022multimodal",
   },
   {
     "id": "cellxgene_census/hypomap",
@@ -229,8 +214,6 @@ DATASETS = [
       "from SmartSeq2 and bulk RNA sequencing of selected neuronal cell types with different "
       "degrees of cellular heterogeneity."
     ),
-    "dataset_url": "https://cellxgene.cziscience.com/collections/d86517f0-fa7e-4266-b82e-a521350d6d36",
-    "dataset_reference": "steuernagel2022hypomap",
   },
 ]
 

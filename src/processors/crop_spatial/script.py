@@ -22,7 +22,7 @@ meta = {
 
 sys.path.append(meta["resources_dir"])
 from spatial_ground_truth import COORDINATE_SYSTEM, TABLE, check
-from spatialdata_utils import check_store, inventory, raise_problems, replace_points, write
+from spatialdata_utils import check_store, inventory, raise_problems, replace_points, update_attrs, write
 
 TRANSCRIPTS = "transcripts"
 CELL_ID = "cell_id"
@@ -101,8 +101,16 @@ if not (instances.is_unique and len(instances) == len(element_instances) and ins
     "do not correspond one to one"
   )
 
-print(">> Updating dataset_id", flush=True)
+print(">> Updating the attrs", flush=True)
 cropped.attrs = {**sdata.attrs, "dataset_id": sdata.attrs["dataset_id"] + "_crop"}
+# the box can leave out every observation of an organism or of an annotation, or a whole element
+before = dict(cropped.attrs)
+update_attrs(cropped)
+for key in before:
+  if key not in cropped.attrs:
+    print(f">> Removing attrs['{key}']: the crop has nothing it describes", flush=True)
+  elif cropped.attrs[key] != before[key]:
+    print(f">> Changing attrs['{key}'] from {before[key]!r} to {cropped.attrs[key]!r}", flush=True)
 
 check_store(cropped, "Cropping leaves an inconsistent dataset:")
 

@@ -1,0 +1,140 @@
+id: tenx_visium/visium/human_heart
+metadata:
+  dataset_url: https://www.10xgenomics.com/datasets/human-heart-1-standard-1-0-0
+  dataset_license: CC-BY-4.0
+  dataset_license_url: https://www.10xgenomics.com/datasets/human-heart-1-standard-1-0-0
+  dataset_data_access: open
+  dataset_genome_reference: GRCh38
+  dataset_gene_annotation: Ensembl 93 (10x Genomics reference GRCh38-3.0.0)
+  dataset_cell_filtering: unfiltered
+  he_image_source: vendor
+  he_image_source_description: >-
+    10x Genomics cryosectioned fresh frozen human heart tissue (from BioIVT Asterand) at 10 µm, H&E-stained it and
+    imaged it with a Nikon Ti2-E microscope (10x objective); Space Ranger 1.0.0 downsampled this image to the
+    high-resolution image.
+  positions_source: vendor
+  positions_source_description: >-
+    Space Ranger 1.0.0, run by 10x Genomics, placed the spots on the H&E image and called the 4,235 spots under
+    tissue; the dataset page lists no manual alignment file among the inputs.
+  counts_source: vendor
+  counts_source_description: >-
+    10x Genomics counted UMIs per spot with Space Ranger 1.0.0 (`spaceranger count`, chemistry Spatial 3' v1) against
+    the reference GRCh38-3.0.0; the matrix holds the 4,235 spots under tissue.
+evidence:
+  dataset_url:
+    - quote: "Spatial Gene Expression dataset analyzed using Space Ranger 1.0.0"
+      url: https://web.archive.org/web/20260715140936/https://www.10xgenomics.com/datasets/human-heart-1-standard-1-0-0
+    - quote: "\"title\":\"Feature / barcode matrix HDF5 (filtered)\",\"url\":\"https://cf.10xgenomics.com/samples/spatial-exp/1.0.0/V1_Human_Heart/V1_Human_Heart_filtered_feature_bc_matrix.h5\""
+      url: https://web.archive.org/web/20260715140936/https://www.10xgenomics.com/datasets/human-heart-1-standard-1-0-0
+    - quote: "\"title\":\"Spatial imaging data\",\"url\":\"https://cf.10xgenomics.com/samples/spatial-exp/1.0.0/V1_Human_Heart/V1_Human_Heart_spatial.tar.gz\""
+      url: https://web.archive.org/web/20260715140936/https://www.10xgenomics.com/datasets/human-heart-1-standard-1-0-0
+  dataset_license:
+    - quote: "This dataset is licensed under the Creative Commons Attribution 4.0 International (CC BY 4.0) license."
+      url: https://web.archive.org/web/20260715140936/https://www.10xgenomics.com/datasets/human-heart-1-standard-1-0-0
+  dataset_data_access:
+    - quote: "\"title\":\"Feature / barcode matrix HDF5 (filtered)\",\"url\":\"https://cf.10xgenomics.com/samples/spatial-exp/1.0.0/V1_Human_Heart/V1_Human_Heart_filtered_feature_bc_matrix.h5\""
+      url: https://web.archive.org/web/20260715140936/https://www.10xgenomics.com/datasets/human-heart-1-standard-1-0-0
+    - quote: "\"title\":\"Spatial imaging data\",\"url\":\"https://cf.10xgenomics.com/samples/spatial-exp/1.0.0/V1_Human_Heart/V1_Human_Heart_spatial.tar.gz\""
+      url: https://web.archive.org/web/20260715140936/https://www.10xgenomics.com/datasets/human-heart-1-standard-1-0-0
+    - quote: "To maintain donor anonymity, sequence data for this sample is not currently available."
+      url: https://web.archive.org/web/20260715140936/https://www.10xgenomics.com/datasets/human-heart-1-standard-1-0-0
+  dataset_genome_reference:
+    - quote: "[\"Transcriptome\", \"GRCh38-3.0.0\"]"
+      url: https://cf.10xgenomics.com/samples/spatial-exp/1.0.0/V1_Human_Heart/V1_Human_Heart_web_summary.html
+    - quote: "[\"Reference Path\", \"/mnt/scratch2/spatial-exp-public-data/references/GRCh38-3.0.0\"]"
+      url: https://cf.10xgenomics.com/samples/spatial-exp/1.0.0/V1_Human_Heart/V1_Human_Heart_web_summary.html
+  dataset_gene_annotation:
+    - quote: "[\"Transcriptome\", \"GRCh38-3.0.0\"]"
+      url: https://cf.10xgenomics.com/samples/spatial-exp/1.0.0/V1_Human_Heart/V1_Human_Heart_web_summary.html
+    - quote: "References - 3.0.0 (November 19, 2018)"
+      url: https://web.archive.org/web/20210119155910/https://support.10xgenomics.com/single-cell-gene-expression/software/release-notes/build
+    - quote: "Human reference, GRCh38 (Ensembl 93)"
+      url: https://web.archive.org/web/20210119155910/https://support.10xgenomics.com/single-cell-gene-expression/software/release-notes/build
+  dataset_cell_filtering:
+    - quote: "Contains only tissue-associated barcodes. For Visium probe-based assays, genes not in the filtered probe set are removed from the filtered matrix by default."
+      url: https://web.archive.org/web/20260516175846/https://www.10xgenomics.com/support/software/space-ranger/2.1/analysis/outputs/space-ranger-feature-barcode-matrices
+    - quote: "Spots detected under tissue - 4,235"
+      url: https://web.archive.org/web/20260715140936/https://www.10xgenomics.com/datasets/human-heart-1-standard-1-0-0
+    - quote: "\"filtered_bcs_transcriptome_union\": {\"threshold\": \"pass\", \"metric\": \"4,235\", \"name\": \"Number of Spots Under Tissue\"}"
+      url: https://cf.10xgenomics.com/samples/spatial-exp/1.0.0/V1_Human_Heart/V1_Human_Heart_web_summary.html
+  he_image_source:
+    - quote: "10x Genomics obtained fresh frozen human heart tissue from BioIVT Asterand."
+      url: https://web.archive.org/web/20260715140936/https://www.10xgenomics.com/datasets/human-heart-1-standard-1-0-0
+    - quote: "Tissue sections of 10 µm thickness were placed on Visium Gene Expression Slides."
+      url: https://web.archive.org/web/20260715140936/https://www.10xgenomics.com/datasets/human-heart-1-standard-1-0-0
+    - quote: "The H&E image was acquired using a Nikon Ti2-E microscope with the following settings:"
+      url: https://web.archive.org/web/20260715140936/https://www.10xgenomics.com/datasets/human-heart-1-standard-1-0-0
+    - quote: "\"title\":\"Image (TIFF)\",\"url\":\"https://cf.10xgenomics.com/samples/spatial-exp/1.0.0/V1_Human_Heart/V1_Human_Heart_image.tif\""
+      url: https://web.archive.org/web/20260715140936/https://www.10xgenomics.com/datasets/human-heart-1-standard-1-0-0
+  positions_source:
+    - quote: "[\"Pipeline Version\", \"spaceranger-1.0.0\"]"
+      url: https://cf.10xgenomics.com/samples/spatial-exp/1.0.0/V1_Human_Heart/V1_Human_Heart_web_summary.html
+    - quote: "[\"Slide Serial Number\", \"V19S16-046-C1\"]"
+      url: https://cf.10xgenomics.com/samples/spatial-exp/1.0.0/V1_Human_Heart/V1_Human_Heart_web_summary.html
+    - quote: "\"inputs\":[{\"bytes\":533405030,\"md5sum\":\"4b1eb71e7def1cbfb2a68e8b44aaf2c0\",\"title\":\"Image (TIFF)\""
+      url: https://web.archive.org/web/20260715140936/https://www.10xgenomics.com/datasets/human-heart-1-standard-1-0-0
+  counts_source:
+    - quote: "Spatial Gene Expression dataset analyzed using Space Ranger 1.0.0"
+      url: https://web.archive.org/web/20260715140936/https://www.10xgenomics.com/datasets/human-heart-1-standard-1-0-0
+    - quote: "[\"Pipeline Version\", \"spaceranger-1.0.0\"]"
+      url: https://cf.10xgenomics.com/samples/spatial-exp/1.0.0/V1_Human_Heart/V1_Human_Heart_web_summary.html
+    - quote: "[\"Chemistry\", \"Spatial 3' v1\"]"
+      url: https://cf.10xgenomics.com/samples/spatial-exp/1.0.0/V1_Human_Heart/V1_Human_Heart_web_summary.html
+    - quote: "[\"Transcriptome\", \"GRCh38-3.0.0\"]"
+      url: https://cf.10xgenomics.com/samples/spatial-exp/1.0.0/V1_Human_Heart/V1_Human_Heart_web_summary.html
+annotation_candidates:
+  - column: analysis/clustering/graphclust/clusters.csv (and the k-means clusterings of the same tarball)
+    what: >-
+      Space Ranger's graph-based and k-means clusters of the spots, in the separate analysis tarball
+      (`V1_Human_Heart_analysis.tar.gz`) that the loader does not download; not verified by anyone, so not ground truth
+    source: vendor
+    method: algorithmic
+    evidence:
+      - quote: "\"title\":\"Clustering analysis\",\"url\":\"https://cf.10xgenomics.com/samples/spatial-exp/1.0.0/V1_Human_Heart/V1_Human_Heart_analysis.tar.gz\""
+        url: https://web.archive.org/web/20260715140936/https://www.10xgenomics.com/datasets/human-heart-1-standard-1-0-0
+      - quote: "These are the assignments of each spot-barcode a clusters by an automated clustering algorithm."
+        url: https://cf.10xgenomics.com/samples/spatial-exp/1.0.0/V1_Human_Heart/V1_Human_Heart_web_summary.html
+notes: |
+  Pages read. The dataset page is the orchestrator's raw Internet Archive copy (snapshot 2026-07-15) of
+  https://www.10xgenomics.com/datasets/human-heart-1-standard-1-0-0; its file list holds exactly the two files the
+  launch entry downloads (1.0.0/V1_Human_Heart filtered_feature_bc_matrix.h5 and spatial.tar.gz), so it is this
+  dataset. The web summary and metrics summary were downloaded from cf.10xgenomics.com. The cached Cell Ranger
+  reference release notes (current version) do not say which annotation reference 3.0.0 uses, so the old 10x
+  support page "release-notes/build" was fetched once from the Internet Archive (snapshot 2021-01-19); it states
+  GRCh38 3.0.0 = Ensembl 93.
+
+  dataset_reference: left out. The page cites no publication or DOI, only the generic "10x citation guidelines";
+  there is no entry for this dataset in common/library.bib (the maintainer could add a @misc entry for the page).
+  dataset_source_id: left out; 10x Genomics' site has no prefix in SOURCE_ID_PREFIXES. dataset_source_version: left
+  out (the page is not versioned; Space Ranger 1.0.0 is in the counts description).
+
+  Licence: stated on the dataset page itself (linking https://creativecommons.org/licenses/by/4.0/).
+
+  Data access: the processed files download without application (file URLs on the page). The raw reads are not
+  released at all ("To maintain donor anonymity, sequence data for this sample is not currently available."): the
+  page's input list has only the TIFF image, no FASTQs. Not controlled access, simply unavailable.
+
+  Gene panel: left out. Visium V1 (chemistry "Spatial 3' v1") is not a targeted assay; the web summary names no
+  probe set and the page lists no probe_set.csv. Spot positions file: 4,992 spots, 4,235 with in_tissue 1.
+  The spatial tarball (md5 matches the page) holds Space Ranger's detected_tissue_image.jpg and aligned_fiducials.jpg
+  and no alignment JSON. H&E image: tissue_hires_image.png is 2000 x 2000 px with tissue_hires_scalef 0.150015, so a
+  downsample of the ~13,300 px microscope TIFF ("Image (TIFF)", the only input on the page).
+
+  Cell filtering: the loader reads the filtered matrix, the 4,235 spots Space Ranger 1.0.0 called under tissue
+  (web summary "Number of Spots Under Tissue" 4,235). The page lists no manual alignment (Loupe Browser) JSON among
+  the inputs (only "Image (TIFF)"), unlike the pilot, so the fiducial alignment and tissue detection were presumably
+  Space Ranger's automatic ones; no page states this explicitly. The feature-barcode-matrix documentation quoted is
+  that of Space Ranger 2.1 (the 1.0.0 page was not fetched), whose definition of the filtered matrix is unchanged.
+  The launch's spot_filter_min_genes/gene_filter_min_spots/remove_mitochondrial are later processing, not the source.
+
+  Tissue and donor (no donor columns in the dataset, no sensitive columns): fresh frozen human heart from the tissue
+  vendor BioIVT Asterand; page metadata "Donor Count 1", "Preservation Method Fresh Frozen", "Anatomical Entity
+  Heart", "Date Published 2019-12-12". The page gives no age, sex, diagnosis or which part of the heart was sectioned.
+  Library: CG000239; NovaSeq 6000, 51,525 reads per spot; slide V19S16-046, area C1.
+
+  Comparison with the launch entry: description matches the page verbatim (first three sentences). Species human
+  (NCBITaxon:9606) matches "Species Human". Tissue UBERON:0000948 "heart" (checked on OLS4) matches "Anatomical
+  Entity Heart"; no finer term is supported. Assay EFO:0022857 "Visium Spatial Gene Expression V1" (checked on OLS4:
+  manual placement, 4,992 spots, 6.5 mm) is consistent with chemistry "Spatial 3' v1" and slide V19S16 ("Visium Gene
+  Expression Slides", no CytAssist). The dataset_summary "V1_Human_Heart" is only the sample id; the maintainer may
+  want a real summary. No suggested_obs.

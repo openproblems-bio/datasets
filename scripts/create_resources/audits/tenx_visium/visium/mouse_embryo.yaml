@@ -1,0 +1,148 @@
+id: tenx_visium/visium/mouse_embryo
+metadata:
+  dataset_url: https://www.10xgenomics.com/datasets/visium-cytassist-mouse-embryo-11-mm-capture-area-ffpe-2-standard
+  dataset_license: CC-BY-4.0
+  dataset_license_url: https://www.10xgenomics.com/datasets/visium-cytassist-mouse-embryo-11-mm-capture-area-ffpe-2-standard
+  dataset_data_access: not_applicable
+  dataset_genome_reference: mm10
+  dataset_gene_annotation: GENCODE vM23 (10x Genomics reference mm10-2020-A)
+  dataset_cell_filtering: unfiltered
+  he_image_source: vendor
+  he_image_source_description: >-
+    10x Genomics H&E-stained a 5 µm FFPE section of a mouse embryo block (from Avaden Biosciences) and imaged it with
+    an Olympus VS200 slide scanner at 20x; the image in the dataset is the one in the Space Ranger 2.1.0 spatial
+    output.
+  positions_source: vendor
+  positions_source_description: >-
+    Space Ranger 2.1.0 placed the spots on the H&E image and called the spots under tissue automatically, without a
+    manual alignment from Loupe Browser.
+  counts_source: vendor
+  counts_source_description: >-
+    10x Genomics counted UMIs per spot with Space Ranger 2.1.0 (`spaceranger count`) against the Visium Mouse
+    Transcriptome Probe Set on reference mm10-2020-A, with probe filtering on; the matrix holds the 6,434 spots under
+    tissue.
+evidence:
+  dataset_url:
+    - quote: "Spatial Gene Expression dataset analyzed using Space Ranger 2.1.0"
+      url: https://web.archive.org/web/20260812092638/https://www.10xgenomics.com/datasets/visium-cytassist-mouse-embryo-11-mm-capture-area-ffpe-2-standard
+    - quote: "\"title\":\"Feature / barcode matrix HDF5 (filtered)\",\"url\":\"https://cf.10xgenomics.com/samples/spatial-exp/2.1.0/CytAssist_11mm_FFPE_Mouse_Embryo/CytAssist_11mm_FFPE_Mouse_Embryo_filtered_feature_bc_matrix.h5\""
+      url: https://web.archive.org/web/20260812092638/https://www.10xgenomics.com/datasets/visium-cytassist-mouse-embryo-11-mm-capture-area-ffpe-2-standard
+    - quote: "\"title\":\"Spatial imaging data\",\"url\":\"https://cf.10xgenomics.com/samples/spatial-exp/2.1.0/CytAssist_11mm_FFPE_Mouse_Embryo/CytAssist_11mm_FFPE_Mouse_Embryo_spatial.tar.gz\""
+      url: https://web.archive.org/web/20260812092638/https://www.10xgenomics.com/datasets/visium-cytassist-mouse-embryo-11-mm-capture-area-ffpe-2-standard
+  dataset_license:
+    - quote: "This dataset is licensed under the Creative Commons Attribution 4.0 International (CC BY 4.0) license."
+      url: https://web.archive.org/web/20260812092638/https://www.10xgenomics.com/datasets/visium-cytassist-mouse-embryo-11-mm-capture-area-ffpe-2-standard
+  dataset_genome_reference:
+    - quote: "#reference_genome=mm10"
+      url: https://cf.10xgenomics.com/samples/spatial-exp/2.1.0/CytAssist_11mm_FFPE_Mouse_Embryo/CytAssist_11mm_FFPE_Mouse_Embryo_probe_set.csv
+    - quote: "[\"Transcriptome\",\"mm10-2020-A\"]"
+      url: https://cf.10xgenomics.com/samples/spatial-exp/2.1.0/CytAssist_11mm_FFPE_Mouse_Embryo/CytAssist_11mm_FFPE_Mouse_Embryo_web_summary.html
+  dataset_gene_annotation:
+    - quote: "#reference_version=2020-A"
+      url: https://cf.10xgenomics.com/samples/spatial-exp/2.1.0/CytAssist_11mm_FFPE_Mouse_Embryo/CytAssist_11mm_FFPE_Mouse_Embryo_probe_set.csv
+    - quote: "[\"Reference Path\",\"/mnt/scratch2/spaceranger-2.1.0/refdata-gex-mm10-2020-A\"]"
+      url: https://cf.10xgenomics.com/samples/spatial-exp/2.1.0/CytAssist_11mm_FFPE_Mouse_Embryo/CytAssist_11mm_FFPE_Mouse_Embryo_web_summary.html
+    - quote: "Mouse mm10 (GENCODE vM23/Ensembl98)"
+      url: https://web.archive.org/web/20260618102639/https://www.10xgenomics.com/support/software/cell-ranger/latest/release-notes/cr-reference-release-notes
+    - quote: "Transcriptome annotations updated from Ensembl 93 to GENCODE v32 (human) and vM23 (mouse), which are equivalent to Ensembl 98."
+      url: https://web.archive.org/web/20260618102639/https://www.10xgenomics.com/support/software/cell-ranger/latest/release-notes/cr-reference-release-notes
+  dataset_cell_filtering:
+    - quote: "Contains only tissue-associated barcodes. For Visium probe-based assays, genes not in the filtered probe set are removed from the filtered matrix by default."
+      url: https://web.archive.org/web/20260516175846/https://www.10xgenomics.com/support/software/space-ranger/2.1/analysis/outputs/space-ranger-feature-barcode-matrices
+    - quote: "\"filtered_bcs_transcriptome_union\":{\"threshold\":\"pass\",\"metric\":\"6,434\",\"name\":\"Number of Spots Under Tissue\"}"
+      url: https://cf.10xgenomics.com/samples/spatial-exp/2.1.0/CytAssist_11mm_FFPE_Mouse_Embryo/CytAssist_11mm_FFPE_Mouse_Embryo_web_summary.html
+  he_image_source:
+    - quote: "10x Genomics obtained FFPE Mouse Embryo tissue blocks from Avaden Biosciences."
+      url: https://web.archive.org/web/20260812092638/https://www.10xgenomics.com/datasets/visium-cytassist-mouse-embryo-11-mm-capture-area-ffpe-2-standard
+    - quote: "Tissue sections of 5 µm was placed on a standard glass slide, and H&E-stained following deparaffinization."
+      url: https://web.archive.org/web/20260812092638/https://www.10xgenomics.com/datasets/visium-cytassist-mouse-embryo-11-mm-capture-area-ffpe-2-standard
+    - quote: "The H&E image was acquired using an Olympus VS200 Slide Scanning Microscope with the following settings:"
+      url: https://web.archive.org/web/20260812092638/https://www.10xgenomics.com/datasets/visium-cytassist-mouse-embryo-11-mm-capture-area-ffpe-2-standard
+    - quote: "Olympus Objective magnification: 20x UPLXAPO Objective"
+      url: https://web.archive.org/web/20260812092638/https://www.10xgenomics.com/datasets/visium-cytassist-mouse-embryo-11-mm-capture-area-ffpe-2-standard
+  positions_source:
+    - quote: "[\"Loupe Manual Alignment\",\"None\"]"
+      url: https://cf.10xgenomics.com/samples/spatial-exp/2.1.0/CytAssist_11mm_FFPE_Mouse_Embryo/CytAssist_11mm_FFPE_Mouse_Embryo_web_summary.html
+    - quote: "[\"Pipeline Version\",\"spaceranger-2.1.0\"]"
+      url: https://cf.10xgenomics.com/samples/spatial-exp/2.1.0/CytAssist_11mm_FFPE_Mouse_Embryo/CytAssist_11mm_FFPE_Mouse_Embryo_web_summary.html
+  counts_source:
+    - quote: "Spatial Gene Expression dataset analyzed using Space Ranger 2.1.0"
+      url: https://web.archive.org/web/20260812092638/https://www.10xgenomics.com/datasets/visium-cytassist-mouse-embryo-11-mm-capture-area-ffpe-2-standard
+    - quote: "[\"Pipeline Version\",\"spaceranger-2.1.0\"]"
+      url: https://cf.10xgenomics.com/samples/spatial-exp/2.1.0/CytAssist_11mm_FFPE_Mouse_Embryo/CytAssist_11mm_FFPE_Mouse_Embryo_web_summary.html
+    - quote: "[\"Probe Set Name\",\"Visium Mouse Transcriptome Probe Set\"]"
+      url: https://cf.10xgenomics.com/samples/spatial-exp/2.1.0/CytAssist_11mm_FFPE_Mouse_Embryo/CytAssist_11mm_FFPE_Mouse_Embryo_web_summary.html
+    - quote: "[\"Filter Probes\",\"On\"]"
+      url: https://cf.10xgenomics.com/samples/spatial-exp/2.1.0/CytAssist_11mm_FFPE_Mouse_Embryo/CytAssist_11mm_FFPE_Mouse_Embryo_web_summary.html
+annotation_candidates:
+  - column: analysis/clustering/gene_expression_graphclust/clusters.csv (and gene_expression_kmeans_2_clusters to _10_clusters)
+    what: >-
+      Space Ranger's graph-based and k-means (K=2 to 10) clusters of the spots, in the separate analysis tarball
+      (`CytAssist_11mm_FFPE_Mouse_Embryo_analysis.tar.gz`) that the loader does not download; not verified by anyone, so
+      not ground truth
+    source: vendor
+    method: algorithmic
+    evidence:
+      - quote: "\"title\":\"Clustering analysis\",\"url\":\"https://cf.10xgenomics.com/samples/spatial-exp/2.1.0/CytAssist_11mm_FFPE_Mouse_Embryo/CytAssist_11mm_FFPE_Mouse_Embryo_analysis.tar.gz\""
+        url: https://web.archive.org/web/20260812092638/https://www.10xgenomics.com/datasets/visium-cytassist-mouse-embryo-11-mm-capture-area-ffpe-2-standard
+      - quote: "Spots that have similar expression profiles are clustered together based on their projection into PCA space for gene expression and antibody features."
+        url: https://web.archive.org/web/20260813155400/https://www.10xgenomics.com/support/software/space-ranger/2.1/analysis/outputs/secondary-analysis-csv
+  - column: CytAssist_11mm_FFPE_Mouse_Embryo_deconvolution.tar.gz (contents not inspected)
+    what: >-
+      Spot deconvolution outputs offered by 10x Genomics in a separate tarball that the loader does not download;
+      computed by an algorithm the page does not name, not verified by anyone, so not ground truth
+    source: vendor
+    method: algorithmic
+    evidence:
+      - quote: "\"title\":\"Spot deconvolution outputs\",\"url\":\"https://cf.10xgenomics.com/samples/spatial-exp/2.1.0/CytAssist_11mm_FFPE_Mouse_Embryo/CytAssist_11mm_FFPE_Mouse_Embryo_deconvolution.tar.gz\""
+        url: https://web.archive.org/web/20260812092638/https://www.10xgenomics.com/datasets/visium-cytassist-mouse-embryo-11-mm-capture-area-ffpe-2-standard
+suggested_obs:
+  disease_ontology_term_id:
+    value: "PATO:0000461"
+    label: normal
+    evidence:
+      - quote: "\"diseaseStates\":[\"healthy\"]"
+        url: https://web.archive.org/web/20260812092638/https://www.10xgenomics.com/datasets/visium-cytassist-mouse-embryo-11-mm-capture-area-ffpe-2-standard
+notes: |
+  Pages read. The dataset page is quoted from the orchestrator's local copy of its Internet Archive snapshot
+  (2026-08-12, the archive URL is the evidence URL). The data files on cf.10xgenomics.com (web_summary.html,
+  metrics_summary.csv, probe_set.csv) were downloaded directly. The spatial tarball (36.8 MB) downloaded too slowly
+  today and was not inspected, so the scale factors of the high-resolution image were not checked (the pilot found it
+  to be a downsample of the microscope image, not of the CytAssist image; not verified here). The 10x
+  documentation (reference release notes, Space Ranger 2.1 feature-barcode matrices, Space Ranger 2.1 secondary analysis
+  CSV) is quoted from Internet Archive copies. The page's file list includes exactly the two files the launch entry
+  downloads (2.1.0/CytAssist_11mm_FFPE_Mouse_Embryo, Space Ranger 2.1.0), so it is this dataset.
+
+  dataset_reference: left out. The page cites no publication and gives no DOI, only the generic "10x citation
+  guidelines"; there is no entry for this dataset in common/library.bib. dataset_source_id: left out; 10x Genomics has
+  no prefix in SOURCE_ID_PREFIXES. dataset_source_version: left out (the page is not versioned).
+
+  Licence: stated on the dataset page itself, linking https://creativecommons.org/licenses/by/4.0/.
+
+  Gene annotation: the web summary and probe-set header name 10x reference mm10-2020-A; that it is GENCODE vM23
+  (= Ensembl 98) comes from 10x's Cell Ranger reference release notes (shared reference packages).
+
+  Gene panel: left out. The assay is probe-based but whole-transcriptome ("Visium Mouse Transcriptome Probe Set",
+  panel_type=predesigned; metrics summary: 19,465 genes in the panel, 19,404 detected).
+
+  Cell filtering: the filtered matrix holds the 6,434 spots that Space Ranger called under tissue (fraction 0.4488 of
+  the 14,336 spots of an 11 mm capture area). Unlike the pilot (mouse_brain_coronal), this dataset has no manual
+  alignment: the web summary says "Loupe Manual Alignment: None", and the page's file list has no URL for a manual
+  alignment file (the title "Manual alignment file" occurs in the page only as part of the generic file-type list,
+  without a URL). So the under-tissue call is automatic and `unfiltered` is unambiguous. The page itself does not
+  state a "Spots detected under tissue" number; 6,434 is from the web summary and metrics_summary.csv.
+
+  Image: the web summary records "Image Reorientation: On". The page also offers the full-resolution microscope image
+  (tissue_image.tif) and the CytAssist image (image.tif), which the loader does not use.
+
+  Compared with the launch entry: species (Mouse), anatomical entity (Embryo, UBERON:0000922 "embryo"), disease state
+  healthy and preservation FFPE agree with the page. The assay term EFO:0022860 (Visium CytAssist Spatial Gene
+  Expression, 11mm) agrees with the web summary chemistry "Visium V5 Slide - FFPE v2", slide V52Y09-019-B1 and the
+  page's "Visium CytAssist Spatial Gene Expression slide (11 mm Capture Area)". The launch description repeats the
+  page's description almost word for word (it drops the Avaden sentence and the imaging and sequencing details).
+  The launch summary says "Mouse Whole Transcriptome Probe Set"; the web summary names it "Visium Mouse Transcriptome
+  Probe Set" (the maintainer may want to align the wording). The page gives no embryonic stage (only
+  "developmentStages: embryo"), so no development-stage term can be supported.
+
+  No donor columns (mouse; no sensitive columns). Date published 2023-06-08. Sequencing: Illumina NovaSeq, flow cell
+  HNT5WDSX3; slide V52Y09-019, area B.

@@ -24,6 +24,7 @@ meta = {
 ### VIASH END
 
 sys.path.append(meta["resources_dir"])
+import dataset_metadata
 from mudata_utils import is_mudata
 
 print(f">> Setting seed to {par['seed']}", flush=True)
@@ -103,6 +104,8 @@ def subsample_mudata():
         output.obs[col] = output.obs[col].cat.remove_unused_categories()
     output.uns = dict(mdata.uns)
     output.uns["dataset_id"] = mdata.uns["dataset_id"] + "_subsample"
+    # the subset can have fewer organisms, assays or tissues, or lose the cell types
+    dataset_metadata.update(output)
     output.write_zarr(par["output"])
 
 
@@ -192,10 +195,13 @@ else:
     sc.pp.filter_genes(adata_output, min_cells=1)
     sc.pp.filter_cells(adata_output, min_counts=2)
 
-print(">> Update dataset_id", flush=True)
+print(">> Update the dataset metadata", flush=True)
 adata_output.uns["dataset_id"] = adata_output.uns["dataset_id"] + "_subsample"
+# the subset can have fewer organisms, assays or tissues, or lose the cell types
+dataset_metadata.update(adata_output)
 if par["input_mod2"] is not None:
     adata_output_mod2.uns["dataset_id"] = adata_output_mod2.uns["dataset_id"] + "_subsample"
+    dataset_metadata.update(adata_output_mod2)
 
 # remove previously copied .X
 del adata_output.X

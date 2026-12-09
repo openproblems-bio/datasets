@@ -1,0 +1,200 @@
+id: cellxgene_census/mouse_pancreas_atlas
+metadata:
+  dataset_url: https://cellxgene.cziscience.com/collections/296237e2-393d-4e31-b590-b03f74ac5070
+  dataset_reference: [10.1038/s42255-023-00876-x]
+  dataset_source_id:
+    - "cellxgene.collection:296237e2-393d-4e31-b590-b03f74ac5070"
+    - "geo:GSE211799"
+    - "geo:GSE211795"
+    - "geo:GSE211796"
+    - "geo:GSE132188"
+    - "geo:GSE161966"
+    - "geo:GSE128565"
+    - "geo:GSE174194"
+    - "geo:GSE144471"
+    - "geo:GSE117770"
+    - "geo:GSE142465"
+  dataset_source_version: "2025-11-08"
+  dataset_license: CC-BY-4.0
+  dataset_license_url: https://cellxgene.cziscience.com/docs/032__Contribute%20and%20Publish%20Data
+  dataset_data_access: not_applicable
+  dataset_genome_reference: not_reported
+  dataset_gene_annotation: Ensembl 94 and Ensembl 100
+  dataset_cell_filtering: author_filtered
+  counts_source: author
+  counts_source_description: >-
+    The authors computed the counts of each of the nine source datasets with 10x Genomics Cell Ranger (v2.2.1 to
+    v3.1.0); CELLxGENE serves these raw counts, with gene identifiers harmonised to its pinned gene reference, in the
+    Census.
+  batch_source: loader
+  batch_source_description: >-
+    The loader uses the CELLxGENE `donor_id` column as the batch; in this dataset `donor_id` identifies a sample, not
+    an animal, and some samples pool cells of several mice.
+  cell_type_source: author
+  cell_type_method: both
+  cell_type_source_description: >-
+    The authors re-annotated the integrated atlas by consecutive Leiden subclustering, choosing the clusters manually
+    using previous annotations, hormone expression and quality metrics; CELLxGENE stores the labels as Cell Ontology
+    terms.
+evidence:
+  dataset_url:
+    - quote: '"collection_url":"https://cellxgene.cziscience.com/collections/296237e2-393d-4e31-b590-b03f74ac5070"'
+      url: https://api.cellxgene.cziscience.com/curation/v1/collections/296237e2-393d-4e31-b590-b03f74ac5070
+    - quote: '"dataset_id":"49e4ffcc-5444-406d-bdee-577127404ba8"'
+      url: https://api.cellxgene.cziscience.com/curation/v1/collections/296237e2-393d-4e31-b590-b03f74ac5070
+  dataset_reference:
+    - quote: '"doi":"10.1038/s42255-023-00876-x"'
+      url: https://api.cellxgene.cziscience.com/curation/v1/collections/296237e2-393d-4e31-b590-b03f74ac5070
+  dataset_source_id:
+    - quote: '"link_name":"GSE211799","link_type":"RAW_DATA"'
+      url: https://api.cellxgene.cziscience.com/curation/v1/collections/296237e2-393d-4e31-b590-b03f74ac5070
+    - quote: "The two newly generated scRNA-seq datasets, the integrated atlas and the reference mapped embedding of the Feng dataset were deposited to the GEO within super-series GSE211799"
+      url: https://pmc.ncbi.nlm.nih.gov/articles/PMC10513934/
+    - quote: "The following previously published datasets were included into the atlas: GSE132188, GSE161966, GSE128565, GSE174194, GSE144471, GSE117770, GSE142465 (GSM4228185 to GSM4228199)."
+      url: https://pmc.ncbi.nlm.nih.gov/articles/PMC10513934/
+    - quote: "!Series_relation = SuperSeries of: GSE211795"
+      url: https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE211799&targ=self&form=text&view=brief
+    - quote: "!Series_relation = SuperSeries of: GSE211796"
+      url: https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE211799&targ=self&form=text&view=brief
+  dataset_source_version:
+    - quote: 'Open this data release by specifying census_version = "2025-11-08" in future calls to open_soma()'
+      url: https://chanzuckerberg.github.io/cellxgene-census/cellxgene_census_docsite_data_release_info.html
+  dataset_license:
+    - quote: "anyone will be able to access it subject to a CC-BY 4.0 license, meaning they can download, share, and use the data without restriction beyond providing attribution to the original data contributor(s)"
+      url: https://cellxgene.cziscience.com/docs/032__Contribute%20and%20Publish%20Data
+    - quote: "Data in the Census are available for re-use under the [CC-BY license](https://creativecommons.org/licenses/by/4.0/)."
+      url: https://raw.githubusercontent.com/chanzuckerberg/cellxgene-census/main/README.md
+  dataset_data_access:
+    - quote: '"organism":[{"label":"Mus musculus","ontology_term_id":"NCBITaxon:10090"}]'
+      url: https://api.cellxgene.cziscience.com/curation/v1/collections/296237e2-393d-4e31-b590-b03f74ac5070
+  dataset_gene_annotation:
+    - quote: "Gene expression counts were calculated based on genome versions described in Table 1 with 10x Genomics CellRanger (v.2.2.1–v.3.1.0)"
+      url: https://pmc.ncbi.nlm.nih.gov/articles/PMC10513934/
+    - quote: "Summary of datasets used for the atlas and their availability."
+      url: https://pmc.ncbi.nlm.nih.gov/articles/PMC10513934/
+    - quote: "!Sample_data_processing = Assembly: Ensembl release 94 mm10 with custom genes for Fltp reporter"
+      url: https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE211796&targ=gsm&form=text&view=brief
+    - quote: "The following gene annotation dependencies are *pinned* for this version of the schema."
+      url: https://raw.githubusercontent.com/chanzuckerberg/single-cell-curation/main/schema/7.0.0/schema.md
+    - quote: "GENCODE vM37<br>(GRCm39)<br>Ensembl 114"
+      url: https://raw.githubusercontent.com/chanzuckerberg/single-cell-curation/main/schema/7.0.0/schema.md
+  dataset_cell_filtering:
+    - quote: "Cell-containing droplets as determined by the CellRanger pipeline were used in downstream analyses."
+      url: https://pmc.ncbi.nlm.nih.gov/articles/PMC10513934/
+    - quote: "excluding cells with a low number of expressed genes, low total counts or high mitochondrial proportion and outliers with a very high number of total counts or expressed genes"
+      url: https://pmc.ncbi.nlm.nih.gov/articles/PMC10513934/
+    - quote: "Doublets were filtered out with Scrublet (v.0.2.1)"
+      url: https://pmc.ncbi.nlm.nih.gov/articles/PMC10513934/
+  counts_source:
+    - quote: "Gene expression counts were calculated based on genome versions described in Table 1 with 10x Genomics CellRanger (v.2.2.1–v.3.1.0)"
+      url: https://pmc.ncbi.nlm.nih.gov/articles/PMC10513934/
+    - quote: '"raw_data_location":"raw.X"'
+      url: https://api.cellxgene.cziscience.com/curation/v1/collections/296237e2-393d-4e31-b590-b03f74ac5070
+    - quote: "Values MUST be de-duplicated molecule counts."
+      url: https://raw.githubusercontent.com/chanzuckerberg/single-cell-curation/main/schema/7.0.0/schema.md
+    - quote: "MUST NOT be included in the Census."
+      url: https://raw.githubusercontent.com/chanzuckerberg/cellxgene-census/main/docs/cellxgene_census_schema.md
+  batch_source:
+    - quote: "donor_id: This is ID of a sample and not donor. Some samples contain cells of multiple animals."
+      url: https://raw.githubusercontent.com/theislab/mm_pancreas_atlas_rep/main/resources/cellxgene.md
+  cell_type_source:
+    - quote: "we manually re-annotated the integrated embedding"
+      url: https://pmc.ncbi.nlm.nih.gov/articles/PMC10513934/
+  cell_type_method:
+    - quote: "namely by manually selecting clusters to be subclustered as needed to separate cell types, relying on information about previously annotated cells, hormone expression high/low assignment and quality metrics"
+      url: https://pmc.ncbi.nlm.nih.gov/articles/PMC10513934/
+    - quote: "Curator MUST annotate."
+      url: https://raw.githubusercontent.com/chanzuckerberg/single-cell-curation/main/schema/7.0.0/schema.md
+annotation_candidates:
+  # None of these are in the Census, which keeps only the columns of the CELLxGENE schema. They are in the h5ad of
+  # the CELLxGENE collection and in GSE211799_adata_atlas.h5ad.gz on GEO.
+  - column: cell_type_reannotatedIntegrated
+    what: The authors' own cell type labels on the integrated atlas, including low-quality and likely-doublet labels
+    source: author
+    method: both
+    evidence:
+      - quote: "Cell type reannotation on integrated atlas. Abbreviations: E - embryonic, endo. - endocrine"
+        url: https://raw.githubusercontent.com/theislab/mm_pancreas_atlas_rep/main/resources/cellxgene.md
+      - quote: "namely by manually selecting clusters to be subclustered as needed to separate cell types, relying on information about previously annotated cells, hormone expression high/low assignment and quality metrics"
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC10513934/
+  - column: cell_type_originalDataset
+    what: Cell types as reported by the nine studies that generated the source datasets
+    source: author
+    method: unknown
+    evidence:
+      - quote: "cell_type_originalDataset: Cell types as reported in the studies that generated the datasets."
+        url: https://raw.githubusercontent.com/theislab/mm_pancreas_atlas_rep/main/resources/cellxgene.md
+  - column: cell_type_originalDataset_unified
+    what: The original studies' cell types, renamed by hand to a common naming scheme
+    source: author
+    method: manual
+    evidence:
+      - quote: "Cell types as reported in the studies that generated the datasets; manually unified to a common naming scheme."
+        url: https://raw.githubusercontent.com/theislab/mm_pancreas_atlas_rep/main/resources/cellxgene.md
+      - quote: "We compared the re-annotation to the annotation from original publications, for which we manually unified cell type labels by renaming the labels to a shared set of names."
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC10513934/
+  - column: cell_subtype_beta_coarse_reannotatedIntegrated
+    what: Coarse beta-cell subtypes (states), based on metadata
+    source: author
+    method: unknown
+    evidence:
+      - quote: "Beta cell subtype reannotation on integrated atlas. Coarse annotation based on metadata information."
+        url: https://raw.githubusercontent.com/theislab/mm_pancreas_atlas_rep/main/resources/cellxgene.md
+  - column: cell_subtype_beta_fine_reannotatedIntegrated
+    what: Fine beta-cell subtypes (states), assessed from gene program activity
+    source: author
+    method: unknown
+    evidence:
+      - quote: "Fine annotation aimed at capturing all biollogically distinct beta cell subtypes (assesed based on gene program activity patterns)."
+        url: https://raw.githubusercontent.com/theislab/mm_pancreas_atlas_rep/main/resources/cellxgene.md
+  - column: cell_subtype_endothelial_reannotatedIntegrated
+    what: Endothelial cell subtypes, by known markers
+    source: author
+    method: unknown
+    evidence:
+      - quote: "Endothelial cell subtype reannotation on integrated atlas based on known markers."
+        url: https://raw.githubusercontent.com/theislab/mm_pancreas_atlas_rep/main/resources/cellxgene.md
+  - column: cell_subtype_immune_reannotatedIntegrated
+    what: Immune cell subtypes, by known markers
+    source: author
+    method: unknown
+    evidence:
+      - quote: "Immune cell subtype reannotation on integrated atlas based on known markers."
+        url: https://raw.githubusercontent.com/theislab/mm_pancreas_atlas_rep/main/resources/cellxgene.md
+  - column: batch_integration
+    what: The batch that the authors used for integration (CELLxGENE lists it as the batch condition)
+    source: author
+    method: unknown
+    evidence:
+      - quote: "batch_integration: Batch used for integration."
+        url: https://raw.githubusercontent.com/theislab/mm_pancreas_atlas_rep/main/resources/cellxgene.md
+      - quote: '"batch_condition":["batch_integration"]'
+        url: https://api.cellxgene.cziscience.com/curation/v1/collections/296237e2-393d-4e31-b590-b03f74ac5070
+notes: |
+  - The CELLxGENE collection page is rendered by JavaScript; its content was read through the CELLxGENE curation API
+    (same collection id), which is what the JSON quotes cite.
+  - Licence: CELLxGENE Discover and the Census state CC BY 4.0 for published data. The paper (PMC open access) and GEO
+    state no separate data licence. The CELLxGENE terms of use (https://cellxgene.cziscience.com/tos/) were read but
+    contain no data licence statement.
+  - Mouse only (NCBITaxon:10090), so dataset_data_access is not_applicable.
+  - Genome reference: the paper names only Ensembl releases per source dataset (Table 1: 94 or 100) and not the
+    assembly; GEO GSM records of the new GSE211796 say "Ensembl release 94 mm10", but no statement was found for the
+    seven external datasets, so the value is not_reported. Maintainer may choose GRCm38 if a quote for every source
+    dataset is found (Ensembl 94/100 are GRCm38, but that is not stated on the pages read).
+  - Gene annotation: counts were made against Ensembl 94 or 100 depending on the source dataset (Table 1 column
+    "Ensembl release"); CELLxGENE then maps feature ids to its pinned reference (GENCODE vM37 / GRCm39 / Ensembl 114
+    for dataset schema 7.0.0, which is the dataset schema of Census 2025-11-08). The maintainer has to decide whether
+    dataset_gene_annotation should name the original annotation (current value) or the CELLxGENE harmonised one.
+  - Cell filtering: the authors filtered cells per dataset (QC and Scrublet doublets), but the published object still
+    contains cells in low-quality clusters (`low_q` column, and CL:0000000 "cell" appears among the cell types). The
+    Census keeps only schema columns, so `low_q` is not available to the loader.
+  - Cell type: the paper documents the atlas re-annotation (Leiden subclustering with manual cluster selection), so
+    method is `both`. Which author column CELLxGENE's `cell_type` was mapped from, and who did the CL mapping, is not
+    documented on the pages read (the schema only says "Curator MUST annotate").
+  - Batch: `donor_id` is a sample id, not an animal, per the authors' field descriptions; the authors' own integration
+    batch is `batch_integration`, which is not in the Census. Maintainer may consider `obs_batch` accordingly.
+  - The CELLxGENE collection was revised on 2026-06-11 (dataset schema 7.1.0 now); Census 2025-11-08 holds an earlier
+    version of dataset 49e4ffcc-5444-406d-bdee-577127404ba8 (dataset schema 7.0.0 per the Census release notes).
+  - GSE142465 was only partially included (GSM4228185 to GSM4228199).
+  - No sensitive columns: no human donors. Organism, assay and tissue are written per cell from the Census, so no
+    suggested_obs.

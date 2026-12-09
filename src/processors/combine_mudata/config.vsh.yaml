@@ -39,6 +39,7 @@ test_resources:
   - type: python_script
     path: test.py
   - path: /src/processors/split_mudata/test_data.py
+  - path: /src/utils/dataset_metadata.py
 engines:
   - type: docker
     image: openproblems/base_python:1

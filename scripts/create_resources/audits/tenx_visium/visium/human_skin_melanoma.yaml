@@ -1,0 +1,162 @@
+id: tenx_visium/visium/human_skin_melanoma
+metadata:
+  dataset_url: https://www.10xgenomics.com/datasets/human-melanoma-if-stained-ffpe-2-standard
+  dataset_license: CC-BY-4.0
+  dataset_license_url: https://www.10xgenomics.com/datasets/human-melanoma-if-stained-ffpe-2-standard
+  dataset_data_access: open
+  dataset_genome_reference: GRCh38
+  dataset_gene_annotation: GENCODE v32 (10x Genomics reference GRCh38-2020-A)
+  dataset_cell_filtering: unfiltered
+  image_source: vendor
+  image_source_description: >-
+    10x Genomics immunofluorescence-stained a 5 µm FFPE section of a human melanoma block (from Avaden Biosciences) for
+    DAPI, vimentin, PCNA and CD8a and imaged it with an Olympus VS200 slide scanner at 20x; Space Ranger 2.0.0
+    downsampled this image to the high-resolution image.
+  positions_source: vendor
+  positions_source_description: >-
+    Space Ranger 2.0.0, run by 10x Genomics, placed the spots on the immunofluorescence image and called the 3,458
+    spots under tissue; the dataset page lists no manual alignment file among the inputs.
+  counts_source: vendor
+  counts_source_description: >-
+    10x Genomics counted UMIs per spot with Space Ranger 2.0.0 (`spaceranger count`, chemistry Visium V4 Slide - FFPE
+    v2) against the Visium Human Transcriptome Probe Set v2.0 on reference GRCh38-2020-A, with probe filtering on; the
+    matrix holds the 3,458 spots under tissue.
+evidence:
+  dataset_url:
+    - quote: "Spatial Gene Expression dataset analyzed using Space Ranger 2.0.0"
+      url: https://web.archive.org/web/20260813000343/https://www.10xgenomics.com/datasets/human-melanoma-if-stained-ffpe-2-standard
+    - quote: "\"title\":\"Feature / barcode matrix HDF5 (filtered)\",\"url\":\"https://cf.10xgenomics.com/samples/spatial-exp/2.0.0/CytAssist_FFPE_Human_Skin_Melanoma/CytAssist_FFPE_Human_Skin_Melanoma_filtered_feature_bc_matrix.h5\""
+      url: https://web.archive.org/web/20260813000343/https://www.10xgenomics.com/datasets/human-melanoma-if-stained-ffpe-2-standard
+    - quote: "\"title\":\"Spatial imaging data\",\"url\":\"https://cf.10xgenomics.com/samples/spatial-exp/2.0.0/CytAssist_FFPE_Human_Skin_Melanoma/CytAssist_FFPE_Human_Skin_Melanoma_spatial.tar.gz\""
+      url: https://web.archive.org/web/20260813000343/https://www.10xgenomics.com/datasets/human-melanoma-if-stained-ffpe-2-standard
+  dataset_license:
+    - quote: "This dataset is licensed under the Creative Commons Attribution 4.0 International (CC BY 4.0) license."
+      url: https://web.archive.org/web/20260813000343/https://www.10xgenomics.com/datasets/human-melanoma-if-stained-ffpe-2-standard
+  dataset_data_access:
+    - quote: "\"title\":\"Feature / barcode matrix HDF5 (filtered)\",\"url\":\"https://cf.10xgenomics.com/samples/spatial-exp/2.0.0/CytAssist_FFPE_Human_Skin_Melanoma/CytAssist_FFPE_Human_Skin_Melanoma_filtered_feature_bc_matrix.h5\""
+      url: https://web.archive.org/web/20260813000343/https://www.10xgenomics.com/datasets/human-melanoma-if-stained-ffpe-2-standard
+    - quote: "\"title\":\"Spatial imaging data\",\"url\":\"https://cf.10xgenomics.com/samples/spatial-exp/2.0.0/CytAssist_FFPE_Human_Skin_Melanoma/CytAssist_FFPE_Human_Skin_Melanoma_spatial.tar.gz\""
+      url: https://web.archive.org/web/20260813000343/https://www.10xgenomics.com/datasets/human-melanoma-if-stained-ffpe-2-standard
+    - quote: "\"title\":\"FASTQs\",\"url\":\"https://cf.10xgenomics.com/samples/spatial-exp/2.0.0/CytAssist_FFPE_Human_Skin_Melanoma/CytAssist_FFPE_Human_Skin_Melanoma_fastqs.tar\""
+      url: https://web.archive.org/web/20260813000343/https://www.10xgenomics.com/datasets/human-melanoma-if-stained-ffpe-2-standard
+  dataset_genome_reference:
+    - quote: "#reference_genome=GRCh38"
+      url: https://cf.10xgenomics.com/samples/spatial-exp/2.0.0/CytAssist_FFPE_Human_Skin_Melanoma/CytAssist_FFPE_Human_Skin_Melanoma_probe_set.csv
+    - quote: "[\"Transcriptome\",\"GRCh38-2020-A\"]"
+      url: https://cf.10xgenomics.com/samples/spatial-exp/2.0.0/CytAssist_FFPE_Human_Skin_Melanoma/CytAssist_FFPE_Human_Skin_Melanoma_web_summary.html
+  dataset_gene_annotation:
+    - quote: "#reference_version=2020-A"
+      url: https://cf.10xgenomics.com/samples/spatial-exp/2.0.0/CytAssist_FFPE_Human_Skin_Melanoma/CytAssist_FFPE_Human_Skin_Melanoma_probe_set.csv
+    - quote: "[\"Reference Path\",\"/mnt/scratch2/spaceranger-2.0.0/refdata-gex-GRCh38-2020-A\"]"
+      url: https://cf.10xgenomics.com/samples/spatial-exp/2.0.0/CytAssist_FFPE_Human_Skin_Melanoma/CytAssist_FFPE_Human_Skin_Melanoma_web_summary.html
+    - quote: "Human GRCh38 (GENCODE v32/Ensembl98)"
+      url: https://web.archive.org/web/20260618102639/https://www.10xgenomics.com/support/software/cell-ranger/latest/release-notes/cr-reference-release-notes
+    - quote: "Transcriptome annotations updated from Ensembl 93 to GENCODE v32 (human) and vM23 (mouse), which are equivalent to Ensembl 98."
+      url: https://web.archive.org/web/20260618102639/https://www.10xgenomics.com/support/software/cell-ranger/latest/release-notes/cr-reference-release-notes
+  dataset_cell_filtering:
+    - quote: "Contains only tissue-associated barcodes. For Visium probe-based assays, genes not in the filtered probe set are removed from the filtered matrix by default."
+      url: https://web.archive.org/web/20260516175846/https://www.10xgenomics.com/support/software/space-ranger/2.1/analysis/outputs/space-ranger-feature-barcode-matrices
+    - quote: "Spots detected under tissue: 3,458"
+      url: https://web.archive.org/web/20260813000343/https://www.10xgenomics.com/datasets/human-melanoma-if-stained-ffpe-2-standard
+    - quote: "\"filtered_bcs_transcriptome_union\":{\"threshold\":\"pass\",\"metric\":\"3,458\",\"name\":\"Number of Spots Under Tissue\"}"
+      url: https://cf.10xgenomics.com/samples/spatial-exp/2.0.0/CytAssist_FFPE_Human_Skin_Melanoma/CytAssist_FFPE_Human_Skin_Melanoma_web_summary.html
+  image_source:
+    - quote: "10x Genomics obtained FFPE Human Melanoma tissue blocks from Avaden Biosciences."
+      url: https://web.archive.org/web/20260813000343/https://www.10xgenomics.com/datasets/human-melanoma-if-stained-ffpe-2-standard
+    - quote: "Tissue sections of 5 µm was placed on a standard glass slide, deparaffinized followed by immunofluorescence (IF) staining."
+      url: https://web.archive.org/web/20260813000343/https://www.10xgenomics.com/datasets/human-melanoma-if-stained-ffpe-2-standard
+    - quote: "Channel 2 = 1:100 Vimentin, 488 nm, (Biolegend Cat. No. 677809)"
+      url: https://web.archive.org/web/20260813000343/https://www.10xgenomics.com/datasets/human-melanoma-if-stained-ffpe-2-standard
+    - quote: "image was acquired using Olympus VS200 Slide Scanning Microscope with these settings:"
+      url: https://web.archive.org/web/20260813000343/https://www.10xgenomics.com/datasets/human-melanoma-if-stained-ffpe-2-standard
+    - quote: "Olympus Objective magnification: 20x UPLXAPO Objective"
+      url: https://web.archive.org/web/20260813000343/https://www.10xgenomics.com/datasets/human-melanoma-if-stained-ffpe-2-standard
+  positions_source:
+    - quote: "[\"Pipeline Version\",\"spaceranger-2.0.0\"]"
+      url: https://cf.10xgenomics.com/samples/spatial-exp/2.0.0/CytAssist_FFPE_Human_Skin_Melanoma/CytAssist_FFPE_Human_Skin_Melanoma_web_summary.html
+    - quote: "[\"Slide Serial Number\",\"V42A20-355-A1\"]"
+      url: https://cf.10xgenomics.com/samples/spatial-exp/2.0.0/CytAssist_FFPE_Human_Skin_Melanoma/CytAssist_FFPE_Human_Skin_Melanoma_web_summary.html
+    - quote: "\"title\":\"Microscope image without fiducial frame (TIFF)\""
+      url: https://web.archive.org/web/20260813000343/https://www.10xgenomics.com/datasets/human-melanoma-if-stained-ffpe-2-standard
+  counts_source:
+    - quote: "Spatial Gene Expression dataset analyzed using Space Ranger 2.0.0"
+      url: https://web.archive.org/web/20260813000343/https://www.10xgenomics.com/datasets/human-melanoma-if-stained-ffpe-2-standard
+    - quote: "[\"Pipeline Version\",\"spaceranger-2.0.0\"]"
+      url: https://cf.10xgenomics.com/samples/spatial-exp/2.0.0/CytAssist_FFPE_Human_Skin_Melanoma/CytAssist_FFPE_Human_Skin_Melanoma_web_summary.html
+    - quote: "[\"Probe Set Name\",\"Visium Human Transcriptome Probe Set v2.0\"]"
+      url: https://cf.10xgenomics.com/samples/spatial-exp/2.0.0/CytAssist_FFPE_Human_Skin_Melanoma/CytAssist_FFPE_Human_Skin_Melanoma_web_summary.html
+    - quote: "[\"Filter Probes\",\"On\"]"
+      url: https://cf.10xgenomics.com/samples/spatial-exp/2.0.0/CytAssist_FFPE_Human_Skin_Melanoma/CytAssist_FFPE_Human_Skin_Melanoma_web_summary.html
+    - quote: "[\"Chemistry\",\"Visium V4 Slide - FFPE v2\"]"
+      url: https://cf.10xgenomics.com/samples/spatial-exp/2.0.0/CytAssist_FFPE_Human_Skin_Melanoma/CytAssist_FFPE_Human_Skin_Melanoma_web_summary.html
+annotation_candidates:
+  - column: analysis/clustering/gene_expression_graphclust/clusters.csv (and gene_expression_kmeans_2_clusters to _10_clusters)
+    what: >-
+      Space Ranger's graph-based and k-means clusters of the spots, in the separate analysis tarball
+      (`CytAssist_FFPE_Human_Skin_Melanoma_analysis.tar.gz`) that the loader does not download; not verified by anyone,
+      so not ground truth
+    source: vendor
+    method: algorithmic
+    evidence:
+      - quote: "\"title\":\"Clustering analysis\""
+        url: https://web.archive.org/web/20260813000343/https://www.10xgenomics.com/datasets/human-melanoma-if-stained-ffpe-2-standard
+suggested_obs:
+  disease_ontology_term_id:
+    value: "MONDO:0005105"
+    label: melanoma
+    evidence:
+      - quote: "Diagnosis: Skin, Malignant Melanoma"
+        url: https://web.archive.org/web/20260813000343/https://www.10xgenomics.com/datasets/human-melanoma-if-stained-ffpe-2-standard
+      - quote: "\"diseaseStates\":[\"melanoma\"]"
+        url: https://web.archive.org/web/20260813000343/https://www.10xgenomics.com/datasets/human-melanoma-if-stained-ffpe-2-standard
+notes: |
+  Pages read. The dataset page is the orchestrator's local copy of the Internet Archive snapshot of 2026-08-13 (cited as
+  the evidence URL). Its file list (__NEXT_DATA__) links exactly the two files the launch entry downloads
+  (2.0.0/CytAssist_FFPE_Human_Skin_Melanoma filtered_feature_bc_matrix.h5 and spatial.tar.gz), so it is this dataset.
+  web_summary.html, probe_set.csv and metrics_summary.csv were downloaded from cf.10xgenomics.com and quoted directly.
+  The GRCh38-2020-A annotation comes from the cached Cell Ranger reference release notes; the filtered-matrix
+  definition from the cached Space Ranger 2.1 documentation (same as the pilot). The spatial tarball download stalled
+  (cf.10xgenomics.com was very slow), so the scale factors and the channels of the high-resolution image were not
+  checked; the claim that the hi-res image is a downsample of the microscope (Olympus VS200) image rests on the page
+  listing "Microscope image without fiducial frame (TIFF)" as an input, as for the pilot.
+
+  dataset_reference: left out. The page cites no publication and gives no DOI (only the generic "10x citation
+  guidelines"); no entry for this dataset in common/library.bib. dataset_source_id: left out (10x Genomics has no prefix
+  in SOURCE_ID_PREFIXES). dataset_source_version: left out (the page is not versioned).
+
+  Licence: the sentence is on the dataset's own page, linking https://creativecommons.org/licenses/by/4.0/.
+  Data access: open; the page links the matrix, the spatial tarball and even the FASTQs and BAM on cf.10xgenomics.com
+  with no application (unlike the human heart dataset, raw reads are offered too).
+
+  Gene panel: left out, as for the pilot: probe-based but whole-transcriptome ("Visium Human Transcriptome Probe Set
+  v2.0", 54,580 probes in the probe CSV; "Number of Genes" 18,085 in metrics_summary.csv). If the maintainer wants
+  probe-based assays to name their probe set, the value would be "Visium Human Transcriptome Probe Set v2.0".
+
+  Positions and cell filtering: unlike the pilot, the page lists no manual alignment file among the inputs (FASTQs,
+  Image (TIFF), Probe Set, Microscope image without fiducial frame), so fiducial alignment and tissue detection were
+  presumably Space Ranger's automatic ones (with the CytAssist image registered to the microscope image); no page states
+  this explicitly. The filtered matrix holds the 3,458 spots called under tissue, 69.3% of the 4,992 spots of the
+  capture area (metrics "Fraction of Spots Under Tissue" 0.6927), hence `unfiltered`. The web summary records "Image
+  Reorientation: Rotation + Mirror". The launch's spot_filter_min_genes / gene_filter_min_spots / remove_mitochondrial
+  are later processing, not the source.
+
+  Image: stored as `image` (launch has "stain": "if"). The page's IF panel: Channel 1 DAPI, Channel 2 Vimentin (488),
+  Channel 3 PCNA (594), Channel 4 CD8a (647). The launch comment says the hi-res image has three stains; with four
+  channels on the page, the PNG presumably shows at most three of them (not verified because the tarball did not
+  download); the maintainer may want the channel names recorded in the image description.
+
+  Small discrepancy: the page says "Median UMI Counts per Spot: 27,894" (as does the web summary), but
+  metrics_summary.csv has 26579.5. Not used in any value.
+
+  Tissue and donor (no donor columns, no sensitive columns): FFPE human melanoma blocks from the tissue vendor Avaden
+  Biosciences; "Diagnosis: Skin, Malignant Melanoma"; page metadata Species Human, Anatomical Entity Skin,
+  Preservation Method FFPE, Disease State melanoma, Date Published 2022-07-12. No age, sex, body site or stage given.
+  Library: CG000495; NovaSeq flow cell HNNNMDSX3, 55,952 reads per spot; slide V42A20-355, area A1.
+
+  Comparison with the launch entry: the description matches the page's first paragraph verbatim. dataset_summary
+  matches the web summary's "Sample Description". Species human (NCBITaxon:9606) matches "Species Human". Assay
+  EFO:0022859 "Visium CytAssist Spatial Gene Expression, 6.5mm" (checked on OLS4: CytAssist, 4,992 spots, 6.5 mm) is
+  consistent with chemistry "Visium V4 Slide - FFPE v2", the Visium CytAssist instrument on the page and 3,458 / 4,992
+  spots. Tissue UBERON:0002097 "skin of body" (checked on OLS4) matches "Anatomical Entity Skin"; the page does not say
+  where on the body, so no finer term is supported. The dataset is tumour tissue (malignant melanoma); if the
+  maintainer records disease, the page's statement is the evidence. No suggested_obs.

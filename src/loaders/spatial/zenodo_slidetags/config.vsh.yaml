@@ -1,69 +1,58 @@
+__merge__: /src/api/comp_spatial_loader.yaml
 name: zenodo_slidetags
 namespace: loaders/spatial
 description: |
-  Download a compressed file containing gene expression matrix and spatial locations from zenodo.
+  Load a Slide-tags dataset of Russell et al. (2023), as published in a tarball on Zenodo, as a raw
+  spatial dataset: the nuclei as circles of `--radius` around their position, and a table of the
+  gene expression counts per nucleus with the cell types of `spatial.csv`. Only the nuclei with both
+  counts and a position are kept. `global` is in micrometers, the units of the positions.
+
+  Slide-tags sequences single nuclei and places each on the tissue afterwards from the spatial
+  barcodes it captured, so a dataset has counts, positions and cell types, and no image,
+  segmentation or transcript locations. The circles are not a segmentation: their radius is
+  nominal. Arguments for the items a Slide-tags dataset never has are refused.
+
+  The input format does not say who made the counts, the positions or the cell types, nor how the
+  cell types were made, so `--counts_source`, `--positions_source` and `--cell_type_source` are
+  required, with their `_method` (cell types) and `_source_description`.
+
+  Every file of the source and every column of the files it reads is accounted for: the loader
+  fails on a file or a column that it neither reads nor knowingly leaves out (macOS metadata
+  files, the feature type column when every feature is `Gene Expression`).
 argument_groups:
   - name: Inputs
     arguments:
-      - name: --input_data
-        type: string
-        description: URL to the file.
-        required: true
-  - name: Outputs
-    arguments:
-      - name: --dataset
+      - name: --input
         type: file
-        direction: output
-        description: Output h5ad file
+        direction: input
+        description: |
+          The tarball of a Slide-tags dataset on Zenodo, with the 10x matrix files (`matrix.mtx.gz`,
+          `barcodes.tsv.gz`, `features.tsv.gz`) and `spatial.csv` (the position and cell type of each
+          nucleus) in one directory, or the extracted directory. In a Nextflow workflow this can also be
+          a URL, which Nextflow downloads.
         required: true
-        example: dataset.h5ad
-  - name: Metadata
-    arguments:
-      - name: --dataset_id
-        type: string
-        description: Unique identifier of the dataset.
-        required: true
-      - name: --dataset_name
-        type: string
-        description: Nicely formatted name.
-        required: true
-      - name: --dataset_url
-        type: string
-        description: Link to the original source of the dataset.
-        required: false
-      - name: --dataset_reference
-        type: string
-        multiple: true
-        description: Bibtex reference of the paper in which the dataset was published.
-        required: false
-      - name: --dataset_summary
-        type: string
-        description: Short description of the dataset.
-        required: true
-      - name: --dataset_description
-        type: string
-        description: Long description of the dataset.
-        required: true
-      - name: --dataset_organism
-        type: string
-        multiple: true
-        description: The organism of the dataset.
-        required: false
-  - name: Gene or spot filtering
-    description: Arguments related to filtering cells and genes by counts.
+        example: https://zenodo.org/records/12785822/files/slidetag_human_cortex.tar.gz?download=1
+      - name: --radius
+        type: double
+        description: |
+          Radius of the circle drawn around the position of a nucleus, in micrometers. Slide-tags
+          gives a position per nucleus and no outline, so the radius is nominal.
+        default: 5
+  - name: Gene or nucleus filtering
+    description: Arguments related to filtering nuclei and genes by counts.
     arguments:
       - name: --spot_filter_min_genes
         type: integer
-        description: Remove spots with less than this number of genes.
+        description: Remove nuclei with less than this number of genes.
         required: false
         example: 200
       - name: --spot_filter_min_counts
         type: integer
-        description: Remove spots with less than this number of counts.
+        description: Remove nuclei with less than this number of counts.
         required: false
       - name: --gene_filter_min_spots
         type: integer
-        description: Remove genes expressed in less than this number of cells.
+        description: Remove genes expressed in less than this number of nuclei.
         required: false
         example: 50
       - name: --gene_filter_min_counts
@@ -72,19 +61,27 @@ argument_groups:
         required: false
       - name: --remove_mitochondrial
         type: boolean
-        description: Remove mitochondrial genes?
+        description: Remove mitochondrial genes (gene names starting with `MT-`, `mt-` or `mt:`)?
         required: false
-
 resources:
   - type: python_script
     path: script.py
+  - path: /src/utils/spatialdata_utils.py
+  - path: /src/utils/spatial_ground_truth.py
+  - path: /src/utils/dataset_metadata.py
+  - path: /src/utils/source_keys.py
 test_resources:
   - type: python_script
     path: test.py
-
+  - path: /src/utils/spatialdata_utils.py
+  - path: /src/utils/spatial_ground_truth.py
+  - path: /src/utils/dataset_metadata.py
+  - path: /src/utils/spatialdata_test_data.py
 engines:
   - type: docker
-    image: openproblems/base_python:1
+    image: openproblems/base_python_spatial:1
 runners:
   - type: executable
   - type: nextflow
+    directives:
+      label: [midmem, midcpu, midtime]

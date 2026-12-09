@@ -1,0 +1,163 @@
+id: cellxgene_census/hypomap
+metadata:
+  dataset_url: https://cellxgene.cziscience.com/collections/d86517f0-fa7e-4266-b82e-a521350d6d36
+  dataset_reference: [10.1038/s42255-022-00657-y]
+  dataset_source_id:
+    - "cellxgene.collection:d86517f0-fa7e-4266-b82e-a521350d6d36"
+    - "doi:10.17863/CAM.87955"
+    - "geo:GSE207736"
+    - "geo:GSE132355"
+    - "geo:GSE193921"
+    - "geo:GSE132730"
+    - "geo:GSE113576"
+    - "geo:GSE172204"
+    - "insdc.sra:SRP135960"
+    - "geo:GSE167927"
+    - "geo:GSE172461"
+    - "geo:GSE130597"
+    - "geo:GSE132608"
+    - "geo:GSE119960"
+    - "geo:GSE93374"
+    - "doi:10.17632/ypx3sw2f7c.3"
+    - "geo:GSE125065"
+    - "geo:GSE117295"
+    - "geo:GSE146692"
+    - "geo:GSE87544"
+  dataset_source_version: "2025-11-08"
+  dataset_license: CC-BY-4.0
+  dataset_license_url: https://cellxgene.cziscience.com/docs/032__Contribute%20and%20Publish%20Data
+  dataset_data_access: not_applicable
+  dataset_genome_reference: GRCm38
+  dataset_gene_annotation: Ensembl 100
+  dataset_cell_filtering: author_filtered
+  counts_source: author
+  counts_source_description: >-
+    The HypoMap authors re-aligned the reads of the public datasets and their own nucSeq data to GRCm38 with Ensembl
+    gene model 100, using Cell Ranger 6.0.1 (5.0.1 for nucSeq) for 10x data and STAR 2.7.5 with Drop-seq tools 2.3
+    for Drop-seq data; for one study (Kim et al.) they used the count table of its authors. CELLxGENE stores these
+    raw counts with gene identifiers harmonised to its schema's reference.
+  batch_source: loader
+  batch_source_description: >-
+    Each value of the CELLxGENE `donor_id` column is a batch; in this dataset these are SRA run identifiers or
+    `pooled`.
+  cell_type_source: author
+  cell_type_method: both
+  cell_type_source_description: >-
+    The authors harmonised the original studies' annotations into major cell classes and clustered the integrated
+    data, manually naming the top cluster levels; the CELLxGENE `cell_type` column holds Cell Ontology terms for these
+    coarse classes, and who mapped them to CL is not documented.
+evidence:
+  dataset_url:
+    - quote: '"collection_url":"https://cellxgene.cziscience.com/collections/d86517f0-fa7e-4266-b82e-a521350d6d36"'
+      url: https://api.cellxgene.cziscience.com/curation/v1/collections/d86517f0-fa7e-4266-b82e-a521350d6d36
+  dataset_reference:
+    - quote: '"doi":"10.1038/s42255-022-00657-y"'
+      url: https://api.cellxgene.cziscience.com/curation/v1/collections/d86517f0-fa7e-4266-b82e-a521350d6d36
+  dataset_source_id:
+    - quote: '"link_name":"GSE132355","link_type":"RAW_DATA","link_url":"https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE132355"'
+      url: https://api.cellxgene.cziscience.com/curation/v1/collections/d86517f0-fa7e-4266-b82e-a521350d6d36
+    - quote: '"link_name":"SRP135960","link_type":"RAW_DATA","link_url":"https://www.ebi.ac.uk/ena/browser/view/SRP135960"'
+      url: https://api.cellxgene.cziscience.com/curation/v1/collections/d86517f0-fa7e-4266-b82e-a521350d6d36
+    - quote: '"link_url":"https://data.mendeley.com/datasets/ypx3sw2f7c/3"'
+      url: https://api.cellxgene.cziscience.com/curation/v1/collections/d86517f0-fa7e-4266-b82e-a521350d6d36
+    - quote: '"doi":{"id":"10.17632/ypx3sw2f7c.3"'
+      url: https://data.mendeley.com/public-api/datasets/ypx3sw2f7c
+    - quote: "the Seurat object containing the HypoMap, which is required to reproduce the shown figures and to project new data, is deposited at University of Cambridge’s Apollo Repository (10.17863/CAM.87955) in standard RDS format."
+      url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC9584816/fullTextXML
+    - quote: "The nucSeq and the bacTRAP profiling data for Agrp , Glp1r , and Pomc neurons are available from the Gene Expression Omnibus (GEO), accession numbers: GSE207736 and GSE208355 , respectively."
+      url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC9584816/fullTextXML
+  dataset_license:
+    - quote: "If I choose to publish this data publicly on CELLxGENE Discover, I understand that (1) anyone will be able to access it subject to a CC-BY 4.0 license, meaning they can download, share, and use the data without restriction beyond providing attribution to the original data contributor(s)"
+      url: https://cellxgene.cziscience.com/docs/032__Contribute%20and%20Publish%20Data
+  dataset_genome_reference:
+    - quote: "For 10X datasets (including nucSeq), Cellranger Version 6.0.1 (5.0.1 for nucSeq) was used to (1) map sequence reads to the mouse genome GRCm38 (mm10); and (2) perform the UMI and gene-level counts against Ensembl gene model V100, with Gm28040 removed to recover Kiss1 expression."
+      url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC9584816/fullTextXML
+    - quote: "For each Drop-seq library, the sequence alignment of the biological reads was performed using STAR 2.7.5 to the mouse genome GRCm38 to generate a BAM file containing mapped reads."
+      url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC9584816/fullTextXML
+  dataset_gene_annotation:
+    - quote: "The deduplicated BAM file was then further annotated with genes using the gene model above (GRCm38, Ensembl V100 minus Gm28040) using ‘TagReadWithGeneFunction’ from Drop-seq tools (version 2.3)"
+      url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC9584816/fullTextXML
+  dataset_cell_filtering:
+    - quote: "Each dataset was further filtered to contain cells with a minimum of 1,000 UMIs per cell and a maximum fraction of mitochondrial genes of 0.1."
+      url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC9584816/fullTextXML
+    - quote: "If cells of a cluster had a high average score for more than one cell type, the cluster was marked and subsequently removed."
+      url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC9584816/fullTextXML
+  counts_source:
+    - quote: "The per-cell gene count tables (in HDF5) generated by the software were then used for downstream analyses."
+      url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC9584816/fullTextXML
+    - quote: "and digital gene expression was performed using ‘DigitalExpression’ command from Drop-seq tools, using a minimum number of transcript cut-off of 800 UMIs to generate a gene-level expression matrix for all cells detected, in a tab-delimited text format."
+      url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC9584816/fullTextXML
+    - quote: '"raw_data_location":"raw.X"'
+      url: https://api.cellxgene.cziscience.com/curation/v1/collections/d86517f0-fa7e-4266-b82e-a521350d6d36
+    - quote: "Values MUST be de-duplicated molecule counts."
+      url: https://raw.githubusercontent.com/chanzuckerberg/single-cell-curation/main/schema/7.0.0/schema.md
+  batch_source:
+    - quote: '"donor_id":["pooled","SRR6854065_SRR6854066","SRR6854077_SRR6854080","SRR6854090"'
+      url: https://api.cellxgene.cziscience.com/curation/v1/collections/d86517f0-fa7e-4266-b82e-a521350d6d36
+  cell_type_source:
+    - quote: "We harmonized the annotations of major cell types (’classes’) to be comparable across datasets, including: neurons, tanycytes, astrocytes, oligodendrocytes, ependymocytes, immune cells, vascular/endothelial cells, and fibroblasts."
+      url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC9584816/fullTextXML
+    - quote: "Additionally, for the highest three cluster levels, we manually annotated well-described cell type labels where applicable."
+      url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC9584816/fullTextXML
+  cell_type_method:
+    - quote: "The first clustering level was manually defined on the basis of the known annotation for neurons and non-neuronal cell types, and a Leiden clustering with seven groups was chosen as the second level (segregating into GABAergic and glutamatergic neurons and five major non-neuronal cell groups)."
+      url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC9584816/fullTextXML
+    - quote: "We manually adjusted some small problematic clusters (for example, PMCH-neurons that were grouped with non-neuronal cell types)."
+      url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC9584816/fullTextXML
+    - quote: "<td>Curator MUST annotate.</td>"
+      url: https://raw.githubusercontent.com/chanzuckerberg/single-cell-curation/main/schema/7.0.0/schema.md
+annotation_candidates:
+  - column: "C7 / C25 / C66 / C185 / C286 / C465 cluster levels (exact column names not verified)"
+    what: >-
+      The seven hierarchical HypoMap cluster levels, named by marker genes; only in the original CELLxGENE h5ad and the
+      Apollo Seurat object, not in the Census obs that the loader reads.
+    source: author
+    method: both
+    evidence:
+      - quote: "In total, 7 clustering levels yielding between 2 and 680 clusters were generated."
+        url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC9584816/fullTextXML
+      - quote: "For the first three levels of the tree, we manually set the names of clusters on the basis of the previously curated major cell types (‘class’) and, in some cases, specific neuronal markers."
+        url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC9584816/fullTextXML
+  - column: "predicted region of origin (exact column name not verified)"
+    what: Predicted hypothalamic region of each neuron cluster; not in the Census obs.
+    source: author
+    method: both
+    evidence:
+      - quote: "We further checked many clusters manually and changed the final annotation shown in the paper figures to the second- or third-highest prediction for well-documented cell types."
+        url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC9584816/fullTextXML
+notes: |
+  - Data is mouse only (organism NCBITaxon:10090 in the collection record), so dataset_data_access is not_applicable.
+    The loader writes assay, tissue and cell type per cell from the Census obs, so no suggested_obs.
+  - dataset_source_version: the evidence is the SHARED entry of scripts/create_resources/cellxgene_census.py
+    (file URL is local, not a web page). Census release.json (https://census.cellxgene.cziscience.com/cellxgene-census/v1/release.json)
+    marks 2025-11-08 as stable and LTS.
+  - Version drift: the collection was revised on 2026-10-16 (dataset_version_id 2408fb24-..., schema 7.1.0, h5ad
+    3,814,401,380 bytes); the h5ad in Census 2025-11-08 (s3 cell-census/2025-11-08/h5ads/dbb4e1ed-....h5ad) is
+    3,814,481,296 bytes, so the Census holds an earlier version. The Census schema on GitHub main says Census datasets are
+    on CELLxGENE schema 7.0.0, which is why schema quotes cite 7.0.0; I did not read census_info of the 2025-11-08 build
+    to confirm its dataset_schema_version.
+  - Genome / annotation: the values describe how the authors counted (GRCm38, Ensembl 100). CELLxGENE schema 7.0.0
+    pins mouse feature ids to "GENCODE vM37 (GRCm39) Ensembl 114", so CELLxGENE/Census gene ids were harmonised to that
+    reference after counting. For Kim et al. (Mendeley 10.17632/ypx3sw2f7c.3) the authors' count table was used, whose
+    reference the HypoMap paper does not state. Maintainer to decide which reference to report.
+  - counts_source description wording on Drop-seq/Kim et al. is from the paper's Methods ("Dataset download" and
+    "Sequence alignment, UMI and gene count").
+  - Batch: donor_id holds SRA run ids or "pooled"; "pooled" groups many cells into one batch. The collection's
+    batch_condition is ['Dataset', 'Batch_ID', 'Sample_ID'], but these author columns are not in the Census obs. The
+    authors detected within-dataset batches with a random-forest procedure (paper, "Batch identification").
+    Maintainer to decide whether donor_id is an adequate batch.
+  - Cell type: the CL terms in Census are coarse (astrocyte, endothelial cell, ependymal cell, hypendymal cell, ...),
+    matching the authors' harmonised classes. The CELLxGENE schema only says "Curator MUST annotate"; the collection
+    record names a CELLxGENE curator (curator_name field), and no page says whether the authors or the CELLxGENE curator
+    mapped the classes to CL. If the CL mapping is regarded as the curator's, cell_type_source would be third_party.
+  - is_primary_data: the record lists 384,925 cells of which 363,504 are primary; the loader does not filter on
+    is_primary_data, so non-primary (duplicate) cells are included. Maintainer to decide.
+  - Annotation candidates: I could not open the 3.8 GB h5ad remotely (h5py unavailable), so the column names of the
+    cluster levels and region annotation are not verified. Census obs only contains standard schema columns.
+  - Sensitive columns: none; no human donors.
+  - Mendeley (10.17632/ypx3sw2f7c.3) is the Kim et al. VMH count table listed as DATA_SOURCE on the collection.
+    GSE208355, GSE137626 and GSE153753 (bacTRAP) are cited in the paper but are not part of the single-cell atlas, so
+    they are left out.
+  - Licence: CC-BY-4.0 from the CELLxGENE submission terms; the AWS Open Data registry entry for the Census
+    (https://registry.opendata.aws/biohub-cellxgene-census/) also lists "License CC-BY 4.0". The HypoMap paper itself
+    does not state a data licence.

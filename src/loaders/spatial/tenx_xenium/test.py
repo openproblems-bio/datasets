@@ -30,6 +30,7 @@ meta = {
 ## VIASH END
 
 sys.path.append(meta["resources_dir"])
+import dataset_metadata
 import spatial_ground_truth
 import spatialdata_test_data
 import spatialdata_utils
@@ -43,9 +44,20 @@ PAR = {
   "dataset_id": "tenx_xenium_test",
   "dataset_name": "Xenium test",
   "dataset_url": URL,
-  "dataset_reference": ["foo2000bar"],
+  "dataset_reference": ["10.1000/foo2000bar"],
   "dataset_summary": "A short summary.",
   "dataset_description": "A couple of paragraphs worth of text.",
+  "dataset_license": "CC-BY-4.0",
+  "dataset_license_url": "https://creativecommons.org/licenses/by/4.0/",
+  "dataset_data_access": "open",
+  "dataset_genome_reference": "not_reported",
+  "dataset_gene_annotation": "not_reported",
+  "dataset_gene_panel": "Xenium Human Multi-Tissue and Cancer Panel",
+  "dataset_cell_filtering": "unfiltered",
+  "counts_source": "vendor",
+  "counts_source_description": "Counted by Xenium Onboard Analysis, as a test says.",
+  "cell_type_source": "author",
+  "cell_type_method": "manual",
   "cell_type_source_description": "Made up for this test. These are not cell types.",
   "organism": "Homo sapiens",
   "organism_ontology_term_id": "NCBITaxon:9606",
@@ -62,8 +74,10 @@ ANNOTATIONS = [
   "--cell_type_column", "final_CT", "--cell_type_missing", "Low quality;Unclear", "--obs_columns", "lineage;sample;plate",
 ]
 
-# the items that the loader takes from the output of the vendor
-VENDOR_ITEMS = ["image", "transcripts", "nucleus_segmentation", "cell_segmentation", "transcript_assignment", "counts"]
+# the items that the loader takes from the output of the vendor, and gives a source when none is given; the counts
+# always have one
+VENDOR_ITEMS = ["image", "transcripts", "nucleus_segmentation", "cell_segmentation", "transcript_assignment"]
+VENDOR_ANNOTATIONS = [item for item in VENDOR_ITEMS if spatial_ground_truth.ITEMS[item].annotation]
 
 # feature names of the control probes, codewords and blanks of a Xenium panel
 NOT_GENES = re.compile(r"^(NegControl|BLANK|Blank|UnassignedCodeword|DeprecatedCodeword|GenomicControl|Intergenic)")
@@ -186,13 +200,18 @@ software = f"Xenium Onboard Analysis {experiment['analysis_sw_version'].removepr
 taken = f"Taken from the output of {software}."
 assert re.fullmatch(r"Taken from the output of Xenium Onboard Analysis [0-9.]+\.", taken), taken
 assert "xenium_ranger" not in experiment
+fields = [key for key, field in dataset_metadata.FIELDS.items() if field.argument]
 assert sdata.attrs == {
-  **{key: PAR[key] for key in spatialdata_utils.DATASET_KEYS},
+  **{key: PAR[key] for key in fields if key in PAR},
+  "dataset_schema_version": dataset_metadata.SCHEMA_VERSION,
+  **{f"dataset_{column}": PAR[column] for column in dataset_metadata.CONSTANT_COLUMNS},
   **{f"{item}_source": "vendor" for item in VENDOR_ITEMS},
+  **{f"{item}_method": "algorithmic" for item in VENDOR_ANNOTATIONS},
   **{f"{item}_source_description": taken for item in VENDOR_ITEMS},
-  "cell_type_source": "author",
-  "cell_type_source_description": PAR["cell_type_source_description"],
+  **{key: PAR[key] for key in ["counts_source", "counts_source_description"]},
+  **{key: PAR[key] for key in ["cell_type_source", "cell_type_method", "cell_type_source_description"]},
   "micrometers_per_unit": experiment["pixel_size"],
+  "ground_truth_level": "moderate",
 }, sdata.attrs
 
 print(">> Every element is in global only", flush=True)
@@ -295,10 +314,11 @@ flags = spatial_ground_truth.flags(spatialdata_utils.inventory(sdata))
 assert flags["has_transcripts"] and flags["has_morphology_image"], flags
 assert flags["observation_unit"] == "cell", flags
 
-print(">> The cell types are ground truth, the vendor segmentation and assignment are not", flush=True)
-assert flags["has_cell_types"] and flags["ground_truth_level"] == "moderate", flags
-for key in ["has_cell_segmentation", "has_nucleus_segmentation", "has_transcript_assignment"]:
-  assert flags[key] is False, (key, flags)
+print(">> The cell types are ground truth, the segmentation and assignment of the vendor are not", flush=True)
+assert flags["ground_truth"] == ["cell_type"] and flags["ground_truth_level"] == "moderate", flags
+# the vendor's annotations are there, they just are not ground truth
+for key in ["has_cell_types", "has_cell_segmentation", "has_nucleus_segmentation", "has_transcript_assignment"]:
+  assert flags[key] is True, (key, flags)
 
 print(">> The output matches the raw spatial format", flush=True)
 with open(meta["config"]) as f:
@@ -323,7 +343,29 @@ assert files_out.keys() == files_again.keys(), set(files_out) ^ set(files_again)
 different = [file for file in files_out if files_out[file] != files_again[file]]
 assert different == [], different
 
-print(">> Descriptions of the sources replace the sentences of the loader, which names Xenium Ranger when it was used", flush=True)
+print(">> A disease is stored as constant columns of obs only when given, and not in the attrs", flush=True)
+DISEASE = {"disease": "normal", "disease_ontology_term_id": "PATO:0000461"}
+DISEASE_ARGS = [argument for key, value in DISEASE.items() for argument in [f"--{key}", value]]
+assert not set(DISEASE) & set(table.obs.columns), table.obs.columns
+with_disease = temp_dir / "disease.spatialdata.zarr"
+out = run(*loader_args(archive, with_disease, csv, [*ANNOTATIONS, *DISEASE_ARGS]))
+assert out.returncode == 0, out.stdout + out.stderr
+disease_sdata = sd.read_zarr(with_disease)
+disease_obs = disease_sdata.tables["table"].obs
+assert [column for column in disease_obs.columns if column not in table.obs.columns] == list(DISEASE)
+for key, value in DISEASE.items():
+  assert disease_obs[key].dtype == "category" and set(disease_obs[key]) == {value}, (key, set(disease_obs[key]))
+assert disease_sdata.attrs == sdata.attrs, disease_sdata.attrs
+
+print(">> A disease without its ontology term, or the other way round, fails before reading", flush=True)
+for key in DISEASE:
+  out = assert_fails(
+    "disease and disease_ontology_term_id are only given together", archive, csv,
+    [*ANNOTATIONS, f"--{key}", DISEASE[key]],
+  )
+  assert ">> Reading" not in out.stdout, out.stdout
+
+print(">> Descriptions of the sources replace the sentences of the loader", flush=True)
 ranger = temp_dir / "ranger"
 with zipfile.ZipFile(archive) as zf:
   zf.extractall(ranger)
@@ -332,7 +374,7 @@ specs_file = next(ranger.rglob("experiment.xenium"))
 specs_file.write_text(json.dumps({**experiment, "xenium_ranger": {
   "version": "xenium-9.8.7.6", "command_line": "xeniumranger relabel --id not_import-segmentation",
 }}))
-described = {item: f"The {item}, as 'described' by someone (5 µm)." for item in VENDOR_ITEMS if item != "counts"}
+described = {item: f"The {item}, as 'described' by someone (5 µm)." for item in VENDOR_ITEMS}
 args = [*ANNOTATIONS]
 for item, description in described.items():
   args += [f"--{item}_source_description", description]
@@ -342,8 +384,99 @@ assert out.returncode == 0, out.stdout + out.stderr
 assert sd.read_zarr(with_descriptions).attrs == {
   **sdata.attrs,
   **{f"{item}_source_description": description for item, description in described.items()},
-  "counts_source_description": f"{taken[:-1]}, later processed with Xenium Ranger 9.8.7.6.",
 }, sd.read_zarr(with_descriptions).attrs
+
+print(">> Without a description, the sentence of the loader names Xenium Ranger when it was used", flush=True)
+ranger_output = temp_dir / "ranger.spatialdata.zarr"
+out = run(*loader_args(ranger, ranger_output))
+assert out.returncode == 0, out.stdout + out.stderr
+assert sd.read_zarr(ranger_output).attrs == {
+  **sdata.attrs,
+  **{f"{item}_source_description": f"{taken[:-1]}, later processed with Xenium Ranger 9.8.7.6." for item in described},
+}, sd.read_zarr(ranger_output).attrs
+
+print(">> Arguments replace what the loader knows of the vendor, and set how the cell types were made", flush=True)
+# the annotations without --obs_columns
+args = [
+  *ANNOTATIONS[:4], "--cell_type_method", "algorithmic",
+  "--cell_segmentation_source", "author", "--cell_segmentation_method", "both",
+  "--cell_segmentation_source_description", "Drawn by the authors on the outlines of the vendor.",
+  "--transcripts_source", "vendor", "--nucleus_segmentation_method", "unknown",
+  "--annotation_columns", "lineage", "--annotation_columns_source", "third_party",
+  "--annotation_columns_method", "manual", "--annotation_columns_source_description", "Lineages of a later study.",
+]
+replaced = temp_dir / "replaced.spatialdata.zarr"
+out = run(*loader_args(archive, replaced, csv, args))
+assert out.returncode == 0, out.stdout + out.stderr
+replaced_sdata = sd.read_zarr(replaced)
+assert replaced_sdata.attrs == {
+  **sdata.attrs,
+  "cell_type_method": "algorithmic",
+  "cell_segmentation_source": "author",
+  "cell_segmentation_method": "both",
+  "cell_segmentation_source_description": "Drawn by the authors on the outlines of the vendor.",
+  "nucleus_segmentation_method": "unknown",
+  "annotation_columns": ["lineage"],
+  "lineage_source": "third_party",
+  "lineage_method": "manual",
+  "lineage_source_description": "Lineages of a later study.",
+}, replaced_sdata.attrs
+# the annotation columns are kept without being named by --obs_columns
+assert "lineage" in replaced_sdata.tables["table"].obs and "sample" not in replaced_sdata.tables["table"].obs
+spatialdata_utils.check_store(replaced_sdata, "The store is inconsistent:")
+replaced_flags = spatial_ground_truth.flags(spatialdata_utils.inventory(replaced_sdata))
+assert replaced_flags["ground_truth"] == ["cell_segmentation"], replaced_flags
+assert replaced_flags["has_cell_types"] and replaced_flags["has_cell_segmentation"], replaced_flags
+assert replaced_flags["ground_truth_level"] == "moderate", replaced_flags
+
+print(">> Without annotations, the output of the vendor is a dataset without ground truth", flush=True)
+CELL_TYPE_KEYS = ["cell_type_source", "cell_type_method", "cell_type_source_description"]
+
+
+def vendor_args(output, *extra):
+  """The arguments of a run without an annotations file, nor the arguments of the cell types."""
+  args = ["--input", archive, "--output", output, *extra]
+  for key, value in PAR.items():
+    if key not in CELL_TYPE_KEYS and f"--{key}" not in extra:
+      for item in value if isinstance(value, list) else [value]:
+        args += [f"--{key}", item]
+  return args
+
+
+vendor_output = temp_dir / "vendor.spatialdata.zarr"
+out = run(*vendor_args(vendor_output))
+assert out.returncode == 0, out.stdout + out.stderr
+assert ">> No annotations" in out.stdout, out.stdout
+vendor_sdata = sd.read_zarr(vendor_output)
+spatialdata_utils.check_store(vendor_sdata, "The store is inconsistent:")
+assert vendor_sdata.attrs == {
+  **{key: value for key, value in sdata.attrs.items() if key not in CELL_TYPE_KEYS},
+  "ground_truth_level": "none",
+}, vendor_sdata.attrs
+vendor_obs = vendor_sdata.tables["table"].obs
+assert not {"cell_type", "lineage", "sample", "plate"} & set(vendor_obs.columns), list(vendor_obs.columns)
+assert vendor_sdata.tables["table"].n_obs == table.n_obs
+vendor_flags = spatial_ground_truth.flags(spatialdata_utils.inventory(vendor_sdata))
+assert vendor_flags["ground_truth"] == [] and not vendor_flags["has_cell_types"], vendor_flags
+assert vendor_flags["has_cell_segmentation"] and vendor_flags["has_transcript_assignment"], vendor_flags
+
+print(">> Without annotations, the arguments of annotations are refused before anything is read", flush=True)
+for extra, message in [
+  (["--cell_type_column", "final_CT"], "--input_annotations and --cell_type_column go together"),
+  (["--input_annotations", csv], "--input_annotations and --cell_type_column go together"),
+  (["--cell_type_source", "author"], "--cell_type_source is set, but without --input_annotations"),
+  (["--cell_type_method", "manual"], "--cell_type_method is set, but without --input_annotations"),
+  (["--obs_columns", "lineage"], "--obs_columns is set, but without --input_annotations"),
+  (
+    ["--annotation_columns", "lineage", "--annotation_columns_source", "author", "--annotation_columns_method",
+     "manual", "--annotation_columns_source_description", "Lineages."],
+    "--annotation_columns is set, but without --input_annotations",
+  ),
+]:
+  failed = temp_dir / "vendor_fails.spatialdata.zarr"
+  out = run(*vendor_args(failed, *map(str, extra)))
+  assert out.returncode != 0 and message in out.stderr, out.stdout + out.stderr
+  assert ">> Reading" not in out.stdout and not failed.exists(), out.stdout
 
 print(">> An output with outlines that were imported into it fails, before it is read", flush=True)
 for command in ["xeniumranger import-segmentation --id x --nuclei outlines.geojson", "/opt/bin/xeniumranger  import-segmentation"]:
@@ -371,7 +504,10 @@ for name, data, message in [
   ("no_id.csv", pd.concat([annotations, extra.assign(cell_id="")]), "1 row without a 'cell_id'"),
   ("na_id.csv", pd.concat([annotations, extra.assign(cell_id="NA")]), "1 row without a 'cell_id'"),
   ("lower_na_id.csv", pd.concat([annotations, extra.assign(cell_id="na")]), "1 row without a 'cell_id'"),
-  ("no_labels.csv", annotations.assign(final_CT="Unclear"), "the dataset has no ground truth"),
+  (
+    "no_labels.csv", annotations.assign(final_CT="Unclear"),
+    "attrs['cell_type_source'] is set, but the dataset has no cell type annotations",
+  ),
 ]:
   assert_fails(message, archive, write_annotations(name, data))
 
@@ -386,28 +522,58 @@ for args in [
 print(">> Computed clusterings and spatial domains are refused before anything is read", flush=True)
 computed = write_annotations("computed.csv", annotations.assign(leiden="1", louvain="2", spatial_domain="cortex"))
 for args, message in [
-  (["--cell_type_column", "leiden"], "--obs_columns names leiden: computed clusterings are not kept"),
+  (["--cell_type_column", "leiden"], "--annotation_columns names leiden: computed clusterings are not kept"),
   (
     ["--cell_type_column", "final_CT", "--obs_columns", "lineage;louvain;leiden"],
-    "--obs_columns names louvain, leiden: computed clusterings are not kept",
+    "--annotation_columns names louvain, leiden: computed clusterings are not kept",
   ),
-  (["--cell_type_column", "final_CT", "--obs_columns", "lineage;spatial_domain"], "--obs_columns names spatial_domain"),
+  (
+    ["--cell_type_column", "final_CT", "--annotation_columns", "louvain", "--annotation_columns_source", "author",
+     "--annotation_columns_method", "manual", "--annotation_columns_source_description", "Clusters."],
+    "--annotation_columns names louvain: computed clusterings are not kept",
+  ),
+  (
+    ["--cell_type_column", "final_CT", "--obs_columns", "lineage;spatial_domain"],
+    "--annotation_columns names spatial_domain",
+  ),
 ]:
   out = assert_fails(message, archive, computed, args)
   assert ">> Reading" not in out.stdout, out.stdout
 
 print(">> Blank descriptions of a source are refused before anything is read", flush=True)
-for item, blank in [*[(item, " ") for item in ["cell_type", *VENDOR_ITEMS]], ("cell_type", "\u200b"), ("counts", "\u200b ")]:
+items = ["cell_type", "counts", *VENDOR_ITEMS]
+for item, blank in [*[(item, " ") for item in items], ("cell_type", "\u200b"), ("counts", "\u200b ")]:
   out = assert_fails(
-    f"--{item}_source_description is blank", archive, csv, [*ANNOTATIONS, f"--{item}_source_description", blank],
+    f"par['{item}_source_description'] is {blank!r}, expected one or two sentences", archive, csv,
+    [*ANNOTATIONS, f"--{item}_source_description", blank],
   )
   assert ">> Reading" not in out.stdout, out.stdout
+
+print(">> Every problem with the arguments is listed before anything is read", flush=True)
+out = assert_fails(
+  "The arguments are invalid:", archive, csv,
+  [
+    *ANNOTATIONS, "--dataset_license", "CC BY", "--cell_segmentation_source", "author", "--he_image_source", "vendor",
+    "--spatial_domain_method", "manual",
+  ],
+)
+assert ">> Reading" not in out.stdout, out.stdout
+problems = [line for line in out.stderr.splitlines() if line.startswith("  - ")]
+for expected in [
+  "par['dataset_license'] is 'CC BY'",
+  "par['cell_segmentation_method'] is missing for the cell segmentation",
+  "par['cell_segmentation_source_description'] is missing for the cell segmentation",
+  "--he_image_source is set, but a Xenium output has no H&E image (`he_image`)",
+  "--spatial_domain_method is set, but a Xenium output has no spatial domain annotations",
+]:
+  assert any(expected in problem for problem in problems), (expected, problems)
 
 print(">> Columns to keep that would replace a column of the table fail", flush=True)
 for column in ["cell_type", "cell_id", "region", "tissue"]:
   data = annotations.assign(**{column: annotations["cell_id"]})
   assert_fails(
-    f"--obs_columns ['{column}'] would replace", archive, write_annotations(f"replaces_{column}.csv", data),
+    f"--obs_columns or --annotation_columns ['{column}'] would replace", archive,
+    write_annotations(f"replaces_{column}.csv", data),
     ["--cell_type_column", "final_CT", "--obs_columns", column],
   )
 
@@ -463,13 +629,20 @@ not_an_archive = temp_dir / "not_an_archive.txt"
 not_an_archive.write_text("not an archive")
 assert_fails("Expected a Xenium output zip, .tar.gz or directory with experiment.xenium", not_an_archive)
 
-print(">> The annotations and the description of their source are required", flush=True)
+print(">> The annotations, and who made the cell types and how, are required", flush=True)
 args = loader_args(archive, temp_dir / "not_written.spatialdata.zarr")
-for argument in ["--input_annotations", "--cell_type_source_description"]:
+cell_type_keys = ["--cell_type_source", "--cell_type_method", "--cell_type_source_description"]
+for argument in ["--input_annotations", "--counts_source", *cell_type_keys]:
   i = args.index(argument)
   out = run(*args[:i], *args[i + 2:])
   assert out.returncode != 0
-  assert argument in out.stdout + out.stderr, out.stdout + out.stderr
+  assert argument.removeprefix("--") in out.stdout + out.stderr, out.stdout + out.stderr
+  assert ">> Reading" not in out.stdout, out.stdout
+without = [arg for i, arg in enumerate(args) if arg not in cell_type_keys and args[i - 1] not in cell_type_keys]
+out = run(*without)
+assert out.returncode != 0
+message = f"{', '.join(cell_type_keys[:2])} and {cell_type_keys[2]} are required: the cell types of --cell_type_column"
+assert message in out.stderr, out.stdout + out.stderr
 
 print(">> The extracted files are removed, also after a failure", flush=True)
 leftovers = [path.name for path in temp_dir.iterdir() if path.name.startswith(".xenium_")]

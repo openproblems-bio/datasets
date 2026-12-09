@@ -1,6 +1,10 @@
 name: openproblems_neurips2021_bmmc
 namespace: loaders/multimodal
-description: Fetch a dataset from the OpenProblems NeurIPS2021 competition
+description: |
+  Load a dataset of the NeurIPS 2021 multimodal single-cell data integration challenge: bone marrow mononuclear
+  cells measured with CITE-seq or 10x Multiome, as published at
+  https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE194122. The donor columns of the source are translated to the
+  ontology columns of the raw format; the loader stops on a column of the source that it does not know.
 argument_groups:
   - name: Inputs
     arguments:
@@ -11,41 +15,24 @@ argument_groups:
         example: GSE194122_openproblems_neurips2021_cite_BMMC_processed.h5ad
       - name: --mod1
         type: string
-        description: Name of the first modality.
+        description: Feature type of the gene expression features in the source.
         required: true
+        choices: [GEX]
         example: GEX
       - name: --mod2
         type: string
-        description: Name of the second modality.
+        description: Feature type of the other modality in the source.
         required: true
+        choices: [ADT, ATAC]
         example: ADT
   - name: Metadata
     arguments:
       - name: --dataset_id
         type: string
-        description: A unique identifier for the dataset
+        description: A unique identifier for the dataset.
         required: true
-      - name: --dataset_name
-        type: string
-        description: Nicely formatted name.
-        required: true
-      - name: --dataset_url
-        type: string
-        description: Link to the original source of the dataset.
-        required: false
-      - name: --dataset_reference
-        type: string
-        multiple: true
-        description: Bibtex reference of the paper in which the dataset was published.
-        required: false
-      - name: --dataset_summary
-        type: string
-        description: Short description of the dataset.
-        required: true
-      - name: --dataset_description
-        type: string
-        description: Long description of the dataset.
-        required: true
+  - __merge__: /src/api/arguments_dataset_metadata.yaml
+  - __merge__: /src/api/arguments_dataset_sources.yaml
   - name: Outputs
     arguments:
       - name: --output
@@ -56,9 +43,12 @@ resources:
   - type: python_script
     path: script.py
   - path: /src/utils/mudata_utils.py
+  - path: /src/utils/dataset_metadata.py
+  - path: /src/utils/source_keys.py
 test_resources:
   - type: python_script
     path: test.py
+  - path: /src/utils/dataset_metadata.py
 engines:
   - type: docker
     image: openproblems/base_python:1

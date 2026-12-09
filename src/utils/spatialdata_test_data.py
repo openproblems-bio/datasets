@@ -1,6 +1,6 @@
 """Small synthetic SpatialData stores in the format of `file_spatial_raw.yaml`, for tests.
 
-`imaging`, `spots` and `cells` have ground truth, so they pass as a dataset; `vendor_only` and `unannotated` don't.
+Each passes as a dataset: `imaging`, `spots` and `cells` have ground truth, `vendor_only` and `unannotated` have none.
 The functions at the end help the tests of the components to write and compare stores.
 """
 
@@ -16,8 +16,7 @@ import spatialdata as sd
 from spatialdata.models import Image2DModel, Labels2DModel, PointsModel, ShapesModel
 from spatialdata.transformations import Scale
 
-from spatial_ground_truth import source_attrs
-from spatialdata_utils import add_obs_constants, annotate, circles, dataset_attrs, write
+from spatialdata_utils import add_obs_constants, annotate, circles, set_dataset_attrs, update_attrs, write
 
 SEED = 0
 MICROMETERS_PER_UNIT = 0.2125
@@ -27,6 +26,13 @@ PAR = {
   "dataset_name": "Synthetic",
   "dataset_summary": "A synthetic dataset for tests.",
   "dataset_description": "A synthetic dataset for tests.",
+  "dataset_url": "https://example.org/synthetic",
+  "dataset_license": "CC-BY-4.0",
+  "dataset_license_url": "https://creativecommons.org/licenses/by/4.0/",
+  "dataset_data_access": "not_applicable",
+  "dataset_genome_reference": "not_reported",
+  "dataset_gene_annotation": "not_reported",
+  "dataset_cell_filtering": "unfiltered",
   "organism": "Mus musculus",
   "organism_ontology_term_id": "NCBITaxon:10090",
   "tissue": "brain",
@@ -36,8 +42,18 @@ PAR = {
 CELL_TYPES = {"neuron": "CL:0000540", "astrocyte": "CL:0000127", "microglial cell": "CL:0000129"}
 
 
-AUTHOR = ("author", "Made up for tests, as if by the authors.")
-VENDOR = ("vendor", "Made up for tests, as if by the software of a vendor.")
+AUTHOR = "Made up for tests, as if by the authors."
+VENDOR = "Made up for tests, as if by the software of a vendor."
+
+
+def _sources(par, **sources):
+  """`par` with the arguments that say where each item comes from: (source, method) by item, the method None for an
+  item that is not an annotation."""
+  for item, (source, method) in sources.items():
+    par = {**par, f"{item}_source": source, f"{item}_source_description": AUTHOR if source == "author" else VENDOR}
+    if method is not None:
+      par[f"{item}_method"] = method
+  return par
 
 
 def _table(n_obs, n_vars, obs_names, coords, rng, assay, assay_ontology_term_id):
@@ -75,8 +91,8 @@ def _disks(centres, radius, size):
 
 
 def imaging():
-  """An imaging-based store: morphology image, segmentation masks and boundaries, transcripts and author cell types.
-  As in Xenium, everything but the cell types is the vendor's."""
+  """An imaging-based store: morphology image, segmentation masks and boundaries, transcripts and cell types that
+  the authors assigned by hand. As in Xenium, everything but the cell types is the vendor's, made by algorithms."""
   rng = np.random.default_rng(SEED)
   size, n_vars, n_transcripts = 512, 248, 20000
   genes = [f"Gene{i}" for i in range(n_vars)]
@@ -121,24 +137,23 @@ def imaging():
     shapes={"cell_boundaries": ShapesModel.parse(boundaries, transformations=to_global)},
     tables={"table": annotate(table, "cell_labels")},
   )
-  sdata.attrs = dataset_attrs(
+  vendor, algorithmic = ("vendor", None), ("vendor", "algorithmic")
+  par = _sources(
     PAR,
-    {
-      "image": VENDOR,
-      "transcripts": VENDOR,
-      "nucleus_segmentation": VENDOR,
-      "cell_segmentation": VENDOR,
-      "transcript_assignment": VENDOR,
-      "counts": VENDOR,
-      "cell_type": AUTHOR,
-    },
-    micrometers_per_unit=MICROMETERS_PER_UNIT,
+    image=vendor,
+    transcripts=vendor,
+    nucleus_segmentation=algorithmic,
+    cell_segmentation=algorithmic,
+    transcript_assignment=algorithmic,
+    counts=vendor,
+    cell_type=("author", "manual"),
   )
+  set_dataset_attrs(sdata, par, micrometers_per_unit=MICROMETERS_PER_UNIT)
   return sdata
 
 
 def spots():
-  """A spot-based store: an H&E image and spots with author spatial domains."""
+  """A spot-based store: an H&E image and spots with spatial domains that the authors drew."""
   rng = np.random.default_rng(SEED)
   size, n_vars = 400, 100
   centres = _grid(size, 20, rng)
@@ -155,14 +170,16 @@ def spots():
     shapes={"spots": circles(centres, names, radius=5.0)},
     tables={"table": annotate(table, "spots")},
   )
-  sdata.attrs = dataset_attrs(
-    PAR, {"he_image": AUTHOR, "positions": VENDOR, "counts": VENDOR, "spatial_domain": AUTHOR}
+  par = _sources(
+    PAR, he_image=("author", None), positions=("vendor", None), counts=("vendor", None),
+    spatial_domain=("author", "manual"),
   )
+  set_dataset_attrs(sdata, par)
   return sdata
 
 
 def cells():
-  """A store of cell centroids with author cell type annotations."""
+  """A store of cell centroids with cell types that the authors assigned by hand."""
   rng = np.random.default_rng(SEED)
   size, n_vars = 1000, 50
   centres = _grid(size, 45, rng)
@@ -177,7 +194,8 @@ def cells():
     shapes={"cell_circles": circles(centres, names, radius=5.0)},
     tables={"table": annotate(table, "cell_circles")},
   )
-  sdata.attrs = dataset_attrs(PAR, {"positions": AUTHOR, "counts": AUTHOR, "cell_type": AUTHOR})
+  par = _sources(PAR, positions=("author", None), counts=("author", None), cell_type=("author", "manual"))
+  set_dataset_attrs(sdata, par)
   return sdata
 
 
@@ -186,8 +204,7 @@ def vendor_only():
   sdata = imaging()
   table = sdata.tables["table"]
   table.obs = table.obs.drop(columns=["cell_type", "cell_type_ontology_term_id"])
-  for key in source_attrs("cell_type"):
-    del sdata.attrs[key]
+  update_attrs(sdata)
   return sdata
 
 
@@ -196,8 +213,7 @@ def unannotated():
   sdata = spots()
   table = sdata.tables["table"]
   table.obs = table.obs.drop(columns="spatial_domain")
-  for key in source_attrs("spatial_domain"):
-    del sdata.attrs[key]
+  update_attrs(sdata)
   return sdata
 
 

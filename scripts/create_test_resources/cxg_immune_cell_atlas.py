@@ -52,7 +52,9 @@ output_dir = helpers.run_workflow("scrnaseq/load_cellxgene_census", helpers.with
   "seed": 123,
   "output_raw": "$id/raw.anndata.zarr",
   "output_state": "$id/load_state.yaml",
-}, metadata))
+# the three donors are read from the Census in full before they are subsampled, which takes more than the 5 GB of the
+# label; without it the load only passed by swapping, which `--max-memory` does not allow
+}, metadata), highmem="10.GB")
 
 # normalise the counts to log CP10k, select the 1000 most highly variable genes, compute a
 # 50-dimensional PCA on those genes and build a 15-nearest-neighbour graph on the PCA

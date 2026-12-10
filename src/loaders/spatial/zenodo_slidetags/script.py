@@ -1,7 +1,6 @@
 import csv
 import sys
 import tarfile
-import tempfile
 from pathlib import Path, PurePosixPath
 
 import anndata as ad
@@ -314,14 +313,14 @@ spatialdata_utils.raise_problems(argument_problems(), "The arguments are invalid
 # extract next to the output, on the same volume, and only what the loader reads
 output = Path(par["output"]).resolve()
 output.parent.mkdir(parents=True, exist_ok=True)
-with tempfile.TemporaryDirectory(dir=output.parent, prefix=".slidetags_") as temp_dir:
+with spatialdata_utils.temporary_directory(output.parent, ".slidetags_") as temp_dir:
   source = Path(par["input"])
   print(f">> Reading the Slide-tags source '{source}'", flush=True)
   if source.is_dir():
     names = [path.relative_to(source).as_posix() for path in source.rglob("*") if not path.is_dir()]
     files = {name: source / path for name, path in find_source_files(names, source).items()}
   elif tarfile.is_tarfile(source):
-    files = extract(source, Path(temp_dir) / "extracted")
+    files = extract(source, temp_dir / "extracted")
   else:
     raise ValueError(f"Expected a Slide-tags tarball or directory, got '{source}'")
 

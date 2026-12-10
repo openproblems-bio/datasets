@@ -24,6 +24,10 @@
 
 * MINOR CHANGE: `loaders/spatial/tenx_visium` accounts for every file of the Space Ranger spatial outputs (1.0.0 to 2.1.0): it reads the scale factors, the high-resolution image and the tissue positions, prints why it leaves out each other file (among them `barcode_fluorescence_intensity.csv`, a vendor measurement per spot that the spec has no column for yet, and `cytassist_image.tiff`), and fails on a file it does not know. `loaders/spatial/zenodo` names the channels of a three-channel tissue image `r`, `g`, `b`, as the Visium loader does.
 
+* BUG FIX: The Nextflow module of `loaders/spatial/allen_brain_cell_atlas_merfish` did not compile (`UTF8 string too large`): Viash embeds the script of a component in it as one string, which the JVM limits to 65,535 bytes. The functions of the loader are now in a module next to the script, `abc_merfish.py`, and a test in `src/utils` fails on a component script of more than 45,000 bytes.
+
+* BUG FIX: `loaders/spatial/tenx_xenium` failed after writing its store on a network filesystem, because it could not remove its temporary directory while the labels it had read lazily from `cells.zarr.zip` kept that file open. The spatial loaders that extract or download into a temporary directory (`tenx_xenium`, `tenx_visium`, `zenodo_slidetags` and `allen_brain_cell_atlas_merfish`) now drop what they read from it before removing it, and print what could not be removed instead of failing; such a leftover stays next to the output in the task directory and is not published.
+
 * MINOR CHANGE: `--annotation_columns_source_description` separates its descriptions by `;;` instead of `;`, since a sentence can contain a `;`.
 
 * MINOR CHANGE: The scripts in `scripts/create_test_resources` take `--max-memory`, which caps the memory that the processes of a local run ask for, so that the test resources can be built on a workstation.

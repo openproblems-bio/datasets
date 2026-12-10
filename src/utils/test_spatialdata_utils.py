@@ -1,4 +1,5 @@
 import json
+import os
 import shutil
 
 import anndata as ad
@@ -31,6 +32,7 @@ from spatialdata_utils import (
   remove_store,
   replace_points,
   set_dataset_attrs,
+  temporary_directory,
   to_global,
   update_attrs,
   write,
@@ -164,6 +166,113 @@ def test_remove_store(tmp_path):
   # a path that does not exist is fine, also as a string
   remove_store(str(path))
   assert list(tmp_path.iterdir()) == []
+
+
+# the name that NFS gives a file that is deleted while it is open
+NFS_NAME = ".nfs0000000000000001"
+
+
+def _open_in_this_process(path):
+  """Whether this process has the file at `path` open."""
+  targets = set()
+  for fd in os.listdir("/proc/self/fd"):
+    try:
+      targets.add(os.readlink(f"/proc/self/fd/{fd}"))
+    except OSError:
+      pass
+  return os.path.realpath(path) in targets
+
+
+def _delete_as_on_nfs(monkeypatch):
+  """Make deleting a file do what NFS does while this process has it open: rename it to `.nfs...` in its directory,
+  which can then not be removed until the file is closed."""
+  unlink = os.unlink
+
+  def fake(path, *, dir_fd=None):
+    full = os.path.join(os.readlink(f"/proc/self/fd/{dir_fd}"), path) if dir_fd is not None else path
+    if not _open_in_this_process(full):
+      return unlink(path, dir_fd=dir_fd)
+    os.rename(path, os.path.join(os.path.dirname(path), NFS_NAME), src_dir_fd=dir_fd, dst_dir_fd=dir_fd)
+
+  monkeypatch.setattr(os, "unlink", fake)
+
+
+def test_temporary_directory(tmp_path):
+  with temporary_directory(tmp_path, ".loader_") as path:
+    assert path.parent == tmp_path and path.name.startswith(".loader_") and path.is_dir()
+    (path / "sub").mkdir()
+    (path / "sub" / "file.txt").write_text("data")
+  assert list(tmp_path.iterdir()) == []
+
+
+def test_temporary_directory_survives_a_failed_removal(tmp_path, monkeypatch, capsys):
+  output = tmp_path / "raw.spatialdata.zarr"
+  _delete_as_on_nfs(monkeypatch)
+  with temporary_directory(tmp_path, ".loader_") as path:
+    (path / "outs").mkdir()
+    (path / "outs" / "cells.zarr.zip").write_text("still open")
+    (path / "outs" / "other.parquet").write_text("closed")
+    handle = open(path / "outs" / "cells.zarr.zip")
+    output.write_text("written")
+    result = "the result of the block"
+  try:
+    # the block's output and result are kept, and what is left is named in one line, with the file that is open
+    assert output.read_text() == "written" and result == "the result of the block"
+    assert sorted(p.relative_to(path).as_posix() for p in path.rglob("*")) == ["outs", f"outs/{NFS_NAME}"]
+    assert path.parent == tmp_path
+    lines = [line for line in capsys.readouterr().out.splitlines() if line.startswith(">> Could not remove")]
+    assert len(lines) == 1, lines
+    assert f"'{path}'" in lines[0] and f"{path / 'outs'} (Directory not empty)" in lines[0]
+    assert lines[0].endswith(f"files of it that are still open: outs/{NFS_NAME}")
+  finally:
+    handle.close()
+
+
+def test_temporary_directory_closes_what_only_cycles_reference(tmp_path, monkeypatch, capsys):
+  _delete_as_on_nfs(monkeypatch)
+
+  class Lazy:
+    """An object that keeps a file open until it is collected, like a lazily read element."""
+
+    def __init__(self, path):
+      self.file = open(path)
+      self.myself = self
+
+    def __del__(self):
+      self.file.close()
+
+  with temporary_directory(tmp_path, ".loader_") as path:
+    (path / "cells.zarr.zip").write_text("open while referenced")
+    lazy = Lazy(path / "cells.zarr.zip")
+    del lazy
+    assert _open_in_this_process(path / "cells.zarr.zip")
+  assert not path.exists() and capsys.readouterr().out == ""
+
+
+def test_temporary_directory_raises_the_error_of_the_block(tmp_path):
+  with pytest.raises(ValueError, match="the block failed"):
+    with temporary_directory(tmp_path, ".loader_") as path:
+      (path / "file.txt").write_text("data")
+      raise ValueError("the block failed")
+  assert not path.exists()
+
+
+def test_temporary_directory_raises_the_error_of_the_block_when_the_removal_fails(tmp_path, monkeypatch, capsys):
+  _delete_as_on_nfs(monkeypatch)
+  with pytest.raises(ValueError, match="the block failed"):
+    with temporary_directory(tmp_path, ".loader_") as path:
+      (path / "cells.zarr.zip").write_text("still open")
+      handle = open(path / "cells.zarr.zip")
+      raise ValueError("the block failed")
+  handle.close()
+  assert [p.name for p in path.iterdir()] == [NFS_NAME]
+  assert ">> Could not remove the temporary directory" in capsys.readouterr().out
+
+
+def test_temporary_directory_that_the_block_removed(tmp_path, capsys):
+  with temporary_directory(tmp_path, ".loader_") as path:
+    shutil.rmtree(path)
+  assert list(tmp_path.iterdir()) == [] and capsys.readouterr().out == ""
 
 
 def test_coords_to_global():

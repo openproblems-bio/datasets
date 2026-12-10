@@ -1,7 +1,6 @@
 import json
 import sys
 import tarfile
-import tempfile
 import zipfile
 from pathlib import Path, PurePosixPath
 from typing import Any, NamedTuple
@@ -470,7 +469,7 @@ else:
 # extract next to the output, on the same volume, and only what the reader reads
 output = Path(par["output"]).resolve()
 output.parent.mkdir(parents=True, exist_ok=True)
-with tempfile.TemporaryDirectory(dir=output.parent, prefix=".xenium_") as temp_dir:
+with spatialdata_utils.temporary_directory(output.parent, ".xenium_") as temp_dir:
   source = Path(par["input"])
   if source.is_dir():
     xenium_dir = Path(find_outs([str(path) for path in source.rglob(SPECS)], source))
@@ -479,7 +478,7 @@ with tempfile.TemporaryDirectory(dir=output.parent, prefix=".xenium_") as temp_d
     if archive is None:
       raise ValueError(f"Expected a Xenium output zip, .tar.gz or directory with {SPECS}, got '{source}'")
     with archive:
-      xenium_dir = extract(archive, source, Path(temp_dir))
+      xenium_dir = extract(archive, source, temp_dir)
   print(f">> Reading the Xenium output in '{xenium_dir}'", flush=True)
 
   with open(xenium_dir / SPECS) as f:
@@ -537,5 +536,9 @@ with tempfile.TemporaryDirectory(dir=output.parent, prefix=".xenium_") as temp_d
   print(sdata, flush=True)
   print(f">> Writing to '{par['output']}'", flush=True)
   spatialdata_utils.write(sdata, output)
+
+  # the labels are read lazily from cells.zarr.zip, which stays open until they are dropped and collected (which
+  # `temporary_directory` does): on a network filesystem, the extracted files cannot be removed while it is open
+  del sdata, boundaries
 
 print(">> Done", flush=True)

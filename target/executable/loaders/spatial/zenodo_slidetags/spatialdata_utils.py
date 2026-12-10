@@ -1,6 +1,10 @@
 """Helpers for the components that read or write spatial SpatialData stores."""
 
+import contextlib
+import gc
+import os
 import shutil
+import tempfile
 from pathlib import Path
 
 import anndata as ad
@@ -185,6 +189,55 @@ def rechunk_rasters(sdata, size=1024):
       # multiscale rasters only expose their dims on the scales; the channel axis stays one chunk
       dims = element["scale0"].dims if isinstance(element, DataTree) else element.dims
       rasters[name] = element.chunk({dim: -1 if dim == "c" else size for dim in dims})
+
+
+@contextlib.contextmanager
+def temporary_directory(parent, prefix):
+  """A new directory in `parent`, whose name starts with `prefix`, as a `Path` that is removed with what is in it when
+  the block ends, also when the block fails; an error of the block is raised as it is.
+
+  The block should drop its references (`del`) to objects that read from the directory lazily, such as a SpatialData
+  object with elements read from it, so that the files they keep open are closed before the removal; objects that are
+  only referenced by each other are collected first. On a network filesystem a file that is still open is not deleted
+  but renamed to `.nfs...`, and its directory cannot be removed until the file is closed. What cannot be removed is
+  left, and named in one printed line, rather than failing a block whose results are written already."""
+  path = Path(tempfile.mkdtemp(dir=parent, prefix=prefix))
+  try:
+    yield path
+  finally:
+    gc.collect()
+    _remove_directory(path)
+
+
+def _remove_directory(path):
+  """Remove the directory `path` and what is in it, as far as possible; print what is left."""
+  failures = []
+
+  def failed(function, name, error):
+    if not isinstance(error, FileNotFoundError):
+      failures.append(f"{name} ({error.strerror or error})")
+
+  shutil.rmtree(path, onexc=failed)
+  if failures:
+    more = f"; and {len(failures) - 5} more" if len(failures) > 5 else ""
+    print(
+      f">> Could not remove the temporary directory '{path}', which is left: {'; '.join(failures[:5])}{more}; files "
+      f"of it that are still open: {', '.join(_open_files(path)) or 'none'}",
+      flush=True,
+    )
+
+
+def _open_files(path):
+  """The files in the directory `path` that this process has open, as far as `/proc/self/fd` (Linux) tells."""
+  root = os.path.realpath(path)
+  inside = []
+  with contextlib.suppress(OSError):
+    for fd in os.listdir("/proc/self/fd"):
+      with contextlib.suppress(OSError):
+        target = os.readlink(f"/proc/self/fd/{fd}")
+        if target.startswith(f"{root}{os.sep}"):
+          inside.append(os.path.relpath(target.removesuffix(" (deleted)"), root))
+  return sorted(set(inside))
 
 
 def remove_store(path):

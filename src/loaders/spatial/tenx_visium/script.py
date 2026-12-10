@@ -1,7 +1,6 @@
 import json
 import sys
 import tarfile
-import tempfile
 from pathlib import Path, PurePosixPath
 
 import h5py
@@ -355,8 +354,7 @@ spatialdata_utils.raise_problems(argument_problems(), "The arguments are invalid
 # extract next to the output, on the same volume, and only what the reader reads
 output = Path(par["output"]).resolve()
 output.parent.mkdir(parents=True, exist_ok=True)
-with tempfile.TemporaryDirectory(dir=output.parent, prefix=".visium_") as temp_dir:
-  temp_dir = Path(temp_dir)
+with spatialdata_utils.temporary_directory(output.parent, ".visium_") as temp_dir:
   source = Path(par["input_spatial"])
   if source.is_dir():
     names = [str(path) for path in source.rglob("*") if path.is_file()]
@@ -419,5 +417,8 @@ with tempfile.TemporaryDirectory(dir=output.parent, prefix=".visium_") as temp_d
   print(sdata, flush=True)
   print(f">> Writing to '{par['output']}'", flush=True)
   spatialdata_utils.write(sdata, output)
+
+  # the image is read lazily from the extracted files: drop it before they are removed
+  del sdata, image
 
 print(">> Done", flush=True)

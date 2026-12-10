@@ -3725,7 +3725,7 @@ meta = [
     "engine" : "docker",
     "output" : "target/nextflow/loaders/scrnaseq/cellxgene_census_from_source_h5ad",
     "viash_version" : "0.9.7",
-    "git_commit" : "9b9aad17d6abca405e1fcb78f3c7e70f430ceca1",
+    "git_commit" : "a01e74598f900ce9379225fb6ef2c39f50cfdb18",
     "git_remote" : "https://github.com/openproblems-bio/datasets"
   },
   "package_config" : {

@@ -231,7 +231,7 @@ def launch_production(tmp_path, monkeypatch, existing=(), **kwargs):
     calls.append((instance, key_prefixes))
     return [key for key in existing if key.startswith(tuple(key_prefixes))]
 
-  kwargs = {"instance": helpers.PRODUCTION, "commit": SHA, "params": LOAD, **kwargs}
+  kwargs = {"instance": helpers.PRODUCTION, "revision": "release/0.2.x", "commit": SHA, "params": LOAD, **kwargs}
   return launch(tmp_path, existing_keys=existing_keys, **kwargs), calls
 
 
@@ -265,6 +265,17 @@ def test_check_connected(monkeypatch):
 def test_production_needs_commit_sha(tmp_path, monkeypatch, commit):
   with pytest.raises(ValueError, match="needs --commit"):
     launch_production(tmp_path, monkeypatch, commit=commit)
+
+
+@pytest.mark.parametrize("revision", [None, "build/main", "main", "release/0.2", "release/0.2.x-rc", "v0.2.0"])
+def test_production_needs_release_branch(tmp_path, monkeypatch, revision):
+  with pytest.raises(ValueError, match="needs --revision with a release branch"):
+    launch_production(tmp_path, monkeypatch, revision=revision)
+
+
+def test_staging_builds_any_branch(tmp_path):
+  command = launch(tmp_path, revision="release/0.2.x").command
+  assert command[command.index("--revision") + 1] == "release/0.2.x"
 
 
 def test_output_keys():
@@ -314,7 +325,7 @@ def test_production_dry_run(tmp_path, monkeypatch, existing, allow_existing):
   result, calls = launch_production(tmp_path, monkeypatch, existing=existing, allow_existing=allow_existing)
   assert len(calls) == (0 if allow_existing else 1)
   command = result.command
-  assert command[command.index("--revision") + 1] == "build/main"
+  assert command[command.index("--revision") + 1] == "release/0.2.x"
   assert command[command.index("--commit-id") + 1] == SHA
   assert "--pull-latest" not in command
   assert "instance = 'openproblems-bio/openproblems'" in result.config.read_text()
@@ -337,6 +348,9 @@ def test_options_passed_through(monkeypatch):
   fake_audits(monkeypatch, AUDITS)
   launched = []
   monkeypatch.setattr(helpers, "launch", lambda workflow, params, prefix, **kwargs: launched.append(kwargs))
-  args = helpers.make_parser("test").parse_args(["--commit", SHA, "--allow-existing", "--ids", "a/small"])
+  args = helpers.make_parser("test").parse_args(
+    ["--revision", "release/0.2.x", "--commit", SHA, "--allow-existing", "--ids", "a/small"]
+  )
   helpers.launch_datasets("scrnaseq/load_cellxgene_census", DATASETS, {}, "scrnaseq", args)
+  assert launched[0]["revision"] == "release/0.2.x"
   assert launched[0]["commit"] == SHA and launched[0]["allow_existing"] is True

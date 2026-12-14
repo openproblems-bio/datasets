@@ -4517,7 +4517,7 @@ meta = [
     "engine" : "native",
     "output" : "target/nextflow/workflows/spatial/load_vannan2025_xenium",
     "viash_version" : "0.9.7",
-    "git_commit" : "c08a411cc1568b641db10324847f888c4109a67f",
+    "git_commit" : "b9175f8a98038492f96452db32299e7c284a1ae3",
     "git_remote" : "https://github.com/openproblems-bio/datasets"
   },
   "package_config" : {

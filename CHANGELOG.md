@@ -1,4 +1,6 @@
-# datasets v0.2.0 (unreleased)
+# datasets v0.2.0
+
+* MAJOR CHANGE: Production is built from a release. The launch scripts take `--revision`, the build branch to launch from (`build/main` by default), and a launch to `openproblems-bio/openproblems` needs a release branch such as `release/0.2.x` besides `--commit`: the Docker images of `build/main` are retagged with every push to `main`, those of a release keep the tag of its version. The test resource scripts only write to production from a checkout of a commit of a release branch without changes.
 
 * MAJOR CHANGE: Full datasets are published under `datasets/<modality>/` (e.g. `datasets/scrnaseq/cellxgene_census/hlca/raw.anndata.zarr`) instead of `<modality>/`, as `openproblems-bio/openproblems` is shared with other repositories. The launch scripts, `process_datasets.py` and the production check for existing keys use the new prefix; `process_datasets.py` only processes raw datasets under it. `scripts/lamin/annotate_artifacts.py` reads the modality from keys with and without the prefix, so datasets already on staging can still be annotated. Test resources stay under `resources_test/datasets/`.
 

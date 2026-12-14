@@ -132,10 +132,33 @@ def finish():
 
 
 def check_instance():
-  """Make sure the .lamin dev-dir in the repo root and $LAMIN_INSTANCE select the same, allowed instance."""
+  """Make sure the .lamin dev-dir in the repo root and $LAMIN_INSTANCE select the same, allowed instance, and that
+  test resources for production come from a release build."""
   import lamindb as ln
 
-  instances.check_connected(ln.setup.settings.instance.slug)
+  slug = instances.check_connected(ln.setup.settings.instance.slug)
+  if slug == instances.PRODUCTION:
+    check_release_checkout()
+
+
+RELEASE_BRANCH = re.compile(r"origin/release/[0-9]+\.[0-9]+\.x")
+
+
+def check_release_checkout(git=git):
+  """Make sure the checkout is a commit of a release branch without changes to tracked files.
+
+  A release build has the workflows in `target/` with Docker images tagged with its version, which stay put;
+  those of build/main, or of a local build, change.
+  """
+  commit = git("rev-parse", "HEAD")
+  branches = [line.strip() for line in git("branch", "-r", "--contains", commit).splitlines()]
+  if not any(RELEASE_BRANCH.fullmatch(branch) for branch in branches):
+    raise RuntimeError(
+      f"Test resources for {instances.PRODUCTION} are built from a release build: check out a commit of a release "
+      f"branch (e.g. the tag v0.2.0 on release/0.2.x) instead of {commit[:12]}"
+    )
+  if git("status", "--porcelain", "--untracked-files=no"):
+    raise RuntimeError(f"Test resources for {instances.PRODUCTION} are built from a checkout without changes")
 
 
 def link_to_github(script):

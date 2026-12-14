@@ -451,9 +451,9 @@ ENV OPENBLAS_NUM_THREADS=4
 ENV MKL_NUM_THREADS=4
 ENV NUMBA_NUM_THREADS=4
 LABEL org.opencontainers.image.description="Companion container for running component loaders/scrnaseq openproblems_op3"
-LABEL org.opencontainers.image.created="2026-12-14T05:47:06Z"
+LABEL org.opencontainers.image.created="2026-12-14T06:51:32Z"
 LABEL org.opencontainers.image.source="https://github.com/openproblems-bio/datasets"
-LABEL org.opencontainers.image.revision="c08a411cc1568b641db10324847f888c4109a67f"
+LABEL org.opencontainers.image.revision="b9175f8a98038492f96452db32299e7c284a1ae3"
 LABEL org.opencontainers.image.version="build_main"
 
 VIASHDOCKER

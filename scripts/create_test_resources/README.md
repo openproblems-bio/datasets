@@ -48,6 +48,8 @@ The workflows are deterministic, so rerunning a script without changes returns t
 
 Each dataset artifact, the SpatialData stores included, is also annotated with what the OpenProblems website shows about a dataset, with [`scripts/lamin/annotate_artifacts.py`](../lamin/annotate_artifacts.py).
 
+To store test resources in production (`openproblems-bio/openproblems`, with `LAMIN_INSTANCE=openproblems-bio/openproblems ALLOW_INSTANCE=1` and `.lamin/current_instance` pointing at it), run the script from a checkout of a release, such as the tag `v0.2.0`. A release branch has the workflows in `target/` with Docker images tagged with the version, so no `viash ns build` is needed and the images stay available. The script refuses to write to production from any other commit, or from a checkout with changes to tracked files.
+
 ## Building test resources locally
 
 With `--local`, a script runs the same workflows, but writes nothing to LaminDB: it does not track the run or store a collection, and puts the files in `resources_test/common/` where `scripts/sync_resources.sh` puts that collection (the `dest` of its entry in `info.test_resources` of `_viash.yaml`, or `resources_test/common/<name>` for the collection `resources_test/datasets/<name>`). Like the sync, it first removes that directory; the other collections are left alone. This way the component tests can run on new test resources before they are stored:

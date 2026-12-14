@@ -4565,7 +4565,7 @@ meta = [
     "engine" : "native",
     "output" : "target/nextflow/workflows/spatial/load_tenx_xenium",
     "viash_version" : "0.9.7",
-    "git_commit" : "d3523ceb1a39e1effa440f0a3f40f380e6815c80",
+    "git_commit" : "eb2b14cdb777c9292fc35deeeffe0983620613f5",
     "git_remote" : "https://github.com/openproblems-bio/datasets"
   },
   "package_config" : {
@@ -4575,17 +4575,17 @@ meta = [
     "info" : {
       "test_resources" : [
         {
-          "path" : "lamin://openproblems-bio/openproblems-staging/collection/Ajn1Lo8zZomVzKtQ0008",
+          "path" : "lamin://openproblems-bio/openproblems/collection/GoShHsEx1MmX4cWz0000",
           "dest" : "resources_test/common/cxg_mouse_pancreas_atlas",
           "strip_prefix" : "resources_test/datasets/cxg_mouse_pancreas_atlas/"
         },
         {
-          "path" : "lamin://openproblems-bio/openproblems-staging/collection/PnooFh88ZnOarg4G0004",
+          "path" : "lamin://openproblems-bio/openproblems/collection/4mKliXWNQ1IPwh9L0000",
           "dest" : "resources_test/common/openproblems_neurips2021",
           "strip_prefix" : "resources_test/datasets/openproblems_neurips2021/"
         },
         {
-          "path" : "lamin://openproblems-bio/openproblems-staging/collection/b29q5M9pLoKdACrV0002",
+          "path" : "lamin://openproblems-bio/openproblems/collection/3XNvvG6ilq73lFXj0000",
           "dest" : "resources_test/common/vannan2025_lung_xenium",
           "strip_prefix" : "resources_test/datasets/vannan2025_lung_xenium/"
         }

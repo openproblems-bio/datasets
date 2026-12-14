@@ -1,3 +1,7 @@
+# datasets v0.2.1 (unreleased)
+
+* MINOR CHANGE: The test resources of the components come from the public instance `openproblems-bio/openproblems`, where the test resources of v0.2.0 are stored, instead of `openproblems-bio/openproblems-staging`.
+
 # datasets v0.2.0
 
 * MINOR CHANGE: The components of `openproblems-bio/openproblems` (`utils/decompress_gzip`, which `multimodal/load_openproblems_neurips2021_bmmc` uses) come from its release `v2.1.0` instead of `build/main`, so a release of this repository only refers to Docker images whose tag does not move.

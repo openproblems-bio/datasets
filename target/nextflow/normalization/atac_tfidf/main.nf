@@ -3911,7 +3911,7 @@ meta = [
       "type" : "github",
       "name" : "openproblems",
       "repo" : "openproblems-bio/openproblems",
-      "tag" : "build/main"
+      "tag" : "v2.1.0"
     }
   ],
   "license" : "MIT",
@@ -3994,7 +3994,7 @@ meta = [
     "engine" : "docker",
     "output" : "target/nextflow/normalization/atac_tfidf",
     "viash_version" : "0.9.7",
-    "git_commit" : "b9175f8a98038492f96452db32299e7c284a1ae3",
+    "git_commit" : "d3523ceb1a39e1effa440f0a3f40f380e6815c80",
     "git_remote" : "https://github.com/openproblems-bio/datasets"
   },
   "package_config" : {
@@ -4025,7 +4025,7 @@ meta = [
         "type" : "github",
         "name" : "openproblems",
         "repo" : "openproblems-bio/openproblems",
-        "tag" : "build/main"
+        "tag" : "v2.1.0"
       }
     ],
     "viash_version" : "0.9.7",

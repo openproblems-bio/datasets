@@ -3951,7 +3951,7 @@ meta = [
       "repository" : {
         "type" : "github",
         "repo" : "openproblems-bio/openproblems",
-        "tag" : "build/main"
+        "tag" : "v2.1.0"
       }
     }
   ],
@@ -3960,7 +3960,7 @@ meta = [
       "type" : "github",
       "name" : "openproblems",
       "repo" : "openproblems-bio/openproblems",
-      "tag" : "build/main"
+      "tag" : "v2.1.0"
     }
   ],
   "license" : "MIT",
@@ -4011,7 +4011,7 @@ meta = [
     "engine" : "native",
     "output" : "target/nextflow/workflows/multimodal/load_openproblems_neurips2021_bmmc",
     "viash_version" : "0.9.7",
-    "git_commit" : "b9175f8a98038492f96452db32299e7c284a1ae3",
+    "git_commit" : "d3523ceb1a39e1effa440f0a3f40f380e6815c80",
     "git_remote" : "https://github.com/openproblems-bio/datasets"
   },
   "package_config" : {
@@ -4042,7 +4042,7 @@ meta = [
         "type" : "github",
         "name" : "openproblems",
         "repo" : "openproblems-bio/openproblems",
-        "tag" : "build/main"
+        "tag" : "v2.1.0"
       }
     ],
     "viash_version" : "0.9.7",
@@ -4077,7 +4077,7 @@ meta["root_dir"] = getRootDir()
 include { openproblems_neurips2021_bmmc } from "${meta.resources_dir}/../../../../nextflow/loaders/multimodal/openproblems_neurips2021_bmmc/main.nf"
 include { subsample } from "${meta.resources_dir}/../../../../nextflow/processors/subsample/main.nf"
 include { validate_dataset } from "${meta.resources_dir}/../../../../nextflow/validation/validate_dataset/main.nf"
-include { decompress_gzip } from "${meta.root_dir}/dependencies/github/openproblems-bio/openproblems/build/main/nextflow/utils/decompress_gzip/main.nf"
+include { decompress_gzip } from "${meta.root_dir}/dependencies/github/openproblems-bio/openproblems/v2.1.0/nextflow/utils/decompress_gzip/main.nf"
 
 // inner workflow
 // user-provided Nextflow code

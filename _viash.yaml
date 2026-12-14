@@ -27,7 +27,6 @@ repositories:
   - name: openproblems
     type: github
     repo: openproblems-bio/openproblems
-    # a release, whose Docker images keep their tag; those of build/main move with every push
     tag: v2.1.0
 
 info:

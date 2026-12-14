@@ -1,0 +1,183 @@
+id: tenx_visium/visium/human_prostate_cancer
+metadata:
+  dataset_url: https://www.10xgenomics.com/datasets/human-prostate-cancer-adjacent-normal-section-with-if-staining-ffpe-1-standard
+  dataset_license: CC-BY-4.0
+  dataset_license_url: https://www.10xgenomics.com/datasets/human-prostate-cancer-adjacent-normal-section-with-if-staining-ffpe-1-standard
+  dataset_data_access: open
+  dataset_genome_reference: GRCh38
+  dataset_gene_annotation: GENCODE v32 (10x Genomics reference GRCh38-2020-A)
+  dataset_cell_filtering: unfiltered
+  image_source: vendor
+  image_source_description: >-
+    10x Genomics immunofluorescence-stained (Iba1/AIF-1, Vimentin, DAPI) a 10 µm FFPE section of a human prostate block
+    (from Indivumed) and imaged it with a MetaSystems Metafer slide scanner at 20x; Space Ranger 2.0.0 downsampled this
+    image to the high-resolution image.
+  positions_source: vendor
+  positions_source_description: >-
+    Space Ranger 2.0.0 placed the spots on the immunofluorescence image from a manual alignment file made in Loupe
+    Browser, in which the fiducials were aligned and the spots under tissue were selected.
+  counts_source: vendor
+  counts_source_description: >-
+    10x Genomics counted UMIs per spot with Space Ranger 2.0.0 (`spaceranger count`) against the Visium Human
+    Transcriptome Probe Set on reference GRCh38-2020-A, with probe filtering on; the matrix holds the 3,460 spots under
+    tissue.
+evidence:
+  dataset_url:
+    - quote: "Spatial Gene Expression dataset analyzed using Space Ranger 2.0.0"
+      url: https://web.archive.org/web/20260715044605/https://www.10xgenomics.com/datasets/human-prostate-cancer-adjacent-normal-section-with-if-staining-ffpe-1-standard
+    - quote: "\"title\":\"Feature / barcode matrix HDF5 (filtered)\",\"url\":\"https://cf.10xgenomics.com/samples/spatial-exp/2.0.0/Visium_FFPE_Human_Prostate_IF/Visium_FFPE_Human_Prostate_IF_filtered_feature_bc_matrix.h5\""
+      url: https://web.archive.org/web/20260715044605/https://www.10xgenomics.com/datasets/human-prostate-cancer-adjacent-normal-section-with-if-staining-ffpe-1-standard
+    - quote: "\"title\":\"Spatial imaging data\",\"url\":\"https://cf.10xgenomics.com/samples/spatial-exp/2.0.0/Visium_FFPE_Human_Prostate_IF/Visium_FFPE_Human_Prostate_IF_spatial.tar.gz\""
+      url: https://web.archive.org/web/20260715044605/https://www.10xgenomics.com/datasets/human-prostate-cancer-adjacent-normal-section-with-if-staining-ffpe-1-standard
+    - quote: "Human Prostate Cancer, Adjacent Normal Section with IF Staining (FFPE)"
+      url: https://web.archive.org/web/20260715044605/https://www.10xgenomics.com/datasets/human-prostate-cancer-adjacent-normal-section-with-if-staining-ffpe-1-standard
+    - quote: "Original diagnosis with adenocarcinoma."
+      url: https://web.archive.org/web/20260715044605/https://www.10xgenomics.com/datasets/human-prostate-cancer-adjacent-normal-section-with-if-staining-ffpe-1-standard
+    - quote: "Block 1E333_Tp11 Section 1"
+      url: https://web.archive.org/web/20260715044605/https://www.10xgenomics.com/datasets/human-prostate-cancer-adjacent-normal-section-with-if-staining-ffpe-1-standard
+    - quote: "\"diseaseStates\":[\"prostate cancer\"]"
+      url: https://web.archive.org/web/20260715044605/https://www.10xgenomics.com/datasets/human-prostate-cancer-adjacent-normal-section-with-if-staining-ffpe-1-standard
+  dataset_license:
+    - quote: "This dataset is licensed under the Creative Commons Attribution 4.0 International (CC BY 4.0) license."
+      url: https://web.archive.org/web/20260715044605/https://www.10xgenomics.com/datasets/human-prostate-cancer-adjacent-normal-section-with-if-staining-ffpe-1-standard
+  dataset_data_access:
+    - quote: "\"title\":\"Feature / barcode matrix HDF5 (filtered)\",\"url\":\"https://cf.10xgenomics.com/samples/spatial-exp/2.0.0/Visium_FFPE_Human_Prostate_IF/Visium_FFPE_Human_Prostate_IF_filtered_feature_bc_matrix.h5\""
+      url: https://web.archive.org/web/20260715044605/https://www.10xgenomics.com/datasets/human-prostate-cancer-adjacent-normal-section-with-if-staining-ffpe-1-standard
+    - quote: "\"title\":\"FASTQs\",\"url\":\"https://cf.10xgenomics.com/samples/spatial-exp/2.0.0/Visium_FFPE_Human_Prostate_IF/Visium_FFPE_Human_Prostate_IF_fastqs.tar\""
+      url: https://web.archive.org/web/20260715044605/https://www.10xgenomics.com/datasets/human-prostate-cancer-adjacent-normal-section-with-if-staining-ffpe-1-standard
+  dataset_genome_reference:
+    - quote: "#reference_genome=GRCh38"
+      url: https://cf.10xgenomics.com/samples/spatial-exp/2.0.0/Visium_FFPE_Human_Prostate_IF/Visium_FFPE_Human_Prostate_IF_probe_set.csv
+    - quote: "[\"Transcriptome\",\"GRCh38-2020-A\"]"
+      url: https://cf.10xgenomics.com/samples/spatial-exp/2.0.0/Visium_FFPE_Human_Prostate_IF/Visium_FFPE_Human_Prostate_IF_web_summary.html
+  dataset_gene_annotation:
+    - quote: "#reference_version=2020-A"
+      url: https://cf.10xgenomics.com/samples/spatial-exp/2.0.0/Visium_FFPE_Human_Prostate_IF/Visium_FFPE_Human_Prostate_IF_probe_set.csv
+    - quote: "[\"Reference Path\",\"/mnt/scratch2/spaceranger-2.0.0/refdata-gex-GRCh38-2020-A\"]"
+      url: https://cf.10xgenomics.com/samples/spatial-exp/2.0.0/Visium_FFPE_Human_Prostate_IF/Visium_FFPE_Human_Prostate_IF_web_summary.html
+    - quote: "Human GRCh38 (GENCODE v32/Ensembl98)"
+      url: https://web.archive.org/web/20260618102639/https://www.10xgenomics.com/support/software/cell-ranger/latest/release-notes/cr-reference-release-notes
+    - quote: "Transcriptome annotations updated from Ensembl 93 to GENCODE v32 (human) and vM23 (mouse), which are equivalent to Ensembl 98."
+      url: https://web.archive.org/web/20260618102639/https://www.10xgenomics.com/support/software/cell-ranger/latest/release-notes/cr-reference-release-notes
+  dataset_cell_filtering:
+    - quote: "Contains only tissue-associated barcodes. For Visium probe-based assays, genes not in the filtered probe set are removed from the filtered matrix by default."
+      url: https://web.archive.org/web/20260516175846/https://www.10xgenomics.com/support/software/space-ranger/2.1/analysis/outputs/space-ranger-feature-barcode-matrices
+    - quote: "Spots detected under tissue (Loupe Manual Alignment): 3,460"
+      url: https://web.archive.org/web/20260715044605/https://www.10xgenomics.com/datasets/human-prostate-cancer-adjacent-normal-section-with-if-staining-ffpe-1-standard
+    - quote: "\"filtered_bcs_transcriptome_union\":{\"threshold\":\"pass\",\"metric\":\"3,460\",\"name\":\"Number of Spots Under Tissue\"}"
+      url: https://cf.10xgenomics.com/samples/spatial-exp/2.0.0/Visium_FFPE_Human_Prostate_IF/Visium_FFPE_Human_Prostate_IF_web_summary.html
+  image_source:
+    - quote: "10x Genomics obtained FFPE human prostate tissue from Indivumed Human Tissue Specimens."
+      url: https://web.archive.org/web/20260715044605/https://www.10xgenomics.com/datasets/human-prostate-cancer-adjacent-normal-section-with-if-staining-ffpe-1-standard
+    - quote: "Tissue sections of 10 µm were placed on Visium Gene Expression slides, then stained following Deparaffinization, Decrosslinking, Immunofluorescence Staining & Imaging Demonstrated Protocol (CG000410)."
+      url: https://web.archive.org/web/20260715044605/https://www.10xgenomics.com/datasets/human-prostate-cancer-adjacent-normal-section-with-if-staining-ffpe-1-standard
+    - quote: "Channel 1 = 1:100 Iba1/AIF-1 (Cell Signalling, Cat. No. 36618S)"
+      url: https://web.archive.org/web/20260715044605/https://www.10xgenomics.com/datasets/human-prostate-cancer-adjacent-normal-section-with-if-staining-ffpe-1-standard
+    - quote: "Channel 2 = 1:100 Vimentin (Cell Signalling, Cat. No. 9856S)"
+      url: https://web.archive.org/web/20260715044605/https://www.10xgenomics.com/datasets/human-prostate-cancer-adjacent-normal-section-with-if-staining-ffpe-1-standard
+    - quote: "Channel 3 = 1:5000 DAPI (Thermo Scientific, Cat. No. 62248)"
+      url: https://web.archive.org/web/20260715044605/https://www.10xgenomics.com/datasets/human-prostate-cancer-adjacent-normal-section-with-if-staining-ffpe-1-standard
+    - quote: "The IF image was acquired using Metafer Slide Scanning Microscope from MetaSystems with these settings:"
+      url: https://web.archive.org/web/20260715044605/https://www.10xgenomics.com/datasets/human-prostate-cancer-adjacent-normal-section-with-if-staining-ffpe-1-standard
+    - quote: "Zeiss Plan-Apochromat 20x objective"
+      url: https://web.archive.org/web/20260715044605/https://www.10xgenomics.com/datasets/human-prostate-cancer-adjacent-normal-section-with-if-staining-ffpe-1-standard
+  positions_source:
+    - quote: "\"title\":\"Manual alignment file\""
+      url: https://web.archive.org/web/20260715044605/https://www.10xgenomics.com/datasets/human-prostate-cancer-adjacent-normal-section-with-if-staining-ffpe-1-standard
+    - quote: "Spots detected under tissue (Loupe Manual Alignment): 3,460"
+      url: https://web.archive.org/web/20260715044605/https://www.10xgenomics.com/datasets/human-prostate-cancer-adjacent-normal-section-with-if-staining-ffpe-1-standard
+    - quote: "{\"x\":6475,\"y\":57160,\"row\":1,\"col\":33,\"dia\":188.56909,\"imageX\":9964.715,\"imageY\":3934.8933,\"tissue\":true}"
+      url: https://cf.10xgenomics.com/samples/spatial-exp/2.0.0/Visium_FFPE_Human_Prostate_IF/Visium_FFPE_Human_Prostate_IF_alignment_file.json
+    - quote: "Manually identify the fiducials in your Visium image and select spots under tissue. You will then export a JSON file for Space Ranger analysis."
+      url: https://web.archive.org/web/20250423141856/https://www.10xgenomics.com/support/software/space-ranger/3.0/analysis/inputs/manual-alignment
+    - quote: "[\"Pipeline Version\",\"spaceranger-2.0.0\"]"
+      url: https://cf.10xgenomics.com/samples/spatial-exp/2.0.0/Visium_FFPE_Human_Prostate_IF/Visium_FFPE_Human_Prostate_IF_web_summary.html
+  counts_source:
+    - quote: "Spatial Gene Expression dataset analyzed using Space Ranger 2.0.0"
+      url: https://web.archive.org/web/20260715044605/https://www.10xgenomics.com/datasets/human-prostate-cancer-adjacent-normal-section-with-if-staining-ffpe-1-standard
+    - quote: "[\"Pipeline Version\",\"spaceranger-2.0.0\"]"
+      url: https://cf.10xgenomics.com/samples/spatial-exp/2.0.0/Visium_FFPE_Human_Prostate_IF/Visium_FFPE_Human_Prostate_IF_web_summary.html
+    - quote: "[\"Probe Set Name\",\"Visium Human Transcriptome Probe Set\"]"
+      url: https://cf.10xgenomics.com/samples/spatial-exp/2.0.0/Visium_FFPE_Human_Prostate_IF/Visium_FFPE_Human_Prostate_IF_web_summary.html
+    - quote: "[\"Filter Probes\",\"On\"]"
+      url: https://cf.10xgenomics.com/samples/spatial-exp/2.0.0/Visium_FFPE_Human_Prostate_IF/Visium_FFPE_Human_Prostate_IF_web_summary.html
+annotation_candidates:
+  - column: analysis/clustering/gene_expression_graphclust/clusters.csv (and gene_expression_kmeans_2_clusters to _10_clusters)
+    what: >-
+      Space Ranger's graph-based and k-means (K=2 to 10) clusters of the spots, in the separate analysis tarball
+      (`Visium_FFPE_Human_Prostate_IF_analysis.tar.gz`) that the loader does not download; not verified by anyone, so
+      not ground truth
+    source: vendor
+    method: algorithmic
+    evidence:
+      - quote: "\"title\":\"Clustering analysis\""
+        url: https://web.archive.org/web/20260715044605/https://www.10xgenomics.com/datasets/human-prostate-cancer-adjacent-normal-section-with-if-staining-ffpe-1-standard
+  - column: spatial/barcode_fluorescence_intensity.csv (channel1_mean ... channel3_stdev)
+    what: >-
+      Mean and standard deviation of the immunofluorescence intensity of each of the three channels (Iba1/AIF-1,
+      Vimentin, DAPI) per spot, computed by Space Ranger from the IF image; in the spatial tarball the loader downloads,
+      but not stored by it. A measurement, not a label.
+    source: vendor
+    method: algorithmic
+    evidence:
+      - quote: "\"title\":\"Spatial imaging data\",\"url\":\"https://cf.10xgenomics.com/samples/spatial-exp/2.0.0/Visium_FFPE_Human_Prostate_IF/Visium_FFPE_Human_Prostate_IF_spatial.tar.gz\""
+        url: https://web.archive.org/web/20260715044605/https://www.10xgenomics.com/datasets/human-prostate-cancer-adjacent-normal-section-with-if-staining-ffpe-1-standard
+notes: |
+  Pages read. The dataset page is quoted from the cached Internet Archive copy named in the brief (snapshot
+  2026-07-15; `/var/tmp/op-datasets-scratch/pages/tenx/human-prostate-cancer-adjacent-normal-section-with-if-staining-ffpe-1-standard.html`).
+  The 10x documentation (reference release notes, feature-barcode matrices, manual alignment) is quoted from the
+  cached archive copies of the shared docs index. web_summary.html, probe_set.csv, metrics_summary.csv,
+  alignment_file.json and spatial.tar.gz were downloaded directly from cf.10xgenomics.com on 2026-12-08.
+
+  Space Ranger version / file mismatch (fixed in the launch): until 2026-12-08 the launch entry downloaded the Space
+  Ranger 1.3.0 files (`1.3.0/Visium_FFPE_Human_Prostate_IF/...`), which the dataset page does not list; the page lists
+  only the 2.0.0 re-analysis (`2.0.0/Visium_FFPE_Human_Prostate_IF/...`), and the entry now downloads those, so the
+  page lists exactly the two files the launch entry downloads. Both versions are still online on cf.10xgenomics.com
+  with different contents (HEAD on 2026-12-08: the filtered .h5 has the same size, 19,019,470 bytes, but different
+  etags; spatial.tar.gz is 7,569,960 bytes for 1.3.0 and 7,795,802 bytes for 2.0.0). No page describing the 1.3.0
+  files was found among the cached copies; this audit covers only the 2.0.0 files.
+
+  Cancer or adjacent normal (maintainer to decide on the name): the page titles the dataset "Human Prostate Cancer,
+  Adjacent Normal Section with IF Staining (FFPE)", i.e. a section of tissue adjacent to the tumour, while it also
+  says "Original diagnosis with adenocarcinoma.", gives Stage II and "Total Gleason score: 7", and lists Disease State
+  "prostate cancer" (quotes are the last four entries of the `dataset_url` evidence). The page does not say which spots, if any, are tumour. The launch entry's name "10X Visium - Human Prostate
+  Cancer" and its summary omit "Adjacent Normal"; consider renaming to e.g. "Human Prostate Cancer, Adjacent Normal
+  Section (IF)". The tissue term UBERON:0002367 "prostate gland" (checked on OLS4) fits either way.
+
+  dataset_reference: left out; the page cites no publication and gives no DOI, only the generic 10x citation
+  guidelines, and there is no common/library.bib entry for this page. dataset_source_id: left out (10x Genomics has no
+  prefix in SOURCE_ID_PREFIXES). dataset_source_version: left out (the page is not versioned; Space Ranger 2.0.0 is in
+  the descriptions).
+
+  Licence: CC BY 4.0, stated on the dataset page itself (linking https://creativecommons.org/licenses/by/4.0/).
+
+  Data access: human tissue, `open`: the page links every file, including FASTQs and BAM, for direct download from
+  cf.10xgenomics.com without an application. Donor information on the page (no donor columns in the dataset): tissue
+  from Indivumed; original diagnosis adenocarcinoma; Stage II; Total Gleason score 7; Sex Male; block 1E333_Tp11,
+  section 1.
+
+  Gene annotation: the web summary and the probe-set header name the 10x reference GRCh38-2020-A; that it is GENCODE
+  v32 (= Ensembl 98) comes from 10x's Cell Ranger reference release notes (shared reference packages).
+
+  Gene panel: left out, as in the pilot; probe-based but whole-transcriptome ("Visium Human Transcriptome Probe Set",
+  `#panel_type=predesigned`; metrics_summary.csv: Number of Genes 17,943). If probe-based assays should name their
+  probe set, the value would be "Visium Human Transcriptome Probe Set".
+
+  Cell filtering (maintainer to decide, as in the pilot): the filtered matrix keeps the 3,460 of 4,992 spots called
+  under tissue, `unfiltered` by the field's definition; but the page says the call was a "Loupe Manual Alignment" and
+  the alignment JSON marks exactly 3,460 of its 4,992 oligo spots `"tissue":true`, i.e. a person at 10x selected the
+  spots under tissue. If that counts as removal by the authors, the value would be `author_filtered`.
+
+  Image: the stain is immunofluorescence, so the item is `image` (launch entry `"stain": "if"`). The page names three
+  channels (Iba1/AIF-1, Vimentin, DAPI); the hi-res PNG the loader keeps is a 2000 x 1885 8-bit RGB composite
+  (tissue_hires_scalef 0.0751, so downsampled from a ~26,600 px full-resolution image), so the per-channel identity is
+  only implicit in the colours; the full-resolution TIFF ("Image (TIFF)") is a separate file not downloaded by the
+  loader. Web summary: "Image Reorientation: Rotation + Mirror".
+
+  Assay: the web summary's chemistry is "Visium V1 Slide - FFPE v1" with 4,992 spots in the alignment file, and the
+  page says the sections were placed on Visium Gene Expression slides (no CytAssist), consistent with the launch's
+  EFO:0022857 "Visium Spatial Gene Expression V1" (checked on OLS4). Species human, consistent. The launch description
+  matches the first paragraph of the page.
+
+  Small inconsistency of the source: the page and web summary give median UMI counts per spot 11,444, while
+  metrics_summary.csv has 9586.5; not relevant to the metadata.

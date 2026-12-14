@@ -1,0 +1,164 @@
+id: zenodo/slideseqv2/mouse_hippocampus_puck
+metadata:
+  dataset_url: https://singlecell.broadinstitute.org/single_cell/study/SCP815
+  dataset_reference: [10.1038/s41587-020-0739-1, 10.1038/s41592-021-01358-2]
+  dataset_source_id: ["zenodo.record:12785822"]
+  dataset_license: LicenseRef-SCP-Terms-of-Service
+  dataset_license_url: https://singlecell.broadinstitute.org/single_cell/terms_of_service
+  dataset_data_access: not_applicable
+  dataset_genome_reference: GRCm38
+  dataset_gene_annotation: not_reported
+  dataset_cell_filtering: not_reported
+  counts_source: author
+  counts_source_description: >-
+    The authors' Slide-seq tools pipeline aligned the reads with STAR (to GRCm38.81 in the methods' example run) and
+    counted UMIs per bead barcode with Drop-seq tools; the digital gene expression matrix of puck 200115_08 is
+    deposited in SCP815. No pipeline version is given.
+  positions_source: author
+  positions_source_description: >-
+    The bead positions of the authors' bead locations file of puck 200115_08 (SCP815), obtained by in situ sequencing
+    of the bead barcodes and matched to the Illumina barcodes by the Slide-seq tools pipeline; the unit is not stated.
+  cell_type_source: third_party
+  cell_type_method: unknown
+  cell_type_source_description: >-
+    Bead-level labels (`named_clusters`) that A. Goeva and E. Macosko provided to the squidpy authors (Palla et al.
+    2022) for the beads kept by squidpy's quality control; how they were made is not documented, but they came with
+    per-bead cell type proportions of a deconvolution.
+evidence:
+  dataset_url:
+    - quote: "All data is available at: https://singlecell.broadinstitute.org/single_cell/study/SCP815/sensitive-spatial-genome-wide-expression-profiling-at-cellular-resolution#study-summary"
+      url: https://pmc.ncbi.nlm.nih.gov/articles/PMC8606189/
+    - quote: "\"name\":\"Puck_200115_08.digital_expression.txt.gz\""
+      url: https://singlecell.broadinstitute.org/single_cell/api/v1/site/studies/SCP815
+    - quote: "\"name\":\"Puck_200115_08_bead_locations.csv\""
+      url: https://singlecell.broadinstitute.org/single_cell/api/v1/site/studies/SCP815
+  dataset_reference:
+    - quote: "Highly sensitive spatial transcriptomics at near-cellular resolution with Slide-seqV2"
+      url: https://pmc.ncbi.nlm.nih.gov/articles/PMC8606189/
+    - quote: "citation_doi\" content=\"10.1038/s41587-020-0739-1"
+      url: https://pmc.ncbi.nlm.nih.gov/articles/PMC8606189/
+    - quote: "Squidpy: a scalable framework for spatial omics analysis"
+      url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8828470/fullTextXML
+    - quote: "A. Goeva and E. Macosko for cell-type annotation of the SlideseqV2 dataset"
+      url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8828470/fullTextXML
+  dataset_source_id:
+    - quote: "\"title\": \"Systematic benchmarking of computational methods to identify spatially variable genes: Part 1\""
+      url: https://zenodo.org/api/records/12785822
+    - quote: "\"key\": \"Slide-seqV2_stickels2020highly_palla2021squidpy_Slide-seqV2_Mouse_Cortex_data_whole.h5ad\""
+      url: https://zenodo.org/api/records/12785822
+  dataset_license:
+    - quote: "All data submitted to SCP under a public study, including any names and contact info provided with the data, will be made available for unrestricted public view, redistribution and reuse."
+      url: https://singlecell.broadinstitute.org/single_cell/terms_of_service
+  dataset_genome_reference:
+    - quote: "Reads were aligned to GRCm38.81 genome sequence."
+      url: https://pmc.ncbi.nlm.nih.gov/articles/PMC8606189/
+  counts_source:
+    - quote: "For each Slide-seqV2 puck used, we have provided a raw counts digital gene expression (DGE) matrix (.txt.gz) and a bead barcode locations file (.csv)."
+      url: https://singlecell.broadinstitute.org/single_cell/api/v1/site/studies/SCP815
+    - quote: "We developed the Slide-seq tools pipeline for processing Slide-seq data."
+      url: https://pmc.ncbi.nlm.nih.gov/articles/PMC8606189/
+    - quote: "the functions DigitalExpression, BamTagHistogram, BaseDistributionAtReadPosition, GatherReadQualityMetrics and SingleCellRnaSeqMetricsCollector in Drop-seq tools to generate the digital gene expression matrix"
+      url: https://pmc.ncbi.nlm.nih.gov/articles/PMC8606189/
+    - quote: "Reads were aligned to GRCm38.81 genome sequence."
+      url: https://pmc.ncbi.nlm.nih.gov/articles/PMC8606189/
+  positions_source:
+    - quote: "For each Slide-seqV2 puck used, we have provided a raw counts digital gene expression (DGE) matrix (.txt.gz) and a bead barcode locations file (.csv)."
+      url: https://singlecell.broadinstitute.org/single_cell/api/v1/site/studies/SCP815
+    - quote: "This pipeline provides statistics on the alignment of imaging and short read data, in addition to the gene expression matrix and spatial locations of each barcode, with minimal user intervention."
+      url: https://pmc.ncbi.nlm.nih.gov/articles/PMC8606189/
+    - quote: "[53208 rows x 3 columns]"
+      url: https://raw.githubusercontent.com/theislab/squidpy_reproducibility/master/notebooks/prepare_data/slideseqV2.ipynb
+  cell_type_source:
+    - quote: "A. Goeva and E. Macosko for cell-type annotation of the SlideseqV2 dataset"
+      url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8828470/fullTextXML
+    - quote: "\"/storage/groups/ml01/datasets/raw/20201214_SquidpyData_giovanni.palla/slideseqV2/barcode_clusters.csv\""
+      url: https://raw.githubusercontent.com/theislab/squidpy_reproducibility/master/notebooks/prepare_data/slideseqV2.ipynb
+    - quote: "adata.obs[\"cluster\"] = anno_c.named_clusters.values"
+      url: https://raw.githubusercontent.com/theislab/squidpy_reproducibility/master/notebooks/prepare_data/slideseqV2.ipynb
+annotation_candidates:
+  - column: deconvolution_results (obsm of the labels file)
+    what: >-
+      Per-bead proportions of cell types (for example Interneurons, DentatePyramids, CA1_CA2_CA3_Subiculum, Mural,
+      Astrocytes), read by squidpy from `bead_deconv_df_norm.csv`; the method of the deconvolution is not documented.
+      The loader drops it.
+    source: third_party
+    method: unknown
+    evidence:
+      - quote: "adata.obsm[\"deconvolution_results\"] = deconv_c"
+        url: https://raw.githubusercontent.com/theislab/squidpy_reproducibility/master/notebooks/prepare_data/slideseqV2.ipynb
+      - quote: "\"/storage/groups/ml01/datasets/raw/20201214_SquidpyData_giovanni.palla/slideseqV2/bead_deconv_df_norm.csv\""
+        url: https://raw.githubusercontent.com/theislab/squidpy_reproducibility/master/notebooks/prepare_data/slideseqV2.ipynb
+notes: |
+  Decided by the orchestrator on 2026-12-08, for the maintainer to confirm at the metadata review: the licence is LicenseRef-SCP-Terms-of-Service, since the portal states
+  terms for every public study and the study states no licence of its own (the auditor had left NOASSERTION, see
+  "Licence" below).
+
+  Pages read in this session: the Zenodo API record 12785822 and its HTML page; the SCP815 study through the Single
+  Cell Portal API (https://singlecell.broadinstitute.org/single_cell/api/v1/site/studies/SCP815; the study page itself
+  is a JavaScript app) and the SCP Terms of Service; the Stickels et al. author manuscript on PMC (PMC8606189; Europe PMC
+  has no full text for it); the squidpy paper (PMC8828470, Europe PMC full text); squidpy's datasets.yaml (main) and
+  the preparation notebook notebooks/prepare_data/slideseqV2.ipynb of theislab/squidpy_reproducibility; the figshare
+  collection 10.6084/m9.figshare.c.5273297 (API); the SVG benchmark paper (PMC12445034).
+
+  Re-host. Zenodo 12785822 is "Systematic benchmarking of computational methods to identify spatially variable genes:
+  Part 1" by Zhijian Li (Broad Institute), declaring "Creative Commons Attribution 4.0 International" (`"id":
+  "cc-by-4.0"`). That CC-BY-4.0 is the re-host's declaration, not used as dataset_license. The record links no
+  sources. Its paper (Li, Patel et al., Genome Biology 2025, 10.1186/s13059-025-03731-2, PMC12445034) says only "We
+  filtered mitochondrial and lowly expressed genes for each dataset" and its data-availability section does not name
+  SCP815 or describe how the h5ad files were made. The h5ad files hold analysis keys that SCP815 does not have (a
+  `leiden` clustering, per the loader's DROPPED table and the launch comments), so someone other than the authors
+  re-processed them (presumably the benchmark's authors); whether X is still the authors' raw DGE was not shown by a
+  page (the loader checks that the counts are whole numbers). The puck file has 53,208 beads, the same number as
+  SCP815's Puck_200115_08_bead_locations.csv in the squidpy notebook output ("[53208 rows x 3 columns]"), so no bead
+  seems to have been removed by the re-host.
+
+  Original record. SCP815 lists "Puck_200115_08.digital_expression.txt.gz", "Puck_200115_08_bead_locations.csv" and
+  the BAM; its description says "Data supporting the findings above is available for download through this study,
+  produced in the labs of Fei Chen and Evan Macosko." and maps the puck to figures: "Puck_200115_08 (mouse
+  hippocampus)" (Fig. 1A, 1C/D, S3, S5A-B). The paper uses it: "... CA1 mouse hippocampus 1 for Slide-seqV2 data (Puck
+  200115_08)." The Single Cell Portal is not in SOURCE_ID_PREFIXES, so SCP815 is not in dataset_source_id; the
+  maintainer could add a prefix for it (no Bioregistry prefix was checked). Data access: the study is `"public":true`
+  (SCP downloads need a free Google sign-in); mouse data, so not_applicable.
+
+  Licence. SCP815 states no licence. The SCP Terms of Service say "All data submitted to SCP under a public study,
+  including any names and contact info provided with the data, will be made available for unrestricted public view,
+  redistribution and reuse." and "The content hosted on SCP is experimental / academic in nature, and should only be
+  used for research purposes." These are portal terms, so NOASSERTION (as for the Slide-tags audit); the maintainer may
+  choose `LicenseRef-SCP-Terms-of-Service` with https://singlecell.broadinstitute.org/single_cell/terms_of_service. The
+  squidpy paper is CC BY 4.0 ("This article is licensed under a Creative Commons Attribution 4.0 International
+  License"), which covers the article. No licence for squidpy's copy of the labels was found: the squidpy data
+  availability says "The preprocessed datasets have been deposited at 10.6084/m9.figshare.c.5273297.v1", but the
+  slideseqv2 file (figshare file 28242783, the URL of squidpy 1.2's loader) is not among the 11 articles that the
+  collection API lists, so its figshare licence could not be read.
+
+  CELL TYPES (the crux). The `cluster` column of the squidpy file (= Zenodo's "..._palla2021squidpy_..._Mouse_Cortex"
+  file, 41,786 x 4000 as in squidpy's datasets.yaml `shape: [41786, 4000]`) was not made by squidpy's own clustering
+  (that is `leiden`, `sc.tl.leiden(adata, resolution=0.7)`). squidpy's preparation notebook reads an external file
+  barcode_clusters.csv, whose columns are "barcode  max_factor  atlas_cluster            named_clusters", and sets
+  `adata.obs["cluster"] = anno_c.named_clusters.values`; it also reads per-bead deconvolution proportions
+  (bead_deconv_df_norm.csv). The squidpy paper thanks "A. Goeva and E. Macosko for cell-type annotation of the
+  SlideseqV2 dataset". Macosko is a senior author of Stickels et al.; Goeva is not an author of it. No page says how
+  the labels were made. The column names (max_factor, atlas_cluster) and the accompanying deconvolution suggest each
+  bead was assigned the atlas cluster of its dominant factor in a factor-based deconvolution against a scRNA-seq
+  reference (NMFreg-like, Rodriques et al. 2019), i.e. algorithmic bead-level predictions, not annotations verified by
+  people; this is an inference from column names, so cell_type_method is `unknown`. They should NOT be treated as
+  ground truth (with `unknown` they are not, by GROUND_TRUTH_METHODS). The labels cover only the 41,786 beads that
+  passed squidpy's filters (`sc.pp.filter_cells(adata, min_counts=100)`, a crop to 750 < x < 5750 and 670 < y < 5700);
+  the other beads get no cell type. Source: `third_party` because the labels were published by squidpy, not with the
+  data; the maintainer may argue `author` since Macosko is a data author.
+
+  Genome and annotation. "Reads were aligned to GRCm38.81 genome sequence." is in the Slide-seq tools paragraph that
+  reports running times on four other libraries (190926_01/02/03/06); that it applies to puck 200115_08 is assumed.
+  ".81" probably means Ensembl release 81, but no page says so, so dataset_gene_annotation is not_reported.
+
+  Cell filtering: not_reported. SCP calls the DGE "raw counts", and the methods say "The minimum number of transcripts
+  per cell for selecting top cells was set to 10 as well." (pipeline settings of the example run), but no page states
+  whether beads of puck 200115_08 were removed before deposit.
+
+  Coordinate unit. Neither SCP815 nor the paper states the unit of the bead locations or a pixel size. The paper says
+  "Imaging was performed using a Nikon Eclipse Ti microscope with a Yokogawa CSU-W1 confocal scanner unit and an Andor
+  Zyla 4.2 Plus camera.", "Images were acquired using a Nikon Plan Apo 10x/0.45 objective." and "The final stitched
+  images were 6030 pixels by 6030 pixels." A 6.5 µm camera pixel through a 10x objective would give 0.65 µm per pixel,
+  but that is a derivation, not stated; micrometers_per_unit stays unset.
+
+  Sensitive columns: none (mouse; no donor columns).

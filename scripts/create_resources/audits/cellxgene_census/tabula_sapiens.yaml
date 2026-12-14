@@ -1,0 +1,141 @@
+id: cellxgene_census/tabula_sapiens
+metadata:
+  dataset_url: https://cellxgene.cziscience.com/collections/e5f58829-1a66-40b5-a624-9046778e74f5
+  dataset_reference: [10.1126/science.abl4896, 10.1101/2024.12.03.626516, 10.1016/j.cell.2026.08.010]
+  dataset_source_id:
+    - "cellxgene.collection:e5f58829-1a66-40b5-a624-9046778e74f5"
+    - "geo:GSE201333"
+    - "doi:10.6084/m9.figshare.27921984"
+  dataset_source_version: "2025-11-08"
+  dataset_license: CC-BY-4.0
+  dataset_license_url: https://cellxgene.cziscience.com/docs/032__Contribute%20and%20Publish%20Data
+  dataset_data_access: open
+  dataset_genome_reference: GRCh38
+  dataset_gene_annotation: not_reported
+  dataset_cell_filtering: author_filtered
+  counts_source: author
+  counts_source_description: >-
+    The Tabula Sapiens Consortium aligned the reads to GRCh38 and made the gene counts with Cell Ranger (10x droplet
+    samples) or STAR and HTSeq (Smart-seq plate samples), versions not stated in the sources read; CELLxGENE
+    distributes these raw counts (`raw.X`) in the Census.
+  batch_source: loader
+  batch_source_description: >-
+    Each combination of donor and assay is a batch: the loader joins `donor_id` (the donor identifier, such as TSP2,
+    that the authors submitted to CELLxGENE) and `assay` of the Census cell metadata with "+".
+  cell_type_source: author
+  cell_type_method: both
+  cell_type_source_description: >-
+    Tissue experts of the Tabula Sapiens Consortium annotated the cells in the cellxgene browser on scVI-harmonised
+    data, using Cell Ontology terms; the annotation was QC-checked by hand and cross-validated with the automated
+    PopV methods.
+evidence:
+  dataset_url:
+    - quote: "\"citation\":\"Publication: https://doi.org/10.1126/science.abl4896 Dataset Version: https://datasets.cellxgene.cziscience.com/1c88f927-bcbb-4bb1-9881-281842945a2d.h5ad curated and distributed by CZ CELLxGENE Discover in Collection: https://cellxgene.cziscience.com/collections/e5f58829-1a66-40b5-a624-9046778e74f5\""
+      url: https://api.cellxgene.cziscience.com/curation/v1/collections/e5f58829-1a66-40b5-a624-9046778e74f5/datasets/53d208b0-2cfd-4366-9866-c3c6114081bc
+  dataset_reference:
+    - quote: "Publication: https://doi.org/10.1126/science.abl4896 Dataset Version: https://datasets.cellxgene.cziscience.com/1c88f927-bcbb-4bb1-9881-281842945a2d.h5ad curated and distributed by CZ CELLxGENE Discover in Collection: https://cellxgene.cziscience.com/collections/e5f58829-1a66-40b5-a624-9046778e74f5"
+      url: https://api.cellxgene.cziscience.com/curation/v1/collections/e5f58829-1a66-40b5-a624-9046778e74f5/datasets/53d208b0-2cfd-4366-9866-c3c6114081bc
+    - quote: "\"link_name\":\"The Tabula Sapiens Consortium et al. (2024) bioRxiv\",\"link_type\":\"DATA_SOURCE\",\"link_url\":\"https://doi.org/10.1101/2024.12.03.626516\""
+      url: https://api.cellxgene.cziscience.com/curation/v1/collections/e5f58829-1a66-40b5-a624-9046778e74f5
+    - quote: "If you use our data please cite The Tabula Sapiens Consortium, Science 376, eabl4896 (2022) if using the original v1 dataset. If you are using the Tabula Sapiens v2 data release please cite The Tabula Sapiens Consortium, Cell 189, 7212–7227 (2026)"
+      url: https://tabula-sapiens.sf.czbiohub.org/about
+    - quote: "Here, we report Tabula Sapiens 2.0, which includes data from nine new donors, doubles the number of cells, and adds four new tissues."
+      url: https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:42685689%20AND%20SRC:MED&format=json&resultType=core
+    - quote: "\"pageInfo\":\"7212-7227.e8\""
+      url: https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:42685689%20AND%20SRC:MED&format=json&resultType=core
+  dataset_source_id:
+    - quote: "curated and distributed by CZ CELLxGENE Discover in Collection: https://cellxgene.cziscience.com/collections/e5f58829-1a66-40b5-a624-9046778e74f5"
+      url: https://api.cellxgene.cziscience.com/curation/v1/collections/e5f58829-1a66-40b5-a624-9046778e74f5/datasets/53d208b0-2cfd-4366-9866-c3c6114081bc
+    - quote: "Gene counts and metadata are available from figshare (37) and have been deposited in the Gene Expression Omnibus (GSE201333)"
+      url: https://pmc.ncbi.nlm.nih.gov/articles/PMC9812260/
+    - quote: "With the second version, Tabula Sapiens 2.0, we have built an integrated map of 28 tissues collected across 24 donors."
+      url: https://api.figshare.com/v2/articles/27921984
+    - quote: "Annotated and/or partially annotated objects to use with scanpy and Chan Zuckerberg CELL by GENE Annotate are available from figshare"
+      url: https://tabula-sapiens.sf.czbiohub.org/whereisthedata
+  dataset_source_version:
+    - quote: "Open this data release by specifying census_version = \"2025-11-08\" in future calls to open_soma() ."
+      url: https://chanzuckerberg.github.io/cellxgene-census/cellxgene_census_docsite_data_release_info.html
+  dataset_license:
+    - quote: "If I choose to publish this data publicly on CELLxGENE Discover, I understand that (1) anyone will be able to access it subject to a CC-BY 4.0 license, meaning they can download, share, and use the data without restriction beyond providing attribution to the original data contributor(s)"
+      url: https://cellxgene.cziscience.com/docs/032__Contribute%20and%20Publish%20Data
+    - quote: "Data in the Census are available for re-use under the [CC-BY license](https://creativecommons.org/licenses/by/4.0/)."
+      url: https://raw.githubusercontent.com/chanzuckerberg/cellxgene-census/main/README.md
+  dataset_data_access:
+    - quote: "The datasets made available in the service are publicly available and should not be personally identifiable"
+      url: https://cellxgene.cziscience.com/tos
+    - quote: "All processed data is available (see below) and the raw data is browsable from AWS."
+      url: https://tabula-sapiens.sf.czbiohub.org/whereisthedata
+    - quote: "If you wish to gain access to the raw fastq files, please submit a request here to sign the data use agreement, upon which we may grant you access to the files."
+      url: https://tabula-sapiens.sf.czbiohub.org/whereisthedata
+  dataset_genome_reference:
+    - quote: "Sequences were demultiplexed and aligned to the GRCh38 reference genome."
+      url: https://pmc.ncbi.nlm.nih.gov/articles/PMC9812260/
+  dataset_cell_filtering:
+    - quote: "Cells with low unique molecular identifier (UMI) counts or low gene counts were removed. Droplet cells were filtered to remove barcode-hopping events and filtered for ambient RNA using DecontX."
+      url: https://pmc.ncbi.nlm.nih.gov/articles/PMC9812260/
+  counts_source:
+    - quote: "Gene count tables were generated with CellRanger (droplet samples) or STAR and HTSEQ (plate samples)."
+      url: https://pmc.ncbi.nlm.nih.gov/articles/PMC9812260/
+    - quote: "\"raw_data_location\":\"raw.X\""
+      url: https://api.cellxgene.cziscience.com/curation/v1/collections/e5f58829-1a66-40b5-a624-9046778e74f5/datasets/53d208b0-2cfd-4366-9866-c3c6114081bc
+    - quote: "Per the CELLxGENE dataset schema, [all RNA assays MUST include UMI or read counts](https://github.com/chanzuckerberg/single-cell-curation/blob/main/schema/7.0.0/schema.md#x-matrix-layers). Author-normalized data layers [as defined in the CELLxGENE dataset schema](https://github.com/chanzuckerberg/single-cell-curation/blob/main/schema/7.0.0/schema.md#x-matrix-layers) MUST NOT be included in the Census."
+      url: https://raw.githubusercontent.com/chanzuckerberg/cellxgene-census/main/docs/cellxgene_census_schema.md
+  cell_type_source:
+    - quote: "Tissue experts used a defined cell ontology terminology to annotate cell types consistently across the different tissues"
+      url: https://pmc.ncbi.nlm.nih.gov/articles/PMC9812260/
+  cell_type_method:
+    - quote: "Sequencing batches were harmonized using scVI and projected to two-dimensional (2D) space with UMAP for analysis by the tissue experts. Expert annotation was made through the cellxgene browser and regularized with a public cell ontology. Annotation was manually QC checked and cross-validated with PopV, an annotation tool that uses seven different automated annotation methods."
+      url: https://pmc.ncbi.nlm.nih.gov/articles/PMC9812260/
+    - quote: "ultimately computational and expert cell annotation with tight quality control"
+      url: https://tabula-sapiens.sf.czbiohub.org/about
+sensitive_columns:
+  - column: development_stage
+    what: >-
+      Age of the donor in whole years as a HsapDv term (such as "22-year-old stage"), with `development_stage_ontology_term_id`;
+      together with sex and ethnicity of 24 named donors (TSP1 to TSP30) this narrows down a person.
+  - column: self_reported_ethnicity
+    what: Self-reported ethnicity of the donor (HANCESTRO terms, such as Asian, Hispanic or Latin), with its ontology term id.
+  - column: sex
+    what: Sex of the donor, with its ontology term id.
+  - column: donor_id
+    what: Pseudonymous donor identifier of the authors (TSP1 to TSP30); the loader uses it in `batch`.
+notes: |
+  Version: the Census 2025-11-08 LTS release (dataset schema 7.0.0) holds dataset 53d208b0-... as the Tabula Sapiens
+  2.0 "All Cells" object (h5ad of 45,013,946,701 bytes at s3://cellxgene-census-public-us-west-2/cell-census/2025-11-08/h5ads/;
+  the current CELLxGENE version 1c88f927-... is schema 7.1.0, 1,136,218 cells, 24 donors, 4 assays). The launch
+  entry's `dataset_description` (nearly 500,000 cells, 24 organs, 15 subjects) describes Tabula Sapiens 1.0 and is
+  out of date for what the loader downloads; the maintainer should update it (and its reference key
+  `consortium2022tabula`, which only covers v1).
+
+  References: CELLxGENE links the Science 2022 paper (v1) and the bioRxiv preprint (v2). The Tabula Sapiens site now
+  asks v2 users to cite Cell 189, 7212–7227 (2026); Europe PMC gives that paper DOI 10.1016/j.cell.2026.08.010
+  ("Tabula Sapiens 2.0: A comprehensive transcriptomic atlas of human cell types"). The maintainer may keep only
+  the Cell paper and the Science paper.
+
+  Methods evidence is from the Science 2022 paper (PMC9812260), which covers the 15 v1 donors only. The v2 methods
+  (bioRxiv 10.1101/2024.12.03.626516, Cell paper) could not be read: bioRxiv returns a bot challenge, Europe PMC has
+  no full text of the preprint, and the Cell paper is subscription-only. So for the nine new donors, GRCh38, the
+  counting pipeline, the cell filtering and the annotation method are assumed from v1 and from the project's own
+  summary ("computational and expert cell annotation"); please check the v2 methods. Software versions
+  (Cell Ranger, STAR, HTSeq) are not stated in the sources read.
+
+  Gene annotation: the authors do not state the annotation (GTF) used for counting in the sources read, so it is
+  not_reported. CELLxGENE schema 7.0.0 requires the features to be the gene ids of GENCODE v48 (GRCh38.p14), so the
+  Census feature identifiers follow GENCODE v48, but that is the curators' mapping, not what the counts were made with.
+
+  Licence and access: CELLxGENE publishes the data under CC-BY 4.0. The Tabula Sapiens data release policy
+  (https://tabula-sapiens.sf.czbiohub.org/whereisthedata) adds: "Redistribution of these data should include the full
+  text of the data use policy." The maintainer has to decide whether OpenProblems must ship that policy text with the
+  dataset. The processed data is open; the raw fastq files are controlled (data use agreement), see the evidence.
+
+  Source ids: geo:GSE201333 covers the v1 deposit only (GEO record lists BioProject PRJNA830893); the figshare record
+  27921984 ("Tabula Sapiens v2") holds the v2 processed objects and has no licence set in its figshare metadata.
+  The AWS Open Data registry entry (https://registry.opendata.aws/tabula-sapiens/) has no prefix in
+  SOURCE_ID_PREFIXES and is left out.
+
+  Annotation candidates: the Census cell metadata only has the CELLxGENE standard columns (cell_type, tissue,
+  tissue_general, assay, donor_id, development_stage, disease, sex, self_reported_ethnicity, ...), so no other author
+  annotation (such as the authors' free-text labels or compartments) reaches this loader. The CELLxGENE h5ad and the
+  figshare v2 objects may hold such columns; I did not inspect them (45 GB). Organism is written by the loader;
+  assay and tissue are already per-cell columns of the Census cell metadata (mixed in this dataset), so no
+  suggested_obs.

@@ -1,0 +1,78 @@
+name: load_zenodo_slidetags
+namespace: workflows/spatial
+description: |
+  Load a Slide-tags dataset of Russell et al. (2023) from its tarball on Zenodo and store it as a
+  raw spatial dataset. Every argument of `loaders/spatial/zenodo_slidetags` is passed on as it is,
+  the id as `dataset_id`; see that loader for the items a Slide-tags dataset has and the sources it
+  requires.
+argument_groups:
+  - name: Input options
+    arguments:
+      - name: --input
+        type: file
+        direction: input
+        description: |
+          The tarball of a Slide-tags dataset on Zenodo, with the 10x matrix files (`matrix.mtx.gz`,
+          `barcodes.tsv.gz`, `features.tsv.gz`) and `spatial.csv` (the position and cell type of each
+          nucleus) in one directory, or the extracted directory. In a Nextflow workflow this can also be
+          a URL, which Nextflow downloads.
+        required: true
+        example: https://zenodo.org/records/12785822/files/slidetag_human_cortex.tar.gz?download=1
+      - name: --radius
+        type: double
+        description: |
+          Radius of the circle drawn around the position of a nucleus, in micrometers. Slide-tags
+          gives a position per nucleus and no outline, so the radius is nominal.
+        default: 5
+  - name: Gene or nucleus filtering
+    description: Arguments related to filtering nuclei and genes by counts.
+    arguments:
+      - name: --spot_filter_min_genes
+        type: integer
+        description: Remove nuclei with less than this number of genes.
+        required: false
+        example: 200
+      - name: --spot_filter_min_counts
+        type: integer
+        description: Remove nuclei with less than this number of counts.
+        required: false
+      - name: --gene_filter_min_spots
+        type: integer
+        description: Remove genes expressed in less than this number of nuclei.
+        required: false
+        example: 50
+      - name: --gene_filter_min_counts
+        type: integer
+        description: Remove genes with less than this number of counts.
+        required: false
+      - name: --remove_mitochondrial
+        type: boolean
+        description: Remove mitochondrial genes (gene names starting with `MT-`, `mt-` or `mt:`)?
+        required: false
+  - name: Dataset identifier
+    arguments:
+      - name: --id
+        type: string
+        description: A unique identifier for the dataset, stored as `attrs["dataset_id"]`.
+        required: true
+  - __merge__: /src/api/arguments_dataset_metadata.yaml
+  - __merge__: /src/api/arguments_dataset_sources.yaml
+  - __merge__: /src/api/arguments_spatial_sources.yaml
+  - __merge__: /src/api/arguments_spatial_ontology.yaml
+  - __merge__: /src/workflows/spatial/arguments_crop.yaml
+  - name: Outputs
+    arguments:
+      - name: --output_raw
+        __merge__: /src/api/file_spatial_raw.yaml
+        direction: output
+        required: true
+resources:
+  - type: nextflow_script
+    path: main.nf
+    entrypoint: run_wf
+dependencies:
+  - name: loaders/spatial/zenodo_slidetags
+  - name: processors/crop_spatial
+  - name: validation/validate_dataset
+runners:
+  - type: nextflow

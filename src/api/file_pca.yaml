@@ -1,0 +1,23 @@
+__merge__: file_hvg.yaml
+type: file
+example: "resources_test/common/cxg_mouse_pancreas_atlas/pca.anndata.zarr"
+label: "Dataset+HVG+PCA"
+summary: "A normalised dataset with a PCA embedding"
+info:
+  format:
+    type: anndata_zarr
+    obsm:
+      - type: double
+        name: X_pca
+        description: The resulting PCA embedding.
+        required: true
+    varm:
+      - type: double
+        name: pca_loadings
+        description: The PCA loadings matrix.
+        required: true
+    uns:
+      - type: object
+        name: pca_variance
+        description: The PCA variance objects.
+        required: true

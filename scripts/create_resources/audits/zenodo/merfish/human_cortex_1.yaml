@@ -1,0 +1,152 @@
+id: zenodo/merfish/human_cortex_1
+metadata:
+  dataset_url: https://datadryad.org/dataset/doi:10.5061/dryad.x3ffbg7mw
+  dataset_reference: [10.1126/science.abm1741]
+  dataset_source_id: ["doi:10.5061/dryad.x3ffbg7mw", "zenodo.record:12785822"]
+  dataset_license: CC0-1.0
+  dataset_license_url: https://datadryad.org/api/v2/datasets/doi%3A10.5061%2Fdryad.x3ffbg7mw
+  dataset_data_access: open
+  dataset_genome_reference: not_applicable
+  dataset_gene_annotation: not_reported
+  dataset_gene_panel: 250-gene MERFISH panel of the authors (250 of their 764 marker genes)
+  dataset_cell_filtering: not_reported
+  counts_source: author
+  counts_source_description: >-
+    The authors decoded the individual RNA molecules in the MERFISH images of this expanded section and assigned them
+    to segmented cells; their analysis software is MERlin v0.2.0_20220413.
+  positions_source: author
+  positions_source_description: >-
+    The positions of the cells that the authors segmented, as given in the file (`global.x`, `global.y`).
+  cell_type_source: author
+  cell_type_method: algorithmic
+  cell_type_source_description: >-
+    The authors predicted the cell types of the 250-gene cells by supervised classification trained on the
+    annotations of their 4,000-gene MERFISH data (clusters for neurons, subclasses for non-neuronal cells).
+evidence:
+  dataset_url:
+    - quote: "MERFISH data are available at Dryad"
+      url: https://pmc.ncbi.nlm.nih.gov/articles/PMC9262715/
+    - quote: "H18.06.006.MTG.250.expand.rep1.matrix.csv"
+      url: https://datadryad.org/dataset/doi:10.5061/dryad.x3ffbg7mw
+  dataset_reference:
+    - quote: "doi: 10.1126/science.abm1741"
+      url: https://pmc.ncbi.nlm.nih.gov/articles/PMC9262715/
+    - quote: "Fang, Rongxin et al. (2022), Conservation and divergence of cortical cell organization in human and mouse revealed by MERFISH, Science, Journal-article, https://doi.org/10.1126/science.abm1741"
+      url: https://datadryad.org/dataset/doi:10.5061/dryad.x3ffbg7mw
+  dataset_source_id:
+    - quote: "Fang, Rongxin (2022). Conservation and divergence of cortical cell organization in human and mouse revealed by MERFISH [Dataset]. Dryad. https://doi.org/10.5061/dryad.x3ffbg7mw"
+      url: https://datadryad.org/dataset/doi:10.5061/dryad.x3ffbg7mw
+    - quote: '"title": "Systematic benchmarking of computational methods to identify spatially variable genes: Part 1"'
+      url: https://zenodo.org/api/records/12785822
+  dataset_license:
+    - quote: '"license":"https://spdx.org/licenses/CC0-1.0.html"'
+      url: https://datadryad.org/api/v2/datasets/doi%3A10.5061%2Fdryad.x3ffbg7mw
+    - quote: "By Submitting a Dataset to Dryad, the Submitter grants Dryad irrevocable permission to make the Dataset available to the public under a CC0 instrument."
+      url: https://datadryad.org/terms
+  dataset_data_access:
+    - quote: '"visibility":"public"'
+      url: https://datadryad.org/api/v2/datasets/doi%3A10.5061%2Fdryad.x3ffbg7mw
+    - quote: "Dryad does not accept data submissions containing personally identifiable information (PII)."
+      url: https://datadryad.org/requirements
+  dataset_gene_panel:
+    - quote: "we performed MERFISH imaging on 250 of the 764 marker genes"
+      url: https://pmc.ncbi.nlm.nih.gov/articles/PMC9262715/
+  counts_source:
+    - quote: "Individual RNA molecules were identified and assigned to segmented cells to determine the single-cell expression profiles"
+      url: https://pmc.ncbi.nlm.nih.gov/articles/PMC9262715/
+    - quote: "r3fang/MERlin: v0.2.0_20220413"
+      url: https://pmc.ncbi.nlm.nih.gov/articles/PMC9262715/
+  positions_source:
+    - quote: "Individual RNA molecules were identified and assigned to segmented cells to determine the single-cell expression profiles"
+      url: https://pmc.ncbi.nlm.nih.gov/articles/PMC9262715/
+    - quote: "Colored shapes are cell nuclei segmentations."
+      url: https://pmc.ncbi.nlm.nih.gov/articles/PMC9262715/
+  cell_type_source:
+    - quote: "To include the 250-gene data for downstream analysis, we performed supervised classification to predict their cell type labels (at the cluster level for neurons and subclass level for non-neuronal cells) based on annotations from the 4,000-gene data."
+      url: https://pmc.ncbi.nlm.nih.gov/articles/PMC9262715/
+  cell_type_method:
+    - quote: "we performed supervised classification to predict their cell type labels"
+      url: https://pmc.ncbi.nlm.nih.gov/articles/PMC9262715/
+annotation_candidates:
+  - column: cluster_L1
+    what: >-
+      Another level of the cell types of the file (the launch comments take L1/L2/L3 as three levels of one
+      annotation); which level of the authors' hierarchy (class, subclass, cluster) it is was not documented on any
+      page I could fetch
+    source: author
+    method: algorithmic
+    keep_as: cluster_L1
+    source_description: >-
+      Another level of the authors' cell type labels (`cluster_L1` of the file); for this 250-gene section the authors
+      predicted the labels by supervised classification from their annotations of the 4,000-gene sections.
+    evidence:
+      - quote: "First-level clustering identified excitatory and inhibitory neurons, as well as major subclasses of non-neuronal cells"
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC9262715/
+      - quote: "we performed supervised classification to predict their cell type labels"
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC9262715/
+  - column: cluster_L3
+    what: >-
+      Another level of the cell types of the file, presumably the finest (clusters); not documented on any page I
+      could fetch
+    source: author
+    method: algorithmic
+    keep_as: cluster_L3
+    source_description: >-
+      Another level of the authors' cell type labels (`cluster_L3` of the file); for this 250-gene section the authors
+      predicted the labels by supervised classification from their annotations of the 4,000-gene sections.
+    evidence:
+      - quote: "with most subclasses further sub-divided into multiple clusters"
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC9262715/
+      - quote: "To include the 250-gene data for downstream analysis, we performed supervised classification to predict their cell type labels (at the cluster level for neurons and subclass level for non-neuronal cells) based on annotations from the 4,000-gene data."
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC9262715/
+notes: |
+  Decided by the orchestrator on 2026-12-08, for the maintainer to confirm at the metadata review: the dataset keeps
+  cluster_L1 and cluster_L3 as annotation columns (keep_as), since the loader keeps an annotation column under its
+  own name and the source's annotations are kept where possible; and the genome reference is not_applicable, since
+  MERFISH aligns no reads.
+
+  Sample. The file is the Dryad sample H18.06.006.MTG.250.expand.rep1 (Dryad files
+  H18.06.006.MTG.250.expand.rep1.{barcodes,features,genes,matrix}.csv): a section of the middle temporal gyrus,
+  expanded, imaged with the 250-gene panel. The paper says the MTG samples are neurosurgical: "We imaged five tissue
+  sections from neurosurgical MTG samples (two male individuals, 36 and 32 years old)" (PMC9262715), and the 250-gene
+  measurements were made "in two expanded tissue sections for detection efficiency assessment and three additional
+  unexpanded sections". Which of the two MTG donors H18.06.006 is would be in the Dryad files README.txt and
+  sample_metadata.csv, which I could not download (Dryad returned 403 / "Unauthorized, must have current bearer
+  token" for the file downloads).
+
+  Re-host. Zenodo record 12785822 is "Systematic benchmarking of computational methods to identify spatially variable
+  genes: Part 1" by Zhijian Li (Broad Institute), and declares `"license": {"id": "cc-by-4.0"}` (Zenodo API). That is
+  the licence of the re-host, not of the data; the original Dryad deposit is CC0 (Dryad API `license` field; the
+  static Dryad landing page does not show the licence text, so the licence URL is the Dryad API record). Whether the
+  h5ad is the authors' data unchanged: Dryad holds CSV files (barcodes/features/genes/matrix), not h5ad, so someone
+  converted them. The benchmark's notebook
+  https://github.com/pinellolab/SVG_Benchmarking/blob/main/prepare_reference_data/34_MERFISH_Human_cortex.ipynb reads
+  this exact file from `../../data/from_spatial_omics/MERFISH/...` and its first output already shows obs `leiden`,
+  `cluster_L1/L2/L3`, `global.x/y`, `adjusted.x/y`, `fov.x/y`, `n_counts` and uns `moranI`, `umap`, so the h5ad was
+  made by a third party (the benchmark authors or the "spatial omics" collection it was taken from; possibly SODB,
+  not confirmed) and then analysed. Who made the conversion, and whether `cluster_L1/L2/L3` and `global.x/y` are the
+  Dryad columns unchanged, I could not verify (README not downloadable). The sources `author` for counts, positions
+  and cell types rest on the assumption that the converter copied the authors' columns; the computed `leiden`,
+  `moranI`, PCA/UMAP are third-party analysis, which the loader drops.
+
+  Cell types. For this 250-gene section the labels are predictions, not curated clustering: the paper clusters and
+  annotates only the 4,000-gene data (integrated with SMART-seq for neurons) and transfers labels to the 250-gene data
+  by supervised classification; no verification of the predictions is described in the main text, so `algorithmic`.
+  The classifier, and the levels at which `cluster_L1/L2/L3` sit, are in the Supplementary Materials (Materials and
+  Methods), which I could not fetch (PMC, Europe PMC, Science and bioRxiv all returned a browser check or 403). The
+  loader does not keep cluster_L1/L3 (it drops them unless passed as `annotation_columns`), so no `keep_as`; the
+  maintainer decides.
+
+  Segmentation. The main text only says molecules were "assigned to segmented cells"; the supplementary reference
+  list includes "Cellpose: a generalist algorithm for cellular segmentation" (Stringer et al. 2021), so Cellpose was
+  probably used, but the methods sentence is in the unfetched supplement, so it is not in counts_source_description.
+
+  Units. The only statement found is in the Fig. 1 legend: "Scale bars indicate the real size of the sample prior to
+  expansion." That concerns the figure, not the file's coordinates; whether `global.x/y` are micrometers of the
+  tissue or of the expanded gel, and the expansion factor, are not stated on any page I could fetch.
+
+  Not found: genome/annotation of the probe design, and whether cells were filtered (quality control) before
+  deposit; both are presumably in the supplement. Sensitive columns: the file has no donor columns (obs holds only
+  name, coordinates, cluster_L1/L2/L3, n_counts, leiden); the donor ages and sex are only in the paper text.
+  Data access: the Dryad record is public under CC0 and Dryad does not accept PII, so `open`; no controlled raw data
+  is mentioned.

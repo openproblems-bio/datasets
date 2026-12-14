@@ -1,0 +1,223 @@
+id: openproblems_op3
+metadata:
+  dataset_url: https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE279945
+  dataset_reference: [10.52202/079017-0650]
+  dataset_source_id: ["geo:GSE279945", "bioproject:PRJNA1149320"]
+  dataset_license: CC-BY-4.0
+  dataset_license_url: https://proceedings.neurips.cc/paper_files/paper/2024/file/24c4d51f3ef48dd2dbab78243ecb26a1-Paper-Datasets_and_Benchmarks_Track.pdf
+  dataset_data_access: open
+  dataset_genome_reference: GRCh38
+  dataset_gene_annotation: not_reported
+  dataset_cell_filtering: author_filtered
+  counts_source: author
+  counts_source_description: >-
+    The authors processed the reads of the 10x 3' v3 libraries with Cell Ranger v5.0.1 (mkfastq and count) against the
+    GRCh38 genome reference, then assigned cells to wells with a Gaussian mixture model on the multiplexing tags and
+    removed low-quality cells and scrublet doublets.
+  cell_type_source: author
+  cell_type_method: both
+  cell_type_source_description: >-
+    The authors clustered the cells with Leiden per donor and assigned each cluster by hand to one of four labels (T, B,
+    NK or myeloid cells) from marker gene expression, guided by CellTypist predictions and the earlier competition
+    annotation; T cell subtypes were merged into T cells.
+evidence:
+  dataset_reference:
+    - quote: "DOI: 10.52202/079017-0650"
+      url: https://proceedings.neurips.cc/paper_files/paper/2024/hash/24c4d51f3ef48dd2dbab78243ecb26a1-Abstract-Datasets_and_Benchmarks_Track.html
+    - quote: "https://proceedings.neurips.cc/paper_files/paper/2024/file/24c4d51f3ef48dd2dbab78243ecb26a1-Paper-Datasets_and_Benchmarks_Track.pdf"
+      url: https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE279945&targ=self&form=text&view=brief
+  dataset_source_id:
+    - quote: "processed counts data is publicly available through the Gene Expression Omnibus (GEO) with accession GSE279945 and raw sequencing data is available through the Sequencing Read Archive (SRA) with accession PRJNA1149320."
+      url: https://proceedings.neurips.cc/paper_files/paper/2024/file/24c4d51f3ef48dd2dbab78243ecb26a1-Paper-Datasets_and_Benchmarks_Track.pdf
+    - quote: "!Series_gp_id = PRJNA1149320"
+      url: https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE279945&targ=self&form=text&view=brief
+  dataset_license:
+    - quote: "The dataset will be distributed under a Creative Commons license (CC BY 4.0)."
+      url: https://proceedings.neurips.cc/paper_files/paper/2024/file/24c4d51f3ef48dd2dbab78243ecb26a1-Paper-Datasets_and_Benchmarks_Track.pdf
+  dataset_data_access:
+    - quote: "As is standard in the computational biology field, processed counts data is publicly available through the Gene Expression Omnibus (GEO) with accession GSE279945"
+      url: https://proceedings.neurips.cc/paper_files/paper/2024/file/24c4d51f3ef48dd2dbab78243ecb26a1-Paper-Datasets_and_Benchmarks_Track.pdf
+    - quote: "!Series_status = Public on Oct 22 2024"
+      url: https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE279945&targ=self&form=text&view=brief
+    - quote: "we performed this experiment using PBMCs that were commercially available with pre-obtained consent for public release."
+      url: https://proceedings.neurips.cc/paper_files/paper/2024/file/24c4d51f3ef48dd2dbab78243ecb26a1-Paper-Datasets_and_Benchmarks_Track.pdf
+  dataset_genome_reference:
+    - quote: "Cell Ranger count was used to align transcriptome reads to the human GRCh38 genome reference, identify corresponding feature barcode reads according to a csv reference file containing all the relevant information needed for downstream processing, and quantify gene and UMI counts."
+      url: https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSM8583877&targ=self&form=text&view=full
+    - quote: "!Sample_data_processing = Assembly: hg38"
+      url: https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSM8583877&targ=self&form=text&view=full
+  dataset_cell_filtering:
+    - quote: "After sample demultiplexing, preprocessing, and quality control filtering, we retained 301,785 single cells and 21265 genes for further analysis."
+      url: https://proceedings.neurips.cc/paper_files/paper/2024/file/24c4d51f3ef48dd2dbab78243ecb26a1-Paper-Datasets_and_Benchmarks_Track.pdf
+    - quote: "All cells that had a mitochondrial counts fraction higher than 0.2 were also removed."
+      url: https://proceedings.neurips.cc/paper_files/paper/2024/file/24c4d51f3ef48dd2dbab78243ecb26a1-Paper-Datasets_and_Benchmarks_Track.pdf
+    - quote: "To address this, we removed samples with < 10 cells or inconsistent cell type proportions across donors."
+      url: https://proceedings.neurips.cc/paper_files/paper/2024/file/24c4d51f3ef48dd2dbab78243ecb26a1-Paper-Datasets_and_Benchmarks_Track.pdf
+    - quote: "# remove cells that have nan in cell_type"
+      url: https://raw.githubusercontent.com/theislab/task-dge-perturbation-prediction-analysis/main/data_preprocessing/celltype_analysis_2.ipynb
+  counts_source:
+    - quote: "For perturbation data, Cell Ranger (v5.0.1) mkfastq was used to generate demultiplexed FASTQ files from the raw sequencing data."
+      url: https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSM8583877&targ=self&form=text&view=full
+    - quote: "Starting with the counts matrix output from Cell Ranger, cells with total numbers of transcripts that fell below or above specific thresholds were filtered out of the dataset."
+      url: https://proceedings.neurips.cc/paper_files/paper/2024/file/24c4d51f3ef48dd2dbab78243ecb26a1-Paper-Datasets_and_Benchmarks_Track.pdf
+    - quote: "This multiplexing procedure necessitated a demultiplexing step in the processing pipeline, whereby a multivariate Gaussian-mixture model was used to identify the well from which each cell most likely originated."
+      url: https://proceedings.neurips.cc/paper_files/paper/2024/file/24c4d51f3ef48dd2dbab78243ecb26a1-Paper-Datasets_and_Benchmarks_Track.pdf
+    - quote: "!Sample_extract_protocol_ch1 = Chromium Single Cell 3' Reagent Kits User Guide (v3 Chemistry) with Feature Barcoding"
+      url: https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSM8583877&targ=self&form=text&view=full
+  cell_type_source:
+    - quote: "We assigned each cluster to one of four cell type labels (B cell, T cell, NK cell, or myeloid cell) using established marker genes."
+      url: https://proceedings.neurips.cc/paper_files/paper/2024/file/24c4d51f3ef48dd2dbab78243ecb26a1-Paper-Datasets_and_Benchmarks_Track.pdf
+  cell_type_method:
+    - quote: "Cell-type annotation was performed by first running Leiden clustering with resolution = 1 on a k-nearest neighbor graph"
+      url: https://proceedings.neurips.cc/paper_files/paper/2024/file/24c4d51f3ef48dd2dbab78243ecb26a1-Paper-Datasets_and_Benchmarks_Track.pdf
+    - quote: "then manually assigning a cell type label (T-cells, B-cells, myeloid cells, or NK cells) to each cluster based on expression of the marker genes in Table 2."
+      url: https://proceedings.neurips.cc/paper_files/paper/2024/file/24c4d51f3ef48dd2dbab78243ecb26a1-Paper-Datasets_and_Benchmarks_Track.pdf
+    - quote: "To resolve this, we grouped all of the T cells together in the final annotations Figure 1b."
+      url: https://proceedings.neurips.cc/paper_files/paper/2024/file/24c4d51f3ef48dd2dbab78243ecb26a1-Paper-Datasets_and_Benchmarks_Track.pdf
+    - quote: "# we take leiden clusters per donor as the ground truth"
+      url: https://raw.githubusercontent.com/theislab/task-dge-perturbation-prediction-analysis/main/data_preprocessing/celltype_analysis_2.ipynb
+    - quote: "# To differentiate between NK and T cells, we look into both celltypist  and original annotation proportions in the clusters for which we are uncertain"
+      url: https://raw.githubusercontent.com/theislab/task-dge-perturbation-prediction-analysis/main/data_preprocessing/celltype_analysis_2.ipynb
+annotation_candidates:
+  - column: cell_type_orig
+    what: >-
+      The earlier cell type annotation of the Kaggle competition, with six labels (B cells, Myeloid cells, NK cells, T
+      cells CD4+, T cells CD8+, T regulatory cells), kept when the authors reannotated `cell_type`. 38,865 cells labelled
+      NK cells here are T cells in `cell_type`.
+    source: author
+    method: unknown
+    evidence:
+      - quote: "sc_counts.obs[\"cell_type_orig\"] = sc_counts.obs[\"cell_type\"]"
+        url: https://raw.githubusercontent.com/theislab/task-dge-perturbation-prediction-analysis/main/data_preprocessing/celltype_analysis_2.ipynb
+      - quote: "These subtypes had low cell counts and subtle differences in expression that suggested misannotation, which may have been caused by perturbation impacts on marker gene expression."
+        url: https://proceedings.neurips.cc/paper_files/paper/2024/file/24c4d51f3ef48dd2dbab78243ecb26a1-Paper-Datasets_and_Benchmarks_Track.pdf
+    keep_as: cell_type_orig
+    source_description: >-
+      The earlier cell type annotation of the competition data, which the authors kept as `cell_type_orig` when they
+      reannotated `cell_type`; how it was made is not documented.
+  - column: sm_name
+    what: >-
+      The perturbation: name of the small molecule the well was treated with (144 values, including the controls
+      Dimethyl Sulfoxide, Belinostat and Dabrafenib). `sm_lincs_id`, `SMILES` and `dose_uM` describe the same compound;
+      `control` marks the control wells; `timepoint_hr` is 24 for every cell.
+    source: author
+    method: manual
+    evidence:
+      - quote: "The primary name for the (parent) compound (in a standardized representation) as chosen by LINCS."
+        url: https://raw.githubusercontent.com/openproblems-bio/task_perturbation_prediction/main/README.md
+      - quote: "These SMILES are provided by Cellarity based on the specific compounds ordered for this experiment."
+        url: https://raw.githubusercontent.com/openproblems-bio/task_perturbation_prediction/main/README.md
+      - quote: "We included controls in 3 out of 12 wells in each row of the plate such that each resulting multiplexed library contains a negative control DMSO well treatment and two positive controls of either belinostat or dabrafenib."
+        url: https://proceedings.neurips.cc/paper_files/paper/2024/file/24c4d51f3ef48dd2dbab78243ecb26a1-Paper-Datasets_and_Benchmarks_Track.pdf
+  - column: plate_name
+    what: >-
+      The 96-well culture plate of the cell (6 plates, two per donor). The authors modelled the plate as the batch
+      covariate of their differential expression; it is the natural `batch` of this dataset.
+    source: author
+    method: manual
+    evidence:
+      - quote: "PBMCs were cultured in six separate 96-well plates, two for each donor (Figure 1c)."
+        url: https://proceedings.neurips.cc/paper_files/paper/2024/file/24c4d51f3ef48dd2dbab78243ecb26a1-Paper-Datasets_and_Benchmarks_Track.pdf
+      - quote: "The linear model fit by limma included an additional covariate that captured the plate-to-plate batch effects."
+        url: https://proceedings.neurips.cc/paper_files/paper/2024/file/24c4d51f3ef48dd2dbab78243ecb26a1-Paper-Datasets_and_Benchmarks_Track.pdf
+  - column: donor_id
+    what: The PBMC donor (Donor 1, Donor 2, Donor 3); each plate holds cells of one donor.
+    source: author
+    method: manual
+    evidence:
+      - quote: "Each compound was dosed in triplicate across three donors, two male and one female."
+        url: https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE279945&targ=self&form=text&view=brief
+  - column: well
+    what: >-
+      Position of the well in the plate; `row` and `col` split it. The wells of one plate row were pooled into one 10x
+      library, which is `library_id` (48 values, the GEO sample descriptions such as SRTP0006403).
+    source: author
+    method: manual
+    evidence:
+      - quote: "The dataset was generated in a 96-well plate format with sample multiplexing such that each of the 12 wells in each row of the plate were pooled in a single lane of the 10x Chromium chip."
+        url: https://proceedings.neurips.cc/paper_files/paper/2024/file/24c4d51f3ef48dd2dbab78243ecb26a1-Paper-Datasets_and_Benchmarks_Track.pdf
+      - quote: "!Sample_description = SRTP0006403"
+        url: https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSM8583877&targ=self&form=text&view=full
+  - column: split
+    what: >-
+      The competition split of the (compound, cell type) combination: control, train, public_test or private_test. The
+      loader recomputes it from `cell_type_orig` after the reannotation.
+    source: author
+    method: manual
+    evidence:
+      - quote: "Split. Must be one of ‘control’, ‘train’, ‘public_test’, or ‘private_test’."
+        url: https://raw.githubusercontent.com/openproblems-bio/task_perturbation_prediction/main/README.md
+  - column: leiden_res1
+    what: Leiden clusters (resolution 1, 20 clusters) over all cells; the loader drops this column.
+    source: author
+    method: algorithmic
+    evidence:
+      - quote: "sc.tl.leiden(adata_hvg, key_added=\"leiden_res1\", resolution=1.0)"
+        url: https://raw.githubusercontent.com/theislab/task-dge-perturbation-prediction-analysis/main/data_preprocessing/celltype_analysis_1.ipynb
+  - column: group
+    what: >-
+      Helper grouping of the authors' exploratory analysis (Cluster 18, DMSO T Cells, DMSO NK cells, Other); derived
+      from `leiden_res1`, `cell_type` and `sm_name`, not a cell annotation.
+    source: author
+    method: algorithmic
+    evidence:
+      - quote: "sc_counts.obs.loc[sc_counts.obs['leiden_res1'] == '18', 'group'] = 'Cluster 18'"
+        url: https://raw.githubusercontent.com/theislab/task-dge-perturbation-prediction-analysis/main/data_preprocessing/celltype_analysis_1.ipynb
+sensitive_columns:
+  - column: development_stage_ontology_term_id
+    what: >-
+      Added by the loader from the GEO donor metadata at year resolution (HsapDv:0000139 45-year-old stage,
+      HsapDv:0000146 52-year-old stage), so it carries the exact age of each donor.
+  - column: self_reported_ethnicity_ontology_term_id
+    what: 'Added by the loader as HANCESTRO:0005 from "ethnicity: caucasian" in GEO, the same for every cell.'
+notes: |
+  Counts (needs a loader fix): `X` of GSE279945_sc_counts_processed.h5ad is not counts. Read over HTTP on
+  2026-12-08: X is float, log1p of counts normalised to 10,000 per cell (expm1 row sums are 10000.0, max 6.48); the
+  integer counts are in `.raw.X` (same shape 298,087 x 21,265, same non-zeros per row); `layers` is empty. The loader
+  copies `adata.X` into `layers["counts"]` and drops `.raw`, so it publishes normalised values as counts. It should
+  take `adata.raw.X`.
+
+  Batch: the loader writes no `batch` column, so the `batch_*` keys are left out. `plate_name` is the batch the
+  authors used (6 plates, 2 per donor); `donor_id` is the coarser alternative. The maintainer decides whether the
+  loader should set `batch`.
+
+  Cell types: `cell_type` is the reannotation in the authors' analysis repository (celltype_analysis_2.ipynb: per-donor
+  Leiden clusters mapped by hand to four labels, with comments citing CD19/MS4A1/CD79A, ITGAX/CD68, NCAM1/NCR1 and
+  CD2/CD3D/CD3E/CD3G; cells of unassigned clusters were removed). The paper text describes one Leiden clustering at
+  resolution 1 over all cells; the notebook clusters per donor. I recorded `both`. How `cell_type_orig` (the Kaggle
+  competition labels) was made is not documented separately, hence `unknown`.
+
+  Licence: GEO states no licence for the record. The only statement is in the paper's Data Availability appendix
+  ("will be distributed under ... CC BY 4.0"). dataset_license_url points to that PDF, where the statement is; the licence text
+  is at https://creativecommons.org/licenses/by/4.0/. The PDF that the proceedings and GEO link to still carries the "Submitted to ... Do
+  not distribute" footer. The Kaggle competition pages (data and rules tabs) could not be fetched (JavaScript only),
+  so the competition's own data licence was not checked. A Hugging Face card found by search says CC-BY-4.0, but it is
+  a re-host and was not used.
+
+  Gene annotation: neither GEO nor the paper names the Cell Ranger reference package (for example 2020-A / GENCODE
+  version); only GRCh38 / hg38.
+
+  Cell filtering: the GEO file has 298,087 cells, fewer than the 301,785 that the paper reports after QC, because
+  of the later removal of outlier compounds and unassigned clusters. The loader removes more cells for specific
+  compounds, donors and cell types (`filter_op3_data`); that is the loader's, not the source's.
+
+  Access: the processed h5ad on GEO is open. The raw reads are in SRA (BioProject PRJNA1149320, which exists via NCBI
+  E-utilities); I did not check whether SRA access for these reads is open or controlled. The paper states the PBMCs
+  were commercially sourced with consent for public release.
+
+  Donor terms that the loader adds were checked against all 102 GEO samples: Donor 1 female 45, Donor 2 male 52,
+  Donor 3 male 45; ethnicity "caucasian"; tissue "blood"; "cell type: PBMC"; organism Homo sapiens. OLS4 confirms
+  EFO:0009922 (10x 3' v3), UBERON:0000178 (blood), HsapDv:0000139 (45-year-old stage), HsapDv:0000146 (52-year-old
+  stage), HANCESTRO:0005 (European ancestry), CL:0000236/0000084/0000763/0000623 (B cell, T cell, myeloid cell,
+  natural killer cell) and NCBITaxon:9606, none obsolete. The assay evidence is the GEO extract protocol "Chromium
+  Single Cell 3' Reagent Kits User Guide (v3 Chemistry) with Feature Barcoding".
+
+  Paper Table 1 lists further donor data that is not in the h5ad: vendor donor id, lot number, BMI, blood type, race,
+  smoker and CMV status. The h5ad obs has no free-text or identifying donor columns; `cell_id` is the constant "PBMC".
+  The source also holds `cell_count_by_plate_well`, `cell_count_by_well_celltype` and
+  `plate_well_celltype_reannotated` (derived counts and keys), and `obsm` holds the CellPlex tag counts
+  (`protein_counts`: CMO_301 to CMO_312) and `HTO_clr`.
+
+  Other loader observations: the `perturbation` filter argument refers to `obs["perturbation"]`, which the source
+  does not have (the column is `sm_name`). The loader's `dataset_reference` default is the accession "GSE279945",
+  not a DOI.

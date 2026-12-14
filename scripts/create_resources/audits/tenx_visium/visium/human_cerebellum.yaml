@@ -1,0 +1,148 @@
+id: tenx_visium/visium/human_cerebellum
+metadata:
+  dataset_url: https://www.10xgenomics.com/datasets/human-cerebellum-whole-transcriptome-analysis-1-standard-1-2-0
+  dataset_license: CC-BY-4.0
+  dataset_license_url: https://www.10xgenomics.com/datasets/human-cerebellum-whole-transcriptome-analysis-1-standard-1-2-0
+  dataset_data_access: open
+  dataset_genome_reference: GRCh38
+  dataset_gene_annotation: GENCODE v32 (10x Genomics reference GRCh38-2020-A)
+  dataset_cell_filtering: unfiltered
+  he_image_source: vendor
+  he_image_source_description: >-
+    10x Genomics cryosectioned fresh frozen human cerebellum tissue (from BioIVT Asterand) at 10 µm, fixed it in
+    methanol, H&E-stained it and imaged it with a Nikon Eclipse Ti2-E microscope (10x objective); Space Ranger 1.2.0
+    downsampled this image to the high-resolution image.
+  positions_source: vendor
+  positions_source_description: >-
+    Space Ranger 1.2.0 placed the spots on the H&E image from a manual alignment file made in Loupe Browser, in which
+    the fiducials were aligned and the spots under tissue were selected; all 4,992 spots of the capture area are
+    marked as under tissue.
+  counts_source: vendor
+  counts_source_description: >-
+    10x Genomics counted UMIs per spot with Space Ranger 1.2.0 (`spaceranger count`, chemistry Spatial 3' v1) against
+    the reference GRCh38-2020-A; the matrix holds all 4,992 spots of the capture area, all called under tissue.
+evidence:
+  dataset_url:
+    - quote: "Spatial Gene Expression dataset analyzed using Space Ranger 1.2.0"
+      url: https://web.archive.org/web/20260713145843/https://www.10xgenomics.com/datasets/human-cerebellum-whole-transcriptome-analysis-1-standard-1-2-0
+    - quote: "\"title\":\"Feature / barcode matrix HDF5 (filtered)\",\"url\":\"https://cf.10xgenomics.com/samples/spatial-exp/1.2.0/Parent_Visium_Human_Cerebellum/Parent_Visium_Human_Cerebellum_filtered_feature_bc_matrix.h5\""
+      url: https://web.archive.org/web/20260713145843/https://www.10xgenomics.com/datasets/human-cerebellum-whole-transcriptome-analysis-1-standard-1-2-0
+    - quote: "\"title\":\"Spatial imaging data\",\"url\":\"https://cf.10xgenomics.com/samples/spatial-exp/1.2.0/Parent_Visium_Human_Cerebellum/Parent_Visium_Human_Cerebellum_spatial.tar.gz\""
+      url: https://web.archive.org/web/20260713145843/https://www.10xgenomics.com/datasets/human-cerebellum-whole-transcriptome-analysis-1-standard-1-2-0
+  dataset_license:
+    - quote: "This dataset is licensed under the Creative Commons Attribution 4.0 International (CC BY 4.0) license."
+      url: https://web.archive.org/web/20260713145843/https://www.10xgenomics.com/datasets/human-cerebellum-whole-transcriptome-analysis-1-standard-1-2-0
+  dataset_data_access:
+    - quote: "\"title\":\"Feature / barcode matrix HDF5 (filtered)\",\"url\":\"https://cf.10xgenomics.com/samples/spatial-exp/1.2.0/Parent_Visium_Human_Cerebellum/Parent_Visium_Human_Cerebellum_filtered_feature_bc_matrix.h5\""
+      url: https://web.archive.org/web/20260713145843/https://www.10xgenomics.com/datasets/human-cerebellum-whole-transcriptome-analysis-1-standard-1-2-0
+    - quote: "\"title\":\"Spatial imaging data\",\"url\":\"https://cf.10xgenomics.com/samples/spatial-exp/1.2.0/Parent_Visium_Human_Cerebellum/Parent_Visium_Human_Cerebellum_spatial.tar.gz\""
+      url: https://web.archive.org/web/20260713145843/https://www.10xgenomics.com/datasets/human-cerebellum-whole-transcriptome-analysis-1-standard-1-2-0
+    - quote: "To maintain donor anonymity, sequence data for this sample is not currently available."
+      url: https://web.archive.org/web/20260713145843/https://www.10xgenomics.com/datasets/human-cerebellum-whole-transcriptome-analysis-1-standard-1-2-0
+  dataset_genome_reference:
+    - quote: "[\"Transcriptome\", \"GRCh38-2020-A\"]"
+      url: https://cf.10xgenomics.com/samples/spatial-exp/1.2.0/Parent_Visium_Human_Cerebellum/Parent_Visium_Human_Cerebellum_web_summary.html
+    - quote: "[\"Reference Path\", \"/mnt/scratch2/spaceranger-1.2.0/refdata-gex-GRCh38-2020-A\"]"
+      url: https://cf.10xgenomics.com/samples/spatial-exp/1.2.0/Parent_Visium_Human_Cerebellum/Parent_Visium_Human_Cerebellum_web_summary.html
+  dataset_gene_annotation:
+    - quote: "[\"Transcriptome\", \"GRCh38-2020-A\"]"
+      url: https://cf.10xgenomics.com/samples/spatial-exp/1.2.0/Parent_Visium_Human_Cerebellum/Parent_Visium_Human_Cerebellum_web_summary.html
+    - quote: "Human GRCh38 (GENCODE v32/Ensembl98)"
+      url: https://web.archive.org/web/20260618102639/https://www.10xgenomics.com/support/software/cell-ranger/latest/release-notes/cr-reference-release-notes
+    - quote: "Transcriptome annotations updated from Ensembl 93 to GENCODE v32 (human) and vM23 (mouse), which are equivalent to Ensembl 98."
+      url: https://web.archive.org/web/20260618102639/https://www.10xgenomics.com/support/software/cell-ranger/latest/release-notes/cr-reference-release-notes
+  dataset_cell_filtering:
+    - quote: "Contains only tissue-associated barcodes. For Visium probe-based assays, genes not in the filtered probe set are removed from the filtered matrix by default."
+      url: https://web.archive.org/web/20260516175846/https://www.10xgenomics.com/support/software/space-ranger/2.1/analysis/outputs/space-ranger-feature-barcode-matrices
+    - quote: "Spots detected: 4,992"
+      url: https://web.archive.org/web/20260713145843/https://www.10xgenomics.com/datasets/human-cerebellum-whole-transcriptome-analysis-1-standard-1-2-0
+    - quote: "\"filtered_bcs_transcriptome_union\": {\"threshold\": \"pass\", \"metric\": \"4,992\", \"name\": \"Number of Spots Under Tissue\"}"
+      url: https://cf.10xgenomics.com/samples/spatial-exp/1.2.0/Parent_Visium_Human_Cerebellum/Parent_Visium_Human_Cerebellum_web_summary.html
+  he_image_source:
+    - quote: "10X Genomics obtained fresh frozen human cerebellum tissue from BioIVT Asterand."
+      url: https://web.archive.org/web/20260713145843/https://www.10xgenomics.com/datasets/human-cerebellum-whole-transcriptome-analysis-1-standard-1-2-0
+    - quote: "Tissue sections of 10µm were placed on Visium Gene Expression slides and fixed and stained following Methanol Fixation, H&E Staining & Imaging for Visium Spatial Protocols (CG000160)."
+      url: https://web.archive.org/web/20260713145843/https://www.10xgenomics.com/datasets/human-cerebellum-whole-transcriptome-analysis-1-standard-1-2-0
+    - quote: "The H&E image was acquired using a Nikon Eclipse Ti2-E microscope with the following settings:"
+      url: https://web.archive.org/web/20260713145843/https://www.10xgenomics.com/datasets/human-cerebellum-whole-transcriptome-analysis-1-standard-1-2-0
+    - quote: "\"title\":\"Image (TIFF)\",\"url\":\"https://cf.10xgenomics.com/samples/spatial-exp/1.2.0/Parent_Visium_Human_Cerebellum/Parent_Visium_Human_Cerebellum_image.tif\""
+      url: https://web.archive.org/web/20260713145843/https://www.10xgenomics.com/datasets/human-cerebellum-whole-transcriptome-analysis-1-standard-1-2-0
+  positions_source:
+    - quote: "\"title\":\"Manual alignment file\",\"url\":\"https://cf.10xgenomics.com/samples/spatial-exp/1.2.0/Parent_Visium_Human_Cerebellum/Parent_Visium_Human_Cerebellum_alignment_file.json\""
+      url: https://web.archive.org/web/20260713145843/https://www.10xgenomics.com/datasets/human-cerebellum-whole-transcriptome-analysis-1-standard-1-2-0
+    - quote: "{\"x\":4825,\"y\":30073,\"row\":0,\"col\":0,\"dia\":89.55377,\"imageX\":2263.3916,\"imageY\":1804.2556,\"tissue\":true}"
+      url: https://cf.10xgenomics.com/samples/spatial-exp/1.2.0/Parent_Visium_Human_Cerebellum/Parent_Visium_Human_Cerebellum_alignment_file.json
+    - quote: "Manually identify the fiducials in your Visium image and select spots under tissue. You will then export a JSON file for Space Ranger analysis."
+      url: https://web.archive.org/web/20250423141856/https://www.10xgenomics.com/support/software/space-ranger/3.0/analysis/inputs/manual-alignment
+    - quote: "[\"Pipeline Version\", \"spaceranger-1.2.0\"]"
+      url: https://cf.10xgenomics.com/samples/spatial-exp/1.2.0/Parent_Visium_Human_Cerebellum/Parent_Visium_Human_Cerebellum_web_summary.html
+  counts_source:
+    - quote: "Spatial Gene Expression dataset analyzed using Space Ranger 1.2.0"
+      url: https://web.archive.org/web/20260713145843/https://www.10xgenomics.com/datasets/human-cerebellum-whole-transcriptome-analysis-1-standard-1-2-0
+    - quote: "[\"Pipeline Version\", \"spaceranger-1.2.0\"]"
+      url: https://cf.10xgenomics.com/samples/spatial-exp/1.2.0/Parent_Visium_Human_Cerebellum/Parent_Visium_Human_Cerebellum_web_summary.html
+    - quote: "[\"Chemistry\", \"Spatial 3' v1\"]"
+      url: https://cf.10xgenomics.com/samples/spatial-exp/1.2.0/Parent_Visium_Human_Cerebellum/Parent_Visium_Human_Cerebellum_web_summary.html
+    - quote: "[\"Transcriptome\", \"GRCh38-2020-A\"]"
+      url: https://cf.10xgenomics.com/samples/spatial-exp/1.2.0/Parent_Visium_Human_Cerebellum/Parent_Visium_Human_Cerebellum_web_summary.html
+annotation_candidates:
+  - column: analysis/clustering/graphclust/clusters.csv (and kmeans_2_clusters to kmeans_10_clusters)
+    what: >-
+      Space Ranger's graph-based and k-means (K=2 to 10) clusters of the spots, in the separate analysis tarball that the loader does not
+      download; not verified by anyone, so not ground truth
+    source: vendor
+    method: algorithmic
+    evidence:
+      - quote: "\"title\":\"Clustering analysis\",\"url\":\"https://cf.10xgenomics.com/samples/spatial-exp/1.2.0/Parent_Visium_Human_Cerebellum/Parent_Visium_Human_Cerebellum_analysis.tar.gz\""
+        url: https://web.archive.org/web/20260713145843/https://www.10xgenomics.com/datasets/human-cerebellum-whole-transcriptome-analysis-1-standard-1-2-0
+      - quote: "These are the assignments of each spot-barcode to clusters by an automated clustering algorithm."
+        url: https://cf.10xgenomics.com/samples/spatial-exp/1.2.0/Parent_Visium_Human_Cerebellum/Parent_Visium_Human_Cerebellum_web_summary.html
+notes: |
+  Pages read. The dataset page is the orchestrator's raw Internet Archive copy (snapshot 2026-07-13) of
+  https://www.10xgenomics.com/datasets/human-cerebellum-whole-transcriptome-analysis-1-standard-1-2-0; its file list
+  holds exactly the two files the launch entry downloads (1.2.0/Parent_Visium_Human_Cerebellum
+  filtered_feature_bc_matrix.h5 and spatial.tar.gz), so it is this dataset. The web summary, metrics summary,
+  alignment JSON, filtered matrix, spatial tarball and analysis tarball were downloaded from cf.10xgenomics.com (md5
+  of the web summary, h5 and spatial tarball match the page). The 10x documentation quoted is the cached copies of
+  the reference release notes, the Space Ranger 2.1 feature-barcode-matrix page and the Space Ranger 3.0
+  manual-alignment page (no 1.2-specific pages were fetched).
+
+  dataset_reference: left out. The page cites no publication or DOI, only the generic "10x citation guidelines"; no
+  entry for this dataset in common/library.bib (the maintainer could add a @misc entry for the page).
+  dataset_source_id: left out; 10x Genomics' site has no prefix in SOURCE_ID_PREFIXES. dataset_source_version: left
+  out (the page is not versioned; Space Ranger 1.2.0 is in the counts description).
+
+  Licence: stated on the dataset page itself (linking to CC BY 4.0).
+
+  Data access: the processed files download without application (file URLs on the page). The raw reads are not
+  released ("To maintain donor anonymity, sequence data for this sample is not currently available."); the page's
+  input list has no FASTQs. Not controlled access, simply unavailable.
+
+  Gene annotation: the web summary names the 10x reference GRCh38-2020-A; that it is GENCODE v32 (= Ensembl 98) comes
+  from the Cell Ranger reference release notes. The h5 has 36,601 features (Ensembl gene ids, genome attribute
+  GRCh38). Gene panel: left out; Visium V1 (chemistry "Spatial 3' v1") is not targeted, no probe set is named.
+
+  Cell filtering and positions (differs from human_heart): the page lists a "Manual alignment file" among the inputs,
+  and in it all 4,992 oligo spots carry "tissue":true; its spot diameter (89.55377) equals spot_diameter_fullres of
+  scalefactors_json.json. So the alignment and the tissue selection were made by a person at 10x in Loupe Browser,
+  and the tissue covers the whole capture area: web summary "Number of Spots Under Tissue" 4,992, metrics "Fraction
+  of Spots Under Tissue" 1.0, tissue_positions_list.csv 4,992 rows all in_tissue 1, h5 shape 36,601 x 4,992. The
+  filtered matrix therefore removes no spot; `unfiltered` holds whichever way manual selection is counted. The
+  launch's spot_filter_min_genes/gene_filter_min_spots/remove_mitochondrial are later processing.
+
+  H&E image: hi-res PNG 2000 x 2000 with tissue_hires_scalef 0.150015, i.e. a downsample of the ~13,300 px
+  microscope TIFF (Nikon Eclipse Ti2-E, color camera, 10x objective, NA 0.45, exposure 1 ms).
+
+  Tissue and donor (no donor columns in the dataset, no sensitive columns): fresh frozen human cerebellum from the
+  tissue vendor BioIVT Asterand; page metadata "donorCount" 1, "Preservation Method Fresh Frozen", anatomical
+  entities Brain, Cerebellum, published 2020-10-27. The page gives no age, sex or diagnosis. Library: CG000239 Rev D;
+  NovaSeq 6000, 42,431 mean reads per spot; slide V10M18-056, area C1. The analysis tarball's clusterings are listed
+  as an annotation candidate only.
+
+  Comparison with the launch entry: the description matches the page's first three sentences except for small
+  typography ("Visium Spatial Protocols – Tissue Preparation Guide" has an en dash on the page). The summary
+  "Human Cerebellum Whole Transcriptome Analysis" is the page title without the colon. Species human
+  (NCBITaxon:9606) matches "Species Human". Tissue UBERON:0002037 "cerebellum" (checked on OLS4) matches the
+  anatomical entity Cerebellum. Assay EFO:0022857 "Visium Spatial Gene Expression V1" (checked on OLS4: manual
+  placement, 4,992 spots, 6.5 mm) is consistent with chemistry "Spatial 3' v1", 4,992 spots and slide V10M18 (Visium
+  Gene Expression slide, no CytAssist). No suggested_obs.

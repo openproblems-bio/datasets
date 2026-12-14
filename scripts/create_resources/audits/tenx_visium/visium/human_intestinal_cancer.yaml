@@ -1,0 +1,181 @@
+id: tenx_visium/visium/human_intestinal_cancer
+metadata:
+  dataset_url: https://www.10xgenomics.com/datasets/human-intestine-cancer-1-standard
+  dataset_license: CC-BY-4.0
+  dataset_license_url: https://www.10xgenomics.com/datasets/human-intestine-cancer-1-standard
+  dataset_data_access: open
+  dataset_genome_reference: GRCh38
+  dataset_gene_annotation: GENCODE v32 (10x Genomics reference GRCh38-2020-A)
+  dataset_cell_filtering: unfiltered
+  he_image_source: vendor
+  he_image_source_description: >-
+    A 5 µm H&E-stained FFPE section of human colorectal cancer (tissue bought from BioIVT Asterand), imaged with a
+    brightfield camera at 20x for this 10x Genomics demonstration dataset; Space Ranger 1.3.0 downsampled the image to
+    the high-resolution image.
+  positions_source: vendor
+  positions_source_description: >-
+    Space Ranger 1.3.0, run by 10x Genomics, placed the spots on the H&E image and called the 2,660 spots under tissue;
+    the dataset page lists no manual alignment file among the inputs.
+  counts_source: vendor
+  counts_source_description: >-
+    10x Genomics counted UMIs per spot with Space Ranger 1.3.0 (`spaceranger count`, chemistry Spatial 3' v1) against
+    the Visium Human Transcriptome Probe Set on reference GRCh38-2020-A, with probe filtering on; the matrix holds the
+    2,660 spots under tissue.
+evidence:
+  dataset_url:
+    - quote: "Spatial Gene Expression dataset analyzed using Space Ranger 1.3.0"
+      url: https://web.archive.org/web/20260519192935/https://www.10xgenomics.com/datasets/human-intestine-cancer-1-standard
+    - quote: "\"title\":\"Feature / barcode matrix HDF5 (filtered)\",\"url\":\"https://cf.10xgenomics.com/samples/spatial-exp/1.3.0/Visium_FFPE_Human_Intestinal_Cancer/Visium_FFPE_Human_Intestinal_Cancer_filtered_feature_bc_matrix.h5\""
+      url: https://web.archive.org/web/20260519192935/https://www.10xgenomics.com/datasets/human-intestine-cancer-1-standard
+    - quote: "\"title\":\"Spatial imaging data\",\"url\":\"https://cf.10xgenomics.com/samples/spatial-exp/1.3.0/Visium_FFPE_Human_Intestinal_Cancer/Visium_FFPE_Human_Intestinal_Cancer_spatial.tar.gz\""
+      url: https://web.archive.org/web/20260519192935/https://www.10xgenomics.com/datasets/human-intestine-cancer-1-standard
+  dataset_license:
+    - quote: "This dataset is licensed under the Creative Commons Attribution 4.0 International (CC BY 4.0) license."
+      url: https://web.archive.org/web/20260519192935/https://www.10xgenomics.com/datasets/human-intestine-cancer-1-standard
+  dataset_data_access:
+    - quote: "\"title\":\"Feature / barcode matrix HDF5 (filtered)\",\"url\":\"https://cf.10xgenomics.com/samples/spatial-exp/1.3.0/Visium_FFPE_Human_Intestinal_Cancer/Visium_FFPE_Human_Intestinal_Cancer_filtered_feature_bc_matrix.h5\""
+      url: https://web.archive.org/web/20260519192935/https://www.10xgenomics.com/datasets/human-intestine-cancer-1-standard
+    - quote: "\"title\":\"Spatial imaging data\",\"url\":\"https://cf.10xgenomics.com/samples/spatial-exp/1.3.0/Visium_FFPE_Human_Intestinal_Cancer/Visium_FFPE_Human_Intestinal_Cancer_spatial.tar.gz\""
+      url: https://web.archive.org/web/20260519192935/https://www.10xgenomics.com/datasets/human-intestine-cancer-1-standard
+    - quote: "\"title\":\"FASTQs\",\"url\":\"https://cf.10xgenomics.com/samples/spatial-exp/1.3.0/Visium_FFPE_Human_Intestinal_Cancer/Visium_FFPE_Human_Intestinal_Cancer_fastqs.tar\""
+      url: https://web.archive.org/web/20260519192935/https://www.10xgenomics.com/datasets/human-intestine-cancer-1-standard
+  dataset_genome_reference:
+    - quote: "#reference_genome=GRCh38"
+      url: https://cf.10xgenomics.com/samples/spatial-exp/1.3.0/Visium_FFPE_Human_Intestinal_Cancer/Visium_FFPE_Human_Intestinal_Cancer_probe_set.csv
+    - quote: "[\"Transcriptome\", \"GRCh38-2020-A\"]"
+      url: https://cf.10xgenomics.com/samples/spatial-exp/1.3.0/Visium_FFPE_Human_Intestinal_Cancer/Visium_FFPE_Human_Intestinal_Cancer_web_summary.html
+  dataset_gene_annotation:
+    - quote: "#reference_version=2020-A"
+      url: https://cf.10xgenomics.com/samples/spatial-exp/1.3.0/Visium_FFPE_Human_Intestinal_Cancer/Visium_FFPE_Human_Intestinal_Cancer_probe_set.csv
+    - quote: "[\"Reference Path\", \"/mnt/scratch2/spaceranger-1.3.0/refdata-gex-GRCh38-2020-A\"]"
+      url: https://cf.10xgenomics.com/samples/spatial-exp/1.3.0/Visium_FFPE_Human_Intestinal_Cancer/Visium_FFPE_Human_Intestinal_Cancer_web_summary.html
+    - quote: "Human GRCh38 (GENCODE v32/Ensembl98)"
+      url: https://web.archive.org/web/20260618102639/https://www.10xgenomics.com/support/software/cell-ranger/latest/release-notes/cr-reference-release-notes
+    - quote: "Transcriptome annotations updated from Ensembl 93 to GENCODE v32 (human) and vM23 (mouse), which are equivalent to Ensembl 98."
+      url: https://web.archive.org/web/20260618102639/https://www.10xgenomics.com/support/software/cell-ranger/latest/release-notes/cr-reference-release-notes
+  dataset_cell_filtering:
+    - quote: "Contains only tissue-associated barcodes. For Visium probe-based assays, genes not in the filtered probe set are removed from the filtered matrix by default."
+      url: https://web.archive.org/web/20260516175846/https://www.10xgenomics.com/support/software/space-ranger/2.1/analysis/outputs/space-ranger-feature-barcode-matrices
+    - quote: "Spots detected under tissue: 2,660"
+      url: https://web.archive.org/web/20260519192935/https://www.10xgenomics.com/datasets/human-intestine-cancer-1-standard
+    - quote: "\"filtered_bcs_transcriptome_union\": {\"threshold\": \"pass\", \"metric\": \"2,660\", \"name\": \"Number of Spots Under Tissue\"}"
+      url: https://cf.10xgenomics.com/samples/spatial-exp/1.3.0/Visium_FFPE_Human_Intestinal_Cancer/Visium_FFPE_Human_Intestinal_Cancer_web_summary.html
+  he_image_source:
+    - quote: "5 µm section from Human Intestinal Cancer. FFPE tissue purchased from [BioIVT](https://bioivt.com) Asterand Human Tissue Specimens."
+      url: https://web.archive.org/web/20260519192935/https://www.10xgenomics.com/datasets/human-intestine-cancer-1-standard
+    - quote: "Brightfield camera, Magnification: 20x"
+      url: https://web.archive.org/web/20260519192935/https://www.10xgenomics.com/datasets/human-intestine-cancer-1-standard
+    - quote: "\"stainingMethods\":[\"H\\u0026E\"]"
+      url: https://web.archive.org/web/20260519192935/https://www.10xgenomics.com/datasets/human-intestine-cancer-1-standard
+    - quote: "Libraries were prepared following the Visium Spatial Gene Expression Reagent Kits for FFPE User Guide (CG000407 Rev A)."
+      url: https://web.archive.org/web/20260519192935/https://www.10xgenomics.com/datasets/human-intestine-cancer-1-standard
+  positions_source:
+    - quote: "[\"Pipeline Version\", \"spaceranger-1.3.0\"]"
+      url: https://cf.10xgenomics.com/samples/spatial-exp/1.3.0/Visium_FFPE_Human_Intestinal_Cancer/Visium_FFPE_Human_Intestinal_Cancer_web_summary.html
+    - quote: "[\"Slide Serial Number\", \"V10L13-021-B1\"]"
+      url: https://cf.10xgenomics.com/samples/spatial-exp/1.3.0/Visium_FFPE_Human_Intestinal_Cancer/Visium_FFPE_Human_Intestinal_Cancer_web_summary.html
+    - quote: "\"inputs\":[{\"bytes\":14200637440,\"md5sum\":\"e32461c720b77002eb65aea59051cc33\",\"title\":\"FASTQs\""
+      url: https://web.archive.org/web/20260519192935/https://www.10xgenomics.com/datasets/human-intestine-cancer-1-standard
+  counts_source:
+    - quote: "Spatial Gene Expression dataset analyzed using Space Ranger 1.3.0"
+      url: https://web.archive.org/web/20260519192935/https://www.10xgenomics.com/datasets/human-intestine-cancer-1-standard
+    - quote: "[\"Pipeline Version\", \"spaceranger-1.3.0\"]"
+      url: https://cf.10xgenomics.com/samples/spatial-exp/1.3.0/Visium_FFPE_Human_Intestinal_Cancer/Visium_FFPE_Human_Intestinal_Cancer_web_summary.html
+    - quote: "[\"Chemistry\", \"Spatial 3' v1\"]"
+      url: https://cf.10xgenomics.com/samples/spatial-exp/1.3.0/Visium_FFPE_Human_Intestinal_Cancer/Visium_FFPE_Human_Intestinal_Cancer_web_summary.html
+    - quote: "[\"Probe Set Name\", \"Visium Human Transcriptome Probe Set\"]"
+      url: https://cf.10xgenomics.com/samples/spatial-exp/1.3.0/Visium_FFPE_Human_Intestinal_Cancer/Visium_FFPE_Human_Intestinal_Cancer_web_summary.html
+    - quote: "[\"Probe Filter Mode\", \"On\"]"
+      url: https://cf.10xgenomics.com/samples/spatial-exp/1.3.0/Visium_FFPE_Human_Intestinal_Cancer/Visium_FFPE_Human_Intestinal_Cancer_web_summary.html
+annotation_candidates:
+  - column: analysis/clustering/graphclust/clusters.csv (and kmeans_2_clusters to kmeans_10_clusters of the same tarball)
+    what: >-
+      Space Ranger's graph-based and k-means (K=2 to 10) clusters of the spots, in the separate analysis tarball
+      (`Visium_FFPE_Human_Intestinal_Cancer_analysis.tar.gz`) that the loader does not download; not verified by
+      anyone, so not ground truth
+    source: vendor
+    method: algorithmic
+    evidence:
+      - quote: "\"title\":\"Clustering analysis\",\"url\":\"https://cf.10xgenomics.com/samples/spatial-exp/1.3.0/Visium_FFPE_Human_Intestinal_Cancer/Visium_FFPE_Human_Intestinal_Cancer_analysis.tar.gz\""
+        url: https://web.archive.org/web/20260519192935/https://www.10xgenomics.com/datasets/human-intestine-cancer-1-standard
+      - quote: "These are the assignments of each spot-barcode to clusters by an automated clustering algorithm."
+        url: https://cf.10xgenomics.com/samples/spatial-exp/1.3.0/Visium_FFPE_Human_Intestinal_Cancer/Visium_FFPE_Human_Intestinal_Cancer_web_summary.html
+suggested_obs:
+  tissue_ontology_term_id:
+    value: "UBERON:0000059"
+    label: large intestine
+    evidence:
+      - quote: "\"anatomicalEntities\":[\"Large Intestine\"]"
+        url: https://web.archive.org/web/20260519192935/https://www.10xgenomics.com/datasets/human-intestine-cancer-1-standard
+      - quote: "Large Intestine Colorectal cancer"
+        url: https://web.archive.org/web/20260519192935/https://www.10xgenomics.com/datasets/human-intestine-cancer-1-standard
+      - quote: "\"label\" : \"large intestine\""
+        url: https://www.ebi.ac.uk/ols4/api/ontologies/uberon/terms/http%253A%252F%252Fpurl.obolibrary.org%252Fobo%252FUBERON_0000059
+  disease_ontology_term_id:
+    value: "MONDO:0005575"
+    label: colorectal cancer
+    evidence:
+      - quote: "Large Intestine Colorectal cancer"
+        url: https://web.archive.org/web/20260519192935/https://www.10xgenomics.com/datasets/human-intestine-cancer-1-standard
+      - quote: "\"diseaseStates\":[\"large intestine colorectal cancer\"]"
+        url: https://web.archive.org/web/20260519192935/https://www.10xgenomics.com/datasets/human-intestine-cancer-1-standard
+notes: |
+  Pages read. The dataset page is the orchestrator's raw Internet Archive copy (snapshot 2026-05-19) of
+  https://www.10xgenomics.com/datasets/human-intestine-cancer-1-standard (title "Human Intestine Cancer (FPPE)", sic);
+  its output list holds the two files the launch entry downloads (1.3.0/Visium_FFPE_Human_Intestinal_Cancer
+  filtered_feature_bc_matrix.h5 and spatial.tar.gz), so it is this dataset. web_summary.html (md5 matches the page),
+  probe_set.csv and metrics_summary.csv were downloaded from cf.10xgenomics.com. The 10x reference release notes and
+  the feature-barcode-matrix documentation are the cached shared copies; tissue and assay terms were checked through
+  the OLS4 API. The spatial tarball, matrix and analysis tarball were not downloaded, so the image size and scale
+  factor and the cluster file names were not checked (cluster names come from the web summary: "graphclust",
+  "kmeans_2_clusters" ... "kmeans_10_clusters").
+
+  dataset_reference: left out. The page cites no publication or DOI, only the generic "10x citation guidelines"; no
+  entry in common/library.bib (the maintainer could add a @misc entry for the page). dataset_source_id: left out;
+  10x Genomics' site has no prefix in SOURCE_ID_PREFIXES. dataset_source_version: left out (page not versioned;
+  Space Ranger 1.3.0 is in the counts description).
+
+  Licence: stated on the dataset page itself (linking https://creativecommons.org/licenses/by/4.0/).
+
+  Data access: open. The processed files and also the raw reads (FASTQs, 14.2 GB) are listed with direct download
+  URLs on cf.10xgenomics.com; no application is needed.
+
+  Gene annotation: the web summary and probe-set header name the 10x reference GRCh38-2020-A; that it is GENCODE v32
+  (= Ensembl 98) comes from 10x's Cell Ranger reference release notes (reference packages shared with Space Ranger).
+
+  Gene panel: left out, as in the pilot. The assay is probe-based (Visium for FFPE) but whole-transcriptome: probe CSV
+  header "#panel_name=Visium Human Transcriptome Probe Set", "#panel_type=predesigned" (no version); metrics summary:
+  17,943 panel genes, 17,579 genes detected. If probe-based assays should name their probe set, the value would be
+  "Visium Human Transcriptome Probe Set".
+
+  H&E image (differs from siblings): unlike the prostate and colorectal pages, this page does not say who stained and
+  imaged the section ("10x Genomics obtained ..." is absent) and names no protocol or scanner, only "Brightfield
+  camera, Magnification: 20x"; H&E appears only in the page metadata ("stainingMethods": H&E). Source `vendor` rests
+  on the dataset being a 10x Genomics demonstration dataset prepared following 10x's own user guide (CG000407 Rev A;
+  I did not read the guide); the maintainer may prefer a more cautious description. The input image is "Image (JPG)" (55.0 MB); the page's generic fileset template also names
+  image.tif, but no TIFF is offered for this dataset. Web summary: "Image Reorientation" "Rotation + Mirror".
+
+  Cell filtering / positions: the loader reads the filtered matrix, the 2,660 spots Space Ranger 1.3.0 called under
+  tissue (page, web summary and metrics summary agree; fraction of spots under tissue 0.533 of 4,992). The page's
+  inputs are only FASTQs, "Image (JPG)" and "Probe Set" (no manual alignment JSON), so the fiducial alignment and
+  tissue detection were presumably Space Ranger's automatic ones; no page states this explicitly. The page's generic
+  list of possible input filenames includes "alignment_file.json" ("Manual alignment file") and "target_panel.csv",
+  but neither is offered for this dataset. The launch's spot_filter_min_genes / gene_filter_min_spots /
+  remove_mitochondrial are later processing, not the source.
+
+  Tissue and donor (the dataset has no donor columns; no sensitive columns): FFPE tissue purchased from the tissue
+  vendor BioIVT ("BioIVT Asterand Human Tissue Specimens"); "Block 1281585B"; "Large Intestine Colorectal cancer";
+  page metadata "Disease State large intestine colorectal cancer", "Anatomical Entity Large Intestine", "Preservation
+  Method FFPE", "Biomaterial Type Specimen from Organism, Imaged Specimen", "Date Published 2022-03-28". No sex, age
+  or donor count is given. Libraries: CG000407 Rev A; Illumina NovaSeq 6000, 77,288 reads per spot; slide V10L13-021,
+  area B1.
+
+  Comparison with the launch entry: dataset_description matches the page's description (sentences 1, 2 and the
+  library sentence; the block, diagnosis, camera and sequencing lines are omitted). dataset_summary matches the web
+  summary's "Sample Description". Species human (NCBITaxon:9606) matches "Species Human". Tissue: the launch has
+  UBERON:0000160 "intestine"; the page says "Large Intestine" / "Colorectal cancer", so the more specific
+  UBERON:0000059 "large intestine" (checked on OLS4) is suggested under suggested_obs (maintainer to decide; the
+  dataset name "Human Intestine Cancer" could also become "Colorectal Cancer"). Assay EFO:0022857 "Visium Spatial
+  Gene Expression V1" (checked on OLS4: manual placement, 4,992 spots, 6.5 mm) is consistent with chemistry
+  "Spatial 3' v1", slide V10L13 and 4,992 spots (no CytAssist). The disease is not written by the loader; if a
+  disease column is added, the page's "colorectal cancer" is the evidence.

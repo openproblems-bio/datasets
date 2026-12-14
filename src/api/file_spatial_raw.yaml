@@ -1,0 +1,525 @@
+type: file
+example: "raw.spatialdata.zarr"
+label: "Raw spatial dataset"
+summary: An unprocessed spatial dataset as output by a spatial dataset loader.
+description: |
+  A SpatialData store with raw counts and metadata as output by a spatial dataset loader.
+
+  Every element stores its coordinates in its own (intrinsic) units and has exactly one transformation, to the coordinate system `global`. Positions from different elements are compared after transforming them to `global`: in a Xenium store, for example, the transcripts and polygons are in micrometers and the table's `obsm['spatial']` is in pixels of the image, which are the units of `global`.
+
+  The observations are stored in one table, `table`, which annotates exactly one of `cell_labels`, `cell_boundaries` or `cell_circles` when the observations are cells, or `spots` when they are spots. Which images, labels, points and shapes exist depends on the technology.
+
+  Dataset metadata is stored in the `attrs` of the store. Next to the name and the description of the dataset, it records the licence of the original data, the identifiers of its source and how the data was measured. A value that the source does not report is written as `not_reported`, `unknown` or `NOASSERTION`, never guessed.
+
+  The organism, assay and tissue are annotated per observation in the `obs` of the table, so a dataset can have observations of several organisms. The dataset metadata summarises each of these columns as `dataset_<column>`: the value that every observation has, or `mixed` when the observations differ. Read `dataset_organism` first, and look at the `organism` column only when it is `mixed`.
+
+  A loader translates the annotations of its source to the columns of this format. When it harmonises a column, such as the cell types, it keeps the original values in `author_<column>`.
+
+  The dataset metadata also says where each item of the dataset comes from, such as the counts or the cell type annotations: `<item>_source` is who made it, `<item>_method` is how it was made (annotations only) and `<item>_source_description` describes both in one or two sentences. An item has these exactly when the dataset has the item. The columns that `annotation_columns` lists are items too. When a loader harmonised a column, the source of that column says who made the original values in `author_<column>`.
+
+  `<item>_source` is one of:
+
+  - `author`: the people who generated or published the dataset.
+  - `vendor`: the vendor of the platform: its instrument, its analysis pipeline or its curators.
+  - `third_party`: someone else, such as a later study or a portal that reprocessed or reannotated the data.
+  - `loader`: the OpenProblems loader, which only derives values from other items of the dataset.
+
+  `<item>_method` is one of:
+
+  - `manual`: assigned or drawn by people.
+  - `algorithmic`: the output of an algorithm, which nobody verified.
+  - `both`: proposed by an algorithm and then curated or verified by people.
+  - `unknown`: not documented.
+
+  An annotation is ground truth when its method is `manual` or `both`.
+
+  The format of the observation metadata is derived from the [CELLxGENE schema v4.0.0](https://github.com/chanzuckerberg/single-cell-curation/blob/main/schema/4.0.0/schema.md).
+info:
+  format:
+    type: spatialdata_zarr
+    attrs:
+      - type: string
+        name: dataset_id
+        description: A unique identifier for the dataset. This is different from the `obs.dataset_id` field, which is the identifier for the dataset from which the cell data is derived.
+        required: true
+      - type: string
+        name: dataset_name
+        description: A human-readable name for the dataset.
+        required: true
+      - type: string
+        name: dataset_summary
+        description: Short description of the dataset.
+        required: true
+      - type: string
+        name: dataset_description
+        description: Long description of the dataset.
+        required: true
+      - type: string
+        name: dataset_url
+        description: 'Link to the record of the original data: the page of the repository, portal or vendor it was downloaded from.'
+        required: true
+      - type: string
+        name: dataset_reference
+        description: 'Publications that describe the dataset: the DOI of each, such as `10.1038/s41587-023-01881-x`, or the key of its entry in `common/library.bib` when it has no DOI.'
+        required: false
+        multiple: true
+      - type: string
+        name: dataset_source_id
+        description: Identifiers of the dataset in the repositories it was deposited in, as `<prefix>:<accession>` with a [Bioregistry](https://bioregistry.io) prefix, such as `geo:GSE194122`.
+        required: false
+        multiple: true
+      - type: string
+        name: dataset_source_version
+        description: Version or release of the source that was retrieved, such as the release of the CELLxGENE Census, when the source has versions.
+        required: false
+      - type: string
+        name: dataset_license
+        description: 'Licence of the original data, as its source states it: an [SPDX identifier](https://spdx.org/licenses/) such as `CC-BY-4.0`, `LicenseRef-<name>` for terms without one, or `NOASSERTION` when no licence was found.'
+        required: true
+      - type: string
+        name: dataset_license_url
+        description: Link to the statement of the licence. Required unless the licence is `NOASSERTION`.
+        required: false
+      - type: string
+        name: dataset_data_access
+        description: 'How the original data of human donors can be accessed: `open` (anyone can download it), `controlled` (it takes an application or a data use agreement) or `not_applicable` (the dataset has no human data).'
+        required: true
+      - type: string
+        name: dataset_genome_reference
+        description: Genome assembly that the reads or probes were aligned to, such as `GRCh38`; `not_reported` when the source does not say, `not_applicable` when nothing was aligned.
+        required: true
+      - type: string
+        name: dataset_gene_annotation
+        description: Gene annotation that the counts are based on, such as `GENCODE v32`; `not_reported` when the source does not say, `not_applicable` when the features are not genes of an annotation.
+        required: true
+      - type: string
+        name: dataset_gene_panel
+        description: Name of the gene panel of a targeted assay, such as `Xenium Human Multi-Tissue and Cancer Panel`. Absent for a whole-transcriptome assay.
+        required: false
+      - type: string
+        name: dataset_cell_filtering
+        description: 'Whether observations were removed before the data was published: `unfiltered` (it has every cell or spot that the instrument or pipeline called), `author_filtered` (the authors removed observations, for example in quality control) or `not_reported`.'
+        required: true
+      - type: string
+        name: dataset_schema_version
+        description: 'Version of the dataset metadata that the dataset follows: `2.0.0`.'
+        required: true
+      - type: string
+        name: dataset_organism
+        description: 'The `organism` of every observation, or `mixed` when the observations differ: then `obs.organism` says which each has. Present exactly when the cell table has `organism`.'
+        required: true
+      - type: string
+        name: dataset_organism_ontology_term_id
+        description: 'The `organism_ontology_term_id` of every observation, or `mixed` when the observations differ: then `obs.organism_ontology_term_id` says which each has. Present exactly when the cell table has `organism_ontology_term_id`.'
+        required: true
+      - type: string
+        name: dataset_assay
+        description: 'The `assay` of every observation, or `mixed` when the observations differ: then `obs.assay` says which each has. Present exactly when the cell table has `assay`.'
+        required: false
+      - type: string
+        name: dataset_assay_ontology_term_id
+        description: 'The `assay_ontology_term_id` of every observation, or `mixed` when the observations differ: then `obs.assay_ontology_term_id` says which each has. Present exactly when the cell table has `assay_ontology_term_id`.'
+        required: true
+      - type: string
+        name: dataset_tissue
+        description: 'The `tissue` of every observation, or `mixed` when the observations differ: then `obs.tissue` says which each has. Present exactly when the cell table has `tissue`.'
+        required: false
+      - type: string
+        name: dataset_tissue_ontology_term_id
+        description: 'The `tissue_ontology_term_id` of every observation, or `mixed` when the observations differ: then `obs.tissue_ontology_term_id` says which each has. Present exactly when the cell table has `tissue_ontology_term_id`.'
+        required: true
+      - type: string
+        name: image_source
+        description: |
+          Who made the morphology image (`image`): `author`, `vendor`, `third_party` or `loader`.
+          Absent when the dataset has no morphology image (`image`).
+        required: false
+      - type: string
+        name: image_source_description
+        description: |
+          Who made the morphology image (`image`), and how, in one or two sentences.
+          Absent when the dataset has no morphology image (`image`).
+        required: false
+      - type: string
+        name: he_image_source
+        description: |
+          Who made the H&E image (`he_image`): `author`, `vendor`, `third_party` or `loader`.
+          Absent when the dataset has no H&E image (`he_image`).
+        required: false
+      - type: string
+        name: he_image_source_description
+        description: |
+          Who made the H&E image (`he_image`), and how, in one or two sentences.
+          Absent when the dataset has no H&E image (`he_image`).
+        required: false
+      - type: string
+        name: transcripts_source
+        description: |
+          Who made the transcript locations (`transcripts`): `author`, `vendor`, `third_party` or `loader`.
+          Absent when the dataset has no transcript locations (`transcripts`).
+        required: false
+      - type: string
+        name: transcripts_source_description
+        description: |
+          Who made the transcript locations (`transcripts`), and how, in one or two sentences.
+          Absent when the dataset has no transcript locations (`transcripts`).
+        required: false
+      - type: string
+        name: nucleus_segmentation_source
+        description: |
+          Who made the nucleus segmentation (`nucleus_labels`, `nucleus_boundaries`): `author`, `vendor`, `third_party` or `loader`.
+          Absent when the dataset has no nucleus segmentation (`nucleus_labels`, `nucleus_boundaries`).
+        required: false
+      - type: string
+        name: nucleus_segmentation_method
+        description: |
+          Method that produced the nucleus segmentation (`nucleus_labels`, `nucleus_boundaries`): `manual`, `algorithmic`, `both` or `unknown`.
+          Absent when the dataset has no nucleus segmentation (`nucleus_labels`, `nucleus_boundaries`).
+        required: false
+      - type: string
+        name: nucleus_segmentation_source_description
+        description: |
+          Who made the nucleus segmentation (`nucleus_labels`, `nucleus_boundaries`), and how, in one or two sentences.
+          Absent when the dataset has no nucleus segmentation (`nucleus_labels`, `nucleus_boundaries`).
+        required: false
+      - type: string
+        name: cell_segmentation_source
+        description: |
+          Who made the cell segmentation (`cell_labels`, `cell_boundaries`): `author`, `vendor`, `third_party` or `loader`.
+          Absent when the dataset has no cell segmentation (`cell_labels`, `cell_boundaries`).
+        required: false
+      - type: string
+        name: cell_segmentation_method
+        description: |
+          Method that produced the cell segmentation (`cell_labels`, `cell_boundaries`): `manual`, `algorithmic`, `both` or `unknown`.
+          Absent when the dataset has no cell segmentation (`cell_labels`, `cell_boundaries`).
+        required: false
+      - type: string
+        name: cell_segmentation_source_description
+        description: |
+          Who made the cell segmentation (`cell_labels`, `cell_boundaries`), and how, in one or two sentences.
+          Absent when the dataset has no cell segmentation (`cell_labels`, `cell_boundaries`).
+        required: false
+      - type: string
+        name: transcript_assignment_source
+        description: |
+          Who made the assignment of transcripts to cells (`cell_id` of the `transcripts`): `author`, `vendor`, `third_party` or `loader`.
+          Absent when the dataset has no assignment of transcripts to cells (`cell_id` of the `transcripts`).
+        required: false
+      - type: string
+        name: transcript_assignment_method
+        description: |
+          Method that produced the assignment of transcripts to cells (`cell_id` of the `transcripts`): `manual`, `algorithmic`, `both` or `unknown`.
+          Absent when the dataset has no assignment of transcripts to cells (`cell_id` of the `transcripts`).
+        required: false
+      - type: string
+        name: transcript_assignment_source_description
+        description: |
+          Who made the assignment of transcripts to cells (`cell_id` of the `transcripts`), and how, in one or two sentences.
+          Absent when the dataset has no assignment of transcripts to cells (`cell_id` of the `transcripts`).
+        required: false
+      - type: string
+        name: positions_source
+        description: |
+          Who made the cell or spot positions (`cell_circles`, `spots`): `author`, `vendor`, `third_party` or `loader`.
+          Absent when the dataset has no cell or spot positions (`cell_circles`, `spots`).
+        required: false
+      - type: string
+        name: positions_source_description
+        description: |
+          Who made the cell or spot positions (`cell_circles`, `spots`), and how, in one or two sentences.
+          Absent when the dataset has no cell or spot positions (`cell_circles`, `spots`).
+        required: false
+      - type: string
+        name: counts_source
+        description: 'Who made the counts: `author`, `vendor`, `third_party` or `loader`.'
+        required: true
+      - type: string
+        name: counts_source_description
+        description: 'Who made the counts, and how: the pipeline and its version, in one or two sentences.'
+        required: true
+      - type: string
+        name: batch_source
+        description: |
+          Who made the batch labels: `author`, `vendor`, `third_party` or `loader`.
+          Absent when the dataset has no batch labels.
+        required: false
+      - type: string
+        name: batch_source_description
+        description: |
+          What a batch of this dataset is, such as a donor, a sample or a sequencing run, and who defined it, in one or two sentences.
+          Absent when the dataset has no batch labels.
+        required: false
+      - type: string
+        name: cell_type_source
+        description: |
+          Who made the cell type annotations: `author`, `vendor`, `third_party` or `loader`.
+          Absent when the dataset has no cell type annotations.
+        required: false
+      - type: string
+        name: cell_type_method
+        description: |
+          Method that produced the cell type annotations: `manual`, `algorithmic`, `both` or `unknown`.
+          Absent when the dataset has no cell type annotations.
+        required: false
+      - type: string
+        name: cell_type_source_description
+        description: |
+          Who made the cell type annotations, and how, in one or two sentences.
+          Absent when the dataset has no cell type annotations.
+        required: false
+      - type: string
+        name: spatial_domain_source
+        description: |
+          Who made the spatial domain annotations: `author`, `vendor`, `third_party` or `loader`.
+          Absent when the dataset has no spatial domain annotations.
+        required: false
+      - type: string
+        name: spatial_domain_method
+        description: |
+          Method that produced the spatial domain annotations: `manual`, `algorithmic`, `both` or `unknown`.
+          Absent when the dataset has no spatial domain annotations.
+        required: false
+      - type: string
+        name: spatial_domain_source_description
+        description: |
+          Who made the spatial domain annotations, and how, in one or two sentences.
+          Absent when the dataset has no spatial domain annotations.
+        required: false
+      - type: string
+        name: annotation_columns
+        description: Other columns of the cell table that hold annotations, such as a coarser cell type or the labels of the authors. Each has a `<column>_source`, `<column>_method` and `<column>_source_description`.
+        required: false
+        multiple: true
+      - type: string
+        name: ground_truth_level
+        description: 'How much ground truth the dataset has: `rich` (two or more kinds), `moderate` (one kind) or `none` (no ground truth). The kinds of ground truth are cell types, a cell or nucleus segmentation and spatial domains. An annotation is ground truth when its method is `manual` or `both`.'
+        required: true
+      - type: double
+        name: micrometers_per_unit
+        description: Size of one unit of the `global` coordinate system, in micrometers. Absent when the physical scale is unknown.
+        required: false
+    images:
+      - type: object
+        name: image
+        description: Morphology image, e.g. DAPI or another fluorescence stain. Channel 0 is the nuclear stain when there is one.
+        required: false
+      - type: object
+        name: he_image
+        description: H&E stained image.
+        required: false
+    labels:
+      - type: object
+        name: cell_labels
+        description: Cell segmentation mask.
+        required: false
+      - type: object
+        name: nucleus_labels
+        description: Nucleus segmentation mask.
+        required: false
+    points:
+      - type: dataframe
+        name: transcripts
+        description: Location of each detected transcript.
+        required: false
+        columns:
+          - type: double
+            name: x
+            description: x-coordinate of the transcript, in the intrinsic units of the element; use its transformation to `global` to compare it with other elements.
+            required: true
+          - type: double
+            name: y
+            description: y-coordinate of the transcript, in the intrinsic units of the element; use its transformation to `global` to compare it with other elements.
+            required: true
+          - type: double
+            name: z
+            description: z-coordinate of the transcript, in the intrinsic units of the element.
+            required: false
+          - type: categorical
+            name: feature_name
+            description: Name of the feature the transcript was detected for. Genes match `feature_name` of the table's `var`; features that are not genes (control probes, blanks) can occur in the transcripts without being in the table.
+            required: true
+          - type: string
+            name: cell_id
+            description: |
+              The cell the transcript is assigned to, as an obs name of the table. Missing for transcripts that are not assigned to a cell.
+            required: false
+          - type: boolean
+            name: overlaps_nucleus
+            description: Whether the transcript overlaps with a nucleus.
+            required: false
+          - type: long
+            name: transcript_id
+            description: Unique identifier of the transcript.
+            required: false
+          - type: double
+            name: qv
+            description: Quality value of the transcript.
+            required: false
+    shapes:
+      - type: dataframe
+        name: cell_boundaries
+        description: Cell boundaries, as polygons.
+        required: false
+        columns:
+          - type: object
+            name: geometry
+            description: Polygon of the cell boundary, in the intrinsic units of the element; use its transformation to `global` to compare it with other elements.
+            required: true
+      - type: dataframe
+        name: nucleus_boundaries
+        description: Nucleus boundaries, as polygons.
+        required: false
+        columns:
+          - type: object
+            name: geometry
+            description: Polygon of the nucleus boundary, in the intrinsic units of the element; use its transformation to `global` to compare it with other elements.
+            required: true
+      - type: dataframe
+        name: cell_circles
+        description: Centroids of the cells or nuclei, as circles, for datasets without cell or nucleus boundaries.
+        required: false
+        columns:
+          - type: object
+            name: geometry
+            description: Centroid of the cell or nucleus, in the intrinsic units of the element; use its transformation to `global` to compare it with other elements.
+            required: true
+          - type: double
+            name: radius
+            description: Radius of the circle, in the intrinsic units of the element.
+            required: true
+      - type: dataframe
+        name: spots
+        description: Spots, beads, bins or grid pixels of a spot-based technology, as circles.
+        required: false
+        columns:
+          - type: object
+            name: geometry
+            description: Centre of the spot, in the intrinsic units of the element; use its transformation to `global` to compare it with other elements.
+            required: true
+          - type: double
+            name: radius
+            description: Radius of the spot, in the intrinsic units of the element.
+            required: true
+    tables:
+      - type: anndata
+        name: table
+        description: Raw counts and metadata of the observations (cells or spots). Annotates exactly one of `cell_labels`, `cell_boundaries` or `cell_circles` when the observations are cells, or `spots` when they are spots.
+        required: true
+        layers:
+          - type: integer
+            name: counts
+            description: Raw counts
+            required: true
+        obs:
+          - type: string
+            name: assay
+            description: Type of assay used to generate the cell data, indicating the methodology or technique employed.
+            required: false
+          - type: string
+            name: assay_ontology_term_id
+            description: Experimental Factor Ontology (`EFO:`) term identifier for the assay, providing a standardized reference to the assay type.
+            required: true
+          - type: string
+            name: cell_type
+            description: Classification of the cell type based on its characteristics and function within the tissue or organism.
+            required: false
+          - type: string
+            name: cell_type_ontology_term_id
+            description: Cell Ontology (`CL:`) term identifier for the cell type, offering a standardized reference to the specific cell classification.
+            required: false
+          - type: string
+            name: development_stage
+            description: Stage of development of the organism or tissue from which the cell is derived, indicating its maturity or developmental phase.
+            required: false
+          - type: string
+            name: development_stage_ontology_term_id
+            description: |
+              Ontology term identifier for the developmental stage, providing a standardized reference to the organism's developmental phase.
+
+              If the organism is human (`organism_ontology_term_id == 'NCBITaxon:9606'`), then the Human Developmental Stages (`HsapDv:`) ontology is used.  
+              If the organism is mouse (`organism_ontology_term_id == 'NCBITaxon:10090'`), then the Mouse Developmental Stages (`MmusDv:`) ontology is used.
+              Otherwise, the Uberon (`UBERON:`) ontology is used.
+            required: false
+          - type: string
+            name: disease
+            description: Information on any disease or pathological condition associated with the cell or donor.
+            required: false
+          - type: string
+            name: disease_ontology_term_id
+            description: |
+              Ontology term identifier for the disease, enabling standardized disease classification and referencing.
+
+              Must be a term from the Mondo Disease Ontology (`MONDO:`) ontology term, or `PATO:0000461` from the Phenotype And Trait Ontology (`PATO:`).
+            required: false
+          - type: string
+            name: donor_id
+            description: Identifier for the donor from whom the cell sample is obtained.
+            required: false
+          - type: string
+            name: sample_id
+            description: Identifier for the sample (a specimen, tissue section or library) from which the cell is obtained, when the source distinguishes samples from donors.
+            required: false
+          - type: string
+            name: organism
+            description: Organism from which the cell sample is obtained.
+            required: true
+          - type: string
+            name: organism_ontology_term_id
+            description: |
+              Ontology term identifier for the organism, providing a standardized reference for the organism.
+
+              Must be a term from the NCBI Taxonomy Ontology (`NCBITaxon:`) which is a child of `NCBITaxon:33208`.
+            required: true
+          - type: string
+            name: sex
+            description: Biological sex of the donor or source organism, crucial for studies involving sex-specific traits or conditions.
+            required: false
+          - type: string
+            name: sex_ontology_term_id
+            description: Ontology term identifier for the biological sex, ensuring standardized classification of sex. Only `PATO:0000383`, `PATO:0000384` and `PATO:0001340` are allowed.
+            required: false
+          - type: string
+            name: tissue
+            description: Specific tissue from which the cells were derived, key for context and specificity in cell studies.
+            required: false
+          - type: string
+            name: tissue_ontology_term_id
+            description: |
+              Ontology term identifier for the tissue, providing a standardized reference for the tissue type.
+
+              For organoid or tissue samples, the Uber-anatomy ontology (`UBERON:`) is used. The term ids must be a child term of `UBERON:0001062` (anatomical entity).
+              For cell cultures, the Cell Ontology (`CL:`) is used. The term ids cannot be `CL:0000255`, `CL:0000257` or `CL:0000548`.
+            required: true
+          - type: string
+            name: batch
+            description: A batch identifier. This label is very context-dependent and may be a combination of the tissue, assay, donor, etc.
+            required: false
+          - type: string
+            name: spatial_domain
+            description: Region or domain of the tissue the observation belongs to.
+            required: false
+        var:
+          - type: string
+            name: feature_id
+            description: Unique identifier for the feature, usually a ENSEMBL gene id.
+            required: false
+          - type: string
+            name: feature_name
+            description: A human-readable name for the feature, usually a gene symbol.
+            required: true
+        obsm:
+          - type: double
+            name: spatial
+            description: Spatial coordinates of the observations in the format `x, y`, in units of the `global` coordinate system.
+            required: true
+        uns:
+          - type: object
+            name: spatialdata_attrs
+            description: SpatialData's link from the table to the element it annotates (`region`, `region_key` and `instance_key`).
+            required: true
+    coordinate_systems:
+      - type: object
+        name: global
+        description: The coordinate system that every element has its one transformation to.
+        required: true

@@ -1,0 +1,142 @@
+id: zenodo_slidetags/slidetags/mouse_embryo
+metadata:
+  dataset_url: https://singlecell.broadinstitute.org/single_cell/study/SCP2170
+  dataset_reference: [10.1038/s41586-023-06837-4]
+  dataset_source_id: ["geo:GSE244355", "geo:GSM7814156", "zenodo.record:12785822"]
+  dataset_license: LicenseRef-SCP-Terms-of-Service
+  dataset_license_url: https://singlecell.broadinstitute.org/single_cell/terms_of_service
+  dataset_data_access: not_applicable
+  dataset_genome_reference: mm10
+  dataset_gene_annotation: not_reported
+  dataset_cell_filtering: author_filtered
+  counts_source: author
+  counts_source_description: >-
+    The authors aligned the reads to mm10 with Cell Ranger, including intronic reads, and counted UMIs per nucleus with
+    Cell Ranger count; the paper names Cell Ranger 6.1.2 but the deposited matrix names cellranger-7.0.1, and no page
+    says whether it is the CellBender-corrected matrix.
+  positions_source: author
+  positions_source_description: >-
+    The authors placed each nucleus at the UMI-weighted centroid of the in situ-sequenced positions of the spatial
+    barcodes it captured, after removing noise barcodes with DBSCAN; nuclei without exactly one signal cluster have no
+    position.
+  cell_type_source: author
+  cell_type_method: both
+  cell_type_source_description: >-
+    The authors clustered the nuclei with Seurat (Louvain), transferred labels from an E14 mouse embryo reference,
+    named each cluster by its most frequent transferred label and confirmed it with known marker genes.
+evidence:
+  dataset_url:
+    - quote: "Slide-tags datasets have been deposited at the Broad Institute Single Cell Portal under the following accession numbers: SCP2162 (mouse brain), SCP2170 (mouse embryonic brain), SCP2167 (human brain), SCP2169 (human tonsil), SCP2171 (human melanoma) and SCP2176 (human melanoma multiome)."
+      url: https://www.nature.com/articles/s41586-023-06837-4
+    - quote: "Slide-tags snRNA-seq data on mouse embryonic E14 brain"
+      url: https://singlecell.broadinstitute.org/single_cell/study/SCP2170
+  dataset_reference:
+    - quote: "https://doi.org/10.1038/s41586-023-06837-4"
+      url: https://www.nature.com/articles/s41586-023-06837-4
+  dataset_source_id:
+    - quote: "Raw and processed mouse data have been deposited at the Gene Expression Omnibus under accession number GSE244355."
+      url: https://www.nature.com/articles/s41586-023-06837-4
+    - quote: "!Sample_title = Mouse_E14"
+      url: https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE244355&targ=all&form=text&view=brief
+    - quote: "!Sample_supplementary_file_3 = ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM7814nnn/GSM7814156/suppl/GSM7814156_matrix_p.mtx.gz"
+      url: https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE244355&targ=all&form=text&view=brief
+    - quote: "\"title\": \"Systematic benchmarking of computational methods to identify spatially variable genes: Part 1\""
+      url: https://zenodo.org/api/records/12785822
+    - quote: "\"key\": \"slidetag_mouse_embryo.tar.gz\""
+      url: https://zenodo.org/api/records/12785822
+  dataset_license:
+    - quote: "All data submitted to SCP under a public study, including any names and contact info provided with the data, will be made available for unrestricted public view, redistribution and reuse."
+      url: https://singlecell.broadinstitute.org/single_cell/terms_of_service
+  dataset_genome_reference:
+    - quote: "We aligned these reads to either the human GRCh38 or mouse mm10 genome while including intronic reads with --include-introns, and quantified gene counts as UMIs using Cell Ranger count (10x Genomics)."
+      url: https://www.nature.com/articles/s41586-023-06837-4
+    - quote: "!Sample_data_processing = Assembly: mm10"
+      url: https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE244355&targ=all&form=text&view=brief
+  dataset_cell_filtering:
+    - quote: "We did not assign spatial positions to nuclei with all spatial barcodes denoted noise, or to nuclei with multiple signal clusters."
+      url: https://www.nature.com/articles/s41586-023-06837-4
+    - quote: "We sequenced and spatially positioned 4,584 nuclei (4,594 median UMIs per nucleus), which we clustered and annotated by cell type (Extended Data Fig. 5c–e)."
+      url: https://www.nature.com/articles/s41586-023-06837-4
+    - quote: "4635 total cells"
+      url: https://singlecell.broadinstitute.org/single_cell/study/SCP2170
+  counts_source:
+    - quote: "We used Cell Ranger (v.6.1.2)"
+      url: https://www.nature.com/articles/s41586-023-06837-4
+    - quote: "We aligned these reads to either the human GRCh38 or mouse mm10 genome while including intronic reads with --include-introns, and quantified gene counts as UMIs using Cell Ranger count (10x Genomics)."
+      url: https://www.nature.com/articles/s41586-023-06837-4
+    - quote: "For mouse embryo, human brain, tonsil and melanoma, we used CellBender v.0.2.0 for background noise correction and cell calling"
+      url: https://www.nature.com/articles/s41586-023-06837-4
+  positions_source:
+    - quote: "We did not assign spatial positions to nuclei with all spatial barcodes denoted noise, or to nuclei with multiple signal clusters."
+      url: https://www.nature.com/articles/s41586-023-06837-4
+    - quote: "From the remaining nuclei with one distinct spatial barcode signal cluster, we filtered out noise spatial barcodes and computed a UMI-weighted centroid of spatial barcode coordinates in the signal cluster."
+      url: https://www.nature.com/articles/s41586-023-06837-4
+  cell_type_source:
+    - quote: "We sequenced and spatially positioned 4,584 nuclei (4,594 median UMIs per nucleus), which we clustered and annotated by cell type (Extended Data Fig. 5c–e)."
+      url: https://www.nature.com/articles/s41586-023-06837-4
+    - quote: "Clusters of similar cells were detected using the Louvain method for community detection, implemented using FindClusters, with resolution = 0.8."
+      url: https://www.nature.com/articles/s41586-023-06837-4
+  cell_type_method:
+    - quote: "Each cell was then assigned a predicted identity based on mapping to a mouse embryo at E14 reference dataset18, using FindTransferAnchors and then TransferData, with the first 25 principal components in both cases."
+      url: https://www.nature.com/articles/s41586-023-06837-4
+    - quote: "For each computed cell cluster, an identity was assigned using the highest proportion of transferred labels, and confirmed using known marker genes."
+      url: https://www.nature.com/articles/s41586-023-06837-4
+notes: |
+  Pages fetched on 2026-12-08 with curl: the paper (https://www.nature.com/articles/s41586-023-06837-4, open access),
+  SCP2170 (study page, /api/v1/site/studies/SCP2170 and /api/v1/studies/SCP2170/explore), the SCP terms of service,
+  the Zenodo API record 12785822, and GEO GSE244355. The GEO HTML page returned a reCAPTCHA page; the GEO SOFT text
+  view (URL in the evidence) and the GEO FTP directory worked.
+
+  Re-host matched to the original files BY CHECKSUM. slidetag_mouse_embryo.tar.gz (Zenodo 12785822, the benchmark
+  deposit of Zhijian Li, not of the Slide-tags authors) holds mouse_embryo/{matrix.mtx.gz, features.tsv.gz,
+  barcodes.tsv.gz, spatial.csv} plus macOS `._` files. matrix.mtx.gz (84,762,093 bytes) and features.tsv.gz
+  (290,896 bytes) are byte-identical (md5) to GEO GSM7814156 ("Mouse_E14") GSM7814156_matrix_p.mtx.gz and
+  GSM7814156_features_p.tsv.gz, and have the sizes of the SCP2170 files matrix.mtx.gz and features.tsv.gz.
+  barcodes.tsv.gz differs in bytes (38,569 vs 46,210 on GEO and SCP) but its decompressed content is identical to
+  GEO's (re-compressed). spatial.csv (332,735 bytes) has the size of SCP2170's mouseembryo_spatial.csv, and the tar's
+  kMDItemWhereFroms xattrs name `.../reference_data/40_slide_tag_mouse_embryo/mouseembryo_spatial.csv`. The SCP files
+  were not downloaded (sign-in needed), so spatial.csv is matched by size only. The positions and cell types exist only
+  on SCP; GEO has the counts only. Zenodo declares CC-BY-4.0 (`"license": {"id": "cc-by-4.0"}` in the API): that is the
+  re-host's declaration, not used.
+
+  Licence: LicenseRef-SCP-Terms-of-Service as settled for this family; SCP2170 states no licence of its own. The
+  terms also say "The content hosted on SCP is experimental / academic in nature, and should only be used for
+  research purposes." GEO GSE244355 (the SOFT text of the series and samples) states no licence. The paper's
+  CC-BY-4.0 covers the article only. dataset_data_access is not_applicable (mouse); SCP2170 is `"public":true` and GEO
+  is public.
+
+  Counts version discrepancy (maintainer to note): the matrix header is
+  `%metadata_json: {"software_version": "cellranger-7.0.1", "format_version": 2}`, while the paper says Cell Ranger
+  v.6.1.2 and GEO says "We used Cell Ranger v6.1.22 mkfastq" (sic). The preprocessing section says CellBender v.0.2.0
+  was used "For mouse embryo", but the "Mouse embryonic brain at E14 analysis" section says only "The output generated
+  by Cell Ranger was read into R (v.4.1.1) using Seurat (v.4.3.0)". The matrix is integer, 32,285 genes x 9,037
+  barcodes; no page says whether it is Cell Ranger's filtered matrix or CellBender's output.
+
+  Cell filtering: the matrix has 9,037 barcodes, spatial.csv 4,635 nuclei (SCP: "4635 total cells"; the paper reports
+  4,584 positioned nuclei; the difference is not explained). 4,623 of the 4,635 positioned barcodes are in the matrix.
+  The loader keeps nuclei with both counts and a position, i.e. the authors' positioned subset: author_filtered.
+
+  Cell type method `both`: Louvain clustering and Seurat label transfer from the E14 reference of ref. 18 (Srivatsan
+  et al. 2021, Science, sci-Space) are algorithmic; the cluster identities were "confirmed using known marker genes",
+  i.e. checked by people. The 21 values of cell_type are Radial glia, Fibroblast, Endothelial, Choroid Plexus, White
+  Blood Cells and Neuron_1 ... Neuron_16. No page says how the 16 numbered neuron labels relate to the transferred
+  reference labels (they look like neuron clusters numbered by size); the maintainer may want to note that these are
+  cluster names rather than cell types. SCP's `cluster` annotation has the same 21 values; mouseembryo_cluster.csv
+  (the UMAP) and mouseembryo_metadata.csv are not in the tarball. No other annotation level, so no candidates.
+
+  No donor columns (mouse; SCP metadata has donor_id `mouse1`, sex `unknown`, not in the tarball). No sensitive
+  columns.
+
+  Launch description and tissue. "A sagittal section of the brain of a mouse embryo at embryonic day 14 (E14)" is
+  supported: "We next performed Slide-tags snRNA-seq on a 7 mm2 area sagittal section of the embryonic mouse brain at
+  embryonic day 14 (E14; Extended Data Fig. 5a,b)" and "Whole C57BL/6J mouse embryos at E14 (MF-104-14-Ser) were
+  purchased from Zyagen" (paper). Extended Data Fig. 5a says "a 3 mm diameter region of the embryonic mouse brain at
+  E14"; positions span about 2.86 x 2.86 mm (x -1,119 to 1,737, y -4,201 to -1,345, consistent with micrometers; no
+  page states the unit). The tissue UBERON:0000955 "brain" (label checked on OLS4) is supported by the paper and by
+  GEO "tissue: Brain"; SCP2170's metadata gives organ UBERON_0008816 "embryonic head" (OLS4: "A head that is part of a
+  embryo."), a coarser alternative. Assay EFO:0030005 and NCBITaxon:10090 are set by the launch; GEO confirms
+  "!Series_sample_organism = Mus musculus".
+
+  Gene annotation: not_reported. The ENSMUSG ids and 32,285 genes would fit 10x's mm10-2020-A reference, but no page
+  says so. The GEO FTP of GSE244355 has no raw reads (only GSE244355_RAW.tar with the processed matrices); raw reads
+  would be under BioProject PRJNA1022468 (not checked).

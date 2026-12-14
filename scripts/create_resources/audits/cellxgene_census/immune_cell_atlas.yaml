@@ -1,0 +1,144 @@
+id: cellxgene_census/immune_cell_atlas
+metadata:
+  dataset_url: https://cellxgene.cziscience.com/collections/62ef75e4-cbea-454e-a0ce-998ec40223d3
+  dataset_reference: [10.1126/science.abl5197]
+  dataset_source_id:
+    - "cellxgene.collection:62ef75e4-cbea-454e-a0ce-998ec40223d3"
+    - "arrayexpress:E-MTAB-11536"
+  dataset_source_version: "2025-11-08"
+  dataset_license: CC-BY-4.0
+  dataset_license_url: https://cellxgene.cziscience.com/docs/032__Contribute%20and%20Publish%20Data
+  dataset_data_access: open
+  dataset_genome_reference: not_reported
+  dataset_gene_annotation: not_reported
+  dataset_cell_filtering: author_filtered
+  counts_source: author
+  counts_source_description: >-
+    The authors aligned and quantified the reads with Cell Ranger 6.1.1; CELLxGENE keeps these raw counts with the
+    genes identified by the Ensembl IDs of its pinned gene reference, and the Census release 2025-11-08 serves them.
+  batch_source: loader
+  batch_source_description: Each donor is a batch (`donor_id` of the source).
+  cell_type_source: author
+  cell_type_method: both
+  cell_type_source_description: >-
+    The authors annotated the cells with their CellTypist models and then curated the labels manually; the Census
+    `cell_type` holds these labels as Cell Ontology terms, as the CELLxGENE schema requires.
+evidence:
+  dataset_url:
+    - quote: "curated and distributed by CZ CELLxGENE Discover in Collection: https://cellxgene.cziscience.com/collections/62ef75e4-cbea-454e-a0ce-998ec40223d3"
+      url: https://api.cellxgene.cziscience.com/curation/v1/collections/62ef75e4-cbea-454e-a0ce-998ec40223d3
+  dataset_reference:
+    - quote: "Publication: https://doi.org/10.1126/science.abl5197"
+      url: https://api.cellxgene.cziscience.com/curation/v1/collections/62ef75e4-cbea-454e-a0ce-998ec40223d3
+  dataset_source_id:
+    - quote: "curated and distributed by CZ CELLxGENE Discover in Collection: https://cellxgene.cziscience.com/collections/62ef75e4-cbea-454e-a0ce-998ec40223d3"
+      url: https://api.cellxgene.cziscience.com/curation/v1/collections/62ef75e4-cbea-454e-a0ce-998ec40223d3
+    - quote: "raw single-cell sequencing data have been deposited in the ArrayExpress database at EMBL-EBI (www.ebi.ac.uk/arrayexpress) under accession number E-MTAB-11536."
+      url: https://pmc.ncbi.nlm.nih.gov/articles/PMC7612735/
+  dataset_source_version:
+    - quote: "Open this data release by specifying census_version = \"2025-11-08\" in future calls to open_soma()"
+      url: https://chanzuckerberg.github.io/cellxgene-census/cellxgene_census_docsite_data_release_info.html
+  dataset_license:
+    - quote: "If I choose to publish this data publicly on CELLxGENE Discover, I understand that (1) anyone will be able to access it subject to a CC-BY 4.0 license, meaning they can download, share, and use the data without restriction beyond providing attribution to the original data contributor(s)"
+      url: https://cellxgene.cziscience.com/docs/032__Contribute%20and%20Publish%20Data
+  dataset_data_access:
+    - quote: "anyone will be able to access it subject to a CC-BY 4.0 license"
+      url: https://cellxgene.cziscience.com/docs/032__Contribute%20and%20Publish%20Data
+    - quote: "The datasets made available in the service are publicly available and should not be personally identifiable"
+      url: https://cellxgene.cziscience.com/tos
+  dataset_cell_filtering:
+    - quote: "Cells with fewer than 1,000 UMI counts and 600 detected genes were excluded."
+      url: https://pmc.ncbi.nlm.nih.gov/articles/PMC7612735/
+  counts_source:
+    - quote: "scRNA-seq data was aligned and quantified using the cellranger software (version 6.1.1, 10x Genomics Inc.)."
+      url: https://pmc.ncbi.nlm.nih.gov/articles/PMC7612735/
+    - quote: "Per the CELLxGENE dataset schema, [all RNA assays MUST include UMI or read counts]"
+      url: https://github.com/chanzuckerberg/cellxgene-census/blob/main/docs/cellxgene_census_schema.md
+    - quote: "ENSEMBL identifiers are required for genes and [External RNA Controls Consortium (ERCC)](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC4978944/) identifiers for [RNA Spike-In Control Mixes] to ensure that all datasets measure the same features and can therefore be integrated."
+      url: https://github.com/chanzuckerberg/single-cell-curation/blob/main/schema/7.0.0/schema.md
+  cell_type_source:
+    - quote: "Using this approach, combined with detailed curation, we determined the tissue distribution of finely phenotyped immune cell types"
+      url: https://pmc.ncbi.nlm.nih.gov/articles/PMC7612735/
+  cell_type_method:
+    - quote: "To explore macrophage heterogeneity further, we built on CellTypist’s annotation by performing additional manual curation, which revealed further heterogeneity within the macrophages"
+      url: https://pmc.ncbi.nlm.nih.gov/articles/PMC7612735/
+    - quote: "We first annotated the B cells using CellTypist and obtained six populations (fig. S17A). Manual curation revealed further heterogeneity in memory B cells and plasma cells, identifying 11 cell types in total"
+      url: https://pmc.ncbi.nlm.nih.gov/articles/PMC7612735/
+    - quote: "we have described 18 T/innate cell states in our data by integrating CellTypist logistic regression models, manual curation and V(D)J sequencing."
+      url: https://pmc.ncbi.nlm.nih.gov/articles/PMC7612735/
+    - quote: "Heatmap showing the distribution of manually curated cell types across selected tissues."
+      url: https://pmc.ncbi.nlm.nih.gov/articles/PMC7612735/
+annotation_candidates:
+  # These columns are in the CELLxGENE dataset (h5ad / Explorer), but NOT in the Census `obs`, which only has the
+  # standardised CELLxGENE columns. The current loader (cellxgene_census.get_anndata) cannot keep them.
+  - column: Manually_curated_celltype
+    what: The authors' own fine cell type labels after manual curation (45 labels in the current dataset version)
+    source: author
+    method: both
+    evidence:
+      - quote: "Heatmap showing the distribution of manually curated cell types across selected tissues."
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC7612735/
+      - quote: "To explore macrophage heterogeneity further, we built on CellTypist’s annotation by performing additional manual curation, which revealed further heterogeneity within the macrophages"
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC7612735/
+  - column: Majority_voting_CellTypist
+    what: CellTypist low-hierarchy labels after majority voting (43 labels), before manual curation
+    source: author
+    method: algorithmic
+    evidence:
+      - quote: "This was followed by a machine learning framework to train these cells using logistic regression with stochastic gradient descent learning (see methods)."
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC7612735/
+  - column: Majority_voting_CellTypist_high
+    what: CellTypist high-hierarchy (coarse) labels after majority voting (15 labels)
+    source: author
+    method: algorithmic
+    evidence:
+      - quote: "we integrated cells from 20 different tissues from 19 reference datasets (fig. S2) where we had deeply curated and harmonised cell types at two knowledge-driven levels of hierarchies"
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC7612735/
+  - column: Predicted_labels_CellTypist
+    what: Per-cell CellTypist predictions without majority voting (91 labels)
+    source: author
+    method: algorithmic
+    evidence:
+      - quote: "Automatic annotation by CellTypist identified eight populations in this compartment"
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC7612735/
+sensitive_columns:
+  - column: development_stage / development_stage_ontology_term_id
+    what: Age of the donor; for some donors an exact year of age ("56-year-old stage", "67-year-old stage"), for others a decade. In the Census obs.
+  - column: self_reported_ethnicity / self_reported_ethnicity_ontology_term_id
+    what: Self-reported ethnicity of the donor ("Hispanic or Latin" or "unknown"). In the Census obs.
+  - column: sex / sex_ontology_term_id
+    what: Sex of the donor. In the Census obs.
+notes: |
+  Record downloaded: CELLxGENE dataset 1b9d8702-5af8-4142-85ed-020eb06ec4f6 ("Global", 329,762 cells) of collection
+  62ef75e4-cbea-454e-a0ce-998ec40223d3, through Census LTS 2025-11-08 (Census schema 2.4.0, dataset schema 7.0.0).
+  The dataset is in that release (its h5ad is at s3://cellxgene-census-public-us-west-2/cell-census/2025-11-08/h5ads/).
+  The collection was revised on 2026-06-11 (now schema 7.1.0, dataset version 09a381ce-feaf-48c8-a928-58f6768f4265),
+  so the Census copy is an earlier dataset version; obs columns were checked on the current version via the Explorer
+  API (https://api.cellxgene.cziscience.com/cellxgene/s3_uri/...09a381ce-....cxg/api/v0.3/schema).
+
+  Licence: CELLxGENE states CC-BY 4.0 in its data submission terms (contribute page). The Terms of Use
+  (https://cellxgene.cziscience.com/tos) name no licence; they forbid attempts to re-identify individuals.
+  dataset_license_url points to the contribute page, where the statement is; the maintainer may prefer
+  https://creativecommons.org/licenses/by/4.0/. The paper's own CC BY licence (PMC) is for the manuscript, not the data.
+
+  Genome reference and gene annotation: the paper (PMC7612735 main text and methods) gives Cell Ranger 6.1.1 but no
+  reference genome or annotation; the ArrayExpress IDF (E-MTAB-11536) only links the bioRxiv preprint. The
+  supplementary PDF (PMC, Europe PMC) and bioRxiv full text could not be fetched (bot protection / HTTP 500), so both
+  are not_reported. Note: the CELLxGENE schema 7.0.0 pins GENCODE v48 (GRCh38.p14, Ensembl 114) for human feature
+  IDs, so the Census var uses those IDs; that is a harmonisation of gene IDs, not the annotation the authors counted
+  against. The maintainer decides whether dataset_gene_annotation should describe the CELLxGENE harmonisation instead.
+
+  Cell types: who mapped the authors' labels to the Census `cell_type` (Cell Ontology) is not documented; 45
+  Manually_curated_celltype labels vs 35 CL terms suggests the CL terms come from the manually curated labels, but I
+  found no sentence saying so. The collection's curator_name is "Jennifer Yu-Sheng Chien".
+
+  is_primary_data: the collection API lists primary_cell_count 87,003 of 329,762 cells, but that is not the version
+  the loader reads. In the Census release 2025-11-08 all 329,762 cells of this dataset have is_primary_data True (read
+  from the Census obs on 2026-12-08), so the dataset holds no cells that are duplicates within that release.
+
+  Data access: the CELLxGENE record is open. Raw reads are in ArrayExpress E-MTAB-11536; I did not check their access.
+  Other links on the collection: HCA project 04e4292c-f62f-4098-ae9b-fd69ae002a90, SCP1845 (Single Cell Portal),
+  pan-immune.cells.ucsc.edu, celltypist.org; no SOURCE_ID_PREFIXES entry for HCA or SCP, so they are left out.
+
+  Organism, assay, tissue: the Census obs already has assay and tissue per cell and the loader writes organism, so no
+  suggested_obs. Assays: 10x 3' v3 (EFO:0009922), 10x 5' v1 (EFO:0011025), 10x 5' v2 (EFO:0009900); 17 tissues.

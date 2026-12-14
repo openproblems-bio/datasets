@@ -1,0 +1,142 @@
+id: zenodo_slidetags/slidetags/human_tonsil
+metadata:
+  dataset_url: https://singlecell.broadinstitute.org/single_cell/study/SCP2169
+  dataset_reference: [10.1038/s41586-023-06837-4]
+  dataset_source_id: ["zenodo.record:12785822"]
+  dataset_license: LicenseRef-SCP-Terms-of-Service
+  dataset_license_url: https://singlecell.broadinstitute.org/single_cell/terms_of_service
+  dataset_data_access: open
+  dataset_genome_reference: GRCh38
+  dataset_gene_annotation: not_reported
+  dataset_cell_filtering: author_filtered
+  counts_source: author
+  counts_source_description: >-
+    The authors aligned the reads to GRCh38 with Cell Ranger, including intronic reads, and counted UMIs per nucleus;
+    the paper names Cell Ranger 6.1.2 while the deposited matrix records cellranger-7.0.1, and the source does not say
+    whether the deposited matrix is the CellBender-corrected one.
+  positions_source: author
+  positions_source_description: >-
+    The authors placed each nucleus at the UMI-weighted centroid of the in situ-sequenced positions of the spatial
+    barcodes it captured, after removing noise barcodes with DBSCAN; nuclei without exactly one signal cluster have no
+    position.
+  cell_type_source: author
+  cell_type_method: both
+  cell_type_source_description: >-
+    The authors clustered the nuclei with Seurat (Louvain) and annotated the clusters as B, T, myeloid and stromal
+    cell types, aided by marker genes and Azimuth reference mapping to a human tonsil atlas.
+evidence:
+  dataset_url:
+    - quote: "Slide-tags datasets have been deposited at the Broad Institute Single Cell Portal under the following accession numbers: SCP2162 (mouse brain), SCP2170 (mouse embryonic brain), SCP2167 (human brain), SCP2169 (human tonsil), SCP2171 (human melanoma) and SCP2176 (human melanoma multiome)."
+      url: https://www.nature.com/articles/s41586-023-06837-4
+    - quote: "Slide-tags snRNA-seq data on human tonsil"
+      url: https://singlecell.broadinstitute.org/single_cell/study/SCP2169
+  dataset_reference:
+    - quote: "https://doi.org/10.1038/s41586-023-06837-4"
+      url: https://www.nature.com/articles/s41586-023-06837-4
+  dataset_source_id:
+    - quote: "\"title\": \"Systematic benchmarking of computational methods to identify spatially variable genes: Part 1\""
+      url: https://zenodo.org/api/records/12785822
+    - quote: "\"key\": \"slidetag_human_tonsil.tar.gz\""
+      url: https://zenodo.org/api/records/12785822
+  dataset_license:
+    - quote: "All data submitted to SCP under a public study, including any names and contact info provided with the data, will be made available for unrestricted public view, redistribution and reuse."
+      url: https://singlecell.broadinstitute.org/single_cell/terms_of_service
+  dataset_data_access:
+    - quote: "Public studies generally allow anyone visiting SCP to view the study and related data, and anyone logged into SCP can download related data"
+      url: https://singlecell.broadinstitute.org/single_cell/terms_of_service
+    - quote: "\"public\":true"
+      url: https://singlecell.broadinstitute.org/single_cell/api/v1/site/studies/SCP2169
+  dataset_genome_reference:
+    - quote: "We aligned these reads to either the human GRCh38 or mouse mm10 genome while including intronic reads with --include-introns, and quantified gene counts as UMIs using Cell Ranger count (10x Genomics)."
+      url: https://www.nature.com/articles/s41586-023-06837-4
+  dataset_cell_filtering:
+    - quote: "We sequenced 8,747 of these nuclei, spatially mapping 5,778 high-quality snRNA-seq profiles (2,377 median UMIs per nucleus and 1,557 median genes per nucleus)."
+      url: https://www.nature.com/articles/s41586-023-06837-4
+    - quote: "We did not assign spatial positions to nuclei with all spatial barcodes denoted noise, or to nuclei with multiple signal clusters."
+      url: https://www.nature.com/articles/s41586-023-06837-4
+    - quote: "5778 total cells"
+      url: https://singlecell.broadinstitute.org/single_cell/study/SCP2169
+  counts_source:
+    - quote: "We used Cell Ranger (v.6.1.2)"
+      url: https://www.nature.com/articles/s41586-023-06837-4
+    - quote: "We aligned these reads to either the human GRCh38 or mouse mm10 genome while including intronic reads with --include-introns, and quantified gene counts as UMIs using Cell Ranger count (10x Genomics)."
+      url: https://www.nature.com/articles/s41586-023-06837-4
+    - quote: "For mouse embryo, human brain, tonsil and melanoma, we used CellBender v.0.2.0 for background noise correction and cell calling"
+      url: https://www.nature.com/articles/s41586-023-06837-4
+  positions_source:
+    - quote: "We did not assign spatial positions to nuclei with all spatial barcodes denoted noise, or to nuclei with multiple signal clusters."
+      url: https://www.nature.com/articles/s41586-023-06837-4
+    - quote: "From the remaining nuclei with one distinct spatial barcode signal cluster, we filtered out noise spatial barcodes and computed a UMI-weighted centroid of spatial barcode coordinates in the signal cluster."
+      url: https://www.nature.com/articles/s41586-023-06837-4
+  cell_type_source:
+    - quote: "The output generated by Cell Ranger and filtered by CellBender was read into R (v.4.1.1) using Seurat (v.4.3.0)"
+      url: https://www.nature.com/articles/s41586-023-06837-4
+    - quote: "Clustering of the data identified subpopulations of B and T cells, some of which are known to be spatially segregated"
+      url: https://www.nature.com/articles/s41586-023-06837-4
+  cell_type_method:
+    - quote: "Clusters of similar cells were detected using the Louvain method for community detection, implemented using FindClusters, with resolution = 1."
+      url: https://www.nature.com/articles/s41586-023-06837-4
+    - quote: "Annotation of de novo clusters was aided by marker genes and Azumith"
+      url: https://www.nature.com/articles/s41586-023-06837-4
+notes: |
+  Shape, licence and source-id decisions follow the pilot (human_cortex) and the orchestrator's rules; every quote
+  above was re-checked on pages fetched in this session (Nature article HTML, SCP2169 study page and site API,
+  SCP terms of service, Zenodo API). The Nature article renders the citation numbers after "Azumith" (sic, for
+  Azimuth) as superscripts, so the quote stops before them.
+
+  Licence. SCP2169 states no licence of its own; the SCP Terms of Service give the sentence quoted under
+  dataset_license and also "The content hosted on SCP is experimental / academic in nature, and should only be used
+  for research purposes." Hence LicenseRef-SCP-Terms-of-Service. The Zenodo re-host declares CC-BY-4.0
+  (`"license": {"id": "cc-by-4.0"}` in its API); that is the re-host's declaration and not used. The paper's CC-BY
+  licence is for the article.
+
+  Zenodo re-host vs SCP2169. Record 12785822 is the deposit of an SVG-method benchmark (creator Zhijian Li), not of the
+  Slide-tags authors. slidetag_human_tonsil.tar.gz (102,283,395 bytes in the Zenodo API) was downloaded to scratch,
+  listed and deleted. Its four data files have exactly the byte sizes of the SCP2169 study files
+  (https://singlecell.broadinstitute.org/single_cell/api/v1/site/studies/SCP2169): matrix.mtx.gz 101732621,
+  features.tsv.gz 333437, barcodes.tsv.gz 47828, spatial.csv 404670 = SCP's HumanTonsil_spatial.csv (renamed). The
+  macOS xattrs (kMDItemWhereFroms) of the AppleDouble members record a local Jupyter path
+  `2023_03_SVGBenchmarking/data/reference_data/43_slide_tag_human_tonsil/HumanTonsil_spatial.csv`, i.e. SCP's file
+  name. spatial.csv has SCP's NAME/TYPE two-row header, 5,778 unique barcodes (SCP: "5778 total cells"; paper: 5,778
+  spatially mapped nuclei) and the same 13 cell_type values as SCP's `cell_type` annotation (B_germinal_center,
+  B_memory, B_naive, FDC, mDC, myeloid, NK, pDC, plasma, T_CD4, T_CD8, T_double_neg, T_follicular_helper). No
+  checksum comparison (SCP downloads need a sign-in). SCP has no prefix in SOURCE_ID_PREFIXES, so SCP2169 is not in
+  dataset_source_id; the maintainer may add an `scp` prefix. No human raw reads are deposited (the paper names GEO
+  GSE244355 for mouse data only).
+
+  Counts: differs from the pilot. The matrix header of the tonsil reads
+  `%metadata_json: {"software_version": "cellranger-7.0.1", "format_version": 2}` (the cortex matrix says 6.1.2),
+  while the paper's preprocessing section names only Cell Ranger v.6.1.2. The description states both. The matrix
+  has 36,601 genes x 9,360 barcodes with integer values (the paper says 8,747 nuclei were sequenced; I found no
+  sentence explaining 9,360, possibly CellBender's or Cell Ranger's cell calls); the loader keeps the 5,778 barcodes
+  with a position. SCP reports gene_count 26,099 (presumably genes detected), not 36,601. Gene annotation:
+  not_reported (36,601 features of type "Gene Expression" with Ensembl ids would match 10x's GRCh38-2020-A, but no
+  page says so).
+
+  Cell filtering: author_filtered, because the deposited positions (and thus the nuclei the loader keeps) are the
+  5,778 "high-quality" spatially mapped nuclei of 8,747 sequenced. The tonsil methods section gives no explicit QC
+  thresholds (unlike the human brain section, whose "< 5% mitochondrial UMIs" sentence does not apply here).
+
+  Cell type method `both`: the tonsil section ("Tonsil analysis / Quality control and cell type assignment") says
+  Seurat Louvain clustering at resolution 1, then "Annotation of de novo clusters was aided by marker genes and
+  Azumith [Azimuth] reference-based mapping from the human tonsil atlas" (ref. 72). The algorithm made the clusters
+  and the reference predictions; people annotated the clusters with their help. The paper does not name the atlas in
+  the methods text beyond the citation ("An atlas of cells in the human tonsil").
+
+  Candidates: none. SCP2169's explore API lists only `cell_type` (= `cluster`, 13 values) plus the metadata-file
+  columns below. The germinal-centre light-zone / dark-zone / transitional states of GCB cells and the zone
+  segmentation described in the paper ("We annotated clusters as light-zone, dark-zone and transitional states using
+  marker genes and Azumith reference-based mapping") are in neither SCP2169's annotations nor the tarball.
+
+  Donor. Paper methods, "Human tonsil": "Anonymized excess tissue specimens were obtained from a patient who underwent
+  a palatine tonsillectomy procedure for tonsillar enlargement." and "The use of the tissue at the Broad Institute was
+  approved by the Office of Research Subject Protection project IRB-6429." No age or sex in the paper; SCP2169's
+  metadata file (HumanTonsil_metadata.csv, not in the tarball, not read by the loader) has donor_id `human_tonsil1`,
+  biosample_id `tonsil1`, sex `unknown`, disease PATO_0000461 normal, organ UBERON:0002373 palatine tonsil,
+  library_preparation_protocol EFO_0009922 (10x 3' v3), species NCBITaxon_9606. No sensitive donor columns in the
+  tarball. Note SCP says disease "normal" while the paper says tonsillar enlargement.
+
+  Launch entry. The description "A human tonsil was profiled by Slide-tags." is supported (the paper profiled "a
+  3-mm-diameter region of human tonsil tissue"; it could say so; x spans 356-3,236 and y 433-3,322, consistent with
+  micrometers over a 3 mm puck, though no page states the units). The tissue term UBERON:0002373 "palatine tonsil"
+  (label checked on OLS4) is supported by the paper's "palatine tonsillectomy" and by SCP's organ annotation.

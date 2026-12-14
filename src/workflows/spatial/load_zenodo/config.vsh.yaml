@@ -1,0 +1,159 @@
+name: load_zenodo
+namespace: workflows/spatial
+description: |
+  Load a spatial dataset stored as an AnnData h5ad file, as the ones that Zenodo re-hosts for
+  DBiT-seq, MERFISH, seqFISH, Slide-seqV2, Stereo-seq and Visium, and store it as a raw spatial
+  dataset. Every argument of `loaders/spatial/zenodo` is passed on as it is, the id as
+  `dataset_id`: the provenance of each item comes from the arguments, such as those of the audit
+  file of the dataset.
+argument_groups:
+  - name: Inputs
+    arguments:
+      - name: --input
+        type: file
+        direction: input
+        description: |
+          The h5ad file. In a Nextflow workflow this can also be a URL, which Nextflow downloads.
+        required: true
+        example: https://zenodo.org/records/12785822/files/seqfish.h5ad?download=1
+      - name: --counts_layer
+        type: string
+        description: |
+          Where the raw counts are: a layer, or `raw` for `.raw.X`. `X` when not given. The counts must be
+          non-negative whole numbers.
+        required: false
+        example: raw_counts
+      - name: --coordinate_key
+        type: string
+        description: The key of `obsm` that holds the x and y coordinates of the observations.
+        default: spatial
+      - name: --obs_names_pattern
+        type: string
+        description: |
+          A regular expression. Only the observations whose obs name matches it (anywhere, unless
+          it is anchored) are kept, e.g. one imaging plane of a file that holds two.
+        required: false
+        example: "_z2$"
+      - name: --stain
+        type: string
+        description: |
+          What the tissue image of the file shows, which is required when the file has one (in
+          `uns['spatial'][<library>]['images']['hires']`) and refused when it has none: `he` for an
+          H&E stain, stored as `he_image` with the source `--he_image_source`, or `if` for an
+          immunofluorescence stain, stored as `image` with the source `--image_source`.
+        choices: [he, if]
+        required: false
+  - name: Geometry
+    arguments:
+      - name: --observation_unit
+        type: string
+        description: |
+          What the observations are: `cell` (stored as `cell_circles`) or `spot` (stored as
+          `spots`), which includes beads, bins and grid pixels.
+        choices: [cell, spot]
+        required: true
+      - name: --radius
+        type: double
+        description: |
+          Radius of the circle drawn around each observation, in the units of the coordinates.
+        required: true
+      - name: --micrometers_per_unit
+        type: double
+        description: |
+          Size of one unit of the coordinates, in micrometers. Leave it out when it is not known.
+        required: false
+  - name: Annotations
+    description: |
+      Which columns of the file hold annotations. Who made each and how is given with the arguments of its
+      item: `--cell_type_source`, `--cell_type_method` and `--cell_type_source_description` for the cell types,
+      for example. Computed clusterings (`leiden`, `louvain`) are refused.
+    arguments:
+      - name: --cell_type_column
+        type: string
+        description: The obs column that holds the cell types, stored as `obs['cell_type']`.
+        required: false
+        example: celltype_mapped_refined
+      - name: --cell_type_missing
+        type: string
+        multiple: true
+        description: |
+          Values of the cell types that mean that the observation has no cell type, which become missing. The
+          values of the file are then kept in `obs['author_cell_type']`.
+        required: false
+        example: [Low quality]
+      - name: --input_labels
+        type: file
+        direction: input
+        description: |
+          A second h5ad file whose obs column `--labels_column` is joined onto the observations
+          by obs name and used as the cell types. Observations without a match get no cell type.
+          In a Nextflow workflow this can also be a URL, which Nextflow downloads.
+        required: false
+      - name: --labels_column
+        type: string
+        description: The obs column of `--input_labels` that holds the cell types.
+        required: false
+      - name: --spatial_domain_column
+        type: string
+        description: The obs column that holds the spatial domains, stored as `obs['spatial_domain']`.
+        required: false
+      - name: --obs_columns
+        type: string
+        multiple: true
+        description: |
+          Other obs columns of the file to keep, under their own names, such as the grid position of a spot. Columns
+          that hold annotations are given as `--annotation_columns` instead, which are kept as well.
+        required: false
+        example: [array_row, array_col]
+  - name: Gene or spot filtering
+    description: Arguments related to filtering observations and genes by counts.
+    arguments:
+      - name: --spot_filter_min_genes
+        type: integer
+        description: Remove observations with less than this number of genes.
+        required: false
+        example: 200
+      - name: --spot_filter_min_counts
+        type: integer
+        description: Remove observations with less than this number of counts.
+        required: false
+      - name: --gene_filter_min_spots
+        type: integer
+        description: Remove genes expressed in less than this number of observations.
+        required: false
+        example: 50
+      - name: --gene_filter_min_counts
+        type: integer
+        description: Remove genes with less than this number of counts.
+        required: false
+      - name: --remove_mitochondrial
+        type: boolean
+        description: Remove mitochondrial genes (gene names starting with `MT-`, `mt-` or `mt:`)?
+        required: false
+  - name: Dataset identifier
+    arguments:
+      - name: --id
+        type: string
+        description: A unique identifier for the dataset, stored as `attrs["dataset_id"]`.
+        required: true
+  - __merge__: /src/api/arguments_dataset_metadata.yaml
+  - __merge__: /src/api/arguments_dataset_sources.yaml
+  - __merge__: /src/api/arguments_spatial_sources.yaml
+  - __merge__: /src/api/arguments_spatial_ontology.yaml
+  - __merge__: /src/workflows/spatial/arguments_crop.yaml
+  - name: Outputs
+    arguments:
+      - name: --output_raw
+        __merge__: /src/api/file_spatial_raw.yaml
+        direction: output
+        required: true
+resources:
+  - type: nextflow_script
+    path: main.nf
+    entrypoint: run_wf
+dependencies:
+  - name: loaders/spatial/zenodo
+  - name: processors/crop_spatial
+  - name: validation/validate_dataset
+runners:
+  - type: nextflow

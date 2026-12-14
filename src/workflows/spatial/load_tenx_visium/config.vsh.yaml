@@ -1,0 +1,85 @@
+name: load_tenx_visium
+namespace: workflows/spatial
+description: |
+  Load the output of 10x Space Ranger for a Visium dataset and store it as a raw spatial dataset.
+  Every argument of `loaders/spatial/tenx_visium` is passed on as it is, the id as `dataset_id`;
+  see that loader for the source it gives the spot positions when none is given.
+argument_groups:
+  - name: Input options
+    arguments:
+      - name: --input_expression
+        type: file
+        direction: input
+        description: |
+          The filtered feature-barcode matrix of Space Ranger (`filtered_feature_bc_matrix.h5`).
+          In a Nextflow workflow this can also be a URL, which Nextflow downloads.
+        required: true
+        example: https://cf.10xgenomics.com/samples/spatial-exp/2.0.0/CytAssist_FFPE_Mouse_Brain_Rep1/CytAssist_FFPE_Mouse_Brain_Rep1_filtered_feature_bc_matrix.h5
+      - name: --input_spatial
+        type: file
+        direction: input
+        description: |
+          The spatial outputs of Space Ranger (`spatial.tar.gz`), or the extracted `spatial` directory.
+          In a Nextflow workflow this can also be a URL of the tarball, which Nextflow downloads.
+        required: true
+        example: https://cf.10xgenomics.com/samples/spatial-exp/2.0.0/CytAssist_FFPE_Mouse_Brain_Rep1/CytAssist_FFPE_Mouse_Brain_Rep1_spatial.tar.gz
+      - name: --stain
+        type: string
+        description: |
+          What the tissue image shows: `he` for an H&E stain, stored as `he_image` (its source is
+          `--he_image_source`), or `if` for an immunofluorescence stain, stored as `image` (its source is
+          `--image_source`).
+        choices: [he, if]
+        default: he
+  - name: Gene or spot filtering
+    description: Arguments related to filtering spots and genes by counts.
+    arguments:
+      - name: --spot_filter_min_genes
+        type: integer
+        description: Remove spots with less than this number of genes.
+        required: false
+        example: 200
+      - name: --spot_filter_min_counts
+        type: integer
+        description: Remove spots with less than this number of counts.
+        required: false
+      - name: --gene_filter_min_spots
+        type: integer
+        description: Remove genes expressed in less than this number of spots.
+        required: false
+        example: 50
+      - name: --gene_filter_min_counts
+        type: integer
+        description: Remove genes with less than this number of counts.
+        required: false
+      - name: --remove_mitochondrial
+        type: boolean
+        description: Remove mitochondrial genes (gene names starting with `MT-`, `mt-` or `mt:`)?
+        required: false
+  - name: Dataset identifier
+    arguments:
+      - name: --id
+        type: string
+        description: A unique identifier for the dataset, stored as `attrs["dataset_id"]`.
+        required: true
+  - __merge__: /src/api/arguments_dataset_metadata.yaml
+  - __merge__: /src/api/arguments_dataset_sources.yaml
+  - __merge__: /src/api/arguments_spatial_sources.yaml
+  - __merge__: /src/api/arguments_spatial_ontology.yaml
+  - __merge__: /src/workflows/spatial/arguments_crop.yaml
+  - name: Outputs
+    arguments:
+      - name: --output_raw
+        __merge__: /src/api/file_spatial_raw.yaml
+        direction: output
+        required: true
+resources:
+  - type: nextflow_script
+    path: main.nf
+    entrypoint: run_wf
+dependencies:
+  - name: loaders/spatial/tenx_visium
+  - name: processors/crop_spatial
+  - name: validation/validate_dataset
+runners:
+  - type: nextflow

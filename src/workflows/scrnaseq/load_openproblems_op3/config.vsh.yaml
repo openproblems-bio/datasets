@@ -1,0 +1,51 @@
+name: load_openproblems_op3
+namespace: workflows/scrnaseq
+description: |
+  Fetch the Open Problems Perturbation Prediction (OP3) dataset and store it as a raw dataset.
+argument_groups:
+  - name: Input options
+    description: "Options for selecting input data"
+    arguments:
+      - name: --input
+        type: file
+        description: "Link to initial input dataset"
+        required: false
+        default: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE279nnn/GSE279945/suppl/GSE279945_sc_counts_processed.h5ad
+        example: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE279nnn/GSE279945/suppl/GSE279945_sc_counts_processed.h5ad
+      - name: --donor_id
+        type: string
+        description: "Filter to a specific donor"
+        required: false
+      - name: --cell_type
+        type: string
+        description: "Filter to a specific cell type"
+        required: false
+      - name: --perturbation
+        type: string
+        description: "Filter to a specific perturbation"
+        required: false
+  - name: Dataset identifier
+    arguments:
+      - name: --id
+        type: string
+        description: "A unique identifier for the dataset, stored as `.uns['dataset_id']`."
+        required: true
+  - __merge__: /src/api/arguments_dataset_metadata.yaml
+  - __merge__: /src/api/arguments_dataset_sources.yaml
+  - __merge__: /src/workflows/scrnaseq/arguments_subsample.yaml
+  - name: Outputs
+    arguments:
+      - name: --output_raw
+        __merge__: /src/api/file_raw.yaml
+        direction: output
+        required: true
+resources:
+  - type: nextflow_script
+    path: main.nf
+    entrypoint: run_wf
+dependencies:
+  - name: loaders/scrnaseq/openproblems_op3
+  - name: processors/subsample
+  - name: validation/validate_dataset
+runners:
+  - type: nextflow

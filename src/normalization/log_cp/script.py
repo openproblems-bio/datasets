@@ -1,0 +1,43 @@
+import anndata as ad
+import scanpy as sc
+
+## VIASH START
+par = {
+    'input': "resources_test/common/cxg_mouse_pancreas_atlas/dataset.anndata.zarr",
+    'output': "output.zarr",
+    'layer_output': "log_cp10k",
+    'obs_size_factors': "log_cp10k_size_factors",
+    'n_cp': 1e6,
+}
+meta = {
+    "name": "normalize_log_cp10k"
+}
+## VIASH END
+
+print(">> Load data", flush=True)
+adata = ad.read_zarr(par['input'])
+
+print(">> Normalize data", flush=True)
+if par["n_cp"] == -1:
+    norm = sc.pp.normalize_total(
+        adata, 
+        target_sum=None, 
+        layer="counts", 
+        inplace=False
+    )
+else:
+    norm = sc.pp.normalize_total(
+        adata, 
+        target_sum=par["n_cp"], 
+        layer="counts", 
+        inplace=False
+    )
+lognorm = sc.pp.log1p(norm["X"])
+
+print(">> Store output in adata", flush=True)
+adata.layers[par["layer_output"]] = lognorm
+adata.obs[par["obs_size_factors"]] = norm["norm_factor"]
+adata.uns["normalization_id"] = par["normalization_id"] or meta['name']
+
+print(">> Write data", flush=True)
+adata.write_zarr(par['output'])

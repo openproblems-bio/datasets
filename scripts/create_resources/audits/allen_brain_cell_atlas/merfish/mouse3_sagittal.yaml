@@ -1,0 +1,241 @@
+id: allen_brain_cell_atlas/merfish/mouse3_sagittal
+metadata:
+  dataset_url: https://api.brainimagelibrary.org/web/view?bildid=act-bag
+  dataset_reference: [10.1038/s41586-023-06808-9]
+  dataset_source_id: ["doi:10.35077/act-bag"]
+  dataset_source_version: >-
+    Brain Image Library record act-bag (unversioned), Cellpose 2.0 files of 6 July 2023 (counts_updated,
+    cell_boundaries_updated); Allen Brain Cell Atlas metadata Zhuang-ABCA-3 release 20231215
+  dataset_license: CC-BY-4.0
+  dataset_license_url: https://api.brainimagelibrary.org/web/view?bildid=act-bag
+  dataset_data_access: not_applicable
+  dataset_genome_reference: not_applicable
+  dataset_gene_annotation: not_reported
+  dataset_gene_panel: >-
+    Zhuang lab whole mouse brain MERFISH panel, second version (1,147 genes; 1,122 of them shared with the first
+    panel and used for integration)
+  dataset_cell_filtering: author_filtered
+  image_source: author
+  image_source_description: >-
+    The authors imaged DAPI (and polyA) in every field of view on a Nikon Ti2-U based MERFISH setup; the loader
+    stitched the DAPI frames of the fields of view into one image at their stage positions.
+  transcripts_source: author
+  transcripts_source_description: >-
+    The authors decoded the RNA molecules from the MERFISH images with the pixel-based decoding of MERlin, filtered to
+    a barcode misidentification rate of about 5%, and published the decoded spots per experiment.
+  cell_segmentation_source: author
+  cell_segmentation_method: algorithmic
+  cell_segmentation_source_description: >-
+    The authors segmented the cells on DAPI and polyA images with a Cellpose 2.0 model that they trained on about 100
+    manually corrected fields of view; the trained model segmented all data, per z-plane (the loader keeps the lowest
+    plane).
+  counts_source: author
+  counts_source_description: >-
+    Raw RNA counts per cell (raw_counts h5ad of counts_updated) that the authors made by assigning the MERlin-decoded
+    RNAs to their Cellpose 2.0 cell boundaries, without normalisation by cell volume.
+  cell_type_source: author
+  cell_type_method: algorithmic
+  cell_type_source_description: >-
+    The authors transferred the subclass labels of the Allen whole mouse brain scRNA-seq taxonomy to the MERFISH cells
+    by CCA integration and nearest-anchor label transfer (ALLCools SeuratIntegration); cells below the transfer
+    confidence thresholds have no label.
+evidence:
+  dataset_url:
+    - quote: "Raw and processed MERFISH data, as well as the MERFISH codebook and probes used in this work, can be accessed via the Brain Image Library"
+      url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10719103/fullTextXML
+    - quote: "Jung, Won, Zhang, Meng, Zhuang, Xiaowei. (2022). A molecularly defined and spatially resolved cell atlas of the whole mouse brain [Dataset/Microscopy]. Brain Image Library. https://doi.org/10.35077/act-bag"
+      url: https://api.brainimagelibrary.org/web/view?bildid=act-bag
+    - quote: "path /bil/data/29/3c/293cc39ceea87f6d"
+      url: https://api.brainimagelibrary.org/web/view?bildid=act-bag
+  dataset_reference:
+    - quote: "Molecularly defined and spatially resolved cell atlas of the whole mouse brain"
+      url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10719103/fullTextXML
+    - quote: "Raw and processed MERFISH data, as well as the MERFISH codebook and probes used in this work, can be accessed via the Brain Image Library"
+      url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10719103/fullTextXML
+    - quote: "Refer to Zhang et al. 2023 for more details."
+      url: https://alleninstitute.github.io/abc_atlas_access/descriptions/Zhuang-ABCA-3.html
+  dataset_source_id:
+    - quote: "\"doi\":\"10.35077/act-bag\""
+      url: https://api.datacite.org/dois/10.35077/act-bag
+    - quote: "Jung, Won, Zhang, Meng, Zhuang, Xiaowei. (2022). A molecularly defined and spatially resolved cell atlas of the whole mouse brain [Dataset/Microscopy]. Brain Image Library. https://doi.org/10.35077/act-bag"
+      url: https://api.brainimagelibrary.org/web/view?bildid=act-bag
+  dataset_source_version:
+    - quote: "July 6, 2023 - New cell segmentation results using an updated cell segmentation algorithm (Cellpose 2.0) were added to the dataset in the “cell_boundaries_updated” directory."
+      url: https://web.archive.org/web/20250411185106id_/https://download.brainimagelibrary.org/29/3c/293cc39ceea87f6d/README.txt
+    - quote: "Metadata s3://allen-brain-cell-atlas/metadata/Zhuang-ABCA-3/20241115 0.75 GB"
+      url: https://alleninstitute.github.io/abc_atlas_access/descriptions/Zhuang-ABCA-3.html
+  dataset_license:
+    - quote: "Creative Commons Attribution 4.0 International (CC BY 4.0)"
+      url: https://api.brainimagelibrary.org/web/view?bildid=act-bag
+  dataset_gene_panel:
+    - quote: "Two different versions of codebooks containing a total of 1124 or 1147 genes were used in this dataset."
+      url: https://web.archive.org/web/20250411185106id_/https://download.brainimagelibrary.org/29/3c/293cc39ceea87f6d/README.txt
+    - quote: "25 slices were successfully imaged for animal 3"
+      url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10719103/fullTextXML
+    - quote: "2.1 million cell spatial transcriptomics dataset spanning 23 sagittal sections with a 1122 gene panel"
+      url: https://alleninstitute.github.io/abc_atlas_access/descriptions/Zhuang-ABCA-3.html
+    - quote: "The second gene panel contained 1,147 genes and was used for imaging the remainder of slices of animal 2 and for imaging all other animals (animals 1, 3 and 4)."
+      url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10719103/fullTextXML
+    - quote: "The two gene panels have 98% of the genes (1,122 genes) in common, and only the 1,122 common genes from both panels were used to integrate the MERFISH data with scRNA-seq data for cell-type classification."
+      url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10719103/fullTextXML
+  dataset_cell_filtering:
+    - quote: "Mouse3_sagittal: male mouse sliced along the medial-lateral axis at 200 um intervals, containing 25 sagittal slices that passed QC."
+      url: https://web.archive.org/web/20250411185106id_/https://download.brainimagelibrary.org/29/3c/293cc39ceea87f6d/README.txt
+    - quote: "We first removed two fractured tissue slice and 2.1 million cells remained after this step."
+      url: https://alleninstitute.github.io/abc_atlas_access/descriptions/Zhuang-ABCA-3.html
+    - quote: "These 1.6 million cells are included in the cell metadata file that can be downloaded from the AWS bucket and are displayed on the ABC Atlas."
+      url: https://alleninstitute.github.io/abc_atlas_access/descriptions/Zhuang-ABCA-3.html
+  image_source:
+    - quote: "PolyT and DAPI images are also included for cell segmentation."
+      url: https://web.archive.org/web/20250411185106id_/https://download.brainimagelibrary.org/29/3c/293cc39ceea87f6d/README.txt
+    - quote: "This data collection contains spatially resolved single-cell transcriptomics datasets acquired using MERFISH on the adult whole mouse brain collected by the Xiaowei Zhuang Laboratory at Harvard University and Howard Hughes Medical Institute."
+      url: https://web.archive.org/web/20250411185106id_/https://download.brainimagelibrary.org/29/3c/293cc39ceea87f6d/README.txt
+    - quote: "MicroscopeManufacturerAndModel:'Nikon TI2-U'"
+      url: https://api.datacite.org/dois/10.35077/act-bag
+  transcripts_source:
+    - quote: "Individual RNA molecules imaged by MERFISH were identified by our previously published pixel-based decoding algorithm using MERlin."
+      url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10719103/fullTextXML
+    - quote: "The files contain decoded spot location (global_x, global_y, global_z) in the unit of microns and their target gene identity for each experiment."
+      url: https://web.archive.org/web/20250411185106id_/https://download.brainimagelibrary.org/29/3c/293cc39ceea87f6d/README.txt
+  cell_segmentation_source:
+    - quote: "The segmented cell boundary coordinates for each experiment are included in the {experiment _id}.csv files and are grouped by animal ids into separate folders."
+      url: https://web.archive.org/web/20250411185106id_/https://download.brainimagelibrary.org/29/3c/293cc39ceea87f6d/README.txt
+    - quote: "The “cell_boundaries” folder contains the cell segmentation results generated by Cellpose 1.0, and the “cell_boundaries_updated” folder contains the results generated by Cellpose 2.0 using a self-trained model."
+      url: https://web.archive.org/web/20250411185106id_/https://download.brainimagelibrary.org/29/3c/293cc39ceea87f6d/README.txt
+  cell_segmentation_method:
+    - quote: "We performed cell segmentation using the DAPI and total polyA-mRNA signals and a deep learning-based cell segmentation algorithm (Cellpose 2.0)"
+      url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10719103/fullTextXML
+    - quote: "To train the human-in-the-loop Cellpose model, we used the DAPI and polyA images of these FOVs and first applied the ‘cyto2’ model in Cellpose with a diameter parameter of 100 pixels to segment the cells, followed by manually correcting cells that were mis-segmented and adding the cells that were missed by the automated cyto2 method."
+      url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10719103/fullTextXML
+    - quote: "These human-curated images of approximately 100 FOVs were saved to form the training set and used to train the Cellpose model, and the trained model was used in the cell segmentation of all MERFISH data."
+      url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10719103/fullTextXML
+    - quote: "Cells were segmented for each individual z plane, the centroid positions of the cells were determined in each z plane, and the centroids within distance of 2 μm in the xy direction across different z planes were considered to be the same cell and were connected."
+      url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10719103/fullTextXML
+  counts_source:
+    - quote: "We assigned unique IDs for each segmented cell and assigned individual RNAs to segmentation boundaries of the cells based on whether they fell within those boundaries to obtain the cell × gene matrix, that is, the copy number of RNAs for each gene in each cell."
+      url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10719103/fullTextXML
+    - quote: "Corresponding to the new cell segmentation results, new cell by gene matrices were also added in the “counts_updated” directory."
+      url: https://web.archive.org/web/20250411185106id_/https://download.brainimagelibrary.org/29/3c/293cc39ceea87f6d/README.txt
+    - quote: "The matrices contain raw RNA counts that are measured, without normalizing by the cell volume of each cell or any further processing."
+      url: https://web.archive.org/web/20250411185106id_/https://download.brainimagelibrary.org/29/3c/293cc39ceea87f6d/README.txt
+  cell_type_source:
+    - quote: "MERFISH images were decoded and segmented, and the resulting single-cell gene expression profiles were integrated with scRNA-seq data to classify MERFISH cells and impute transcriptome-wide expression profiles."
+      url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10719103/fullTextXML
+    - quote: "We then filtered the cells by cell-classification (label transfer) confidence scores calculated during MERFISH-scRNAseq data integration."
+      url: https://alleninstitute.github.io/abc_atlas_access/descriptions/Zhuang-ABCA-3.html
+  cell_type_method:
+    - quote: "We used the SeuratIntegration class from the ALLCools Python package"
+      url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10719103/fullTextXML
+    - quote: "The identified close pairs are termed anchors, which were used for transferring cell-type labels and imputing gene expressions from the scRNA-seq dataset to the MERFISH dataset."
+      url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10719103/fullTextXML
+    - quote: "In the second round of integration, we transferred subclass and cluster labels from the scRNA-seq dataset to the MERFISH dataset."
+      url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10719103/fullTextXML
+    - quote: "In addition, we further filtered the cells by the label transfer confidence scores, and the 5.8 million cells that passed the thresholds for the subclass and cluster label transfer confidence scores are included in the cell metadata file that can be downloaded from and are displayed on the Allen Brain Cell Atlas (see ‘Data availability’ section)."
+      url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10719103/fullTextXML
+annotation_candidates:
+  - column: class
+    what: Class (34 in the taxonomy) of the Allen whole mouse brain taxonomy, the parent of the transferred cluster
+    source: author
+    method: algorithmic
+    evidence:
+      - quote: "In the second round of integration, we transferred subclass and cluster labels from the scRNA-seq dataset to the MERFISH dataset."
+        url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10719103/fullTextXML
+      - quote: "Read in the pivot table from the “cluster annotation tutorial” to associate each cell with terms at each cell type classification level and the corresponding color."
+        url: https://alleninstitute.github.io/abc_atlas_access/notebooks/zhuang_merfish_tutorial.html
+      - quote: "The integrated transcriptomic taxonomy contains 5,322 clusters that are organized in a hierarchical manner with nested groupings of 34 classes, 338 subclasses, 1,201 supertypes and 5,322 types/clusters."
+        url: https://alleninstitute.github.io/abc_atlas_access/descriptions/WMB-taxonomy.html
+    keep_as: cell_type_class
+    source_description: >-
+      The class of the whole mouse brain taxonomy that contains the cluster the authors transferred to the cell from the
+      scRNA-seq data by integration and label transfer; the class itself was not transferred or checked per cell.
+  - column: supertype
+    what: Supertype (1,201 in the taxonomy) of the Allen whole mouse brain taxonomy, the parent of the transferred cluster
+    source: author
+    method: algorithmic
+    evidence:
+      - quote: "In the second round of integration, we transferred subclass and cluster labels from the scRNA-seq dataset to the MERFISH dataset."
+        url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10719103/fullTextXML
+      - quote: "Read in the pivot table from the “cluster annotation tutorial” to associate each cell with terms at each cell type classification level and the corresponding color."
+        url: https://alleninstitute.github.io/abc_atlas_access/notebooks/zhuang_merfish_tutorial.html
+      - quote: "The integrated transcriptomic taxonomy contains 5,322 clusters that are organized in a hierarchical manner with nested groupings of 34 classes, 338 subclasses, 1,201 supertypes and 5,322 types/clusters."
+        url: https://alleninstitute.github.io/abc_atlas_access/descriptions/WMB-taxonomy.html
+    keep_as: cell_type_supertype
+    source_description: >-
+      The supertype of the whole mouse brain taxonomy that contains the cluster the authors transferred to the cell
+      from the scRNA-seq data by integration and label transfer; the supertype itself was not transferred.
+  - column: cluster
+    what: Cluster (5,322 in the taxonomy) of the Allen whole mouse brain taxonomy, transferred to each MERFISH cell
+    source: author
+    method: algorithmic
+    evidence:
+      - quote: "In the second round of integration, we transferred subclass and cluster labels from the scRNA-seq dataset to the MERFISH dataset."
+        url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10719103/fullTextXML
+      - quote: "Because a cell-type label is transferred correctly to a cell only when both the integration-partition label and the cell-type label within the integration partition were transferred correctly, we adjusted the confidence scores of the subclass and cluster label transfer by multiplying them with the integration-partition label-transfer confidence scores."
+        url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10719103/fullTextXML
+      - quote: "1.8 million cells passed the confidence score threshold for cell subclass label transfer and 1.6 million cells further passed the confidence score threshold for cell cluster label transfer."
+        url: https://alleninstitute.github.io/abc_atlas_access/descriptions/Zhuang-ABCA-3.html
+    keep_as: cell_type_cluster
+    source_description: >-
+      The authors transferred the cluster labels of the whole mouse brain scRNA-seq taxonomy to the MERFISH cells by
+      CCA integration and nearest-anchor label transfer within integration partitions, and kept cells above a
+      confidence threshold.
+  - column: neurotransmitter
+    what: Neurotransmitter type of the transferred cluster (Glut, GABA, ...), a property of the cluster in the taxonomy; the loader drops it
+    source: author
+    method: algorithmic
+    evidence:
+      - quote: "Read in the pivot table from the “cluster annotation tutorial” to associate each cell with terms at each cell type classification level and the corresponding color."
+        url: https://alleninstitute.github.io/abc_atlas_access/notebooks/zhuang_merfish_tutorial.html
+  - column: parcellation_index (metadata/Zhuang-ABCA-3-CCF/20230830/ccf_coordinates.csv)
+    what: >-
+      Brain region of each registered cell in the Allen CCF (a possible spatial domain), from the authors' registration
+      of the sections to CCFv3; a separate file of the ABC bucket that the loader does not read
+    source: author
+    method: algorithmic
+    evidence:
+      - quote: "The CCF coordinates of the 1.6 million cells that were registered to the 3D Allen-CCF can be downloaded from the CCF coordinate file in the AWB bucket."
+        url: https://alleninstitute.github.io/abc_atlas_access/descriptions/Zhuang-ABCA-3.html
+      - quote: "In each animal, key slices containing recognizable landmarks were used to identify corresponding CCF planes, and all remaining CCF planes were determined by linear interpolation."
+        url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10719103/fullTextXML
+      - quote: "Finally, each DAPI–Nissl image pair was registered with an affine and then B-spline transformation using the program Elastix"
+        url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10719103/fullTextXML
+notes: |
+  Shared with the pilot (mouse1_coronal), every quote re-fetched and checked in this session: reference, BIL record
+  act-bag and its CC BY 4.0 statement, decoding (MERlin), segmentation (Cellpose 2.0), counts (counts_updated) and
+  the label transfer. Per-animal facts below are this audit's own.
+
+  Sources and their licences (two sources, one dataset_license):
+  - Brain Image Library (BIL) record act-bag (doi:10.35077/act-bag), path /bil/data/29/3c/293cc39ceea87f6d: DAPI frames,
+    cell boundaries, decoded spots and raw counts (raw_counts_mouse3_sagittal.h5ad). Its record page states "Creative
+    Commons Attribution 4.0 International (CC BY 4.0)"; the DataCite record of the DOI has an empty rightsList.
+    Unversioned; the README change log dates the `*_updated` (Cellpose 2.0) files to July 6, 2023.
+  - Allen Brain Cell Atlas (ABC), metadata/Zhuang-ABCA-3/20231215: the Zhuang-ABCA-3 page states "Data is being share
+    under the CC BY 4.0 license." The cell-type names are those of the WMB taxonomy, whose page states "Data is being
+    share under the CC BY NC 4.0 license."; the maintainer should decide whether that matters for the labels.
+  - Version: the loader reads ABC release 20231215; the Zhuang-ABCA-3 page lists 20241115 as current. Not compared for
+    this animal.
+
+  Animal mapping: the BIL README (Wayback copy of 2025-04-11; the live BIL download server was not tried again) says
+  "Mouse3_sagittal: male mouse sliced along the medial-lateral axis at 200 um intervals, containing 25 sagittal
+  slices that passed QC." The paper: "serial sagittal sections at 200-μm intervals (animals 3 and 4, male)" and "25
+  slices were successfully imaged for animal 3, and 3 slices were imaged for animal 4". The Zhuang-ABCA-3 page: "We
+  performed MERFISH imaging on 25 sagittal sections from this animal". So BIL mouse3_sagittal = ABC Zhuang-ABCA-3 =
+  paper animal 3; the loader's mapping is supported. The BIL record page lists Mouse 3 as Male, age 57-63 days.
+
+  Gene panel: the paper says the second panel (1,147 genes) was used "for imaging all other animals (animals 1, 3 and
+  4)", so all of animal 3 used it; this is not confirmed per experiment (BIL additional_files/experiment_metadata.csv
+  not read). The ABC page describes a "1122 gene panel": the genes common to both panels. The loader takes the genes
+  of the BIL raw counts and maps them to the ABC gene.csv; genes of the 1,147 panel that are not in gene.csv may be
+  unmapped (not checked). Gene ids are Ensembl without a stated release, hence dataset_gene_annotation not_reported.
+
+  Cell filtering: BIL holds only slices that passed QC. The ABC removed two fractured slices of this animal (25 -> 23
+  sections, 2.2 -> 2.1 million cells) and then kept only the 1.6 million cells that passed both label-transfer
+  thresholds. Whether a fractured slice lies in experiment 220609_wb3_sa1_1_5z18R_merfish5 is not known; if so, its
+  cells have no ABC cell type. The ABC page also says 3 lateral slices were "manually aligned and oriented" (affects
+  the ABC/CCF coordinates, which the loader does not use for positions).
+
+  Cell types, segmentation, transcript assignment, other per-cell columns, CELLxGENE copy: as in the pilot
+  (algorithmic label transfer of subclass and cluster; class and supertype derived from the cluster in the WMB
+  taxonomy; Cellpose 2.0 model trained on ~100 human-curated FOVs; the loader keeps only the z0 polygon, so its
+  transcript assignment will not reproduce the author counts). Not checked: the BIL files themselves. No donor
+  columns could identify a person (mouse data).

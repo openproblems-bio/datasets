@@ -1,0 +1,157 @@
+id: tenx_visium/visium/human_brain_cancer
+metadata:
+  dataset_url: https://www.10xgenomics.com/datasets/human-brain-cancer-11-mm-capture-area-ffpe-2-standard
+  dataset_license: CC-BY-4.0
+  dataset_license_url: https://www.10xgenomics.com/datasets/human-brain-cancer-11-mm-capture-area-ffpe-2-standard
+  dataset_data_access: open
+  dataset_genome_reference: GRCh38
+  dataset_gene_annotation: GENCODE v32 (10x Genomics reference GRCh38-2020-A)
+  dataset_cell_filtering: unfiltered
+  he_image_source: vendor
+  he_image_source_description: >-
+    10x Genomics H&E-stained a 5 µm FFPE section of a human glioblastoma block (from Avaden Biosciences) and imaged it
+    with an Olympus VS200 slide scanner at 20x; Space Ranger 2.0.1 downsampled this image to the high-resolution image.
+  positions_source: vendor
+  positions_source_description: >-
+    Space Ranger 2.0.1 aligned the fiducial frame to the H&E image, placed the spots on it and detected the spots under
+    tissue; the dataset page lists no manual alignment file among its inputs.
+  counts_source: vendor
+  counts_source_description: >-
+    10x Genomics counted UMIs per spot with Space Ranger 2.0.1 (`spaceranger count`) against the Visium Human
+    Transcriptome Probe Set v2.0 on reference GRCh38-2020-A, with probe filtering on; the matrix holds the 10,878 spots
+    under tissue.
+evidence:
+  dataset_url:
+    - quote: "Spatial Gene Expression dataset analyzed using Space Ranger 2.0.1"
+      url: https://web.archive.org/web/20250803154648/https://www.10xgenomics.com/datasets/human-brain-cancer-11-mm-capture-area-ffpe-2-standard
+    - quote: "\"title\":\"Feature / barcode matrix HDF5 (filtered)\",\"url\":\"https://cf.10xgenomics.com/samples/spatial-exp/2.0.1/CytAssist_11mm_FFPE_Human_Glioblastoma/CytAssist_11mm_FFPE_Human_Glioblastoma_filtered_feature_bc_matrix.h5\""
+      url: https://web.archive.org/web/20250803154648/https://www.10xgenomics.com/datasets/human-brain-cancer-11-mm-capture-area-ffpe-2-standard
+    - quote: "\"title\":\"Spatial imaging data\",\"url\":\"https://cf.10xgenomics.com/samples/spatial-exp/2.0.1/CytAssist_11mm_FFPE_Human_Glioblastoma/CytAssist_11mm_FFPE_Human_Glioblastoma_spatial.tar.gz\""
+      url: https://web.archive.org/web/20250803154648/https://www.10xgenomics.com/datasets/human-brain-cancer-11-mm-capture-area-ffpe-2-standard
+  dataset_license:
+    - quote: "This dataset is licensed under the Creative Commons Attribution 4.0 International (CC BY 4.0) license."
+      url: https://web.archive.org/web/20250803154648/https://www.10xgenomics.com/datasets/human-brain-cancer-11-mm-capture-area-ffpe-2-standard
+  dataset_data_access:
+    - quote: "\"title\":\"Feature / barcode matrix HDF5 (filtered)\",\"url\":\"https://cf.10xgenomics.com/samples/spatial-exp/2.0.1/CytAssist_11mm_FFPE_Human_Glioblastoma/CytAssist_11mm_FFPE_Human_Glioblastoma_filtered_feature_bc_matrix.h5\""
+      url: https://web.archive.org/web/20250803154648/https://www.10xgenomics.com/datasets/human-brain-cancer-11-mm-capture-area-ffpe-2-standard
+    - quote: "\"title\":\"Spatial imaging data\",\"url\":\"https://cf.10xgenomics.com/samples/spatial-exp/2.0.1/CytAssist_11mm_FFPE_Human_Glioblastoma/CytAssist_11mm_FFPE_Human_Glioblastoma_spatial.tar.gz\""
+      url: https://web.archive.org/web/20250803154648/https://www.10xgenomics.com/datasets/human-brain-cancer-11-mm-capture-area-ffpe-2-standard
+  dataset_genome_reference:
+    - quote: "#reference_genome=GRCh38"
+      url: https://cf.10xgenomics.com/samples/spatial-exp/2.0.1/CytAssist_11mm_FFPE_Human_Glioblastoma/CytAssist_11mm_FFPE_Human_Glioblastoma_probe_set.csv
+    - quote: "[\"Transcriptome\",\"GRCh38-2020-A\"]"
+      url: https://cf.10xgenomics.com/samples/spatial-exp/2.0.1/CytAssist_11mm_FFPE_Human_Glioblastoma/CytAssist_11mm_FFPE_Human_Glioblastoma_web_summary.html
+  dataset_gene_annotation:
+    - quote: "#reference_version=2020-A"
+      url: https://cf.10xgenomics.com/samples/spatial-exp/2.0.1/CytAssist_11mm_FFPE_Human_Glioblastoma/CytAssist_11mm_FFPE_Human_Glioblastoma_probe_set.csv
+    - quote: "[\"Reference Path\",\"/mnt/scratch2/spaceranger-2.0.0/refdata-gex-GRCh38-2020-A\"]"
+      url: https://cf.10xgenomics.com/samples/spatial-exp/2.0.1/CytAssist_11mm_FFPE_Human_Glioblastoma/CytAssist_11mm_FFPE_Human_Glioblastoma_web_summary.html
+    - quote: "Human GRCh38 (GENCODE v32/Ensembl98)"
+      url: https://web.archive.org/web/20260618102639/https://www.10xgenomics.com/support/software/cell-ranger/latest/release-notes/cr-reference-release-notes
+    - quote: "Transcriptome annotations updated from Ensembl 93 to GENCODE v32 (human) and vM23 (mouse), which are equivalent to Ensembl 98."
+      url: https://web.archive.org/web/20260618102639/https://www.10xgenomics.com/support/software/cell-ranger/latest/release-notes/cr-reference-release-notes
+  dataset_cell_filtering:
+    - quote: "Contains only tissue-associated barcodes. For Visium probe-based assays, genes not in the filtered probe set are removed from the filtered matrix by default."
+      url: https://web.archive.org/web/20260516175846/https://www.10xgenomics.com/support/software/space-ranger/2.1/analysis/outputs/space-ranger-feature-barcode-matrices
+    - quote: "Spots detected under tissue: 10,878"
+      url: https://web.archive.org/web/20250803154648/https://www.10xgenomics.com/datasets/human-brain-cancer-11-mm-capture-area-ffpe-2-standard
+    - quote: "\"filtered_bcs_transcriptome_union\":{\"threshold\":\"pass\",\"metric\":\"10,878\",\"name\":\"Number of Spots Under Tissue\"}"
+      url: https://cf.10xgenomics.com/samples/spatial-exp/2.0.1/CytAssist_11mm_FFPE_Human_Glioblastoma/CytAssist_11mm_FFPE_Human_Glioblastoma_web_summary.html
+  he_image_source:
+    - quote: "10x Genomics obtained FFPE human brain cancer tissue from Avaden Biosciences."
+      url: https://web.archive.org/web/20250803154648/https://www.10xgenomics.com/datasets/human-brain-cancer-11-mm-capture-area-ffpe-2-standard
+    - quote: "Tissue section of 5 µm was placed on a standard glass slide, then stained following the Deparaffinization, H&E Staining, Imaging & Decrosslinking Demonstrated Protocol (CG000520)."
+      url: https://web.archive.org/web/20250803154648/https://www.10xgenomics.com/datasets/human-brain-cancer-11-mm-capture-area-ffpe-2-standard
+    - quote: "The H&E image was acquired using Olympus VS200 Slide Scanning Microscope with these settings:"
+      url: https://web.archive.org/web/20250803154648/https://www.10xgenomics.com/datasets/human-brain-cancer-11-mm-capture-area-ffpe-2-standard
+    - quote: "Olympus Objective magnification: 20x UPLXAPO Objective"
+      url: https://web.archive.org/web/20250803154648/https://www.10xgenomics.com/datasets/human-brain-cancer-11-mm-capture-area-ffpe-2-standard
+  positions_source:
+    - quote: "[\"Pipeline Version\",\"spaceranger-2.0.1\"]"
+      url: https://cf.10xgenomics.com/samples/spatial-exp/2.0.1/CytAssist_11mm_FFPE_Human_Glioblastoma/CytAssist_11mm_FFPE_Human_Glioblastoma_web_summary.html
+    - quote: "\"plot_title\":\"Tissue Detection and Fiducial Alignment\""
+      url: https://cf.10xgenomics.com/samples/spatial-exp/2.0.1/CytAssist_11mm_FFPE_Human_Glioblastoma/CytAssist_11mm_FFPE_Human_Glioblastoma_web_summary.html
+    - quote: "\"title\":\"Spatial imaging data\",\"url\":\"https://cf.10xgenomics.com/samples/spatial-exp/2.0.1/CytAssist_11mm_FFPE_Human_Glioblastoma/CytAssist_11mm_FFPE_Human_Glioblastoma_spatial.tar.gz\""
+      url: https://web.archive.org/web/20250803154648/https://www.10xgenomics.com/datasets/human-brain-cancer-11-mm-capture-area-ffpe-2-standard
+  counts_source:
+    - quote: "Spatial Gene Expression dataset analyzed using Space Ranger 2.0.1"
+      url: https://web.archive.org/web/20250803154648/https://www.10xgenomics.com/datasets/human-brain-cancer-11-mm-capture-area-ffpe-2-standard
+    - quote: "[\"Pipeline Version\",\"spaceranger-2.0.1\"]"
+      url: https://cf.10xgenomics.com/samples/spatial-exp/2.0.1/CytAssist_11mm_FFPE_Human_Glioblastoma/CytAssist_11mm_FFPE_Human_Glioblastoma_web_summary.html
+    - quote: "[\"Probe Set Name\",\"Visium Human Transcriptome Probe Set v2.0\"]"
+      url: https://cf.10xgenomics.com/samples/spatial-exp/2.0.1/CytAssist_11mm_FFPE_Human_Glioblastoma/CytAssist_11mm_FFPE_Human_Glioblastoma_web_summary.html
+    - quote: "[\"Filter Probes\",\"On\"]"
+      url: https://cf.10xgenomics.com/samples/spatial-exp/2.0.1/CytAssist_11mm_FFPE_Human_Glioblastoma/CytAssist_11mm_FFPE_Human_Glioblastoma_web_summary.html
+annotation_candidates:
+  - column: analysis/clustering/gene_expression_graphclust/clusters.csv (and the k-means clusterings)
+    what: >-
+      Space Ranger's graph-based and k-means clusters of the spots, in the separate analysis tarball
+      (`CytAssist_11mm_FFPE_Human_Glioblastoma_analysis.tar.gz`) that the loader does not download; not verified by
+      anyone, so not ground truth
+    source: vendor
+    method: algorithmic
+    evidence:
+      - quote: "\"title\":\"Clustering analysis\""
+        url: https://web.archive.org/web/20250803154648/https://www.10xgenomics.com/datasets/human-brain-cancer-11-mm-capture-area-ffpe-2-standard
+      - quote: "Spots that have similar expression profiles are clustered together based on their projection into PCA space for gene expression and antibody features."
+        url: https://web.archive.org/web/20260813155400/https://www.10xgenomics.com/support/software/space-ranger/2.1/analysis/outputs/secondary-analysis-csv
+suggested_obs:
+  disease_ontology_term_id:
+    value: "MONDO:0018177"
+    label: glioblastoma
+    evidence:
+      - quote: "Diagnosis: Brain Cancer, Glioblastoma multiforme"
+        url: https://web.archive.org/web/20250803154648/https://www.10xgenomics.com/datasets/human-brain-cancer-11-mm-capture-area-ffpe-2-standard
+      - quote: "\"diseaseStates\":[\"brain cancer\"]"
+        url: https://web.archive.org/web/20250803154648/https://www.10xgenomics.com/datasets/human-brain-cancer-11-mm-capture-area-ffpe-2-standard
+notes: |
+  Pages read. The dataset page is quoted from the orchestrator's local copy of its Internet Archive snapshot
+  (2025-08-03, the evidence URL). The data files on cf.10xgenomics.com (web_summary.html, metrics_summary.csv,
+  probe_set.csv, spatial.tar.gz) were downloaded directly; the md5 of spatial.tar.gz (bb36e9ce...f99c) matches the page.
+  The shared 10x documentation (reference release notes, filtered matrix) is quoted from the cached archive copies; the
+  secondary-analysis page was fetched once from the Internet Archive. The page lists exactly the two files the launch
+  entry downloads (2.0.1/CytAssist_11mm_FFPE_Human_Glioblastoma, Space Ranger 2.0.1), so it is this dataset.
+
+  dataset_reference: left out. The page cites no publication and no DOI, only the generic "10x citation guidelines";
+  there is no entry for this dataset in common/library.bib (the maintainer could add a @misc entry for the page).
+  dataset_source_id: left out; 10x Genomics has no prefix in SOURCE_ID_PREFIXES. dataset_source_version: left out
+  (the page is not versioned; Space Ranger 2.0.1 is in the counts description).
+
+  Licence: stated on the dataset page itself, linking https://creativecommons.org/licenses/by/4.0/.
+
+  Data access: human tissue, but the page links the matrix, the spatial tarball and even the FASTQs and BAM (on
+  s3-us-west-2.amazonaws.com/10x.files) without an application, so `open`.
+
+  Gene annotation: web summary and probe-set header name 10x reference GRCh38-2020-A (the reference path is under
+  spaceranger-2.0.0, the pipeline is 2.0.1); that it is GENCODE v32 (= Ensembl 98) comes from 10x's reference release
+  notes. Gene panel: left out, as in the pilot. The assay is probe-based but whole-transcriptome ("Visium Human
+  Transcriptome Probe Set v2.0", 18,085 genes targeted, panel_type=predesigned); if probe-based assays should name
+  their probe set, that is the value.
+
+  Cell filtering: the filtered matrix keeps the spots Space Ranger called under tissue, 10,878 of the 14,336 spots of
+  the 11 mm capture area (tissue_positions.csv: 10,878 with in_tissue=1; metrics "Fraction of Spots Under Tissue"
+  0.7588), so `unfiltered`. Unlike the pilot, the page lists no manual alignment file among its inputs (inputs: FASTQs,
+  Image (TIFF), Probe Set, Microscope image without fiducial frame (TIFF)), so the tissue call and fiducial alignment
+  were, as far as the page shows, automatic; the web summary does not state it explicitly either way.
+
+  H&E image: the page's input "Image (TIFF)" (24,605,150 bytes) is the CytAssist image (identical size to
+  spatial/cytassist_image.tiff); the H&E microscope image is the input "Microscope image without fiducial frame (TIFF)".
+  The hi-res PNG is 2000 x 1725 px with tissue_hires_scalef 0.0333, i.e. a downsample of the ~60,000 px microscope
+  image, not of the CytAssist image. Web summary: "Image Reorientation" On.
+
+  Compared with the launch entry: species Human (NCBITaxon:9606) agrees; anatomical entity "brain" agrees with
+  UBERON:0000955 "brain" (checked on OLS4); chemistry "Visium V5 Slide - FFPE v2" on a slide with 14,336 spots agrees
+  with EFO:0022860 (CytAssist 11 mm); the launch description is the page's description verbatim; the summary is the
+  web summary's Sample Description. No term needs to change. The launch writes no disease: the page gives "Diagnosis:
+  Brain Cancer, Glioblastoma multiforme" and Disease State "brain cancer" (MONDO:0018177 "glioblastoma" on OLS4), which
+  is not a column the audit can suggest (only organism, assay, tissue); the maintainer may want to record it.
+
+  Tissue origin (no donor columns in the dataset): 10x obtained the FFPE block from Avaden Biosciences; Diagnosis:
+  Brain Cancer, Glioblastoma multiforme; FFPE Block Age: 1 year; DV200: 49. Slide V52Y10-317, area B1; Date Published
+  2023-02-14. The page also says it is "Paired to Single Cell Gene Expression Flex dataset, where the same FFPE block
+  was used for both assays" (the 10x Flex dataset "mixture of lung cancer and glioblastoma FFPE tissues dissociated
+  ... multiplexed samples, 4 probe barcodes"). No sensitive columns.
+
+  Annotation candidates: only Space Ranger's clustering in the analysis tarball (not downloaded, not kept). The page
+  offers no pathologist annotation; its description mentions "tumorous regions with vascular proliferation extending
+  from the necrotic area" seen on the H&E image, but no per-spot labels.

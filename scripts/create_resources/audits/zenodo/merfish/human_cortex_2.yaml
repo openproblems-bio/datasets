@@ -1,0 +1,158 @@
+id: zenodo/merfish/human_cortex_2
+metadata:
+  dataset_url: https://datadryad.org/dataset/doi:10.5061/dryad.x3ffbg7mw
+  dataset_reference: [10.1126/science.abm1741]
+  dataset_source_id: ["doi:10.5061/dryad.x3ffbg7mw", "zenodo.record:12785822"]
+  dataset_license: CC0-1.0
+  dataset_license_url: https://datadryad.org/api/v2/datasets/doi%3A10.5061%2Fdryad.x3ffbg7mw
+  dataset_data_access: open
+  dataset_genome_reference: not_applicable
+  dataset_gene_annotation: not_reported
+  dataset_gene_panel: >-
+    4,000-gene MERFISH panel of the authors (764 SMART-seq marker genes of the MTG plus additional, largely randomly
+    selected expressed genes)
+  dataset_cell_filtering: not_reported
+  counts_source: author
+  counts_source_description: >-
+    The authors decoded the individual RNA molecules in the MERFISH images of this expanded section and assigned them
+    to segmented cells; their analysis software is MERlin v0.2.0_20220413.
+  positions_source: author
+  positions_source_description: >-
+    The positions of the cells that the authors segmented, as given in the file (`global.x`, `global.y`).
+  cell_type_source: author
+  cell_type_method: both
+  cell_type_source_description: >-
+    The authors clustered the cells of their 4,000-gene MERFISH data, integrated the neurons with SMART-seq data and
+    named the clusters and subclasses by the marker genes identified by SMART-seq; non-neuronal clusters come from the
+    MERFISH data alone.
+evidence:
+  dataset_url:
+    - quote: "MERFISH data are available at Dryad"
+      url: https://pmc.ncbi.nlm.nih.gov/articles/PMC9262715/
+    - quote: "H18.06.006.MTG.4000.expand.rep1.matrix.csv"
+      url: https://datadryad.org/dataset/doi:10.5061/dryad.x3ffbg7mw
+  dataset_reference:
+    - quote: "doi: 10.1126/science.abm1741"
+      url: https://pmc.ncbi.nlm.nih.gov/articles/PMC9262715/
+    - quote: "Fang, Rongxin et al. (2022), Conservation and divergence of cortical cell organization in human and mouse revealed by MERFISH, Science, Journal-article, https://doi.org/10.1126/science.abm1741"
+      url: https://datadryad.org/dataset/doi:10.5061/dryad.x3ffbg7mw
+  dataset_source_id:
+    - quote: "Fang, Rongxin (2022). Conservation and divergence of cortical cell organization in human and mouse revealed by MERFISH [Dataset]. Dryad. https://doi.org/10.5061/dryad.x3ffbg7mw"
+      url: https://datadryad.org/dataset/doi:10.5061/dryad.x3ffbg7mw
+    - quote: '"title": "Systematic benchmarking of computational methods to identify spatially variable genes: Part 1"'
+      url: https://zenodo.org/api/records/12785822
+  dataset_license:
+    - quote: '"license":"https://spdx.org/licenses/CC0-1.0.html"'
+      url: https://datadryad.org/api/v2/datasets/doi%3A10.5061%2Fdryad.x3ffbg7mw
+    - quote: "By Submitting a Dataset to Dryad, the Submitter grants Dryad irrevocable permission to make the Dataset available to the public under a CC0 instrument."
+      url: https://datadryad.org/terms
+  dataset_data_access:
+    - quote: '"visibility":"public"'
+      url: https://datadryad.org/api/v2/datasets/doi%3A10.5061%2Fdryad.x3ffbg7mw
+    - quote: "Dryad does not accept data submissions containing personally identifiable information (PII)."
+      url: https://datadryad.org/requirements
+  dataset_gene_panel:
+    - quote: "Here, we performed spatially resolved single-cell profiling of 4,000 genes using multiplexed error-robust FISH (MERFISH)"
+      url: https://pmc.ncbi.nlm.nih.gov/articles/PMC9262715/
+    - quote: "These genes included 764 differentially expressed marker genes in cell clusters derived from single-nucleus SMART-seq data of the MTG (8) and additional expressed genes largely randomly selected to increase the gene coverage."
+      url: https://pmc.ncbi.nlm.nih.gov/articles/PMC9262715/
+  counts_source:
+    - quote: "Individual RNA molecules were identified and assigned to segmented cells to determine the single-cell expression profiles"
+      url: https://pmc.ncbi.nlm.nih.gov/articles/PMC9262715/
+    - quote: "r3fang/MERlin: v0.2.0_20220413"
+      url: https://pmc.ncbi.nlm.nih.gov/articles/PMC9262715/
+  positions_source:
+    - quote: "Individual RNA molecules were identified and assigned to segmented cells to determine the single-cell expression profiles"
+      url: https://pmc.ncbi.nlm.nih.gov/articles/PMC9262715/
+    - quote: "Colored shapes are cell nuclei segmentations."
+      url: https://pmc.ncbi.nlm.nih.gov/articles/PMC9262715/
+  cell_type_source:
+    - quote: "We identified transcriptionally distinct cell populations using the single-cell expression profiles derived from the 4,000-gene MERFISH data."
+      url: https://pmc.ncbi.nlm.nih.gov/articles/PMC9262715/
+  cell_type_method:
+    - quote: "First-level clustering identified excitatory and inhibitory neurons, as well as major subclasses of non-neuronal cells including microglia, astrocytes, oligodendrocytes, oligodendrocyte progenitor cells (OPCs), endothelial cells and mural cells, as characterized by the marker genes identified by SMART-seq (8) (fig. S5)."
+      url: https://pmc.ncbi.nlm.nih.gov/articles/PMC9262715/
+    - quote: "To combine information from both datasets, we performed integrated analysis of MERFISH and SMART-seq data (fig. S7, A and B)."
+      url: https://pmc.ncbi.nlm.nih.gov/articles/PMC9262715/
+    - quote: "This analysis classified inhibitory neurons into four subclasses (denoted by marker genes SST, VIP, PVALB and LAMP5, respectively) and excitatory neurons into nine subclasses (L2/3 IT, L4/5 IT, L5 IT, L6 IT, L6 IT CAR3, L5 ET, L5/6 NP, L6 CT, L6b), with most subclasses further sub-divided into multiple clusters (Fig. 1C)."
+      url: https://pmc.ncbi.nlm.nih.gov/articles/PMC9262715/
+    - quote: "Because non-neuronal cells were depleted from the SMART-seq dataset (8), we identified clusters within individual subclasses of non-neuronal cells from the 4,000-gene MERFISH data alone (Fig. 1C and fig. S7C)."
+      url: https://pmc.ncbi.nlm.nih.gov/articles/PMC9262715/
+annotation_candidates:
+  - column: cluster_L1
+    what: >-
+      Another level of the cell types of the file (the launch comments take L1/L2/L3 as three levels of one
+      annotation), presumably the coarsest (first-level classes); which level of the authors' hierarchy it is was not
+      documented on any page I could fetch
+    source: author
+    method: both
+    keep_as: cluster_L1
+    source_description: >-
+      Another level of the authors' cell type labels (`cluster_L1` of the file); the authors clustered their 4,000-gene
+      MERFISH data and characterized the clusters by the marker genes identified by SMART-seq.
+    evidence:
+      - quote: "First-level clustering identified excitatory and inhibitory neurons, as well as major subclasses of non-neuronal cells including microglia, astrocytes, oligodendrocytes, oligodendrocyte progenitor cells (OPCs), endothelial cells and mural cells, as characterized by the marker genes identified by SMART-seq (8) (fig. S5)."
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC9262715/
+  - column: cluster_L3
+    what: >-
+      Another level of the cell types of the file, presumably the finest (clusters); not documented on any page I
+      could fetch
+    source: author
+    method: both
+    keep_as: cluster_L3
+    source_description: >-
+      Another level of the authors' cell type labels (`cluster_L3` of the file); the authors sub-divided the subclasses
+      into clusters, for neurons by integrated analysis with SMART-seq data and for non-neuronal cells from the
+      MERFISH data alone.
+    evidence:
+      - quote: "This analysis classified inhibitory neurons into four subclasses (denoted by marker genes SST, VIP, PVALB and LAMP5, respectively) and excitatory neurons into nine subclasses (L2/3 IT, L4/5 IT, L5 IT, L6 IT, L6 IT CAR3, L5 ET, L5/6 NP, L6 CT, L6b), with most subclasses further sub-divided into multiple clusters (Fig. 1C)."
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC9262715/
+      - quote: "Because non-neuronal cells were depleted from the SMART-seq dataset (8), we identified clusters within individual subclasses of non-neuronal cells from the 4,000-gene MERFISH data alone (Fig. 1C and fig. S7C)."
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC9262715/
+notes: |
+  As decided for the pilot (zenodo/merfish/human_cortex_1), for the maintainer to confirm at the metadata review: the
+  dataset keeps cluster_L1 and cluster_L3 as annotation columns (keep_as), and the genome reference is
+  not_applicable, since MERFISH aligns no reads.
+
+  Differs from the pilot: this is a 4,000-gene section, whose cell types the authors made by clustering the
+  4,000-gene MERFISH data (first-level clustering characterized by SMART-seq marker genes; integrated MERFISH +
+  SMART-seq analysis for neuronal subclasses and clusters; non-neuronal clusters from MERFISH alone), not by the
+  supervised classification used for the 250-gene sections. The clusters and subclasses carry names given by marker
+  genes and layers (for example "denoted by marker genes SST, VIP, PVALB and LAMP5"), so the method is `both` at
+  every level. The main text does not describe any manual review of the clusters beyond this; the details are in the
+  Supplementary Materials (fig. S5-S7), which I could not fetch. Which hierarchy level (class, subclass, cluster) each
+  of cluster_L1/L2/L3 is, is not stated on any page I could fetch; the L1 = coarsest, L3 = finest reading follows
+  the launch comments only.
+
+  Sample. Dryad's file list (API /api/v2/versions/196740/files and the landing page) holds
+  H18.06.006.MTG.4000.expand.rep1.{barcodes.csv.gz,features.csv,genes.csv,matrix.csv}: a section of the middle
+  temporal gyrus, expanded, imaged with the 4,000-gene panel. No page links the h5ad to these files by name beyond
+  the identical sample name; the benchmark notebook
+  https://github.com/pinellolab/SVG_Benchmarking/blob/main/prepare_reference_data/35_MERFISH_Human_cortex.ipynb reads
+  this file and shows 3,044 cells x 4,000 genes, consistent with the 4,000-gene panel (Dryad genes.csv of every
+  4,000-gene sample is 29,649 bytes, of the 250-gene samples 1,615 bytes). I could not compare cell counts with the
+  Dryad features.csv (downloads need a token). The paper: "We imaged five tissue sections from neurosurgical MTG
+  samples (two male individuals, 36 and 32 years old)"; which donor H18.06.006 is would be in README.txt and
+  sample_metadata.csv on Dryad, which I could not download (API: 401 "Unauthorized, must have current bearer
+  token"; web file_stream: browser validation page, WebFetch 403).
+
+  Supplement. Tried again and failed: PMC supplement links (a "Preparing to download" browser check), Europe PMC
+  supplementaryFiles API (a zip with only an empty figure file), science.org supplement (403), bioRxiv preprint
+  full text, supplement and JATS XML (403 / Cloudflare). So the coordinate unit, the expansion factor, the cell
+  filtering, the segmentation method and the probe-design annotation remain unknown. The supplementary reference list
+  includes Cellpose (Stringer et al. 2021), probably the segmentation, not used as evidence.
+
+  Units. Only the Fig. 1 legend: "Scale bars indicate the real size of the sample prior to expansion." That concerns
+  the figure, not the file's coordinates; whether global.x/y are micrometers of the tissue or of the expanded gel is
+  not stated on any page I could fetch.
+
+  Re-host. Zenodo record 12785822 ("Systematic benchmarking of computational methods to identify spatially variable
+  genes: Part 1", Zhijian Li) declares {"id": "cc-by-4.0"}: the licence of the re-host, not of the data, which Dryad
+  states as CC0 (API license field; the landing page does not show it). Dryad holds CSV files, so a third party
+  converted them into the h5ad (read from `../../data/from_spatial_omics/MERFISH/` in the notebook) and added
+  `leiden`, `moranI`, log1p, PCA/UMAP and neighbour graphs, which the loader drops. Whether cluster_L1/L2/L3 and
+  global.x/y are the Dryad columns unchanged I could not verify; the `author` sources assume the converter copied
+  them.
+
+  Sensitive columns: none; obs holds only name, coordinates, cluster_L1/L2/L3, n_counts and leiden. Data access: the
+  Dryad record is public under CC0 and Dryad does not accept PII; no controlled raw data is mentioned.

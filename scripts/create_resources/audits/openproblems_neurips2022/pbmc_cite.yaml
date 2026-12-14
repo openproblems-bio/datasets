@@ -1,0 +1,197 @@
+id: openproblems_neurips2022/pbmc_cite
+metadata:
+  dataset_url: https://www.kaggle.com/competitions/open-problems-multimodal/data
+  dataset_reference: [10.64898/2026.02.24.707614]
+  dataset_source_id: ["geo:GSE305370"]
+  dataset_license: CC-BY-4.0
+  dataset_license_url: https://www.kaggle.com/competitions/open-problems-multimodal/rules
+  dataset_data_access: open
+  dataset_genome_reference: GRCh38
+  dataset_gene_annotation: not_reported
+  dataset_cell_filtering: author_filtered
+  counts_source: author
+  counts_source_description: >-
+    Cellarity, who generated the data for the competition, made the gene expression and antibody-derived tag (ADT)
+    counts of the CITE-seq libraries with Cell Ranger; the version of Cell Ranger is not reported.
+  batch_source: loader
+  batch_source_description: >-
+    A batch is one donor on one day of the time course: the label combines the `day` and `donor` columns of the
+    competition metadata as `<day>_<donor>`. The combined `batch` column is already in the merged source files that the
+    OpenProblems team made from the competition data; the loader script copies it.
+  cell_type_source: author
+  cell_type_method: algorithmic
+  cell_type_source_description: >-
+    The competition organisers gave each cell one of seven progenitor types (HSC, MasP, MkP, NeuP, MoP, EryP, BP) in a
+    preliminary annotation that scored gene expression signatures from Velten et al. 2017 (Nature Cell Biology); the
+    sources call it preliminary and do not say that people checked it.
+evidence:
+  dataset_url:
+    - quote: "The dataset for this competition comprises single-cell multiomics data collected from mobilized peripheral CD34+ hematopoietic stem and progenitor cells (HSPCs) isolated from four healthy human donors."
+      url: https://web.archive.org/web/20221103061906/https://www.kaggle.com/competitions/open-problems-multimodal/data
+    - quote: "300,000-cell time course dataset of CD34+ hematopoietic stem and progenitor cells (HSPC) from four human donors at five time points generated for this competition by Cellarity, a cell-centric drug creation company"
+      url: https://web.archive.org/web/20221103061906/https://www.kaggle.com/competitions/open-problems-multimodal/data
+  dataset_reference:
+    - quote: "we generated a purpose-built longitudinal multimodal benchmarking dataset that captures early hematopoietic differentiation and organized the largest single-cell data competition to date"
+      url: https://api.biorxiv.org/details/biorxiv/10.64898/2026.02.24.707614
+    - quote: "Predicting one modality from another - such as inferring gene expression from chromatin profiles or protein abundance from RNA"
+      url: https://api.biorxiv.org/details/biorxiv/10.64898/2026.02.24.707614
+    - quote: "\"title\":\"Longitudinal modality prediction learns gene regulatory patterns: insights from a single-cell competition\""
+      url: https://api.biorxiv.org/details/biorxiv/10.64898/2026.02.24.707614
+  dataset_source_id:
+    - quote: "!Series_title = Multimodal Single-Cell Integration Across Time, Individuals, and Batches"
+      url: https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE305370&targ=self&form=text&view=quick
+    - quote: "!Series_overall_design = The dataset for this competition comprises single-cell multiomics data collected from mobilized peripheral CD34+ hematopoietic stem and progenitor cells (HSPCs) isolated from four healthy human donors."
+      url: https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE305370&targ=self&form=text&view=quick
+    - quote: "!Sample_title = CITE-seq GEX  library from mobilized peripheral CD34+ HSPC donor 13176 at Day 2"
+      url: https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSM9170303&targ=self&form=text&view=quick
+  dataset_license:
+    - quote: "DATA ACCESS AND USE: Competition Use and Commercial Purposes; Specific License: https://creativecommons.org/licenses/by/4.0/"
+      url: https://web.archive.org/web/20221103061906/https://www.kaggle.com/competitions/open-problems-multimodal/rules
+    - quote: "You may access and use the Competition Data for any purpose, whether commercial or non-commercial, including for participating in the Competition and on Kaggle.com forums, and for academic research and education."
+      url: https://web.archive.org/web/20221103061906/https://www.kaggle.com/competitions/open-problems-multimodal/rules
+    - quote: "The Competition Data is also subject to the following terms and conditions: https://creativecommons.org/licenses/by/4.0/. To the extent that the terms and conditions located at the URL conflict with or are inconsistent with these Rules, these Rules will govern your use of the Competition Data."
+      url: https://web.archive.org/web/20221103061906/https://www.kaggle.com/competitions/open-problems-multimodal/rules
+    - quote: "You agree not to transmit, duplicate, publish, redistribute or otherwise provide or make available the Competition Data to any party not participating in the Competition."
+      url: https://web.archive.org/web/20221103061906/https://www.kaggle.com/competitions/open-problems-multimodal/rules
+  dataset_data_access:
+    - quote: "!Series_status = Public on Oct 23 2025"
+      url: https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE305370&targ=self&form=text&view=quick
+    - quote: "ENTRY IN THIS COMPETITION CONSTITUTES YOUR ACCEPTANCE OF THESE OFFICIAL COMPETITION RULES."
+      url: https://web.archive.org/web/20221103061906/https://www.kaggle.com/competitions/open-problems-multimodal/rules
+  dataset_genome_reference:
+    - quote: "!Sample_data_processing = Assembly: GRCh38 (hg38)"
+      url: https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSM9170303&targ=self&form=text&view=quick
+  dataset_cell_filtering:
+    - quote: "!Sample_data_processing = Quality control filtering was applied to remove low-quality cells and genes. Cells with high mitochondrial gene expression or low total gene counts were excluded."
+      url: https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSM9170303&targ=self&form=text&view=quick
+    - quote: "RNA modality: cell filtering (total counts 10,000-40,000, min 2,200 genes, <20% mitochondrial), gene filtering (min 20 cells), normalization (1M counts per cell), log transformation, highly variable gene detection (n=4,000), doublet removal using Scrublet, cell type annotation using marker gene scoring."
+      url: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE305nnn/GSE305370/suppl/GSE305370_README.md.txt
+  counts_source:
+    - quote: "!Sample_data_processing = Raw sequencing reads were processed using Cell Ranger for CITE-seq samples and Cell Ranger ARC"
+      url: https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSM9170303&targ=self&form=text&view=quick
+    - quote: "Two libraries were generated per sample: gene expression (GEX) using standard 3' single cell RNA-seq and surface protein detection using antibody-derived tags (ADT) with TotalSeq-B antibodies."
+      url: https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSM9170303&targ=self&form=text&view=quick
+    - quote: "!Series_contact_institute = Cellarity"
+      url: https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE305370&targ=self&form=text&view=quick
+  batch_source:
+    - quote: "donor - An identifier for the four cell donors."
+      url: https://web.archive.org/web/20221103061906/https://www.kaggle.com/competitions/open-problems-multimodal/data
+    - quote: "day - The day of the experiment the observation was made."
+      url: https://web.archive.org/web/20221103061906/https://www.kaggle.com/competitions/open-problems-multimodal/data
+  cell_type_source:
+    - quote: "To help guide your analysis, we performed a preliminary cell type annotation based on the RNA gene expression using information from the following paper: https://www.nature.com/articles/ncb3493."
+      url: https://web.archive.org/web/20221103061906/https://www.kaggle.com/competitions/open-problems-multimodal/data
+    - quote: "Cell types include HSC, MasP, MkP, NeuP, MoP, EryP, and BP based on preliminary annotation."
+      url: https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSM9170303&targ=self&form=text&view=quick
+  cell_type_method:
+    - quote: "!Sample_data_processing = Cell type annotation was performed using gene expression signatures based on reference: https://www.nature.com/articles/ncb3493."
+      url: https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSM9170303&targ=self&form=text&view=quick
+    - quote: "doublet removal using Scrublet, cell type annotation using marker gene scoring."
+      url: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE305nnn/GSE305370/suppl/GSE305370_README.md.txt
+    - quote: "Note, cell type annotation is an imprecise art, and the concept of assigning discrete labels to continuous data has inherent limitations. You do not need to use these labels in your predictions; they are primarily provided to guide exploratory analysis."
+      url: https://web.archive.org/web/20221103061906/https://www.kaggle.com/competitions/open-problems-multimodal/data
+annotation_candidates:
+  - column: refined cell type (GEO file `GSE305370_rna_combined_with_velocity_and_refined_annotations.h5ad`; column name not checked)
+    what: >-
+      Refined cell types of the authors, from an integrated RNA analysis with RNA velocity. Not in the source files the
+      loader reads; it would have to be joined by cell barcode from the GEO deposit.
+    source: author
+    method: both
+    evidence:
+      - quote: "Integrated RNA expression data with RNA velocity analysis and refined cell type annotations using marker gene scoring and manual curation"
+        url: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE305nnn/GSE305370/suppl/GSE305370_README.md.txt
+  - column: day
+    what: Day of the 10-day culture on which the cells were measured (2, 3, 4 or 7 in the competition CITE-seq data); a time label, not an annotation of people.
+    source: author
+    method: manual
+    evidence:
+      - quote: "day - The day of the experiment the observation was made."
+        url: https://web.archive.org/web/20221103061906/https://www.kaggle.com/competitions/open-problems-multimodal/data
+      - quote: "For the CITEseq samples, the training set comprises samples only from days 2, 3, and 4. The public test set also comprises samples only from days 2, 3, and 4. The private test set comprises samples only from day 7."
+        url: https://web.archive.org/web/20221103061906/https://www.kaggle.com/competitions/open-problems-multimodal/data
+sensitive_columns: []
+suggested_obs:
+  assay_ontology_term_id:
+    value: "EFO:0030008"
+    label: CITE-seq (cell surface protein profiling)
+    evidence:
+      - quote: "the second is the 10x Genomics Single Cell Gene Expression with Feature Barcoding technology technology using the TotalSeq™-B Human Universal Cocktail, V1.0 (CITEseq)."
+        url: https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE305370&targ=self&form=text&view=quick
+      - quote: "Two libraries were generated per sample: gene expression (GEX) using standard 3' single cell RNA-seq and surface protein detection using antibody-derived tags (ADT) with TotalSeq-B antibodies."
+        url: https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSM9170303&targ=self&form=text&view=quick
+  tissue_ontology_term_id:
+    value: "UBERON:0000178"
+    label: blood
+    evidence:
+      - quote: "!Sample_characteristics_ch1 = tissue: peripheral blood"
+        url: https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSM9170303&targ=self&form=text&view=quick
+      - quote: "Cells were cultured in StemSpan SFEM media supplemented with CC100 cytokine cocktail and thrombopoietin (TPO)"
+        url: https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSM9170303&targ=self&form=text&view=quick
+notes: |
+  Shared facts (competition, licence, GEO deposit, cell types, batch) are the same in pbmc_multiome.yaml.
+
+  Where the data is: the live Kaggle pages (data, rules) render with JavaScript and return only their title, so the
+  competition's data description and rules are quoted from the Wayback Machine snapshot of 2022-11-03 (during the
+  competition); later snapshots are empty shells. Kaggle's internal API was not used. The competition data is also in
+  GEO as GSE305370 (public since 2025-10-23, submitted by Cellarity; the series design copies the Kaggle data
+  description word for word). GEO holds more than Kaggle: it also has day-10 CITE-seq samples, raw and filtered
+  Cell Ranger matrices, and per-sample and combined h5ad/h5mu files.
+
+  Licence: the rules name CC BY 4.0 ("Specific License") and allow any use, commercial or not. But section 7.B (Data
+  Security) says participants agree not to "transmit, duplicate, publish, redistribute" the Competition Data to anyone
+  who is not in the competition, and the rules govern where they conflict with CC BY 4.0. So redistributing the Kaggle
+  files themselves is restricted for whoever accepted the rules, with no end date given. The maintainer must decide
+  whether CC-BY-4.0 stands, whether a LicenseRef (for example LicenseRef-Kaggle-open-problems-multimodal-rules) is more
+  honest, or whether to switch the source to the GEO deposit. The GEO record states no licence; the NCBI GEO
+  disclaimer page could not be fetched (captcha), so nothing is quoted about GEO's terms. dataset_license_url points
+  to the live rules page; the quotes are from its 2022 snapshot.
+
+  Data access: set to `open` because GEO GSE305370 is public. The Kaggle record requires a Kaggle account and
+  accepting the competition rules (a click-through agreement, not an application); downloading it may count as
+  `controlled` under a strict reading.
+
+  dataset_reference: the publication that describes the dataset is the bioRxiv preprint of the organisers, Lance et
+  al. 2026, "Longitudinal modality prediction learns gene regulatory patterns: insights from a single-cell
+  competition", 10.64898/2026.02.24.707614 (quoted from the bioRxiv API; the bioRxiv HTML and full text return 403
+  and Europe PMC has no full text, so the tie to this competition rests on the abstract, which describes a
+  purpose-built longitudinal dataset of early hematopoietic differentiation and a competition predicting gene
+  expression from chromatin and protein from RNA; its authors overlap the GEO contributors). Because it has a DOI,
+  the DOI is used, not a bibtex key. `common/library.bib` has `lance2024predicting` ("Predicting cellular profiles
+  across modalities in longitudinal single-cell data: An Open Problems competition", authors "...", journal "In
+  preparation"): apparently the earlier working title of the same paper, but the title differs and the entry has no
+  authors or DOI, so it is not used; the maintainer may update that entry to the preprint. The Cellarity Science paper
+  that GEO links (10.1126/science.adi8577) is left out: its abstract does not mention this dataset.
+
+  Counts: GEO says Cell Ranger (CITE-seq) produced the count matrices, version not reported. The Kaggle competition
+  files were library-size-normalised, log1p RNA and dsb-normalised ADT; the private merged files evidently have raw
+  counts in a `counts` layer, but where those came from (Kaggle's post-competition raw files, or Cellarity directly)
+  could not be checked without the private store. GEO's sample record says the ADT data was CLR-normalised while
+  Kaggle and the GEO README say dsb; this concerns normalised values only.
+
+  Genome: GRCh38 per the GEO sample record. Gene annotation: not reported for CITE-seq (Kaggle says only that the
+  genes are given as `{gene_name}_{gene_ensemble-ids}`). The launch description's "140 cell surface proteins" is not
+  stated in any page fetched; the panel is the TotalSeq-B Human Universal Cocktail V1.0.
+
+  Cell filtering: author_filtered (GEO data processing and README thresholds). The README thresholds describe the GEO
+  processed files; whether exactly the same cells went to Kaggle is not stated.
+
+  Batch: the loader script does not build `batch`; the merged source files already contain it (the loader test builds
+  it as `<day>_<donor>`), so `loader` here stands for the OpenProblems preparation of the merged files. GEO also
+  labels samples "batch: donor <id>", i.e. the authors treat the donor as the batch; the competition design splits by
+  donor and day. The maintainer may want donor alone as batch.
+
+  Cell types: `algorithmic` because the sources call the labels "preliminary", made by marker gene scoring after
+  Velten et al. 2017 (10.1038/ncb3493), with no word of manual review; GEO's README describes a separate refined
+  annotation with manual curation (candidate above). This means the cell types are not ground truth under
+  GROUND_TRUTH_METHODS; the maintainer should decide. Kaggle's `cell_type` is "One of the above cell types or else
+  hidden"; Kaggle does not say which cells are hidden (the launch script says the Multiome private test set).
+
+  Sensitive columns: the public metadata has only cell_id, donor (an anonymous numeric id), day, technology and
+  cell_type; no ages, sex, dates or free text. The private merged files were not inspected.
+
+  Ontology (checked in OLS4 on 2026-12-08): EFO:0030008 "CITE-seq (cell surface protein profiling)" is a child of
+  EFO:0009294 "CITE-seq"; either fits, the child is more specific. Tissue UBERON:0000178 "blood": the source is
+  mobilised peripheral blood (leukapheresis), but the cells were cultured for 2-7 days before measurement, so in the
+  CELLxGENE convention tissue_type would be "cell culture" with a cell type term instead; candidate CL terms in OLS
+  are CL:0000837 "hematopoietic multipotent progenitor cell" and CL:0002246 "peripheral blood stem cell". The
+  maintainer has to choose.

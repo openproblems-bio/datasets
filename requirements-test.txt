@@ -1,0 +1,24 @@
+# Dependencies of the pytest suites run by the `pytest` job in .github/workflows/test.yml:
+#   src/utils, scripts/create_resources, scripts/lamin
+# Versions follow the component images (openproblems/base_python:1 and base_python_spatial:1,
+# Python 3.12) and the inline dependencies of the scripts under scripts/.
+pytest
+pyyaml
+# base_python: anndata~=0.13.4; the scripts pin 0.13.2, the highest lamindb 2.12.2 allows
+anndata~=0.13.2
+# the components install mudata==0.4.1
+mudata~=0.4.1
+# base_python_spatial: spatialdata~=0.8.0
+spatialdata~=0.8.0
+# scripts/lamin/annotate_artifacts.py pins lamindb 2.12.2 and zarr 3.4.2
+lamindb==2.12.2
+zarr~=3.4.2
+# imported directly by the tests; versions come with the packages above
+bionty
+dask
+geopandas
+numpy
+pandas
+scipy
+shapely
+xarray

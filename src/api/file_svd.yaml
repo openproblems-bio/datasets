@@ -1,0 +1,13 @@
+__merge__: file_normalized.yaml
+type: file
+example: "resources_test/common/cxg_mouse_pancreas_atlas/svd.anndata.zarr"
+label: "Dataset+SVD"
+summary: "A normalised dataset with a SVD embedding"
+info:
+  format:
+    type: anndata_zarr
+    obsm:
+      - type: double
+        name: X_svd
+        description: The resulting SVD embedding.
+        required: true

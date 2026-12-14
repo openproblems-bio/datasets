@@ -1,0 +1,178 @@
+id: tenx_xenium/xenium/mouse_brain_rep2
+metadata:
+  dataset_url: https://www.10xgenomics.com/datasets/fresh-frozen-mouse-brain-replicates-1-standard
+  dataset_license: CC-BY-4.0
+  dataset_license_url: https://www.10xgenomics.com/datasets/fresh-frozen-mouse-brain-replicates-1-standard
+  dataset_data_access: not_applicable
+  dataset_genome_reference: not_applicable
+  dataset_gene_annotation: not_reported
+  dataset_gene_panel: Xenium Mouse Brain Gene Expression Panel (v1, design mBrain_v1, 248 genes)
+  dataset_cell_filtering: unfiltered
+  image_source: vendor
+  image_source_description: >-
+    DAPI maximum intensity projection (`morphology_mip.ome.tif`) of the morphology Z-stack that the Xenium Analyzer
+    (instrument software 1.0.0.3) acquired and Xenium Onboard Analysis 1.0.2 stitched from its fields of view.
+  transcripts_source: vendor
+  transcripts_source_description: >-
+    Transcripts decoded, quality-scored and deduplicated across fields of view by Xenium Onboard Analysis 1.0.2 on the
+    Xenium Analyzer, with the pre-designed Mouse Brain Gene Expression Panel (v1).
+  nucleus_segmentation_source: vendor
+  nucleus_segmentation_method: algorithmic
+  nucleus_segmentation_source_description: >-
+    Xenium Onboard Analysis 1.0.2 detected the nuclei in the DAPI images with a neural network for nucleus
+    segmentation and flattened them to non-overlapping 2D outlines.
+  cell_segmentation_source: vendor
+  cell_segmentation_method: algorithmic
+  cell_segmentation_source_description: >-
+    Xenium Onboard Analysis 1.0.2 expanded the nucleus outlines until they met another cell, resolving overlaps in a
+    way similar to a Voronoi tessellation (by 15 µm at most, as the documentation of the 1.x pipeline states).
+  transcript_assignment_source: vendor
+  transcript_assignment_method: algorithmic
+  transcript_assignment_source_description: >-
+    Xenium Onboard Analysis 1.0.2 assigned each decoded transcript to the segmented cell whose outline it falls in, and
+    flagged whether it overlaps the nucleus.
+  counts_source: vendor
+  counts_source_description: >-
+    The cell-feature matrix of Xenium Onboard Analysis 1.0.2: the decoded transcripts of each gene assigned to each
+    segmented cell, counting only transcripts that pass the Q20 quality threshold.
+evidence:
+  dataset_url:
+    - quote: "In Situ Gene Expression dataset analyzed using Xenium Onboard Analysis 1.0.2"
+      url: https://web.archive.org/web/20260618110835/https://www.10xgenomics.com/datasets/fresh-frozen-mouse-brain-replicates-1-standard
+    - quote: "Three adjacent 10µm sections were placed on the same slide."
+      url: https://web.archive.org/web/20260618110835/https://www.10xgenomics.com/datasets/fresh-frozen-mouse-brain-replicates-1-standard
+    - quote: "\"url\":\"https://cf.10xgenomics.com/samples/xenium/1.0.2/Xenium_V1_FF_Mouse_Brain_MultiSection_2/Xenium_V1_FF_Mouse_Brain_MultiSection_2_outs.zip\""
+      url: https://web.archive.org/web/20260618110835/https://www.10xgenomics.com/datasets/fresh-frozen-mouse-brain-replicates-1-standard
+  dataset_license:
+    - quote: "This dataset is licensed under the Creative Commons Attribution 4.0 International (CC BY 4.0) license."
+      url: https://web.archive.org/web/20260618110835/https://www.10xgenomics.com/datasets/fresh-frozen-mouse-brain-replicates-1-standard
+  dataset_gene_panel:
+    - quote: "Demonstration of gene expression profiling for fresh frozen mouse brain on the Xenium platform using the pre-designed Mouse Brain Gene Expression Panel (v1)"
+      url: https://web.archive.org/web/20260618110835/https://www.10xgenomics.com/datasets/fresh-frozen-mouse-brain-replicates-1-standard
+    - quote: "\"description\": \"Xenium Mouse Brain Gene Expression Panel\","
+      url: https://cf.10xgenomics.com/samples/xenium/1.0.2/Xenium_V1_FF_Mouse_Brain_MultiSection_Input/Xenium_V1_FF_Mouse_Brain_MultiSection_Input_gene_panel.json
+    - quote: "\"design_id\": \"mBrain_v1\","
+      url: https://cf.10xgenomics.com/samples/xenium/1.0.2/Xenium_V1_FF_Mouse_Brain_MultiSection_Input/Xenium_V1_FF_Mouse_Brain_MultiSection_Input_gene_panel.json
+    - quote: "\"num_gene_targets\": 248,"
+      url: https://cf.10xgenomics.com/samples/xenium/1.0.2/Xenium_V1_FF_Mouse_Brain_MultiSection_Input/Xenium_V1_FF_Mouse_Brain_MultiSection_Input_gene_panel.json
+    - quote: "\"panel_design_id\": \"mBrain_v1\","
+      url: https://cf.10xgenomics.com/samples/xenium/1.0.2/Xenium_V1_FF_Mouse_Brain_MultiSection_2/Xenium_V1_FF_Mouse_Brain_MultiSection_2_outs.zip
+  dataset_cell_filtering:
+    - quote: "\"num_cells\": 154654,"
+      url: https://cf.10xgenomics.com/samples/xenium/1.0.2/Xenium_V1_FF_Mouse_Brain_MultiSection_2/Xenium_V1_FF_Mouse_Brain_MultiSection_2_outs.zip
+    - quote: "Decoded and deduplicated transcripts in 3D are assigned to directly overlapping segmented cells to produce a cell-feature matrix."
+      url: https://web.archive.org/web/20230330070702/https://www.10xgenomics.com/support/in-situ-gene-expression/documentation/steps/onboard-analysis/xenium-algorithms-overview
+  image_source:
+    - quote: "DAPI images are captured once across all FOVs in the first cycle."
+      url: https://web.archive.org/web/20230330070702/https://www.10xgenomics.com/support/in-situ-gene-expression/documentation/steps/onboard-analysis/xenium-algorithms-overview
+    - quote: "Finally, the 3D DAPI image volumes (Z-stacks) generated across FOVs are blended together to construct a stitched volume."
+      url: https://web.archive.org/web/20230330070702/https://www.10xgenomics.com/support/in-situ-gene-expression/documentation/steps/onboard-analysis/xenium-algorithms-overview
+    - quote: "The morphology_mip.ome.tif is a 2D maximum projection intensity image of the tissue morphology image."
+      url: https://web.archive.org/web/20230310183256/https://www.10xgenomics.com/support/in-situ-gene-expression/documentation/steps/onboard-analysis/understanding-xenium-outputs
+    - quote: "[\"Instrument software version\",\"1.0.0.3\"]"
+      url: https://cf.10xgenomics.com/samples/xenium/1.0.2/Xenium_V1_FF_Mouse_Brain_MultiSection_2/Xenium_V1_FF_Mouse_Brain_MultiSection_2_analysis_summary.html
+    - quote: "\"analysis_sw_version\": \"xenium-1.0.2\","
+      url: https://cf.10xgenomics.com/samples/xenium/1.0.2/Xenium_V1_FF_Mouse_Brain_MultiSection_2/Xenium_V1_FF_Mouse_Brain_MultiSection_2_outs.zip
+  transcripts_source:
+    - quote: "The Xenium codebook contains a collection of codewords that are assigned to genes in a gene panel."
+      url: https://web.archive.org/web/20230330070702/https://www.10xgenomics.com/support/in-situ-gene-expression/documentation/steps/onboard-analysis/xenium-algorithms-overview
+    - quote: "Duplicate decoded transcripts in overlapping regions between adjoining FOVs are reconciled into one transcript, based on a nearest neighbor analysis that considers transcript identity and Q-Score."
+      url: https://web.archive.org/web/20230330070702/https://www.10xgenomics.com/support/in-situ-gene-expression/documentation/steps/onboard-analysis/xenium-algorithms-overview
+    - quote: "\"analysis_sw_version\": \"xenium-1.0.2\","
+      url: https://cf.10xgenomics.com/samples/xenium/1.0.2/Xenium_V1_FF_Mouse_Brain_MultiSection_2/Xenium_V1_FF_Mouse_Brain_MultiSection_2_outs.zip
+  nucleus_segmentation_source:
+    - quote: "Nucleus boundaries are determined by a nucleus segmentation algorithm that runs on the DAPI morphology image."
+      url: https://web.archive.org/web/20230310183256/https://www.10xgenomics.com/support/in-situ-gene-expression/documentation/steps/onboard-analysis/understanding-xenium-outputs
+    - quote: "[\"Analysis version\",\"xenium-1.0.2\"]"
+      url: https://cf.10xgenomics.com/samples/xenium/1.0.2/Xenium_V1_FF_Mouse_Brain_MultiSection_2/Xenium_V1_FF_Mouse_Brain_MultiSection_2_analysis_summary.html
+  nucleus_segmentation_method:
+    - quote: "The first step is to detect the locations of nuclei using the DAPI images and a custom neural network for nucleus segmentation."
+      url: https://web.archive.org/web/20230330070702/https://www.10xgenomics.com/support/in-situ-gene-expression/documentation/steps/onboard-analysis/xenium-algorithms-overview
+    - quote: "The nuclear boundaries are consolidated to form non-overlapping 2D objects when projected in X-Y."
+      url: https://web.archive.org/web/20230330070702/https://www.10xgenomics.com/support/in-situ-gene-expression/documentation/steps/onboard-analysis/xenium-algorithms-overview
+  cell_segmentation_source:
+    - quote: "Cell boundaries are determined by expanding the nucleus boundaries or until the expanded boundary hits another cell."
+      url: https://web.archive.org/web/20230310183256/https://www.10xgenomics.com/support/in-situ-gene-expression/documentation/steps/onboard-analysis/understanding-xenium-outputs
+    - quote: "[\"Analysis version\",\"xenium-1.0.2\"]"
+      url: https://cf.10xgenomics.com/samples/xenium/1.0.2/Xenium_V1_FF_Mouse_Brain_MultiSection_2/Xenium_V1_FF_Mouse_Brain_MultiSection_2_analysis_summary.html
+  cell_segmentation_method:
+    - quote: "The nuclei boundaries are expanded by 15 µm or until they encounter another cell boundary in X-Y."
+      url: https://web.archive.org/web/20230330070702/https://www.10xgenomics.com/support/in-situ-gene-expression/documentation/steps/onboard-analysis/xenium-algorithms-overview
+    - quote: "If cell boundaries overlap during expansion, they are resolved using an algorithm that is conceptually similar to Voronoi tessellation."
+      url: https://web.archive.org/web/20230330070702/https://www.10xgenomics.com/support/in-situ-gene-expression/documentation/steps/onboard-analysis/xenium-algorithms-overview
+  transcript_assignment_source:
+    - quote: "These segmentation masks are used for assigning transcripts to cells."
+      url: https://web.archive.org/web/20230310183256/https://www.10xgenomics.com/support/in-situ-gene-expression/documentation/steps/onboard-analysis/understanding-xenium-outputs
+  transcript_assignment_method:
+    - quote: "Since the segmentation mask is 2D, transcripts are assigned to 2D shapes based on their X and Y coordinates."
+      url: https://web.archive.org/web/20230330070702/https://www.10xgenomics.com/support/in-situ-gene-expression/documentation/steps/onboard-analysis/xenium-algorithms-overview
+  counts_source:
+    - quote: "The matrixes only include transcripts that pass the default quality value (QV) threshold of Q20."
+      url: https://web.archive.org/web/20230310183256/https://www.10xgenomics.com/support/in-situ-gene-expression/documentation/steps/onboard-analysis/understanding-xenium-outputs
+    - quote: "Decoded and deduplicated transcripts in 3D are assigned to directly overlapping segmented cells to produce a cell-feature matrix."
+      url: https://web.archive.org/web/20230330070702/https://www.10xgenomics.com/support/in-situ-gene-expression/documentation/steps/onboard-analysis/xenium-algorithms-overview
+    - quote: "\"analysis_sw_version\": \"xenium-1.0.2\","
+      url: https://cf.10xgenomics.com/samples/xenium/1.0.2/Xenium_V1_FF_Mouse_Brain_MultiSection_2/Xenium_V1_FF_Mouse_Brain_MultiSection_2_outs.zip
+annotation_candidates:
+  - column: analysis/clustering/gene_expression_graphclust/clusters.csv
+    what: >-
+      Graph-based clusters of the cells computed by the onboard pipeline (unlabelled cluster numbers, not cell types);
+      the loader does not read the `analysis/` folder
+    source: vendor
+    method: algorithmic
+    evidence:
+      - quote: "Graph-based clustering (under graphclust) is run once as it does not require a pre-specified number of clusters."
+        url: https://web.archive.org/web/20230310183256/https://www.10xgenomics.com/support/in-situ-gene-expression/documentation/steps/onboard-analysis/understanding-xenium-outputs
+  - column: analysis/clustering/gene_expression_kmeans_{2..10}_clusters/clusters.csv
+    what: K-means clusters of the cells for K = 2 to 10 computed by the onboard pipeline (unlabelled cluster numbers)
+    source: vendor
+    method: algorithmic
+    evidence:
+      - quote: "K-means (under kmeans) is run for K=2..N where K corresponds to the number clusters, and N=10 by default."
+        url: https://web.archive.org/web/20230310183256/https://www.10xgenomics.com/support/in-situ-gene-expression/documentation/steps/onboard-analysis/understanding-xenium-outputs
+notes: |
+  Pages read today. The 10x dataset page (www.10xgenomics.com/datasets/...) covers all three replicates; the live page
+  answers HTTP 429 to curl, so the Wayback Machine snapshot of 2026-06-18 is quoted (local raw copy of the shared
+  page index). Its embedded Next.js JSON lists the per-replicate files; under "Replicate 2" the outs.zip URL is exactly
+  the launch entry's input (15,084,305,744 bytes, md5 90d43fbbd9a22514d31bb9c4048653aa). Quotes with the outs.zip URL
+  are from `experiment.xenium` inside that zip, read by HTTP range requests (region_name
+  "Xenium_V1_FF_Mouse_Brain_MultiSection_2", run "mouse_brain_ff_reps", slide 0002578, the same run and slide as
+  replicate 1). Quotes with the analysis_summary.html URL are from replicate 2's own summary on cf.10xgenomics.com
+  ("Region name" Xenium_V1_FF_Mouse_Brain_MultiSection_2); the gene_panel.json is the one shared input file of the
+  three replicates. The two documentation pages were fetched again from the Internet Archive today.
+
+  Same as the pilot (replicate 1), each re-checked on today's copies: CC BY 4.0 stated on the dataset page; panel
+  mBrain_v1 with 248 targets; Xenium Onboard Analysis 1.0.2 and instrument software 1.0.0.3; segmentation and count
+  documentation; graphclust and k-means 2..10 clustering folders (present in replicate 2's zip listing).
+
+  Reference: none. The page gives no publication or DOI for this demonstration dataset. dataset_reference is left
+  out; no entry exists in common/library.bib. dataset_source_id is left out: 10x Genomics datasets have no accession
+  in a repository of SOURCE_ID_PREFIXES. dataset_source_version is left out; the software version (Xenium Onboard
+  Analysis 1.0.2, also in the download path) is in the descriptions. The maintainer may want it as
+  dataset_source_version.
+
+  Licence: stated on the dataset page itself, so the page is the licence URL. Data access: mouse tissue only, so
+  not_applicable; the files are downloadable without login.
+
+  Genome and annotation: gene_panel.json gives an Ensembl gene id per target but no Ensembl release or assembly, so
+  the annotation is not_reported. Nothing is aligned in Xenium, so the genome reference is not_applicable.
+
+  Segmentation documentation: no page specific to Xenium Onboard Analysis 1.0.2 exists; the earliest archived 10x
+  documentation (March 2023, when v1.1/v1.2 were current) is quoted. The 15 µm expansion is documented for the 1.x
+  pipeline in general, not for 1.0.2 by name; the description says so. The Q20 filter of the counts is from the same
+  March 2023 output documentation.
+
+  Cell filtering: experiment.xenium reports 154,654 cells, as do the replicate's analysis summary ("Number of cells
+  detected") and the dataset page ("Cells detected", second column); the output is the complete vendor output, so
+  unfiltered.
+
+  Positions: the loader reads with `cells_as_circles=False` and refuses positions for Xenium, so no positions keys.
+  Batch and cell types: none (loaded without annotations; one section), so no keys. H&E: the page lists supplemental
+  post-Xenium H&E images per replicate; the loader refuses `he_image`; not pursued.
+
+  Launch script (not mine to change): the page reports for replicate 2 "Total transcripts detected" 47,093,471
+  (high-quality gene transcripts) and median 250 transcripts per cell; the launch description cites CG000579 and
+  CG000581 as in the pilot.
+
+  Organism, assay and tissue: the launch entry writes them (NCBITaxon:10090, UBERON:0000955, EFO:0022615), the same
+  terms the pilot checked in OLS. No sensitive columns (no donor metadata; one C57BL/6 mouse).

@@ -1,0 +1,97 @@
+__merge__: /src/api/comp_spatial_loader.yaml
+name: tenx_visium
+namespace: loaders/spatial
+description: |
+  Load the output of 10x Space Ranger for a Visium dataset as a raw spatial dataset: the
+  high-resolution tissue image, the spots as circles and a table of the gene expression counts
+  per spot. `global` is in pixels of the full-resolution image, whose size in micrometers is
+  measured on the spot grid: the centres of neighbouring spots are 100 µm apart. The spots are
+  circles of Space Ranger's `spot_diameter_fullres`, which on CytAssist slides is not the
+  physical spot size.
+
+  The spots are the observations. Their positions are those Space Ranger computed on the slide of
+  the vendor, so they are the vendor's: without `--positions_source`, the positions get source
+  `vendor` and a description that names the version of Space Ranger. Who stained and imaged the
+  tissue, and who ran Space Ranger to make the counts, does not show in the output: the source of
+  the image (`--he_image_source` for an H&E stain, `--image_source` for an immunofluorescence
+  stain, with its description) and of the counts are always given. A Visium output has no cell
+  types, segmentation, transcripts, batches or spatial domains, so its `ground_truth_level` is
+  `none`; arguments for those items are refused.
+argument_groups:
+  - name: Inputs
+    arguments:
+      - name: --input_expression
+        type: file
+        direction: input
+        description: |
+          The filtered feature-barcode matrix of Space Ranger (`filtered_feature_bc_matrix.h5`).
+          In a Nextflow workflow this can also be a URL, which Nextflow downloads.
+        required: true
+        example: https://cf.10xgenomics.com/samples/spatial-exp/2.0.0/CytAssist_FFPE_Mouse_Brain_Rep1/CytAssist_FFPE_Mouse_Brain_Rep1_filtered_feature_bc_matrix.h5
+      - name: --input_spatial
+        type: file
+        direction: input
+        description: |
+          The spatial outputs of Space Ranger (`spatial.tar.gz`), or the extracted `spatial` directory.
+          In a Nextflow workflow this can also be a URL of the tarball, which Nextflow downloads.
+        required: true
+        example: https://cf.10xgenomics.com/samples/spatial-exp/2.0.0/CytAssist_FFPE_Mouse_Brain_Rep1/CytAssist_FFPE_Mouse_Brain_Rep1_spatial.tar.gz
+      - name: --stain
+        type: string
+        description: |
+          What the tissue image shows: `he` for an H&E stain, stored as `he_image` (its source is
+          `--he_image_source`), or `if` for an immunofluorescence stain, stored as `image` (its source is
+          `--image_source`).
+        choices: [he, if]
+        default: he
+  - name: Gene or spot filtering
+    description: Arguments related to filtering spots and genes by counts.
+    arguments:
+      - name: --spot_filter_min_genes
+        type: integer
+        description: Remove spots with less than this number of genes.
+        required: false
+        example: 200
+      - name: --spot_filter_min_counts
+        type: integer
+        description: Remove spots with less than this number of counts.
+        required: false
+      - name: --gene_filter_min_spots
+        type: integer
+        description: Remove genes expressed in less than this number of spots.
+        required: false
+        example: 50
+      - name: --gene_filter_min_counts
+        type: integer
+        description: Remove genes with less than this number of counts.
+        required: false
+      - name: --remove_mitochondrial
+        type: boolean
+        description: Remove mitochondrial genes (gene names starting with `MT-`, `mt-` or `mt:`)?
+        required: false
+resources:
+  - type: python_script
+    path: script.py
+  - path: /src/utils/spatialdata_utils.py
+  - path: /src/utils/spatial_ground_truth.py
+  - path: /src/utils/dataset_metadata.py
+  - path: /src/utils/source_keys.py
+test_resources:
+  - type: python_script
+    path: test.py
+  - path: /src/utils/spatialdata_utils.py
+  - path: /src/utils/spatial_ground_truth.py
+  - path: /src/utils/dataset_metadata.py
+  - path: /src/utils/source_keys.py
+  - path: /src/utils/spatialdata_test_data.py
+engines:
+  - type: docker
+    image: openproblems/base_python_spatial:1
+    setup:
+      - type: python
+        packages: ["spatialdata-io==0.7.1"]
+runners:
+  - type: executable
+  - type: nextflow
+    directives:
+      label: [midmem, midcpu, midtime]

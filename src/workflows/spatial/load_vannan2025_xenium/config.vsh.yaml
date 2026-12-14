@@ -1,0 +1,59 @@
+name: load_vannan2025_xenium
+namespace: workflows/spatial
+description: |
+  Load one sample of the Xenium data of Vannan et al. (2025, GEO GSE250346), with the cell types of
+  the authors, and store it as a raw spatial dataset. The cell types are `final_CT` of the Seurat
+  object, and its `final_lineage` is kept as `cell_type_lineage`; give that column a source with
+  `--annotation_columns cell_type_lineage` and its three lists. Every other argument of
+  `workflows/spatial/load_tenx_xenium` is passed on as it is: the provenance of each item comes from
+  the arguments, such as those of the audit file of the sample.
+argument_groups:
+  - name: Input options
+    arguments:
+      - name: --input
+        type: file
+        direction: input
+        description: |
+          The Xenium output of the sample, as for `load_tenx_xenium`.
+          This can also be a URL, which Nextflow downloads.
+        required: true
+        example: https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM7990nnn/GSM7990540/suppl/GSM7990540_output-XETG00048__0003817__VUHD116A__20230308__003730.tar.gz
+      - name: --input_rds
+        type: file
+        direction: input
+        description: |
+          The Seurat object with the cell types of all samples, as an RDS file.
+          This can also be a URL, which Nextflow downloads.
+        required: true
+        example: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE250nnn/GSE250346/suppl/GSE250346_Seurat_GSE250346_CORRECTED_SEE_RDS_README_082024.rds
+      - name: --sample
+        type: string
+        description: The name of the sample in the Seurat object, which is the one in the name of its Xenium archive.
+        required: true
+        example: VUHD116A
+  - name: Dataset identifier
+    arguments:
+      - name: --id
+        type: string
+        description: A unique identifier for the dataset, stored as `attrs["dataset_id"]`.
+        required: true
+  - __merge__: /src/api/arguments_dataset_metadata.yaml
+  - __merge__: /src/api/arguments_dataset_sources.yaml
+  - __merge__: /src/api/arguments_spatial_sources.yaml
+  - __merge__: /src/api/arguments_spatial_ontology.yaml
+  - __merge__: /src/workflows/spatial/arguments_crop.yaml
+  - name: Outputs
+    arguments:
+      - name: --output_raw
+        __merge__: /src/api/file_spatial_raw.yaml
+        direction: output
+        required: true
+resources:
+  - type: nextflow_script
+    path: main.nf
+    entrypoint: run_wf
+dependencies:
+  - name: loaders/spatial/vannan2025_annotations
+  - name: workflows/spatial/load_tenx_xenium
+runners:
+  - type: nextflow

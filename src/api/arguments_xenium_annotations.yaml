@@ -1,0 +1,31 @@
+name: Annotations
+description: |
+  Which columns of `--input_annotations` to use, when it is given. Values are copied as text; an empty value or `NA`
+  (in any case) is missing.
+arguments:
+  - name: --cell_id_column
+    type: string
+    description: The column that holds the cell ids.
+    default: cell_id
+  - name: --cell_type_column
+    type: string
+    description: |
+      The column that holds the cell types, stored as `obs['cell_type']`. Who made them and how is required:
+      `--cell_type_source`, `--cell_type_method` and `--cell_type_source_description`. Computed clusterings (`leiden`,
+      `louvain`) are refused. Goes together with `--input_annotations`.
+    required: false
+    example: final_CT
+  - name: --cell_type_missing
+    type: string
+    multiple: true
+    description: Values of the cell types that mean that the cell has no cell type, which become missing.
+    required: false
+    example: [Low quality]
+  - name: --obs_columns
+    type: string
+    multiple: true
+    description: |
+      Other columns to keep, under their own names, as categoricals. The `--annotation_columns` are kept as well.
+      Computed clusterings (`leiden`, `louvain`) are refused.
+    required: false
+    example: [final_lineage]

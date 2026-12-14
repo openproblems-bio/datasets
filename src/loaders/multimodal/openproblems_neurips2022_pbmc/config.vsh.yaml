@@ -1,0 +1,63 @@
+name: openproblems_neurips2022_pbmc
+namespace: loaders/multimodal
+description: Fetch a dataset from the OpenProblems NeurIPS2022 competition
+argument_groups:
+  - name: Inputs
+    arguments:
+      - name: --input_mod1
+        type: file
+        description: Processed RNA h5ad file
+        required: true
+        example: cite_rna_merged.h5ad
+      - name: --input_mod2
+        type: file
+        description: Processed ADT or ATAC h5ad file
+        required: true
+        example: cite_prot_merged.h5ad
+      - name: --mod1
+        type: string
+        description: Feature type of the gene expression features in the source.
+        required: true
+        choices: [GEX]
+        example: GEX
+      - name: --mod2
+        type: string
+        description: Feature type of the other modality in the source.
+        required: true
+        choices: [ADT, ATAC]
+        example: ADT
+  - name: Metadata
+    arguments:
+      - name: --dataset_id
+        type: string
+        description: A unique identifier for the dataset.
+        required: true
+  - __merge__: /src/api/arguments_dataset_metadata.yaml
+  - __merge__: /src/api/arguments_dataset_sources.yaml
+  - name: Outputs
+    arguments:
+      - name: --output
+        __merge__: /src/api/file_multimodal_raw.yaml
+        direction: output
+        required: true
+resources:
+  - type: python_script
+    path: script.py
+  - path: /src/utils/mudata_utils.py
+  - path: /src/utils/dataset_metadata.py
+  - path: /src/utils/source_keys.py
+test_resources:
+  - type: python_script
+    path: test.py
+  - path: /src/utils/dataset_metadata.py
+engines:
+  - type: docker
+    image: openproblems/base_python:1
+    setup:
+      - type: python
+        packages: ["mudata==0.4.1"]
+runners:
+  - type: executable
+  - type: nextflow
+    directives:
+      label: [highmem, midcpu, midtime]

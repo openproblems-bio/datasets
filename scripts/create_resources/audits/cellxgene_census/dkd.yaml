@@ -1,0 +1,158 @@
+id: cellxgene_census/dkd
+metadata:
+  dataset_url: https://cellxgene.cziscience.com/collections/b3e2c6e3-9b05-4da9-8f42-da38a664b45b
+  dataset_reference: [10.1038/s41467-022-32972-z]
+  dataset_source_id:
+    - "cellxgene.collection:b3e2c6e3-9b05-4da9-8f42-da38a664b45b"
+    - "geo:GSE195460"
+    - "geo:GSE151302"
+    - "geo:GSE131882"
+  dataset_source_version: "2025-11-08"
+  dataset_license: CC-BY-4.0
+  dataset_license_url: https://cellxgene.cziscience.com/docs/032__Contribute%20and%20Publish%20Data
+  dataset_data_access: open
+  dataset_genome_reference: GRCh38
+  dataset_gene_annotation: GENCODE v32 (custom pre-mRNA reference GRCh38-2020-A.premrna)
+  dataset_cell_filtering: author_filtered
+  counts_source: author
+  counts_source_description: >-
+    The authors counted all eleven snRNA-seq libraries (including those of earlier studies) with Cell Ranger v4.0 and
+    a custom pre-mRNA reference on GRCh38 and aggregated them without depth normalisation; CELLxGENE serves these raw
+    counts, which the Census stores as its raw count matrix.
+  batch_source: loader
+  batch_source_description: >-
+    Each donor is a batch: the loader copies `donor_id` of the CELLxGENE record (11 donors).
+  cell_type_source: author
+  cell_type_method: both
+  cell_type_source_description: >-
+    The authors clustered the nuclei (Louvain on Harmony-corrected SCTransform data) and annotated the clusters by the
+    expression of lineage-specific markers; at CELLxGENE curation these labels were mapped to Cell Ontology terms.
+evidence:
+  dataset_url:
+    - quote: '"collection_url":"https://cellxgene.cziscience.com/collections/b3e2c6e3-9b05-4da9-8f42-da38a664b45b"'
+      url: https://api.cellxgene.cziscience.com/curation/v1/collections/b3e2c6e3-9b05-4da9-8f42-da38a664b45b
+  dataset_reference:
+    - quote: "Publication: https://doi.org/10.1038/s41467-022-32972-z Dataset Version: https://datasets.cellxgene.cziscience.com/473d2e1c-a579-4682-96aa-b5b166d7b23e.h5ad curated and distributed by CZ CELLxGENE Discover in Collection: https://cellxgene.cziscience.com/collections/b3e2c6e3-9b05-4da9-8f42-da38a664b45b"
+      url: https://api.cellxgene.cziscience.com/curation/v1/collections/b3e2c6e3-9b05-4da9-8f42-da38a664b45b
+  dataset_source_id:
+    - quote: '{"link_name":"GSE195460","link_type":"RAW_DATA","link_url":"https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE195460"}'
+      url: https://api.cellxgene.cziscience.com/curation/v1/collections/b3e2c6e3-9b05-4da9-8f42-da38a664b45b
+    - quote: '{"link_name":"GSE151302","link_type":"RAW_DATA","link_url":"https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE151302"}'
+      url: https://api.cellxgene.cziscience.com/curation/v1/collections/b3e2c6e3-9b05-4da9-8f42-da38a664b45b
+    - quote: '{"link_name":"GSE131882","link_type":"RAW_DATA","link_url":"https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE131882"}'
+      url: https://api.cellxgene.cziscience.com/curation/v1/collections/b3e2c6e3-9b05-4da9-8f42-da38a664b45b
+    - quote: "Raw sequencing data for snATAC-seq (N = 1 control, N = 7 DKD) and snRNA-seq (N = 1 control, N = 2 DKD) is deposited in GEO under accession number “GSE195460”. Previously published raw sequencing data for snRNA-seq (N = 5 control, N = 3 DKD) and snATAC-seq (N = 5 control) are available in “GSE151302” and “GSE131882”."
+      url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC9448792/fullTextXML
+  dataset_source_version:
+    - quote: "Census schema version 2.4.0 Census build date 2025-11-08 Dataset schema version 7.0.0 Number of datasets 1845"
+      url: https://chanzuckerberg.github.io/cellxgene-census/cellxgene_census_docsite_data_release_info.html
+  dataset_license:
+    - quote: "If I choose to publish this data publicly on CELLxGENE Discover, I understand that (1) anyone will be able to access it subject to a CC-BY 4.0 license, meaning they can download, share, and use the data without restriction beyond providing attribution to the original data contributor(s)"
+      url: https://cellxgene.cziscience.com/docs/032__Contribute%20and%20Publish%20Data
+  dataset_data_access:
+    - quote: "The datasets made available in the service are publicly available and should not be personally identifiable"
+      url: https://cellxgene.cziscience.com/tos
+    - quote: "If I choose to publish this data publicly on CELLxGENE Discover, I understand that (1) anyone will be able to access it subject to a CC-BY 4.0 license"
+      url: https://cellxgene.cziscience.com/docs/032__Contribute%20and%20Publish%20Data
+    - quote: "All of the data for this manuscript have been made publicly available."
+      url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC9448792/fullTextXML
+  dataset_genome_reference:
+    - quote: "Libraries were sequenced on an Illumina Novaseq instrument, demultiplexed with bcl2fastq, and counted with cellranger v4.0 using a custom pre-mRNA GTF built on GRCh38 to include intronic reads."
+      url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC9448792/fullTextXML
+    - quote: "!Sample_data_processing = Genome_build: snRNA-seq: GRCh38-2020-A.premrna"
+      url: https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE195460&targ=gsm&form=text&view=brief
+  dataset_gene_annotation:
+    - quote: "!Sample_data_processing = Fastq files was processed with cellranger v4.0 count using a custom pre-mrna reference GRCh38-2020-A.premrna"
+      url: https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE195460&targ=gsm&form=text&view=brief
+    - quote: "GENCODE 32"
+      url: https://datasets.cellxgene.cziscience.com/473d2e1c-a579-4682-96aa-b5b166d7b23e.h5ad
+  dataset_cell_filtering:
+    - quote: "Aggregated datasets were preprocessed with Seurat v4.0.3 to remove low-quality nuclei (Features > 500, Features < 5000, RNA count < 16000, %Mitochondrial genes < 0.5, %Ribosomal protein large or small subunits < 0.3) and DoubletFinder v2.0.3 to remove heterotypic doublets (assuming 6% of barcodes represent doublets)."
+      url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC9448792/fullTextXML
+    - quote: "A total of 39,176 cells passed quality control filters and all major cell types in the kidney cortex were represented"
+      url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC9448792/fullTextXML
+  counts_source:
+    - quote: "!Sample_data_processing = Supplementary_files_format_and_content: A total of 11 snRNA-seq libraries from this repository (1 control, 2 DKD), GSE13188213 (3 control, 3 DKD), and GSE151302 (2 control; samples 4 and 5) were counted with cellranger count v4.0 and a custom pre-mrna reference on GRCh38."
+      url: https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE195460&targ=gsm&form=text&view=brief
+    - quote: "Datasets were aggregated with cellranger v4.0 without depth normalization."
+      url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC9448792/fullTextXML
+    - quote: "| scRNA-seq (UMI, e.g. 10x multiome, 10x v3, Slide-seqV2) | REQUIRED. Values MUST be de-duplicated molecule counts."
+      url: https://raw.githubusercontent.com/chanzuckerberg/single-cell-curation/main/schema/7.0.0/schema.md
+    - quote: "Per the CELLxGENE dataset schema, [all RNA assays MUST include UMI or read counts](https://github.com/chanzuckerberg/single-cell-curation/blob/main/schema/7.0.0/schema.md#x-matrix-layers). These counts MUST be encoded as `float32` in this `SOMASparseNDArray` with a fill value of zero (0), and no explicitly stored zero values."
+      url: https://raw.githubusercontent.com/chanzuckerberg/cellxgene-census/main/docs/cellxgene_census_schema.md
+  batch_source_description:
+    - quote: '"donor_id":["control_1","control_2","control_3","healthy_4","healthy_5","diabetic_1","diabetic_2","diabetic_3","diabetic_4","diabetic_5","healthy_6"]'
+      url: https://api.cellxgene.cziscience.com/curation/v1/collections/b3e2c6e3-9b05-4da9-8f42-da38a664b45b
+  cell_type_source:
+    - quote: "Clustering was performed by constructing a KNN graph with the Louvain algorithm using dimensions 1:24 and a resolution of 0.8. Dimensional reduction was performed with the RunUMAP function using dimensions 1:24 and individual clusters were annotated based on the expression of lineage-specific markers."
+      url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC9448792/fullTextXML
+  cell_type_method:
+    - quote: "individual clusters were annotated based on the expression of lineage-specific markers."
+      url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC9448792/fullTextXML
+    - quote: "To meet CELLxGENE schema requirements, the most accurate available CL term MUST be used until the new term is available."
+      url: https://raw.githubusercontent.com/chanzuckerberg/single-cell-curation/main/schema/7.0.0/schema.md
+annotation_candidates:
+  - column: author_cell_type
+    what: >-
+      The authors' own cluster labels (16: ATL, DCT1, DCT2, ENDO, FIB, ICA, ICB, LEUK, MES, PC, PEC, PODO, PT, PTVCAM1,
+      TAL1, TAL2), finer than `cell_type` (13 CL terms; e.g. DCT1/DCT2, TAL1/TAL2 and PT/PTVCAM1 are split). Present in
+      the CELLxGENE h5ad, but not in the Census obs that the loader reads.
+    source: author
+    method: both
+    evidence:
+      - quote: "Clustering was performed by constructing a KNN graph with the Louvain algorithm using dimensions 1:24 and a resolution of 0.8. Dimensional reduction was performed with the RunUMAP function using dimensions 1:24 and individual clusters were annotated based on the expression of lineage-specific markers."
+        url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC9448792/fullTextXML
+  - column: seurat_clusters
+    what: >-
+      The 21 Louvain clusters (0-20) of the authors' Seurat analysis. Present in the CELLxGENE h5ad, not in the Census
+      obs.
+    source: author
+    method: algorithmic
+    evidence:
+      - quote: "Clustering was performed by constructing a KNN graph with the Louvain algorithm using dimensions 1:24 and a resolution of 0.8."
+        url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC9448792/fullTextXML
+sensitive_columns:
+  - column: development_stage
+    what: >-
+      Exact age of the donor in years as an HsapDv term (e.g. '74-year-old stage'); in the Census obs, so the loader
+      keeps it.
+  - column: self_reported_ethnicity
+    what: Self-reported ethnicity of the donor (HANCESTRO); in the Census obs, so the loader keeps it.
+  - column: reported_diseases
+    what: >-
+      Per-donor list of medical history (e.g. kidney cancer, hypertension, sleep apnea, depressive disorder); only in
+      the CELLxGENE h5ad, not in the Census obs.
+notes: |
+  - Record: the loader reads CELLxGENE dataset e067e5ca-e53e-485f-aa8e-efd5435229c8 ("Human kidney cortex snRNA-seq
+    data from donors with and without diabetic kidney disease", 39,176 cells) of collection
+    b3e2c6e3-9b05-4da9-8f42-da38a664b45b from Census LTS 2025-11-08 (dataset schema 7.0.0). The collection record
+    fetched today was revised 2026-06-11 (schema 7.1.0, dataset version 473d2e1c-...), i.e. after that Census build,
+    so the version in the Census is an earlier one; I inspected obs of the current h5ad only. The second dataset of the
+    collection (snATAC-seq, ad0bf220-...) is not loaded.
+  - Licence: no per-dataset licence field exists in the CELLxGENE record; CC-BY-4.0 rests on the CELLxGENE submission
+    terms ("Contribute and Publish Data" page). The paper itself is CC BY 4.0 too, but that is the article licence.
+    The CELLxGENE ToS page (https://cellxgene.cziscience.com/tos) does not name a data licence.
+  - Access: the CELLxGENE record is open. The raw reads are on GEO/SRA (GSE195460 samples link to SRA; GSE151302 and
+    GSE131882 list SRP264987 / SRP199727); I saw no controlled-access statement. GEO HTML pages served a captcha, so
+    the GEO evidence uses the text views (form=text). The collection also links an HCA Data Portal project
+    (3d49e5e5-976f-44cb-b6b9-079016c31c56) and the lab website; HCA has no prefix in SOURCE_ID_PREFIXES, so it is left
+    out. GSE195443 (CUT&RUN/Omni-ATAC) is not part of this snRNA-seq dataset and is left out.
+  - Gene annotation: GENCODE v32 rests on the obs column `mapped_reference_annotation` = "GENCODE 32" in the CELLxGENE
+    h5ad (a submitter-provided column, not a schema field; the evidence URL is the h5ad file, not a web page) plus GEO
+    naming the reference "GRCh38-2020-A.premrna". Neither the paper nor GEO states the GENCODE version in prose. If
+    the maintainer only accepts web-page evidence, set `not_reported`. Note: CELLxGENE schema 7.0.0 pins feature ids
+    to GENCODE v48 (GRCh38.p14, Ensembl 114), so the Census var uses v48 Ensembl ids, while the counts were made with
+    the authors' reference.
+  - Assay: mixed, 10x 3' v3 (EFO:0009922) and 10x 5' v1 (EFO:0011025); tissue cortex of kidney (UBERON:0001225);
+    organism NCBITaxon:9606. All are in the Census obs, so no suggested_obs.
+  - is_primary_data: the record has 20,215 primary and 18,961 non-primary cells; all cells of the five controls
+    (control_1-3, healthy_4-5, i.e. earlier-published control libraries) are non-primary, so they are marked as
+    primary in another CELLxGENE dataset. The obs_value_filter does not filter on is_primary_data, so all 39,176 are
+    loaded (as intended for a single-dataset query, but worth knowing when combining datasets).
+  - Cell types: `cell_type` in the Census is the CL mapping of the authors' labels made at CELLxGENE curation
+    (curator listed: Erica Marie Rutherford). I recorded source `author`, method `both` (Louvain clustering, then
+    marker-based annotation); whether CL mapping by a curator should rather be `third_party` is for the maintainer.
+  - Batch: `obs_batch: [donor_id]`; 11 donors, one `library_uuid` per donor, so a batch is also a library. Assay is
+    confounded with donor: only healthy_6 is 10x 3' v3, the other ten are 10x 5' v1.
+  - Cell filtering: the loader additionally drops cells with < 50 genes and genes in < 5 cells (loader defaults); that
+    is not publication filtering.

@@ -1,0 +1,161 @@
+id: zenodo_slidetags/slidetags/human_cortex
+metadata:
+  dataset_url: https://singlecell.broadinstitute.org/single_cell/study/SCP2167
+  dataset_reference: [10.1038/s41586-023-06837-4]
+  dataset_source_id: ["zenodo.record:12785822"]
+  dataset_license: LicenseRef-SCP-Terms-of-Service
+  dataset_license_url: https://singlecell.broadinstitute.org/single_cell/terms_of_service
+  dataset_data_access: open
+  dataset_genome_reference: GRCh38
+  dataset_gene_annotation: not_reported
+  dataset_cell_filtering: author_filtered
+  counts_source: author
+  counts_source_description: >-
+    The authors aligned the reads to GRCh38 with Cell Ranger 6.1.2, including intronic reads, and counted UMIs per
+    nucleus with Cell Ranger count; the source does not say whether the deposited matrix is the CellBender-corrected
+    one.
+  positions_source: author
+  positions_source_description: >-
+    The authors placed each nucleus at the UMI-weighted centroid of the in situ-sequenced positions of the spatial
+    barcodes it captured, after removing noise barcodes with DBSCAN; nuclei without exactly one signal cluster have no
+    position.
+  cell_type_source: author
+  cell_type_method: both
+  cell_type_source_description: >-
+    The authors clustered the nuclei with Seurat and manually assigned each cluster a cell class (excitatory and
+    inhibitory neurons, oligodendrocytes, OPCs, astrocytes, endothelial cells, microglia) from canonical marker genes.
+evidence:
+  dataset_url:
+    - quote: "Slide-tags datasets have been deposited at the Broad Institute Single Cell Portal under the following accession numbers: SCP2162 (mouse brain), SCP2170 (mouse embryonic brain), SCP2167 (human brain), SCP2169 (human tonsil), SCP2171 (human melanoma) and SCP2176 (human melanoma multiome)."
+      url: https://www.nature.com/articles/s41586-023-06837-4
+    - quote: "Slide-tags snRNA-seq data on the human brain (5.5 x 5.5 mm)."
+      url: https://singlecell.broadinstitute.org/single_cell/study/SCP2167
+  dataset_reference:
+    - quote: "https://doi.org/10.1038/s41586-023-06837-4"
+      url: https://www.nature.com/articles/s41586-023-06837-4
+  dataset_source_id:
+    - quote: "\"title\": \"Systematic benchmarking of computational methods to identify spatially variable genes: Part 1\""
+      url: https://zenodo.org/api/records/12785822
+    - quote: "\"key\": \"slidetag_human_cortex.tar.gz\""
+      url: https://zenodo.org/api/records/12785822
+  dataset_license:
+    - quote: "All data submitted to SCP under a public study, including any names and contact info provided with the data, will be made available for unrestricted public view, redistribution and reuse."
+      url: https://singlecell.broadinstitute.org/single_cell/terms_of_service
+  dataset_data_access:
+    - quote: "Public studies generally allow anyone visiting SCP to view the study and related data, and anyone logged into SCP can download related data"
+      url: https://singlecell.broadinstitute.org/single_cell/terms_of_service
+    - quote: "\"public\":true"
+      url: https://singlecell.broadinstitute.org/single_cell/api/v1/site/studies/SCP2167
+  dataset_genome_reference:
+    - quote: "We aligned these reads to either the human GRCh38 or mouse mm10 genome while including intronic reads with --include-introns, and quantified gene counts as UMIs using Cell Ranger count (10x Genomics)."
+      url: https://www.nature.com/articles/s41586-023-06837-4
+  dataset_cell_filtering:
+    - quote: "We did not assign spatial positions to nuclei with all spatial barcodes denoted noise, or to nuclei with multiple signal clusters."
+      url: https://www.nature.com/articles/s41586-023-06837-4
+    - quote: "The matrix was subsetted down to cells that had exactly one DBSCAN location and fewer than 5% mitochondrial UMIs"
+      url: https://www.nature.com/articles/s41586-023-06837-4
+    - quote: "4067 total cells"
+      url: https://singlecell.broadinstitute.org/single_cell/study/SCP2167
+  counts_source:
+    - quote: "We used Cell Ranger (v.6.1.2)"
+      url: https://www.nature.com/articles/s41586-023-06837-4
+    - quote: "We aligned these reads to either the human GRCh38 or mouse mm10 genome while including intronic reads with --include-introns, and quantified gene counts as UMIs using Cell Ranger count (10x Genomics)."
+      url: https://www.nature.com/articles/s41586-023-06837-4
+    - quote: "For mouse embryo, human brain, tonsil and melanoma, we used CellBender v.0.2.0 for background noise correction and cell calling"
+      url: https://www.nature.com/articles/s41586-023-06837-4
+  positions_source:
+    - quote: "We did not assign spatial positions to nuclei with all spatial barcodes denoted noise, or to nuclei with multiple signal clusters."
+      url: https://www.nature.com/articles/s41586-023-06837-4
+    - quote: "From the remaining nuclei with one distinct spatial barcode signal cluster, we filtered out noise spatial barcodes and computed a UMI-weighted centroid of spatial barcode coordinates in the signal cluster."
+      url: https://www.nature.com/articles/s41586-023-06837-4
+  cell_type_source:
+    - quote: "The output generated by Cell Ranger was filtered by CellBender and read into R (v.4.2.2)."
+      url: https://www.nature.com/articles/s41586-023-06837-4
+    - quote: "Each cluster was assigned a cell class (excitatory neuron, inhibitory neuron, oligodendrocyte, OPC, Astroce, endothelial cell, microglia) by plotting canonical cell type marker genes on the UMAP and manually assigning each cluster a cell type."
+      url: https://www.nature.com/articles/s41586-023-06837-4
+  cell_type_method:
+    - quote: "Each cluster was assigned a cell class (excitatory neuron, inhibitory neuron, oligodendrocyte, OPC, Astroce, endothelial cell, microglia) by plotting canonical cell type marker genes on the UMAP and manually assigning each cluster a cell type."
+      url: https://www.nature.com/articles/s41586-023-06837-4
+suggested_obs:
+  disease_ontology_term_id:
+    value: "PATO:0000461"
+    label: normal
+    evidence:
+      - quote: "Post-mortem autopsy tissue (Brodmann area 9 cortex) from a healthy, older, female, control individual was obtained from the University of Miami Brain Endowment Bank at the Miller School of Medicine."
+        url: https://www.nature.com/articles/s41586-023-06837-4
+      - quote: "{\"name\":\"disease__ontology_label\",\"type\":\"group\",\"values\":[\"normal\"]"
+        url: https://singlecell.broadinstitute.org/single_cell/api/v1/studies/SCP2167/explore
+notes: |
+  Decided by the orchestrator on 2026-12-08, for the maintainer to confirm at the metadata review: the licence is LicenseRef-SCP-Terms-of-Service, since the portal states
+  terms for every public study and the study states no licence of its own (the auditor had left NOASSERTION, see
+  "Licence" below); and the re-host that the loader downloads from is listed in dataset_source_id.
+
+  Zenodo re-host. Record 12785822 ("Systematic benchmarking of computational methods to identify spatially variable
+  genes: Part 1", creator Zhijian Li, Broad Institute of MIT and Harvard, published 2024-07-19) is the data deposit of
+  a benchmark of spatially-variable-gene methods, not of the Slide-tags authors. Its description: "Here, we present a
+  systematic evaluation of 14 methods using 60 simulated datasets generated by four different simulation strategies,
+  12 real-world transcriptomics, and three spatial ATAC-seq datasets." (https://zenodo.org/api/records/12785822). It
+  declares the licence "Creative Commons Attribution 4.0 International" (https://zenodo.org/records/12785822, fetched
+  with WebFetch; the plain HTML was blocked by a 403, the API gives `"license": {"id": "cc-by-4.0"}`). That CC-BY-4.0
+  is the re-host's declaration and is not used as dataset_license. The record lists no related works and links no
+  source for the Slide-tags files; WebFetch reported that a newer version of the record exists.
+
+  Are the re-host files the authors' files? Almost certainly unchanged copies of SCP2167, but not proven by checksum.
+  The four data files of slidetag_human_cortex.tar.gz have exactly the byte sizes of the SCP2167 study files
+  (https://singlecell.broadinstitute.org/single_cell/api/v1/site/studies/SCP2167): matrix.mtx.gz 115839328,
+  features.tsv.gz 333437, barcodes.tsv.gz 70357, and spatial.csv 267763 = SCP's humancortex_spatial.csv (renamed). The
+  tar's macOS xattrs (kMDItemWhereFroms) record that the files were downloaded from a local Jupyter server path
+  `2023_03_SVGBenchmarking/data/reference_data/41_slide_tag_human_cortex/humancortex_spatial.csv`, i.e. the file name
+  of SCP. spatial.csv has SCP's two-row header (NAME/TYPE), 4,067 rows like SCP's "4067 total cells", and the same
+  7 cell_type values as SCP's annotation (Excitatory, Inhibitory, Oligo, OPC, Astrocyte, Endothelial, Microglia). The
+  matrix header says `"software_version": "cellranger-6.1.2"`, integer counts, 36,601 genes x 14,165 barcodes. SCP
+  files were not downloaded (SCP downloads need a sign-in), so no checksum comparison.
+
+  dataset_url and source id. The original record is SCP2167 on the Broad Single Cell Portal (named for the human
+  brain in the paper's data availability). SCP has no prefix in SOURCE_ID_PREFIXES (Bioregistry does not seem to have
+  one either; not checked), so dataset_source_id is left out: the maintainer may add a prefix for SCP (`scp:SCP2167`)
+  or use the re-host `zenodo.record:12785822` (not done, since it is not the authors' deposit). No human raw reads
+  are deposited: the paper only names GEO GSE244355 for "Raw and processed mouse data".
+
+  Licence. SCP2167's page states no licence. The SCP Terms of Service
+  (https://singlecell.broadinstitute.org/single_cell/terms_of_service) say "All data submitted to SCP under a public
+  study, including any names and contact info provided with the data, will be made available for unrestricted public
+  view, redistribution and reuse." and "The content hosted on SCP is experimental / academic in nature, and should only
+  be used for research purposes." These are portal terms, not a licence stated for this data, so NOASSERTION. The
+  maintainer may decide to use `LicenseRef-SCP-Terms-of-Service` with that URL. The paper's CC-BY-4.0 is for the
+  article only.
+
+  Data access: open. SCP2167 is public (`"public":true`); download needs a free Google sign-in, not an application.
+
+  WHICH RUN / WHICH DONOR (maintainer must decide). SCP2167 is "Slide-tags snRNA-seq data on the human brain (5.5 x 5.5
+  mm)" with 4,067 cells, and adds "Due to temporary portal issues, we have made the 1 cm x 1 cm human brain data
+  available here: https://drive.google.com/drive/folders/147DzSx1O4kiAt_mOALsYi56lrw0v1YRt?usp=sharing". The paper's
+  Figure 2 is the 100 mm2 (1 cm x 1 cm) region with 17,441 nuclei, "region of the human prefrontal cortex from a
+  neurotypical donor aged 78 years". So this dataset is NOT the Figure 2 run. Supplementary Table 4
+  (41586_2023_6837_MOESM7_ESM.xlsx) lists four human cortex runs: Run 1 donor A, Run 2 donor B, "Run 3 (Biorxiv Figure
+  2 - https://doi.org/10.1101/2023.04.01.535228)" donor B, "Run 4 (Figure 2)" donor B. The 5.5 x 5.5 mm SCP2167 run is
+  plausibly Run 3 (bioRxiv Figure 2), and thus donor B, the same donor as Figure 2, but I found no sentence that says
+  so: bioRxiv (HTML, JATS XML) returned 403/Cloudflare, and Europe PMC (PPR639669) has no full text. The launch
+  description "from a neurotypical donor aged 78 years" is therefore not supported for this record; the maintainer
+  should verify it or remove the age. The cell-type and position methods quoted are those of the paper's
+  "Human brain analysis" and "Slide-tags data preprocessing" sections, which the paper does not tie to one run; the
+  7 cell_type values match the 7 classes of that section exactly.
+
+  Cell type method `both`: Seurat clustering (algorithmic), then each cluster manually assigned a class by canonical
+  marker genes. The neuron subtypes (label transfer with Harmony from a published human cortex dataset) and the layer
+  assignment (L1-2, L3-5, L6, WM; manually drawn boundaries) described in the paper are not in SCP2167's annotations
+  (its explore API lists only `cell_type`/`cluster` with the 7 classes) nor in the tarball, so they are no candidates.
+
+  Donor. The paper: "Post-mortem autopsy tissue (Brodmann area 9 cortex) from a healthy, older, female, control
+  individual was obtained from the University of Miami Brain Endowment Bank at the Miller School of Medicine." and
+  "Tissue was collected in accordance with the standard patient informed consent procedures of the Brain Endowment
+  Bank in effect at the time of collection and subject to approval or an exemption determination by their
+  Institutional Review Board." The tarball has no donor columns. SCP2167's metadata file (not in the tarball, not read
+  by the loader) has donor_id (`human_cortex1`), sex (`female`), disease (normal), organ (UBERON_0000956 cerebral
+  cortex), library_preparation_protocol (EFO_0009922, 10x 3' v3), species, biosample_id; no age.
+
+  Gene annotation: not_reported. The 36,601 features would match 10x's GRCh38-2020-A reference, but no page says so.
+
+  Tissue. The launch writes UBERON:0000451 "prefrontal cortex" (label checked on OLS). The paper says "Brodmann area 9
+  cortex"; OLS has UBERON:0013540 "Brodmann (1909) area 9", a more specific option. SCP's organ is UBERON:0000956.
+  Positions: x spans 366-5,909 and y 281-5,750, consistent with micrometers over the 5.5 x 5.5 mm puck; no page states units.

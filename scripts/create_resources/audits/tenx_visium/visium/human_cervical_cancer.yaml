@@ -1,0 +1,159 @@
+id: tenx_visium/visium/human_cervical_cancer
+metadata:
+  dataset_url: https://www.10xgenomics.com/datasets/human-cervical-cancer-1-standard
+  dataset_license: CC-BY-4.0
+  dataset_license_url: https://www.10xgenomics.com/datasets/human-cervical-cancer-1-standard
+  dataset_data_access: open
+  dataset_genome_reference: GRCh38
+  dataset_gene_annotation: GENCODE v32 (10x Genomics reference GRCh38-2020-A)
+  dataset_cell_filtering: unfiltered
+  he_image_source: vendor
+  he_image_source_description: >-
+    For this 10x Genomics demonstration dataset, a 5 µm FFPE section of a cervical squamous cell carcinoma (tissue
+    purchased from Discovery Life Sciences) was H&E-stained and imaged with a brightfield camera at 20x; Space Ranger
+    1.3.0 downsampled this image to the high-resolution image.
+  positions_source: vendor
+  positions_source_description: >-
+    Space Ranger 1.3.0, run by 10x Genomics, placed the spots on the H&E image and called 2,781 of the 4,992 spots of
+    the capture area under tissue; the page offers no manual alignment file, so whether the fiducials and the tissue
+    were selected by hand is not documented.
+  counts_source: vendor
+  counts_source_description: >-
+    10x Genomics counted UMIs per spot with Space Ranger 1.3.0 (`spaceranger count`) against the Visium Human
+    Transcriptome Probe Set on reference GRCh38-2020-A, with probe filtering on; the matrix holds the 2,781 spots under
+    tissue.
+evidence:
+  dataset_url:
+    - quote: "Spatial Gene Expression dataset analyzed using Space Ranger 1.3.0"
+      url: https://web.archive.org/web/20260710145009/https://www.10xgenomics.com/datasets/human-cervical-cancer-1-standard
+    - quote: "\"title\":\"Feature / barcode matrix HDF5 (filtered)\",\"url\":\"https://cf.10xgenomics.com/samples/spatial-exp/1.3.0/Visium_FFPE_Human_Cervical_Cancer/Visium_FFPE_Human_Cervical_Cancer_filtered_feature_bc_matrix.h5\""
+      url: https://web.archive.org/web/20260710145009/https://www.10xgenomics.com/datasets/human-cervical-cancer-1-standard
+    - quote: "\"title\":\"Spatial imaging data\",\"url\":\"https://cf.10xgenomics.com/samples/spatial-exp/1.3.0/Visium_FFPE_Human_Cervical_Cancer/Visium_FFPE_Human_Cervical_Cancer_spatial.tar.gz\""
+      url: https://web.archive.org/web/20260710145009/https://www.10xgenomics.com/datasets/human-cervical-cancer-1-standard
+  dataset_license:
+    - quote: "This dataset is licensed under the Creative Commons Attribution 4.0 International (CC BY 4.0) license."
+      url: https://web.archive.org/web/20260710145009/https://www.10xgenomics.com/datasets/human-cervical-cancer-1-standard
+  dataset_data_access:
+    - quote: "\"title\":\"Feature / barcode matrix HDF5 (filtered)\",\"url\":\"https://cf.10xgenomics.com/samples/spatial-exp/1.3.0/Visium_FFPE_Human_Cervical_Cancer/Visium_FFPE_Human_Cervical_Cancer_filtered_feature_bc_matrix.h5\""
+      url: https://web.archive.org/web/20260710145009/https://www.10xgenomics.com/datasets/human-cervical-cancer-1-standard
+    - quote: "\"title\":\"Spatial imaging data\",\"url\":\"https://cf.10xgenomics.com/samples/spatial-exp/1.3.0/Visium_FFPE_Human_Cervical_Cancer/Visium_FFPE_Human_Cervical_Cancer_spatial.tar.gz\""
+      url: https://web.archive.org/web/20260710145009/https://www.10xgenomics.com/datasets/human-cervical-cancer-1-standard
+  dataset_genome_reference:
+    - quote: "#reference_genome=GRCh38"
+      url: https://cf.10xgenomics.com/samples/spatial-exp/1.3.0/Visium_FFPE_Human_Cervical_Cancer/Visium_FFPE_Human_Cervical_Cancer_probe_set.csv
+    - quote: "[\"Transcriptome\", \"GRCh38-2020-A\"]"
+      url: https://cf.10xgenomics.com/samples/spatial-exp/1.3.0/Visium_FFPE_Human_Cervical_Cancer/Visium_FFPE_Human_Cervical_Cancer_web_summary.html
+  dataset_gene_annotation:
+    - quote: "#reference_version=2020-A"
+      url: https://cf.10xgenomics.com/samples/spatial-exp/1.3.0/Visium_FFPE_Human_Cervical_Cancer/Visium_FFPE_Human_Cervical_Cancer_probe_set.csv
+    - quote: "[\"Reference Path\", \"/mnt/scratch2/spaceranger-1.3.0/refdata-gex-GRCh38-2020-A\"]"
+      url: https://cf.10xgenomics.com/samples/spatial-exp/1.3.0/Visium_FFPE_Human_Cervical_Cancer/Visium_FFPE_Human_Cervical_Cancer_web_summary.html
+    - quote: "Human GRCh38 (GENCODE v32/Ensembl98)"
+      url: https://web.archive.org/web/20260618102639/https://www.10xgenomics.com/support/software/cell-ranger/latest/release-notes/cr-reference-release-notes
+    - quote: "Transcriptome annotations updated from Ensembl 93 to GENCODE v32 (human) and vM23 (mouse), which are equivalent to Ensembl 98."
+      url: https://web.archive.org/web/20260618102639/https://www.10xgenomics.com/support/software/cell-ranger/latest/release-notes/cr-reference-release-notes
+  dataset_cell_filtering:
+    - quote: "Contains only tissue-associated barcodes. For Visium probe-based assays, genes not in the filtered probe set are removed from the filtered matrix by default."
+      url: https://web.archive.org/web/20260516175846/https://www.10xgenomics.com/support/software/space-ranger/2.1/analysis/outputs/space-ranger-feature-barcode-matrices
+    - quote: "Spots detected under tissue: 2,781"
+      url: https://web.archive.org/web/20260710145009/https://www.10xgenomics.com/datasets/human-cervical-cancer-1-standard
+    - quote: "\"filtered_bcs_transcriptome_union\": {\"threshold\": \"pass\", \"metric\": \"2,781\", \"name\": \"Number of Spots Under Tissue\"}"
+      url: https://cf.10xgenomics.com/samples/spatial-exp/1.3.0/Visium_FFPE_Human_Cervical_Cancer/Visium_FFPE_Human_Cervical_Cancer_web_summary.html
+  he_image_source:
+    - quote: "5 µm section from squamous cell carcinoma of human cervical cancer. FFPE tissue purchased from Discovery Life Sciences."
+      url: https://web.archive.org/web/20260710145009/https://www.10xgenomics.com/datasets/human-cervical-cancer-1-standard
+    - quote: "\"stainingMethods\":[\"H\\u0026E\"]"
+      url: https://web.archive.org/web/20260710145009/https://www.10xgenomics.com/datasets/human-cervical-cancer-1-standard
+    - quote: "Brightfield camera, Magnification: 20x"
+      url: https://web.archive.org/web/20260710145009/https://www.10xgenomics.com/datasets/human-cervical-cancer-1-standard
+  positions_source:
+    - quote: "[\"Pipeline Version\", \"spaceranger-1.3.0\"]"
+      url: https://cf.10xgenomics.com/samples/spatial-exp/1.3.0/Visium_FFPE_Human_Cervical_Cancer/Visium_FFPE_Human_Cervical_Cancer_web_summary.html
+    - quote: "\"filtered_bcs_transcriptome_union\": {\"threshold\": \"pass\", \"metric\": \"2,781\", \"name\": \"Number of Spots Under Tissue\"}"
+      url: https://cf.10xgenomics.com/samples/spatial-exp/1.3.0/Visium_FFPE_Human_Cervical_Cancer/Visium_FFPE_Human_Cervical_Cancer_web_summary.html
+  counts_source:
+    - quote: "Spatial Gene Expression dataset analyzed using Space Ranger 1.3.0"
+      url: https://web.archive.org/web/20260710145009/https://www.10xgenomics.com/datasets/human-cervical-cancer-1-standard
+    - quote: "[\"Pipeline Version\", \"spaceranger-1.3.0\"]"
+      url: https://cf.10xgenomics.com/samples/spatial-exp/1.3.0/Visium_FFPE_Human_Cervical_Cancer/Visium_FFPE_Human_Cervical_Cancer_web_summary.html
+    - quote: "[\"Probe Set Name\", \"Visium Human Transcriptome Probe Set\"]"
+      url: https://cf.10xgenomics.com/samples/spatial-exp/1.3.0/Visium_FFPE_Human_Cervical_Cancer/Visium_FFPE_Human_Cervical_Cancer_web_summary.html
+    - quote: "[\"Probe Filter Mode\", \"On\"]"
+      url: https://cf.10xgenomics.com/samples/spatial-exp/1.3.0/Visium_FFPE_Human_Cervical_Cancer/Visium_FFPE_Human_Cervical_Cancer_web_summary.html
+annotation_candidates:
+  - column: analysis/clustering (graph-based and k-means clusters.csv files; tarball not downloaded, paths not checked)
+    what: >-
+      Space Ranger's automated clusters of the spots, in the separate analysis tarball
+      (`Visium_FFPE_Human_Cervical_Cancer_analysis.tar.gz`) that the loader does not download; not verified by anyone,
+      so not ground truth
+    source: vendor
+    method: algorithmic
+    evidence:
+      - quote: "\"title\":\"Clustering analysis\""
+        url: https://web.archive.org/web/20260710145009/https://www.10xgenomics.com/datasets/human-cervical-cancer-1-standard
+      - quote: "These are the assignments of each spot-barcode to clusters by an automated clustering algorithm."
+        url: https://cf.10xgenomics.com/samples/spatial-exp/1.3.0/Visium_FFPE_Human_Cervical_Cancer/Visium_FFPE_Human_Cervical_Cancer_web_summary.html
+suggested_obs:
+  disease_ontology_term_id:
+    value: "MONDO:0006143"
+    label: cervical squamous cell carcinoma
+    evidence:
+      - quote: "5 µm section from squamous cell carcinoma of human cervical cancer. FFPE tissue purchased from Discovery Life Sciences."
+        url: https://web.archive.org/web/20260710145009/https://www.10xgenomics.com/datasets/human-cervical-cancer-1-standard
+      - quote: "Cervical Cancer, Invasive. Squamous cell carcinoma T1bN0M0 IB"
+        url: https://web.archive.org/web/20260710145009/https://www.10xgenomics.com/datasets/human-cervical-cancer-1-standard
+notes: |
+  Pages read. The dataset page is quoted from the local raw Internet Archive copy (snapshot 2026-07-10) that the
+  orchestrator fetched; its archive URL is the evidence URL. Its file list (`filesetMap`) links exactly the two files the
+  launch entry downloads (1.3.0/Visium_FFPE_Human_Cervical_Cancer filtered_feature_bc_matrix.h5 and spatial.tar.gz),
+  Space Ranger 1.3.0. The web_summary.html, metrics_summary.csv and probe_set.csv on cf.10xgenomics.com were
+  downloaded and are quoted directly. 10x reference release notes and the feature-barcode-matrix page are quoted from
+  the cached Internet Archive copies.
+
+  dataset_reference: left out; the page cites no publication, only the generic "10x citation guidelines". There is no
+  entry for this dataset in common/library.bib; the maintainer could add a @misc entry for the page.
+  dataset_source_id: left out; 10x Genomics has no prefix in SOURCE_ID_PREFIXES. dataset_source_version: left out (the
+  page is not versioned; Space Ranger 1.3.0 is in the counts description).
+
+  Licence: stated on the dataset page itself, linking https://creativecommons.org/licenses/by/4.0/.
+
+  Data access: human tissue; the page offers every file (FASTQs, BAM, matrices, images) as direct cf.10xgenomics.com
+  links without an application, so `open`. The FASTQs and BAM (raw reads) are also openly listed.
+
+  Gene annotation: web summary and probe-set header name the 10x reference GRCh38-2020-A; that it is GENCODE v32
+  (= Ensembl 98) comes from 10x's Cell Ranger reference release notes (the reference packages are shared with Space
+  Ranger).
+
+  Gene panel: left out, as in the pilot. The assay is probe-based but whole-transcriptome ("Visium Human Transcriptome
+  Probe Set", panel_type=predesigned, 17,943 panel genes per metrics_summary.csv). If probe-based assays should name
+  their probe set, the value would be "Visium Human Transcriptome Probe Set" (no version in the CSV header).
+
+  Positions and cell filtering: the loader reads the filtered matrix, the 2,781 spots Space Ranger called under tissue
+  (fraction 0.557 of the 4,992 spots of the capture area per metrics_summary.csv), so `unfiltered`. Unlike the pilot,
+  this page's file list has no "Manual alignment file" (the generic fileset template mentions alignment_file.json, but
+  the dataset's own file list does not, and the URL
+  .../Visium_FFPE_Human_Cervical_Cancer_alignment_file.json answers 403 AccessDenied), and the web summary does not say
+  whether fiducial alignment or tissue detection was manual. So whether a person selected the spots under tissue is
+  not documented; Space Ranger's automatic detection is the default but no page states it for this sample. The web
+  summary records "Image Reorientation: Rotation + Mirror".
+
+  H&E image: the page does not say in so many words who stained and imaged the section; it is a 10x Genomics
+  demonstration dataset whose tissue was "purchased from Discovery Life Sciences", stained H&E, imaged with a
+  "Brightfield camera, Magnification: 20x" (no microscope model given). Source `vendor` is the reading of the 10x page
+  as describing 10x's own experiment. Only the JPG input image is listed (no TIFF). The downloaded spatial.tar.gz (md5
+  b3c5405f1606089967de4f965dde1f78, as on the page) has tissue_hires_image.png of 2000 x 1846 px with
+  tissue_hires_scalef 0.1453, i.e. a downsample of a ~13,800 px full-resolution image; it also holds
+  aligned_fiducials.jpg and detected_tissue_image.jpg (Space Ranger's own fiducial and tissue detection outputs), and
+  tissue_positions_list.csv marks 2,781 of 4,992 spots in tissue.
+
+  Tissue provenance (no donor columns in the dataset): FFPE block C00084155.1a from Discovery Life Sciences; diagnosis
+  "Cervical Cancer, Invasive. Squamous cell carcinoma T1bN0M0 IB" (page). Page metadata: anatomical entity Cervix,
+  disease state "cervical cancer", preservation FFPE, published 2022-03-28. No sensitive columns in the loaded data.
+
+  Launch entry compared with the page: the description matches the page's first paragraph and the summary matches the
+  web summary's "Sample Description" verbatim. Tissue UBERON:0000002 "uterine cervix" (OLS4 label; synonym "cervix")
+  matches the page's "Cervix". Assay EFO:0022857 "Visium Spatial Gene Expression V1" (OLS4: manual sample placement,
+  4,992 spots in a 6.5 mm capture area) is consistent with the web summary's chemistry "Spatial 3' v1", slide
+  V10L13-019-A1 and the 4,992 spots; the term does not distinguish the FFPE probe-based variant. Species human matches
+  NCBITaxon:9606. No suggested_obs. The launch has no disease field; the page's diagnosis (cervical squamous cell
+  carcinoma) could be recorded if the schema gets one.

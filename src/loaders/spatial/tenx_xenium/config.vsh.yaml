@@ -1,0 +1,65 @@
+__merge__: /src/api/comp_spatial_loader.yaml
+name: tenx_xenium
+namespace: loaders/spatial
+description: |
+  Load the output of 10x Xenium Onboard Analysis as a raw spatial dataset: the morphology image,
+  the vendor cell and nucleus segmentation (masks and polygons), the transcripts with their
+  assignment to cells, and a table of the gene expression counts per cell, with the cell types and
+  other annotations of a file when one is given.
+
+  What Xenium Onboard Analysis or the instrument made is the vendor's, and its annotations (the
+  segmentations and the assignment of transcripts to cells) are `algorithmic`; their descriptions
+  name the software and its version. An argument replaces any of these: `--cell_segmentation_source`
+  `author` with its `--cell_segmentation_method` and `--cell_segmentation_source_description`, for
+  example. The source of the counts is always given. With an annotations file, who made the cell
+  types and how is given too, and the cell types are ground truth when their `--cell_type_method`
+  is `manual` or `both`; without one, the arguments of cell types and annotation columns are refused.
+argument_groups:
+  - name: Inputs
+    arguments:
+      - name: --input
+        type: file
+        direction: input
+        description: |
+          The output of Xenium Onboard Analysis, as a zip, a `.tar.gz` or a directory. It must have
+          exactly one folder with an `experiment.xenium`, at any depth. An output in which Xenium Ranger imported
+          outlines (`import-segmentation`) is refused, since they may not be from the vendor.
+          In a Nextflow workflow this can also be a URL of the zip or `.tar.gz`, which Nextflow downloads.
+        required: true
+        example: https://cf.10xgenomics.com/samples/xenium/4.0.0/Xenium_V1_Human_Ovary_tiny/Xenium_V1_Human_Ovary_tiny_outs.zip
+      - name: --input_annotations
+        type: file
+        direction: input
+        description: |
+          A CSV file, optionally gzipped, with one row per annotated cell. The rows are joined to the cells by
+          cell id. Cells without a row get missing values; a row whose cell is not in the data is an error.
+          In a Nextflow workflow this can also be a URL, which Nextflow downloads.
+          Goes together with `--cell_type_column`. Without either, the dataset has no annotations: only the
+          output of the vendor, whose `ground_truth_level` is `none` unless an argument says otherwise.
+        required: false
+        example: annotations.csv.gz
+  - __merge__: /src/api/arguments_xenium_annotations.yaml
+resources:
+  - type: python_script
+    path: script.py
+  - path: /src/utils/spatialdata_utils.py
+  - path: /src/utils/spatial_ground_truth.py
+  - path: /src/utils/dataset_metadata.py
+test_resources:
+  - type: python_script
+    path: test.py
+  - path: /src/utils/spatialdata_utils.py
+  - path: /src/utils/spatial_ground_truth.py
+  - path: /src/utils/dataset_metadata.py
+  - path: /src/utils/spatialdata_test_data.py
+engines:
+  - type: docker
+    image: openproblems/base_python_spatial:1
+    setup:
+      - type: python
+        packages: ["spatialdata-io==0.7.1"]
+runners:
+  - type: executable
+  - type: nextflow
+    directives:
+      label: [highmem, midcpu, midtime]

@@ -1175,9 +1175,12 @@ def spec_for(artifact):
 
 
 def modality_for(artifact):
-  """The modality of an artifact, from the first part of its key."""
-  first = artifact.key.split("/", 1)[0] if artifact.key else None
-  return first if first in MODALITIES else None
+  """The modality of an artifact, from the start of its key: `datasets/<modality>/...`, or `<modality>/...` for the
+  datasets published before the `datasets/` prefix."""
+  parts = artifact.key.split("/") if artifact.key else []
+  if parts[:1] == ["datasets"]:
+    parts = parts[1:]
+  return parts[0] if parts and parts[0] in MODALITIES else None
 
 
 def _has_format_schema(artifact, spec_path):

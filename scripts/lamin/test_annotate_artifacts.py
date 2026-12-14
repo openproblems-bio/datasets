@@ -493,6 +493,11 @@ def test_spatial_keys():
   Artifact.key = "spatial/vannan2025_lung_xenium/raw.spatialdata.zarr"
   assert annotate_artifacts.spec_for(Artifact) == REPO_ROOT / "src/api/file_spatial_raw.yaml"
   assert annotate_artifacts.modality_for(Artifact) == "spatial"
+  Artifact.key = "datasets/spatial/vannan2025_lung_xenium/raw.spatialdata.zarr"
+  assert annotate_artifacts.spec_for(Artifact) == REPO_ROOT / "src/api/file_spatial_raw.yaml"
+  assert annotate_artifacts.modality_for(Artifact) == "spatial"
+  Artifact.key = "datasets/other/raw.spatialdata.zarr"
+  assert annotate_artifacts.modality_for(Artifact) is None
 
 
 @pytest.mark.parametrize("spec", ["src/api/file_spatial_raw.yaml", "src/api/file_spatial_dataset.yaml"])

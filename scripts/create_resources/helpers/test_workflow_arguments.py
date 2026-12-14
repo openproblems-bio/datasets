@@ -78,9 +78,9 @@ def test_load_params_are_arguments(workflow, dataset_id):
 
 
 @pytest.mark.parametrize("workflow,key", [
-  ("scrnaseq/process_scrnaseq", "scrnaseq/cellxgene_census/hlca/raw.anndata.zarr"),
-  ("multimodal/process_multimodal", "multimodal/openproblems_neurips2021/bmmc_cite/raw.mudata.zarr"),
-  ("spatial/process_spatial", "spatial/tenx_xenium/xenium/mouse_brain_rep1/raw.spatialdata.zarr"),
+  ("scrnaseq/process_scrnaseq", "datasets/scrnaseq/cellxgene_census/hlca/raw.anndata.zarr"),
+  ("multimodal/process_multimodal", "datasets/multimodal/openproblems_neurips2021/bmmc_cite/raw.mudata.zarr"),
+  ("spatial/process_spatial", "datasets/spatial/tenx_xenium/xenium/mouse_brain_rep1/raw.spatialdata.zarr"),
 ])
 def test_process_params_are_arguments(workflow, key):
   arguments = workflow_arguments(workflow)

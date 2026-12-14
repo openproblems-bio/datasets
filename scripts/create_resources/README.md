@@ -4,8 +4,8 @@ The scripts in this directory build the full OpenProblems datasets on the de.NBI
 
 Building a dataset takes two steps, each a Nextflow run of this repository launched through Seqera from the `build/main` branch:
 
-1. A load script runs the loader of a source and publishes the raw datasets, e.g. `scrnaseq/cellxgene_census/hlca/raw.anndata.zarr`.
-2. `process_datasets.py` processes the latest raw dataset of every id in a modality and publishes the common datasets, e.g. `scrnaseq/cellxgene_census/hlca/dataset.anndata.zarr`. It reads each raw dataset by its artifact uid, so LaminDB links the two.
+1. A load script runs the loader of a source and publishes the raw datasets, e.g. `datasets/scrnaseq/cellxgene_census/hlca/raw.anndata.zarr`. Full datasets are published under `datasets/<modality>/`, since other repositories publish to the same instances; test resources are under `resources_test/datasets/`.
+2. `process_datasets.py` processes the latest raw dataset of every id in a modality and publishes the common datasets, e.g. `datasets/scrnaseq/cellxgene_census/hlca/dataset.anndata.zarr`. It reads each raw dataset by its artifact uid, so LaminDB links the two.
 
 | Script | Workflow | Datasets |
 |---|---|---|
@@ -46,9 +46,9 @@ uv run scripts/create_resources/process_datasets.py multimodal
 uv run scripts/create_resources/process_datasets.py spatial
 
 # once the process runs have finished: annotate
-uv run scripts/lamin/annotate_artifacts.py --instance openproblems-bio/openproblems-staging --key-prefix scrnaseq/
-uv run scripts/lamin/annotate_artifacts.py --instance openproblems-bio/openproblems-staging --key-prefix multimodal/
-uv run scripts/lamin/annotate_artifacts.py --instance openproblems-bio/openproblems-staging --key-prefix spatial/
+uv run scripts/lamin/annotate_artifacts.py --instance openproblems-bio/openproblems-staging --key-prefix datasets/scrnaseq/
+uv run scripts/lamin/annotate_artifacts.py --instance openproblems-bio/openproblems-staging --key-prefix datasets/multimodal/
+uv run scripts/lamin/annotate_artifacts.py --instance openproblems-bio/openproblems-staging --key-prefix datasets/spatial/
 ```
 
 Every script takes these options:
@@ -172,4 +172,4 @@ The Nextflow config is [`common/nextflow_helpers/labels_denbi.config`](../../com
 
 ## Versions
 
-Publishing a dataset again with the same content gives the same artifact. Publishing it with different content creates a new version, but nf-lamin currently overwrites the files of the previous version ([laminlabs/nf-lamin#78](https://github.com/laminlabs/nf-lamin/issues/78)), so only rerun a dataset on purpose until that is resolved. A launch to `openproblems-bio/openproblems`, also a dry run, therefore first looks up the keys it would publish, e.g. `scrnaseq/openproblems_op3/raw.anndata.zarr`, and refuses if one exists, unless `--allow-existing` is given. This lookup needs `lamindb`, e.g. `uv run --with 'lamindb[aws]' scripts/create_resources/...`; launches to staging skip it.
+Publishing a dataset again with the same content gives the same artifact. Publishing it with different content creates a new version, but nf-lamin currently overwrites the files of the previous version ([laminlabs/nf-lamin#78](https://github.com/laminlabs/nf-lamin/issues/78)), so only rerun a dataset on purpose until that is resolved. A launch to `openproblems-bio/openproblems`, also a dry run, therefore first looks up the keys it would publish, e.g. `datasets/scrnaseq/openproblems_op3/raw.anndata.zarr`, and refuses if one exists, unless `--allow-existing` is given. This lookup needs `lamindb`, e.g. `uv run --with 'lamindb[aws]' scripts/create_resources/...`; launches to staging skip it.

@@ -82,7 +82,7 @@ def test_large_config(tmp_path):
 
 def test_params_publish_to_lamin(tmp_path):
   params = yaml.safe_load(launch(tmp_path, params={"param_list": [{"id": "foo"}], "publish_dir": "s3://elsewhere"}).params.read_text())
-  assert params["publish_dir"] == "lamin://openproblems-bio/openproblems-staging?prefix=scrnaseq"
+  assert params["publish_dir"] == "lamin://openproblems-bio/openproblems-staging?prefix=datasets/scrnaseq"
   assert params["param_list"] == [{"id": "foo"}]
 
 
@@ -107,12 +107,12 @@ def test_other_instance_refused(tmp_path, monkeypatch):
 def test_other_instance_allowed(tmp_path, monkeypatch):
   monkeypatch.setenv("ALLOW_INSTANCE", "1")
   params = yaml.safe_load(launch(tmp_path, instance="openproblems/data", prefix="multimodal").params.read_text())
-  assert params["publish_dir"] == "lamin://openproblems/data?prefix=multimodal"
+  assert params["publish_dir"] == "lamin://openproblems/data?prefix=datasets/multimodal"
 
 
 def test_spatial_prefix(tmp_path):
   params = yaml.safe_load(launch(tmp_path, workflow="spatial/load_tenx_xenium", prefix="spatial").params.read_text())
-  assert params["publish_dir"] == "lamin://openproblems-bio/openproblems-staging?prefix=spatial"
+  assert params["publish_dir"] == "lamin://openproblems-bio/openproblems-staging?prefix=datasets/spatial"
 
 
 @pytest.mark.parametrize("workflow,load", [
@@ -219,7 +219,7 @@ def test_dry_run_shows_the_merged_params(tmp_path, monkeypatch, capsys):
 SHA = "0123456789abcdef0123456789abcdef01234567"
 LOAD = {"param_list": [{"id": "foo"}], "output_raw": "$id/raw.anndata.zarr"}
 PROCESS = {"param_list": [{"id": "foo", "input": "lamin://x/artifact/a", "output_dataset": "$id/dataset.anndata.zarr"}]}
-EXISTING = ["scrnaseq/foo/raw.anndata.zarr", "scrnaseq/foo/raw.anndata.zarr/obs"]
+EXISTING = ["datasets/scrnaseq/foo/raw.anndata.zarr", "datasets/scrnaseq/foo/raw.anndata.zarr/obs"]
 
 
 def launch_production(tmp_path, monkeypatch, existing=(), **kwargs):
@@ -274,7 +274,7 @@ def test_output_keys():
     "output_compression": None,
     "dataset_name": "not/an/output",
   }
-  assert helpers.output_keys("multimodal", params) == ["multimodal/a/x/raw.mudata.zarr", "multimodal/other/b.zarr"]
+  assert helpers.output_keys(helpers.key_prefix("multimodal"), params) == ["datasets/multimodal/a/x/raw.mudata.zarr", "datasets/multimodal/other/b.zarr"]
   with pytest.raises(ValueError, match="no output"):
     helpers.output_keys("scrnaseq", {"param_list": [{"id": "a"}]})
 
@@ -287,12 +287,12 @@ def test_production_load_refused_when_raw_exists(tmp_path, monkeypatch):
 
 def test_production_process_proceeds_when_only_raw_exists(tmp_path, monkeypatch):
   _, calls = launch_production(tmp_path, monkeypatch, existing=EXISTING, params=PROCESS)
-  assert calls == [(helpers.PRODUCTION, ["scrnaseq/foo/dataset.anndata.zarr"])]
+  assert calls == [(helpers.PRODUCTION, ["datasets/scrnaseq/foo/dataset.anndata.zarr"])]
 
 
 def test_production_process_refused_when_dataset_exists(tmp_path, monkeypatch):
-  existing = [*EXISTING, "scrnaseq/foo/dataset.anndata.zarr"]
-  with pytest.raises(ValueError, match="scrnaseq/foo/dataset.anndata.zarr") as error:
+  existing = [*EXISTING, "datasets/scrnaseq/foo/dataset.anndata.zarr"]
+  with pytest.raises(ValueError, match="datasets/scrnaseq/foo/dataset.anndata.zarr") as error:
     launch_production(tmp_path, monkeypatch, existing=existing, params=PROCESS)
   assert "raw.anndata.zarr" not in str(error.value)
 
@@ -305,7 +305,7 @@ def test_production_needs_output_keys(tmp_path, monkeypatch):
 def test_production_checks_every_dataset(tmp_path, monkeypatch):
   params = {**LOAD, "param_list": [{"id": "foo"}, {"id": "cellxgene_census/dkd"}]}
   _, calls = launch_production(tmp_path, monkeypatch, params=params, prefix="multimodal")
-  keys = ["multimodal/foo/raw.anndata.zarr", "multimodal/cellxgene_census/dkd/raw.anndata.zarr"]
+  keys = ["datasets/multimodal/foo/raw.anndata.zarr", "datasets/multimodal/cellxgene_census/dkd/raw.anndata.zarr"]
   assert calls == [(helpers.PRODUCTION, keys)]
 
 

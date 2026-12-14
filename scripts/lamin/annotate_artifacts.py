@@ -1175,18 +1175,59 @@ def spec_for(artifact):
 
 
 def modality_for(artifact):
-  """The modality of an artifact, from the first part of its key."""
-  first = artifact.key.split("/", 1)[0] if artifact.key else None
-  return first if first in MODALITIES else None
+  """The modality of an artifact, from the start of its key: `datasets/<modality>/...`, or `<modality>/...` for the
+  datasets published before the `datasets/` prefix."""
+  parts = artifact.key.split("/") if artifact.key else []
+  if parts[:1] == ["datasets"]:
+    parts = parts[1:]
+  return parts[0] if parts and parts[0] in MODALITIES else None
 
 
 def _has_format_schema(artifact, spec_path):
   """Whether an artifact has a schema named after its file format, for `--dry-run`, which creates no schemas.
 
   An earlier version of the file format has a schema of the same name, so `--dry-run` also lists an artifact annotated
-  with that version as already annotated; the annotation itself compares the schemas, not their names.
+  with that version as already annotated; the annotation itself compares the schemas, not their names. A store whose
+  dataset metadata is of an earlier version is listed by `version_problem` instead.
   """
   return artifact.schema is not None and artifact.schema.name == _schema_name(load_spec(spec_path), spec_path)
+
+
+def store_schema_version(path, format_type):
+  """The `dataset_schema_version` of a store, from its metadata only: in the `attrs` of a SpatialData store, in the
+  (global) `uns` of an AnnData or MuData store. None for a store without one, such as those of version 1."""
+  root = _open_group(path)
+  if format_type == "spatialdata_zarr":
+    return root.attrs.get("dataset_schema_version")
+  if "uns" not in root or "dataset_schema_version" not in root["uns"]:
+    return None
+  return str(ad.io.read_elem(root["uns"]["dataset_schema_version"]))
+
+
+def version_problem(artifact, spec_path):
+  """Why an artifact cannot be annotated with the file format of `spec_path`, or None: a store whose dataset metadata
+  is of another version than the one the file formats describe fails the validation, and needs to be rebuilt."""
+  format_type = load_spec(spec_path)["info"]["format"]["type"]
+  version = store_schema_version(artifact.path, format_type)
+  if version == dataset_metadata.SCHEMA_VERSION:
+    return None
+  found = f"version {version}" if version else "no dataset_schema_version (version 1)"
+  return f"can't annotate: dataset metadata has {found}, not {dataset_metadata.SCHEMA_VERSION}; rebuild it"
+
+
+def annotate_all(todo, force=False, annotate=None):
+  """Annotate each `(artifact, spec, modality)`, going on after one fails; the `(artifact, error)` of each failure."""
+  annotate = annotate or annotate_artifact
+  failed = []
+  for artifact, spec, modality in todo:
+    try:
+      step = annotate(artifact, spec, modality=modality, force=force)
+    except Exception as error:  # noqa: BLE001  one bad artifact should not stop the others
+      print(f"{artifact.uid}: failed: {type(error).__name__}: {error}")
+      failed.append((artifact, error))
+      continue
+    print(f"{artifact.uid}: {DONE_STEPS[step]}")
+  return failed
 
 
 DRY_RUN_STEPS = {"annotate": "to annotate", "repr": "repr only", None: "already annotated"}
@@ -1220,27 +1261,33 @@ def main():
     raise RuntimeError(f"Connected to '{ln.setup.settings.instance.slug}' instead of '{args.instance}'")
 
   artifacts = select_artifacts(run=args.run, key_prefix=args.key_prefix, uids=args.artifact)
-  todo = []
+  todo, refused = [], []
   for artifact in artifacts:
     spec = Path(args.spec).resolve() if args.spec else spec_for(artifact)
     modality = args.modality or modality_for(artifact)
     if spec is None:
       print(f"skip {artifact.uid} {artifact.key}: no file format for this key")
       continue
-    todo.append((artifact, spec, modality))
     line = f"{artifact.uid} {artifact.key}: {spec.relative_to(REPO_ROOT)}, modality {modality}"
+    problem = version_problem(artifact, spec)
+    if problem:
+      refused.append(artifact)
+      print(f"{line}, {problem}")
+      continue
+    todo.append((artifact, spec, modality))
     if args.dry_run:
       step = annotation_step(_has_format_schema(artifact, spec), _has_repr(artifact), args.force)
       line += f", {DRY_RUN_STEPS[step]}"
     print(line)
-  if args.dry_run or not todo:
-    return
-
-  ln.track("rduBFeXpb7eO", project=PROJECT)
-  for artifact, spec, modality in todo:
-    step = annotate_artifact(artifact, spec, modality=modality, force=args.force)
-    print(f"{artifact.uid}: {DONE_STEPS[step]}")
-  ln.finish()
+  failed = []
+  if todo and not args.dry_run:
+    ln.track("rduBFeXpb7eO", project=PROJECT)
+    failed = annotate_all(todo, force=args.force)
+    ln.finish()
+  problems = [f"{len(refused)} with dataset metadata of another version"] if refused else []
+  problems += [f"{len(failed)} failed: {', '.join(artifact.uid for artifact, _ in failed)}"] if failed else []
+  if problems:
+    raise SystemExit(f"Not annotated: {'; '.join(problems)}")
 
 
 if __name__ == "__main__":

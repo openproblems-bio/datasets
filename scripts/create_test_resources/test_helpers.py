@@ -173,3 +173,23 @@ def test_parse_args_max_memory():
   assert helpers.parse_args("", []).max_memory is None
   with pytest.raises(SystemExit):
     helpers.parse_args("", ["--max-memory", "thirty"])
+
+
+def fake_git(head, branches, status=""):
+  outputs = {"rev-parse": head, "branch": "\n".join(f"  {branch}" for branch in branches), "status": status}
+  return lambda *args: outputs[args[0]]
+
+
+def test_release_checkout_accepted():
+  helpers.check_release_checkout(git=fake_git("a" * 40, ["origin/release/0.2.x"]))
+
+
+@pytest.mark.parametrize("branches", [["origin/main"], ["origin/build/main"], ["origin/release/0.2.x-rc"], []])
+def test_release_checkout_needs_a_release_branch(branches):
+  with pytest.raises(RuntimeError, match="release build"):
+    helpers.check_release_checkout(git=fake_git("a" * 40, branches))
+
+
+def test_release_checkout_needs_no_changes():
+  with pytest.raises(RuntimeError, match="without changes"):
+    helpers.check_release_checkout(git=fake_git("a" * 40, ["origin/release/0.2.x"], status=" M src/x.py"))

@@ -30,6 +30,11 @@ KEY_ROOT = "datasets"
 # a load workflow writes the dataset metadata, which comes from the audit file of the dataset
 LOAD_WORKFLOW = re.compile(r"[^/]+/load_[^/]+")
 COMMIT_SHA = re.compile(r"[0-9a-f]{40}")
+# the branch the CI builds every push to main into, with Docker images tagged `build_main` that move along
+DEV_REVISION = "build/main"
+# a release build (the Build workflow run with a version) goes to release/<major>.<minor>.x, with images tagged
+# with the version, which stay put
+RELEASE_BRANCH = re.compile(r"release/[0-9]+\.[0-9]+\.x")
 
 
 @dataclass
@@ -54,15 +59,28 @@ def existing_keys(instance, key_prefixes):
   return sorted(keys)
 
 
-def check_commit(instance, commit):
+def check_revision(instance, revision):
+  """The branch to build: `revision`, or build/main. Production needs a release branch, whose Docker images keep
+  their tag; those of build/main are retagged with every push to main."""
+  revision = revision or DEV_REVISION
+  if instance == PRODUCTION and not RELEASE_BRANCH.fullmatch(revision):
+    raise ValueError(
+      f"A launch to {PRODUCTION} needs --revision with a release branch, such as release/0.2.x, got {revision!r}: "
+      f"the Docker images of {DEV_REVISION} move with every push to main. Run the Build workflow with a version "
+      "to create one"
+    )
+  return revision
+
+
+def check_commit(instance, commit, revision=DEV_REVISION):
   """Make sure `commit` is a full commit SHA, which production needs so every dataset is built by the same code."""
   if commit is None and instance != PRODUCTION:
     return None
   if not (commit and COMMIT_SHA.fullmatch(commit)):
     needs = f"A launch to {PRODUCTION} needs" if instance == PRODUCTION else "Launching a commit needs"
     raise ValueError(
-      f"{needs} --commit with the full 40-character lowercase SHA of a commit on build/main, got {commit!r}: "
-      "build/main moves with every push to main, so only a fixed commit builds every dataset with the same code"
+      f"{needs} --commit with the full 40-character lowercase SHA of a commit on {revision}, got {commit!r}: "
+      "a branch moves with every build, so only a fixed commit builds every dataset with the same code"
     )
   return commit
 
@@ -102,20 +120,21 @@ def check_existing(instance, prefix, params, existing_keys):
 
 
 def launch(
-  workflow, params, prefix, *, large=False, labels=None, instance=None, commit=None, allow_existing=False,
-  dry_run=False, work_dir=None, existing_keys=existing_keys,
+  workflow, params, prefix, *, large=False, labels=None, instance=None, revision=None, commit=None,
+  allow_existing=False, dry_run=False, work_dir=None, existing_keys=existing_keys,
 ):
   """Launch `target/nextflow/workflows/<workflow>/main.nf` with `params` on de.NBI.
 
-  The datasets are published to `lamin://<instance>?prefix=datasets/<prefix>`, built from `commit` of `build/main`
-  (default: the latest). Production needs a commit and refuses datasets it already has, unless
-  `allow_existing`. With `dry_run`, the config and params are written and the command is returned,
+  The datasets are published to `lamin://<instance>?prefix=datasets/<prefix>`, built from `commit` of `revision`
+  (default: the latest commit of build/main). Production needs a release branch and a commit, and refuses datasets
+  it already has, unless `allow_existing`. With `dry_run`, the config and params are written and the command is returned,
   but nothing is launched.
   """
   if prefix not in PREFIXES:
     raise ValueError(f"prefix must be one of {PREFIXES}, got '{prefix}'")
   instance = resolve_instance(instance)
-  commit = check_commit(instance, commit)
+  revision = check_revision(instance, revision)
+  commit = check_commit(instance, commit, revision)
   if instance == PRODUCTION and not allow_existing:
     check_existing(instance, key_prefix(prefix), params, existing_keys)
   work_dir = Path(work_dir or tempfile.mkdtemp())
@@ -135,7 +154,7 @@ def launch(
 
   command = [
     "tw", "launch", "https://github.com/openproblems-bio/datasets.git",
-    "--revision", "build/main",
+    "--revision", revision,
     *(["--commit-id", commit] if commit else ["--pull-latest"]),
     "--main-script", f"target/nextflow/workflows/{workflow}/main.nf",
     "--workspace", "53907369739130",
@@ -148,7 +167,7 @@ def launch(
 
   ids = ", ".join(entry["id"] for entry in params.get("param_list", []))
   target = f"lamin://{instance}?prefix={key_prefix(prefix)}{' (large)' if large else ''}"
-  print(f"{workflow}@{commit or 'build/main'} -> {target}: {ids}")
+  print(f"{workflow}@{revision}:{commit or 'latest'} -> {target}: {ids}")
   print(f"  config: {config}\n  params: {params_file}")
   if dry_run:
     print("  " + params_file.read_text().replace("\n", "\n  ").rstrip())
@@ -193,7 +212,10 @@ def make_parser(description):
   parser = argparse.ArgumentParser(description=description, formatter_class=argparse.RawDescriptionHelpFormatter)
   parser.add_argument("--ids", type=lambda value: value.split(","), help="comma-separated dataset ids to launch (default: all)")
   parser.add_argument("--instance", help=f"Lamin instance to publish to (default: $LAMIN_INSTANCE or {DEFAULT_INSTANCE})")
-  parser.add_argument("--commit", help="SHA of the build/main commit to build (default: the latest); for production")
+  parser.add_argument(
+    "--revision", help=f"branch to build (default: {DEV_REVISION}); production needs a release branch, e.g. release/0.2.x",
+  )
+  parser.add_argument("--commit", help="SHA of the commit of that branch to build (default: the latest); for production")
   parser.add_argument(
     "--allow-existing", action="store_true",
     help="publish to production even if it has these datasets; nf-lamin#78 overwrites their files if they changed",
@@ -229,6 +251,7 @@ def launch_datasets(workflow, datasets, shared, prefix, args):
       prefix,
       large=dataset.get("large", False),
       instance=args.instance,
+      revision=args.revision,
       commit=args.commit,
       allow_existing=args.allow_existing,
       dry_run=args.dry_run,

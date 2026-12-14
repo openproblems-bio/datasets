@@ -2,7 +2,7 @@
 
 The scripts in this directory build the full OpenProblems datasets on the de.NBI cluster and publish them to LaminDB with [nf-lamin](https://github.com/laminlabs/nf-lamin), as one artifact per dataset store.
 
-Building a dataset takes two steps, each a Nextflow run of this repository launched through Seqera from the `build/main` branch:
+Building a dataset takes two steps, each a Nextflow run of this repository launched through Seqera from a build branch: `build/main`, which the CI builds every push to `main` into, or for production a release branch such as `release/0.2.x` (see [Production](#production)):
 
 1. A load script runs the loader of a source and publishes the raw datasets, e.g. `datasets/scrnaseq/cellxgene_census/hlca/raw.anndata.zarr`. Full datasets are published under `datasets/<modality>/`, since other repositories publish to the same instances; test resources are under `resources_test/datasets/`.
 2. `process_datasets.py` processes the latest raw dataset of every id in a modality and publishes the common datasets, e.g. `datasets/scrnaseq/cellxgene_census/hlca/dataset.anndata.zarr`. It reads each raw dataset by its artifact uid, so LaminDB links the two.
@@ -56,7 +56,8 @@ Every script takes these options:
 * `--ids a,b`: only launch these datasets, e.g. `--ids cellxgene_census/dkd`.
 * `--dry-run`: write the Nextflow config and parameters and print where they are, without launching.
 * `--instance`: the Lamin instance to publish to. It defaults to `$LAMIN_INSTANCE` or `openproblems-bio/openproblems-staging`; any other instance also needs `ALLOW_INSTANCE=1`.
-* `--commit SHA`: build this commit of `build/main` (its full 40-character SHA) instead of the latest one. Publishing to `openproblems-bio/openproblems` needs it, so that every dataset is built by the same code.
+* `--revision BRANCH`: the build branch to launch from, `build/main` by default. Publishing to `openproblems-bio/openproblems` needs a release branch, such as `release/0.2.x`.
+* `--commit SHA`: build this commit of that branch (its full 40-character SHA) instead of the latest one. Publishing to `openproblems-bio/openproblems` needs it, so that every dataset is built by the same code.
 * `--allow-existing`: publish to `openproblems-bio/openproblems` even if it already has the keys the launch would publish (see [Versions](#versions)).
 
 Every dataset is a run of its own, since nf-lamin links each artifact a run publishes to every artifact the run read. Datasets marked `large` (Tabula Sapiens, the Human Retina Cell Atlas, OP3 and the NeurIPS 2022 Multiome) get up to 450 GB of memory and 48 hours per step ([`src/config/large_datasets.config`](../../src/config/large_datasets.config)).
@@ -166,9 +167,19 @@ Every spatial launch entry gives the organism, assay and tissue of its dataset (
 
 * `tw` is logged in to the Seqera workspace with the `denbi_bibigrid_cpu` compute environment.
 * The Seqera workspace has a secret `LAMIN_BOT_API_KEY`, the API key of a Lamin user that can write to the instance and read [`openproblems-bio/private`](https://lamin.ai/openproblems-bio/private), which holds the NeurIPS 2022 source files.
-* `build/main` is up to date with the commit you want to run.
+* The build branch you launch from is up to date with the commit you want to run.
 
 The Nextflow config is [`common/nextflow_helpers/labels_denbi.config`](../../common/nextflow_helpers/labels_denbi.config), then [`src/config/lamin_denbi.config`](../../src/config/lamin_denbi.config), which sets up nf-lamin, makes a failed dataset fail the run, and keeps the private inputs out of the public instance.
+
+## Production
+
+The Docker images of `build/main` are tagged `build_main`, and that tag moves with every push to `main`, so a dataset built from it cannot be rebuilt with the same images later. Production is therefore built from a release:
+
+1. Run the [Build workflow](../../.github/workflows/build.yml) on `main` with a version, e.g. `0.2.0`. It builds the components into the branch `release/0.2.x` and pushes their Docker images tagged `0.2.0`.
+2. Tag the commit it adds to `release/0.2.x` as `v0.2.0`.
+3. Launch with `--instance openproblems-bio/openproblems --revision release/0.2.x --commit <that commit>` and `ALLOW_INSTANCE=1`.
+
+The test resources for production are built from a checkout of that tag (see [`scripts/create_test_resources`](../create_test_resources/README.md)).
 
 ## Versions
 

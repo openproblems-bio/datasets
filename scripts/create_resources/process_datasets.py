@@ -4,7 +4,7 @@
 # ///
 """Process the latest raw datasets of a modality in LaminDB on de.NBI.
 
-Finds the latest version of every `<modality>/<id>/raw.{anndata,mudata,spatialdata}.zarr`
+Finds the latest version of every `datasets/<modality>/<id>/raw.{anndata,mudata,spatialdata}.zarr`
 artifact in the instance and launches `process_<modality>` on them, reading each raw dataset by
 its uid so LaminDB links the processed dataset to it. Datasets marked `large` in the load
 scripts get more memory and time.
@@ -15,7 +15,7 @@ Run from the root of the repository, after the load runs have finished:
 
 and annotate the results once the runs have finished:
 
-    uv run scripts/lamin/annotate_artifacts.py --instance openproblems-bio/openproblems-staging --key-prefix scrnaseq/
+    uv run scripts/lamin/annotate_artifacts.py --instance openproblems-bio/openproblems-staging --key-prefix datasets/scrnaseq/
 """
 
 import importlib
@@ -52,7 +52,7 @@ LARGE_IDS = {dataset["id"] for module in LOAD_SCRIPTS for dataset in module.DATA
 FORMATS = {"scrnaseq": "anndata", "multimodal": "mudata", "spatial": "spatialdata"}
 
 RAW_KEY = re.compile(
-  rf"(?P<modality>{'|'.join(FORMATS)})/(?P<id>.+)/raw\.(?P<format>{'|'.join(FORMATS.values())})\.zarr"
+  rf"{helpers.KEY_ROOT}/(?P<modality>{'|'.join(FORMATS)})/(?P<id>.+)/raw\.(?P<format>{'|'.join(FORMATS.values())})\.zarr"
 )
 
 
@@ -77,7 +77,7 @@ def latest_raw_datasets(instance, modality):
   import lamindb as ln
 
   datasets = []
-  for artifact in ln.Artifact.connect(instance).filter(key__startswith=f"{modality}/", is_latest=True):
+  for artifact in ln.Artifact.connect(instance).filter(key__startswith=f"{helpers.key_prefix(modality)}/", is_latest=True):
     # skip the processed datasets, but refuse a raw dataset in the format of another modality
     if RAW_KEY.fullmatch(artifact.key) is not None:
       datasets.append(raw_key_to_param(artifact.key, artifact.uid, instance))
@@ -98,7 +98,7 @@ def main():
   if not datasets:
     raise SystemExit(f"No raw {args.modality} datasets in {instance}")
   helpers.launch_datasets(f"{args.modality}/process_{args.modality}", datasets, {}, args.modality, args)
-  print(f"\nOnce the runs have finished:\n  uv run scripts/lamin/annotate_artifacts.py --instance {instance} --key-prefix {args.modality}/")
+  print(f"\nOnce the runs have finished:\n  uv run scripts/lamin/annotate_artifacts.py --instance {instance} --key-prefix {helpers.key_prefix(args.modality)}/")
 
 
 if __name__ == "__main__":

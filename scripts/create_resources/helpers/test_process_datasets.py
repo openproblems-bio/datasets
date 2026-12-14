@@ -16,7 +16,7 @@ STAGING = "openproblems-bio/openproblems-staging"
 
 
 def test_scrnaseq_key():
-  assert process_datasets.raw_key_to_param("scrnaseq/cellxgene_census/hlca/raw.anndata.zarr", UID, "openproblems-bio/openproblems-staging") == {
+  assert process_datasets.raw_key_to_param("datasets/scrnaseq/cellxgene_census/hlca/raw.anndata.zarr", UID, "openproblems-bio/openproblems-staging") == {
     "id": "cellxgene_census/hlca",
     "input": f"lamin://openproblems-bio/openproblems-staging/artifact/{UID}",
     "output_dataset": "$id/dataset.anndata.zarr",
@@ -24,19 +24,19 @@ def test_scrnaseq_key():
 
 
 def test_mudata_key():
-  param = process_datasets.raw_key_to_param("multimodal/openproblems_neurips2021/bmmc_cite/raw.mudata.zarr", UID, "openproblems-bio/openproblems-staging")
+  param = process_datasets.raw_key_to_param("datasets/multimodal/openproblems_neurips2021/bmmc_cite/raw.mudata.zarr", UID, "openproblems-bio/openproblems-staging")
   assert param["id"] == "openproblems_neurips2021/bmmc_cite"
   assert param["output_dataset"] == "$id/dataset.mudata.zarr"
 
 
 def test_op3_key():
-  param = process_datasets.raw_key_to_param("scrnaseq/openproblems_op3/raw.anndata.zarr", UID, "openproblems-bio/openproblems-staging")
+  param = process_datasets.raw_key_to_param("datasets/scrnaseq/openproblems_op3/raw.anndata.zarr", UID, "openproblems-bio/openproblems-staging")
   assert param["id"] == "openproblems_op3"
 
 
 def test_rejects_processed_key():
   with pytest.raises(ValueError):
-    process_datasets.raw_key_to_param("scrnaseq/cellxgene_census/hlca/dataset.anndata.zarr", UID, "openproblems-bio/openproblems-staging")
+    process_datasets.raw_key_to_param("datasets/scrnaseq/cellxgene_census/hlca/dataset.anndata.zarr", UID, "openproblems-bio/openproblems-staging")
 
 
 def test_rejects_test_resource_key():
@@ -44,8 +44,14 @@ def test_rejects_test_resource_key():
     process_datasets.raw_key_to_param("resources_test/datasets/cxg_mouse_pancreas_atlas/raw.anndata.zarr", UID, "openproblems-bio/openproblems-staging")
 
 
+def test_rejects_key_without_datasets_prefix():
+  # datasets published before the datasets/ prefix are not processed again
+  with pytest.raises(ValueError):
+    process_datasets.raw_key_to_param("scrnaseq/cellxgene_census/hlca/raw.anndata.zarr", UID, STAGING)
+
+
 def test_spatialdata_key():
-  assert process_datasets.raw_key_to_param("spatial/tenx_xenium/xenium/mouse_brain_rep1/raw.spatialdata.zarr", UID, STAGING) == {
+  assert process_datasets.raw_key_to_param("datasets/spatial/tenx_xenium/xenium/mouse_brain_rep1/raw.spatialdata.zarr", UID, STAGING) == {
     "id": "tenx_xenium/xenium/mouse_brain_rep1",
     "input": f"lamin://{STAGING}/artifact/{UID}",
     "output_dataset": "$id/dataset.spatialdata.zarr",
@@ -53,10 +59,10 @@ def test_spatialdata_key():
 
 
 @pytest.mark.parametrize("key", [
-  "spatial/tenx_xenium/xenium/mouse_brain_rep1/raw.anndata.zarr",
-  "scrnaseq/cellxgene_census/hlca/raw.spatialdata.zarr",
-  "multimodal/openproblems_neurips2021/bmmc_cite/raw.anndata.zarr",
-  "scrnaseq/cellxgene_census/hlca/raw.mudata.zarr",
+  "datasets/spatial/tenx_xenium/xenium/mouse_brain_rep1/raw.anndata.zarr",
+  "datasets/scrnaseq/cellxgene_census/hlca/raw.spatialdata.zarr",
+  "datasets/multimodal/openproblems_neurips2021/bmmc_cite/raw.anndata.zarr",
+  "datasets/scrnaseq/cellxgene_census/hlca/raw.mudata.zarr",
 ])
 def test_rejects_format_of_another_modality(key):
   with pytest.raises(ValueError, match="format"):
@@ -88,10 +94,11 @@ def fake_lamindb(monkeypatch, keys):
 
 def test_latest_raw_datasets_skips_other_keys(monkeypatch):
   fake_lamindb(monkeypatch, [
-    "spatial/b/raw.spatialdata.zarr",
-    "spatial/b/dataset.spatialdata.zarr",
-    "spatial/a/raw.spatialdata.zarr",
-    "scrnaseq/c/raw.anndata.zarr",
+    "datasets/spatial/b/raw.spatialdata.zarr",
+    "datasets/spatial/b/dataset.spatialdata.zarr",
+    "datasets/spatial/a/raw.spatialdata.zarr",
+    "datasets/scrnaseq/c/raw.anndata.zarr",
+    "spatial/d/raw.spatialdata.zarr",
   ])
   datasets = process_datasets.latest_raw_datasets(STAGING, "spatial")
   assert [dataset["id"] for dataset in datasets] == ["a", "b"]
@@ -99,8 +106,8 @@ def test_latest_raw_datasets_skips_other_keys(monkeypatch):
 
 
 def test_latest_raw_datasets_refuses_the_format_of_another_modality(monkeypatch):
-  fake_lamindb(monkeypatch, ["spatial/a/raw.spatialdata.zarr", "spatial/b/raw.anndata.zarr"])
-  with pytest.raises(ValueError, match="spatial/b/raw.anndata.zarr"):
+  fake_lamindb(monkeypatch, ["datasets/spatial/a/raw.spatialdata.zarr", "datasets/spatial/b/raw.anndata.zarr"])
+  with pytest.raises(ValueError, match="datasets/spatial/b/raw.anndata.zarr"):
     process_datasets.latest_raw_datasets(STAGING, "spatial")
 
 

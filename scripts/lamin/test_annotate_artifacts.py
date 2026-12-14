@@ -493,6 +493,11 @@ def test_spatial_keys():
   Artifact.key = "spatial/vannan2025_lung_xenium/raw.spatialdata.zarr"
   assert annotate_artifacts.spec_for(Artifact) == REPO_ROOT / "src/api/file_spatial_raw.yaml"
   assert annotate_artifacts.modality_for(Artifact) == "spatial"
+  Artifact.key = "datasets/spatial/vannan2025_lung_xenium/raw.spatialdata.zarr"
+  assert annotate_artifacts.spec_for(Artifact) == REPO_ROOT / "src/api/file_spatial_raw.yaml"
+  assert annotate_artifacts.modality_for(Artifact) == "spatial"
+  Artifact.key = "datasets/other/raw.spatialdata.zarr"
+  assert annotate_artifacts.modality_for(Artifact) is None
 
 
 @pytest.mark.parametrize("spec", ["src/api/file_spatial_raw.yaml", "src/api/file_spatial_dataset.yaml"])
@@ -674,3 +679,51 @@ def test_ground_truth_vocabulary(synthetic_stores):
     assert summary["ground_truth"] == ground_truth, name
     for label in summary["ground_truth"]:
       annotate_artifacts.check_label(vocab, label, "ground_truth")
+
+
+def test_store_schema_version(tmp_path):
+  import anndata as ad
+  import numpy as np
+  import zarr
+
+  current = annotate_artifacts.dataset_metadata.SCHEMA_VERSION
+  ad.AnnData(X=np.zeros((2, 2)), uns={"dataset_schema_version": current}).write_zarr(tmp_path / "v2.zarr")
+  ad.AnnData(X=np.zeros((2, 2)), uns={"dataset_id": "old"}).write_zarr(tmp_path / "v1.zarr")
+  assert annotate_artifacts.store_schema_version(tmp_path / "v2.zarr", "anndata_zarr") == current
+  assert annotate_artifacts.store_schema_version(tmp_path / "v1.zarr", "anndata_zarr") is None
+  zarr.open_group(tmp_path / "spatial.zarr", mode="w").attrs["dataset_schema_version"] = current
+  assert annotate_artifacts.store_schema_version(tmp_path / "spatial.zarr", "spatialdata_zarr") == current
+  zarr.open_group(tmp_path / "spatial_v1.zarr", mode="w")
+  assert annotate_artifacts.store_schema_version(tmp_path / "spatial_v1.zarr", "spatialdata_zarr") is None
+
+
+def test_version_problem(tmp_path):
+  import anndata as ad
+  import numpy as np
+
+  ad.AnnData(X=np.zeros((2, 2)), uns={"dataset_id": "old"}).write_zarr(tmp_path / "v1.zarr")
+  ad.AnnData(
+    X=np.zeros((2, 2)), uns={"dataset_schema_version": annotate_artifacts.dataset_metadata.SCHEMA_VERSION}
+  ).write_zarr(tmp_path / "v2.zarr")
+  spec = REPO_ROOT / "src/api/file_raw.yaml"
+
+  class Artifact:
+    path = tmp_path / "v1.zarr"
+
+  assert "version 1" in annotate_artifacts.version_problem(Artifact, spec)
+  Artifact.path = tmp_path / "v2.zarr"
+  assert annotate_artifacts.version_problem(Artifact, spec) is None
+
+
+def test_annotate_all_goes_on_after_a_failure(capsys):
+  artifacts = [type("Artifact", (), {"uid": uid}) for uid in ("a", "b", "c")]
+
+  def annotate(artifact, spec, modality=None, force=False):
+    if artifact.uid == "b":
+      raise ValueError("column 'dataset_license' not in dataframe")
+    return "annotate"
+
+  failed = annotate_artifacts.annotate_all([(artifact, None, None) for artifact in artifacts], annotate=annotate)
+  assert [artifact.uid for artifact, _ in failed] == ["b"]
+  output = capsys.readouterr().out
+  assert "a: annotated" in output and "c: annotated" in output and "b: failed: ValueError" in output

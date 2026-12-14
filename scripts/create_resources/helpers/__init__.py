@@ -25,6 +25,8 @@ from instances import PRODUCTION, resolve_instance  # noqa: E402
 from instances import STAGING as DEFAULT_INSTANCE  # noqa: E402
 
 PREFIXES = ("scrnaseq", "multimodal", "spatial")
+# full datasets are published under datasets/<modality>/, since other repositories publish to the same instances
+KEY_ROOT = "datasets"
 # a load workflow writes the dataset metadata, which comes from the audit file of the dataset
 LOAD_WORKFLOW = re.compile(r"[^/]+/load_[^/]+")
 COMMIT_SHA = re.compile(r"[0-9a-f]{40}")
@@ -65,8 +67,14 @@ def check_commit(instance, commit):
   return commit
 
 
+def key_prefix(modality):
+  """The key prefix under which the datasets of a modality are published, e.g. `datasets/scrnaseq`."""
+  return f"{KEY_ROOT}/{modality}"
+
+
 def output_keys(prefix, params):
-  """The keys a launch publishes: every string `output*` parameter of each dataset, with `$id` filled in."""
+  """The keys a launch publishes under the key prefix `prefix`: every string `output*` parameter of each dataset,
+  with `$id` filled in."""
   shared = {name: value for name, value in params.items() if name != "param_list"}
   keys = []
   for entry in params.get("param_list", []):
@@ -99,7 +107,7 @@ def launch(
 ):
   """Launch `target/nextflow/workflows/<workflow>/main.nf` with `params` on de.NBI.
 
-  The datasets are published to `lamin://<instance>?prefix=<prefix>`, built from `commit` of `build/main`
+  The datasets are published to `lamin://<instance>?prefix=datasets/<prefix>`, built from `commit` of `build/main`
   (default: the latest). Production needs a commit and refuses datasets it already has, unless
   `allow_existing`. With `dry_run`, the config and params are written and the command is returned,
   but nothing is launched.
@@ -109,7 +117,7 @@ def launch(
   instance = resolve_instance(instance)
   commit = check_commit(instance, commit)
   if instance == PRODUCTION and not allow_existing:
-    check_existing(instance, prefix, params, existing_keys)
+    check_existing(instance, key_prefix(prefix), params, existing_keys)
   work_dir = Path(work_dir or tempfile.mkdtemp())
 
   parts = [
@@ -123,7 +131,7 @@ def launch(
   config.write_text("\n".join(parts))
 
   params_file = work_dir / "params.yaml"
-  params_file.write_text(yaml.safe_dump({**params, "publish_dir": f"lamin://{instance}?prefix={prefix}"}, sort_keys=False))
+  params_file.write_text(yaml.safe_dump({**params, "publish_dir": f"lamin://{instance}?prefix={key_prefix(prefix)}"}, sort_keys=False))
 
   command = [
     "tw", "launch", "https://github.com/openproblems-bio/datasets.git",
@@ -139,7 +147,7 @@ def launch(
   ]
 
   ids = ", ".join(entry["id"] for entry in params.get("param_list", []))
-  target = f"lamin://{instance}?prefix={prefix}{' (large)' if large else ''}"
+  target = f"lamin://{instance}?prefix={key_prefix(prefix)}{' (large)' if large else ''}"
   print(f"{workflow}@{commit or 'build/main'} -> {target}: {ids}")
   print(f"  config: {config}\n  params: {params_file}")
   if dry_run:

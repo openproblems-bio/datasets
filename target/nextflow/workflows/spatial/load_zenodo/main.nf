@@ -4711,7 +4711,7 @@ meta = [
     "engine" : "native",
     "output" : "target/nextflow/workflows/spatial/load_zenodo",
     "viash_version" : "0.9.7",
-    "git_commit" : "eb2b14cdb777c9292fc35deeeffe0983620613f5",
+    "git_commit" : "f5a3503fec14205d258f79b180fdf28b59173c7c",
     "git_remote" : "https://github.com/openproblems-bio/datasets"
   },
   "package_config" : {

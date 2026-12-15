@@ -180,6 +180,26 @@ def fake_git(head, branches, status=""):
   return lambda *args: outputs[args[0]]
 
 
+def test_release_checkout_may_point_lamin_at_production(tmp_path):
+  import subprocess
+
+  def run(*args):
+    return subprocess.run(["git", "-C", str(tmp_path), *args], capture_output=True, text=True, check=True).stdout.strip()
+
+  run("init", "-q")
+  (tmp_path / ".lamin").mkdir()
+  (tmp_path / ".lamin/current_instance").write_text("openproblems-bio/openproblems-staging")
+  (tmp_path / "script.py").write_text("")
+  run("add", ".")
+  run("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "init")
+  run("update-ref", "refs/remotes/origin/release/0.2.x", "HEAD")
+  (tmp_path / ".lamin/current_instance").write_text("openproblems-bio/openproblems")
+  helpers.check_release_checkout(git=run)
+  (tmp_path / "script.py").write_text("changed")
+  with pytest.raises(RuntimeError, match="without changes"):
+    helpers.check_release_checkout(git=run)
+
+
 def test_release_checkout_accepted():
   helpers.check_release_checkout(git=fake_git("a" * 40, ["origin/release/0.2.x"]))
 

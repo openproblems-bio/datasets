@@ -454,9 +454,9 @@ ENV OPENBLAS_NUM_THREADS=4
 ENV MKL_NUM_THREADS=4
 ENV NUMBA_NUM_THREADS=4
 LABEL org.opencontainers.image.description="Companion container for running component normalization atac_tfidf"
-LABEL org.opencontainers.image.created="2026-12-14T11:44:10Z"
+LABEL org.opencontainers.image.created="2026-12-15T13:15:13Z"
 LABEL org.opencontainers.image.source="https://github.com/openproblems-bio/datasets"
-LABEL org.opencontainers.image.revision="eb2b14cdb777c9292fc35deeeffe0983620613f5"
+LABEL org.opencontainers.image.revision="f5a3503fec14205d258f79b180fdf28b59173c7c"
 LABEL org.opencontainers.image.version="build_main"
 
 VIASHDOCKER

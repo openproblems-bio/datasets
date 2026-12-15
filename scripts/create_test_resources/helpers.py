@@ -157,7 +157,8 @@ def check_release_checkout(git=git):
       f"Test resources for {instances.PRODUCTION} are built from a release build: check out a commit of a release "
       f"branch (e.g. the tag v0.2.0 on release/0.2.x) instead of {commit[:12]}"
     )
-  if git("status", "--porcelain", "--untracked-files=no"):
+  # .lamin/current_instance has to point at production to write there, so it is the one change allowed
+  if git("status", "--porcelain", "--untracked-files=no", "--", ":/", ":(top,exclude).lamin"):
     raise RuntimeError(f"Test resources for {instances.PRODUCTION} are built from a checkout without changes")
 
 

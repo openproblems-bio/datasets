@@ -1,5 +1,7 @@
 # datasets v0.2.1 (unreleased)
 
+* BUG FIX: The test resource scripts refused to write to production from a release checkout once `.lamin/current_instance` pointed at production, which they need to write there, since that file is tracked. The check for changes now leaves out `.lamin`.
+
 * MINOR CHANGE: The test resources of the components come from the public instance `openproblems-bio/openproblems`, where the test resources of v0.2.0 are stored, instead of `openproblems-bio/openproblems-staging`.
 
 # datasets v0.2.0

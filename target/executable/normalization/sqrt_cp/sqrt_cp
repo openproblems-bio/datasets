@@ -451,9 +451,9 @@ ENV OPENBLAS_NUM_THREADS=4
 ENV MKL_NUM_THREADS=4
 ENV NUMBA_NUM_THREADS=4
 LABEL org.opencontainers.image.description="Companion container for running component normalization sqrt_cp"
-LABEL org.opencontainers.image.created="2026-12-15T14:54:22Z"
+LABEL org.opencontainers.image.created="2026-12-15T20:45:21Z"
 LABEL org.opencontainers.image.source="https://github.com/openproblems-bio/datasets"
-LABEL org.opencontainers.image.revision="a445319c3c72650c1a2bdbeb983556921b476ed3"
+LABEL org.opencontainers.image.revision="dc455e753ed2f666f95ddc32d58004e3b4f4b997"
 LABEL org.opencontainers.image.version="build_main"
 
 VIASHDOCKER

@@ -34,6 +34,7 @@ COMMIT_SHA = re.compile(r"[0-9a-f]{40}")
 DEV_REVISION = "build/main"
 # a release build (the Build workflow run with a version) goes to release/<major>.<minor>.x, with images tagged
 # with the version, which stay put
+REPOSITORY = "https://github.com/openproblems-bio/datasets.git"
 # the tag of a release, on the commit the Build workflow added to its release branch, e.g. v0.2.0
 RELEASE_TAG = re.compile(r"v[0-9]+\.[0-9]+\.[0-9]+")
 
@@ -73,6 +74,32 @@ def check_revision(instance, revision):
       "release build. Run the Build workflow with a version and tag its commit to create one"
     )
   return revision
+
+
+def tag_refs(tag):
+  """The lines `git ls-remote` gives for `tag` and its peeled form in the repository on GitHub."""
+  result = subprocess.run(
+    ["git", "ls-remote", "--tags", REPOSITORY, f"refs/tags/{tag}", f"refs/tags/{tag}^{{}}"],
+    check=True, capture_output=True, text=True,
+  )
+  return result.stdout.splitlines()
+
+
+def check_release_tag(instance, revision, tag_refs=tag_refs):
+  """Make sure the release tag of a launch to production exists on GitHub and points at its commit directly. Nextflow
+  only finds the name of an annotated tag by the tag object, not by the commit it checks out, so it would run the
+  commit without a revision name, and nf-lamin would take the 40-character SHA as the version of the transform."""
+  if instance != PRODUCTION:
+    return
+  refs = tag_refs(revision)
+  if not refs:
+    raise ValueError(f"The tag {revision!r} is not on {REPOSITORY}")
+  if any(line.endswith("^{}") for line in refs):
+    raise ValueError(
+      f"The tag {revision!r} is annotated: Nextflow would launch it without a revision name, so nf-lamin would not "
+      "register the run. Replace it with a lightweight tag on the same commit: "
+      f"git update-ref refs/tags/{revision} {revision}^{{commit}} && git push --force origin refs/tags/{revision}"
+    )
 
 
 def check_commit(instance, commit, revision=DEV_REVISION):
@@ -127,7 +154,7 @@ def check_existing(instance, prefix, params, existing_keys):
 
 def launch(
   workflow, params, prefix, *, large=False, labels=None, instance=None, revision=None, commit=None,
-  allow_existing=False, dry_run=False, work_dir=None, existing_keys=existing_keys,
+  allow_existing=False, dry_run=False, work_dir=None, existing_keys=existing_keys, tag_refs=tag_refs,
 ):
   """Launch `target/nextflow/workflows/<workflow>/main.nf` with `params` on de.NBI.
 
@@ -141,6 +168,7 @@ def launch(
   instance = resolve_instance(instance)
   revision = check_revision(instance, revision)
   commit = check_commit(instance, commit, revision)
+  check_release_tag(instance, revision, tag_refs)
   if instance == PRODUCTION and not allow_existing:
     check_existing(instance, key_prefix(prefix), params, existing_keys)
   work_dir = Path(work_dir or tempfile.mkdtemp())
@@ -159,7 +187,7 @@ def launch(
   params_file.write_text(yaml.safe_dump({**params, "publish_dir": f"lamin://{instance}?prefix={key_prefix(prefix)}"}, sort_keys=False))
 
   command = [
-    "tw", "launch", "https://github.com/openproblems-bio/datasets.git",
+    "tw", "launch", REPOSITORY,
     "--revision", revision,
     *(["--commit-id", commit] if commit else ["--pull-latest"]),
     "--main-script", f"target/nextflow/workflows/{workflow}/main.nf",

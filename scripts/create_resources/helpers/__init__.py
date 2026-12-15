@@ -34,7 +34,8 @@ COMMIT_SHA = re.compile(r"[0-9a-f]{40}")
 DEV_REVISION = "build/main"
 # a release build (the Build workflow run with a version) goes to release/<major>.<minor>.x, with images tagged
 # with the version, which stay put
-RELEASE_BRANCH = re.compile(r"release/[0-9]+\.[0-9]+\.x")
+# the tag of a release, on the commit the Build workflow added to its release branch, e.g. v0.2.0
+RELEASE_TAG = re.compile(r"v[0-9]+\.[0-9]+\.[0-9]+")
 
 
 @dataclass
@@ -60,28 +61,33 @@ def existing_keys(instance, key_prefixes):
 
 
 def check_revision(instance, revision):
-  """The branch to build: `revision`, or build/main. Production needs a release branch, whose Docker images keep
-  their tag; those of build/main are retagged with every push to main."""
+  """The revision to build: `revision`, or build/main. Production needs the tag of a release, such as v0.2.0: its
+  Docker images keep their tag, while those of build/main are retagged with every push to main, and the tag pins the
+  commit. nf-lamin records the revision as the version of the transform, which holds at most 30 characters, so a
+  launch by commit (which has no revision) cannot be tracked."""
   revision = revision or DEV_REVISION
-  if instance == PRODUCTION and not RELEASE_BRANCH.fullmatch(revision):
+  if instance == PRODUCTION and not RELEASE_TAG.fullmatch(revision):
     raise ValueError(
-      f"A launch to {PRODUCTION} needs --revision with a release branch, such as release/0.2.x, got {revision!r}: "
-      f"the Docker images of {DEV_REVISION} move with every push to main. Run the Build workflow with a version "
-      "to create one"
+      f"A launch to {PRODUCTION} needs --revision with the tag of a release, such as v0.2.0, got {revision!r}: "
+      f"the Docker images of {DEV_REVISION} move with every push to main, and a release branch moves with every "
+      "release build. Run the Build workflow with a version and tag its commit to create one"
     )
   return revision
 
 
 def check_commit(instance, commit, revision=DEV_REVISION):
-  """Make sure `commit` is a full commit SHA, which production needs so every dataset is built by the same code."""
-  if commit is None and instance != PRODUCTION:
+  """Make sure `commit` is a full commit SHA, if given. Production launches by tag instead: nf-lamin takes the
+  commit of a launch by commit as the version of its transform, which is longer than the 30 characters LaminDB
+  allows, so the run and its artifacts would not be registered."""
+  if commit is None:
     return None
-  if not (commit and COMMIT_SHA.fullmatch(commit)):
-    needs = f"A launch to {PRODUCTION} needs" if instance == PRODUCTION else "Launching a commit needs"
+  if instance == PRODUCTION:
     raise ValueError(
-      f"{needs} --commit with the full 40-character lowercase SHA of a commit on {revision}, got {commit!r}: "
-      "a branch moves with every build, so only a fixed commit builds every dataset with the same code"
+      f"A launch to {PRODUCTION} takes no --commit: the tag {revision!r} pins the commit, and nf-lamin cannot track "
+      "a run launched by commit (its 40-character SHA is too long for the version of a LaminDB transform)"
     )
+  if not COMMIT_SHA.fullmatch(commit):
+    raise ValueError(f"--commit needs the full 40-character lowercase SHA of a commit on {revision}, got {commit!r}")
   return commit
 
 
@@ -126,8 +132,8 @@ def launch(
   """Launch `target/nextflow/workflows/<workflow>/main.nf` with `params` on de.NBI.
 
   The datasets are published to `lamin://<instance>?prefix=datasets/<prefix>`, built from `commit` of `revision`
-  (default: the latest commit of build/main). Production needs a release branch and a commit, and refuses datasets
-  it already has, unless `allow_existing`. With `dry_run`, the config and params are written and the command is returned,
+  (default: the latest commit of build/main). Production needs the tag of a release and no commit, and refuses
+  datasets it already has, unless `allow_existing`. With `dry_run`, the config and params are written and the command is returned,
   but nothing is launched.
   """
   if prefix not in PREFIXES:
@@ -213,9 +219,9 @@ def make_parser(description):
   parser.add_argument("--ids", type=lambda value: value.split(","), help="comma-separated dataset ids to launch (default: all)")
   parser.add_argument("--instance", help=f"Lamin instance to publish to (default: $LAMIN_INSTANCE or {DEFAULT_INSTANCE})")
   parser.add_argument(
-    "--revision", help=f"branch to build (default: {DEV_REVISION}); production needs a release branch, e.g. release/0.2.x",
+    "--revision", help=f"branch or tag to build (default: {DEV_REVISION}); production needs a release tag, e.g. v0.2.0",
   )
-  parser.add_argument("--commit", help="SHA of the commit of that branch to build (default: the latest); for production")
+  parser.add_argument("--commit", help="SHA of the commit of that branch to build (default: the latest); not for production")
   parser.add_argument(
     "--allow-existing", action="store_true",
     help="publish to production even if it has these datasets; nf-lamin#78 overwrites their files if they changed",

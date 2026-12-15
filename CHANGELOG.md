@@ -1,5 +1,7 @@
 # datasets v0.2.1 (unreleased)
 
+* BUG FIX: Launches to `openproblems-bio/openproblems` registered nothing. They were launched by `--commit`, which leaves the revision of the Seqera run empty, so nf-lamin recorded the 40-character SHA as the version of the run's transform; LaminDB allows 30 characters, so the transform, the run and its datasets were not registered, while the files were written to storage. A launch to production now needs `--revision` with the tag of a release, such as `v0.2.0`, and refuses `--commit`.
+
 * BUG FIX: The test resource scripts refused to write to production from a release checkout once `.lamin/current_instance` pointed at production, which they need to write there, since that file is tracked. The check for changes now leaves out `.lamin`.
 
 * MINOR CHANGE: The test resources of the components come from the public instance `openproblems-bio/openproblems`, where the test resources of v0.2.0 are stored, instead of `openproblems-bio/openproblems-staging`.

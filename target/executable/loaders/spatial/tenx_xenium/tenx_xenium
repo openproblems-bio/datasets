@@ -454,9 +454,9 @@ ENV OPENBLAS_NUM_THREADS=4
 ENV MKL_NUM_THREADS=4
 ENV NUMBA_NUM_THREADS=4
 LABEL org.opencontainers.image.description="Companion container for running component loaders/spatial tenx_xenium"
-LABEL org.opencontainers.image.created="2026-12-15T13:15:12Z"
+LABEL org.opencontainers.image.created="2026-12-15T14:54:21Z"
 LABEL org.opencontainers.image.source="https://github.com/openproblems-bio/datasets"
-LABEL org.opencontainers.image.revision="f5a3503fec14205d258f79b180fdf28b59173c7c"
+LABEL org.opencontainers.image.revision="a445319c3c72650c1a2bdbeb983556921b476ed3"
 LABEL org.opencontainers.image.version="build_main"
 
 VIASHDOCKER

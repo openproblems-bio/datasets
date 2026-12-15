@@ -4088,7 +4088,7 @@ meta = [
     "engine" : "native",
     "output" : "target/nextflow/workflows/scrnaseq/load_cellxgene_census",
     "viash_version" : "0.9.7",
-    "git_commit" : "f5a3503fec14205d258f79b180fdf28b59173c7c",
+    "git_commit" : "a445319c3c72650c1a2bdbeb983556921b476ed3",
     "git_remote" : "https://github.com/openproblems-bio/datasets"
   },
   "package_config" : {

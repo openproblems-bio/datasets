@@ -92,6 +92,7 @@ def main():
   instance = helpers.resolve_instance(args.instance)
   revision = helpers.check_revision(instance, args.revision)  # before querying the instance
   helpers.check_commit(instance, args.commit, revision)
+  helpers.check_release_tag(instance, revision)
   datasets = [
     {**dataset, "large": dataset["id"] in LARGE_IDS}
     for dataset in latest_raw_datasets(instance, args.modality)

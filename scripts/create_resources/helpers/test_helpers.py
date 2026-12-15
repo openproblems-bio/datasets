@@ -231,8 +231,36 @@ def launch_production(tmp_path, monkeypatch, existing=(), **kwargs):
     calls.append((instance, key_prefixes))
     return [key for key in existing if key.startswith(tuple(key_prefixes))]
 
-  kwargs = {"instance": helpers.PRODUCTION, "revision": "v0.2.0", "params": LOAD, **kwargs}
+  kwargs = {"instance": helpers.PRODUCTION, "revision": "v0.2.0", "params": LOAD, "tag_refs": LIGHTWEIGHT, **kwargs}
   return launch(tmp_path, existing_keys=existing_keys, **kwargs), calls
+
+
+def LIGHTWEIGHT(tag):
+  return [f"{SHA}\trefs/tags/{tag}"]
+
+
+def ANNOTATED(tag):
+  return [f"{'1' * 40}\trefs/tags/{tag}", f"{SHA}\trefs/tags/{tag}^{{}}"]
+
+
+def test_production_refuses_annotated_tag(tmp_path, monkeypatch):
+  # Nextflow would launch the commit without a revision name, so nf-lamin would not register the run
+  with pytest.raises(ValueError, match=r"annotated.*git update-ref refs/tags/v0.2.0 v0.2.0\^\{commit\}"):
+    launch_production(tmp_path, monkeypatch, tag_refs=ANNOTATED)
+
+
+def test_production_refuses_missing_tag(tmp_path, monkeypatch):
+  with pytest.raises(ValueError, match="'v0.2.0' is not on"):
+    launch_production(tmp_path, monkeypatch, tag_refs=lambda tag: [])
+
+
+def test_staging_does_not_look_up_tags(tmp_path, monkeypatch):
+  monkeypatch.delenv("LAMIN_INSTANCE", raising=False)
+
+  def tag_refs(tag):
+    raise AssertionError("staging launches don't look up tags")
+
+  launch(tmp_path, revision="v0.2.0", tag_refs=tag_refs)
 
 
 def test_resolve_instance_guarded(monkeypatch):

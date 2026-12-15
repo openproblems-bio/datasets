@@ -176,7 +176,7 @@ The Nextflow config is [`common/nextflow_helpers/labels_denbi.config`](../../com
 The Docker images of `build/main` are tagged `build_main`, and that tag moves with every push to `main`, so a dataset built from it cannot be rebuilt with the same images later. Production is therefore built from a release:
 
 1. Run the [Build workflow](../../.github/workflows/build.yml) on `main` with a version, e.g. `0.2.0`. It builds the components into the branch `release/0.2.x` and pushes their Docker images tagged `0.2.0`.
-2. Tag the commit it adds to `release/0.2.x` as `v0.2.0`.
+2. Tag the commit it adds to `release/0.2.x` as `v0.2.0` with a lightweight tag, `git update-ref refs/tags/v0.2.0 <that commit> && git push origin refs/tags/v0.2.0`, and publish a GitHub release for it. Nextflow does not find the name of an annotated tag (`git tag -a`, or any `git tag` with `tag.gpgsign` set), so it would run the commit without a revision name; a launch to production checks the tag on GitHub and refuses an annotated one.
 3. Launch with `--instance openproblems-bio/openproblems --revision v0.2.0` and `ALLOW_INSTANCE=1`, without `--commit`: nf-lamin records the revision as the version of the run's transform, and a launch by commit has no revision, so it would record the 40-character SHA, which is longer than LaminDB allows, and the run and its datasets would not be registered.
 
 The test resources for production are built from a checkout of that tag (see [`scripts/create_test_resources`](../create_test_resources/README.md)).

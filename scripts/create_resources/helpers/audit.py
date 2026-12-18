@@ -9,7 +9,6 @@ Imported as `helpers.audit` by the launch scripts, and as `audit` by scripts/cre
 imports nothing from the `helpers` package.
 """
 
-import re
 import sys
 from pathlib import Path
 
@@ -17,8 +16,6 @@ import yaml
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 AUDITS = Path(__file__).resolve().parents[1] / "audits"
-# a reference without a DOI is the key of its entry here
-LIBRARY = REPO_ROOT / "common/library.bib"
 sys.path.insert(0, str(REPO_ROOT / "src/utils"))
 import dataset_metadata  # noqa: E402
 from dataset_metadata import FIELDS, METHODS, NO_LICENSE, NOT_APPLICABLE, NOT_REPORTED, SOURCES  # noqa: E402
@@ -78,38 +75,6 @@ def metadata_keys():
   }
   names |= {argument["name"].removeprefix("--") for argument in dataset_metadata.source_arguments(ITEMS)}
   return {name for name in names if name not in LAUNCH_KEYS and not name.startswith("annotation_columns")}
-
-
-# `@type{key,` starts an entry; `@string{...}`, `@preamble{...}` and `@comment{...}` are not entries
-BIB_ENTRY = re.compile(r"^\s*@\s*([A-Za-z]+)\s*[{(]\s*([^,\s{}()]+)\s*,", re.MULTILINE)
-NOT_ENTRIES = ("string", "preamble", "comment")
-
-
-def bibtex_keys(file):
-  """The keys of the entries of a BibTeX file."""
-  return {key for kind, key in BIB_ENTRY.findall(file.read_text()) if kind.lower() not in NOT_ENTRIES}
-
-
-def _reference_problems(metadata):
-  """Problems with the references that are not DOIs: each must be the key of an entry in the library."""
-  references = metadata.get("dataset_reference")
-  keys = [
-    value for value in (references if isinstance(references, list) else [])
-    # a value of neither form is reported by `check_arguments`
-    if isinstance(value, str) and not dataset_metadata.is_doi(value) and dataset_metadata.BIBTEX_KEY.fullmatch(value)
-  ]
-  if not keys:
-    return []
-  if not LIBRARY.exists():
-    return [
-      f"metadata['dataset_reference'] has the BibTeX keys {', '.join(keys)}, but {LIBRARY} is missing: the `common` "
-      "submodule is not checked out (git submodule update --init)"
-    ]
-  known = bibtex_keys(LIBRARY)
-  return [
-    f"metadata['dataset_reference'] has '{key}', which is neither a DOI nor the key of an entry in common/library.bib"
-    for key in keys if key not in known
-  ]
 
 
 def _text(value):
@@ -311,7 +276,6 @@ def problems(audit, dataset_id):
     messages.append(f"evidence is {evidence!r}, expected a mapping from keys of metadata to lists of entries")
     evidence = {}
   messages += _metadata_problems(metadata, audit.get("annotation_candidates"))
-  messages += _reference_problems(metadata)
   messages += _claim_problems(metadata, evidence)
 
   if "annotation_candidates" in audit:

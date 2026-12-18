@@ -1,7 +1,7 @@
 __merge__: file_knn.yaml
 type: file
 example: "resources_test/common/cxg_mouse_pancreas_atlas/dataset.anndata.zarr"
-label: "Common dataset"
+label: "Common scRNA-seq dataset"
 summary: A dataset processed by the common dataset processing pipeline. 
 description: |
   This dataset contains both raw counts and normalized data matrices,

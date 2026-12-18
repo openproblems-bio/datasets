@@ -13,6 +13,17 @@ import pytest
 sys.path.insert(0, str(Path(__file__).parent))
 import annotate_artifacts  # noqa: E402
 
+# the NeurIPS 2021 paper has no DOI, so a dataset refers to it by its BibTeX entry
+NEURIPS2021_URL = (
+  "https://datasets-benchmarks-proceedings.neurips.cc/paper_files/paper/2021/file/"
+  "158f3069a435b314a80bdcb024f8e422-Paper-round2.pdf"
+)
+NEURIPS2021 = (
+  '@inproceedings{luecken2021neurips, author = {Luecken, Malte and M\\"{u}ller, Michaela and Bloom, Jonathan M}, '
+  "title = {A sandbox for prediction and integration of {DNA}, {RNA}, and proteins in single cells}, "
+  f"url = {{{NEURIPS2021_URL}}}, year = {{2021}}}}"
+)
+
 
 def test_import_without_mudata():
   # the test resource scripts of AnnData datasets import this module without mudata installed
@@ -130,7 +141,7 @@ def _anndata(n_obs=6, n_vars=4, slots=True):
     adata.obsp["knn_connectivities"] = sparse.random(n_obs, n_obs, density=0.3, format="csr", random_state=0)
     adata.varm["pca_loadings"] = rng.random((n_vars, 3))
     adata.uns["dataset_id"] = "test"
-    adata.uns["dataset_reference"] = ["10.1038/s41587-023-01881-x", "luecken2021neurips"]
+    adata.uns["dataset_reference"] = ["10.1038/s41587-023-01881-x", NEURIPS2021]
     adata.uns["dataset_license"] = "CC-BY-4.0"
     adata.uns["knn"] = {"params": {"n_neighbors": 15}}
     adata.uns["pca_variance"] = np.arange(3.0)
@@ -308,7 +319,7 @@ def test_fixed_vocabularies_follow_dataset_metadata():
   assert all(vocabulary(key) for key, field in FIELDS.items() if field.values)
 
 
-@pytest.mark.parametrize("spec", ["src/api/file_raw.yaml", "src/api/file_multimodal_raw.yaml"])
+@pytest.mark.parametrize("spec", ["src/api/file_scrnaseq_raw.yaml", "src/api/file_multimodal_raw.yaml"])
 def test_uns_dtypes(spec):
   repo = Path(__file__).parents[2]
   items = {item["name"]: item for item in annotate_artifacts.load_spec(repo / spec)["info"]["format"]["uns"]}
@@ -362,7 +373,7 @@ def test_uns_values():
   import numpy as np
 
   uns = {
-    "dataset_reference": np.array(["10.1038/s41587-023-01881-x", "luecken2021neurips"]),
+    "dataset_reference": np.array(["10.1038/s41587-023-01881-x", NEURIPS2021]),
     "dataset_source_id": ["geo:GSE194122"],
     "dataset_organism": "mixed",
     "dataset_license": "CC-BY-4.0",
@@ -371,7 +382,7 @@ def test_uns_values():
   }
   names = {"dataset_reference", "dataset_source_id", "dataset_organism", "dataset_license", "knn"}
   assert annotate_artifacts.uns_values(uns, names) == {
-    "dataset_reference": ["10.1038/s41587-023-01881-x", "luecken2021neurips"],
+    "dataset_reference": ["10.1038/s41587-023-01881-x", NEURIPS2021],
     "dataset_source_id": ["geo:GSE194122"],
     "dataset_organism": "mixed",
     "dataset_license": "CC-BY-4.0",
@@ -413,26 +424,26 @@ def test_annotation_labels_reject_unknown_values():
     annotate_artifacts.annotation_labels(provenance)
 
 
-@pytest.mark.parametrize("values, dois, keys", [
+@pytest.mark.parametrize("values, dois, entries", [
   (["10.1038/s41587-023-01881-x"], ["10.1038/s41587-023-01881-x"], []),
-  ("luecken2021neurips", [], ["luecken2021neurips"]),
+  (NEURIPS2021, [], [NEURIPS2021]),
   (
-    ["10.1038/s41587-023-01881-x", "luecken2021neurips", "10.1101/2023.04.01.535228"],
+    ["10.1038/s41587-023-01881-x", NEURIPS2021, "10.1101/2023.04.01.535228"],
     ["10.1038/s41587-023-01881-x", "10.1101/2023.04.01.535228"],
-    ["luecken2021neurips"],
+    [NEURIPS2021],
   ),
-  # a DOI as a URL is no DOI value, so it is looked up as a key and reported as missing
+  # a DOI as a URL is no DOI value, so it is read as a BibTeX entry and reported as not being one
   (["https://doi.org/10.1038/s41587-023-01881-x"], [], ["https://doi.org/10.1038/s41587-023-01881-x"]),
 ])
-def test_split_references(values, dois, keys):
-  assert annotate_artifacts.split_references(values) == (dois, keys)
+def test_split_references(values, dois, entries):
+  assert annotate_artifacts.split_references(values) == (dois, entries)
 
 
 def test_split_references_from_numpy():
   import numpy as np
 
-  values = np.array(["10.1038/s41587-023-01881-x", "luecken2021neurips"])
-  assert annotate_artifacts.split_references(values) == (["10.1038/s41587-023-01881-x"], ["luecken2021neurips"])
+  values = np.array(["10.1038/s41587-023-01881-x", NEURIPS2021])
+  assert annotate_artifacts.split_references(values) == (["10.1038/s41587-023-01881-x"], [NEURIPS2021])
 
 
 def test_doi_reference_fields():
@@ -444,22 +455,26 @@ def test_doi_reference_fields():
 
 
 def test_bib_reference_fields():
-  bib_text = annotate_artifacts.BIB_PATH.read_text()
-  # the NeurIPS 2021 paper has no DOI
-  assert annotate_artifacts.bib_reference_fields(bib_text, "luecken2021neurips") == {
+  assert annotate_artifacts.bib_reference_fields(NEURIPS2021) == {
     "name": "A sandbox for prediction and integration of DNA, RNA, and proteins in single cells",
     "abbr": "luecken2021neurips",
     "doi": None,
-    "url": (
-      "https://datasets-benchmarks-proceedings.neurips.cc/paper_files/paper/2021/file/"
-      "158f3069a435b314a80bdcb024f8e422-Paper-round2.pdf"
-    ),
+    "url": NEURIPS2021_URL,
   }
-  assert annotate_artifacts.bib_reference_fields(bib_text, "not_a_key") is None
-  entry = "@article{key2020,\n\ttitle = {A {T}itle},\n\tdoi = {10.1000/xyz123}\n}\n"
-  assert annotate_artifacts.bib_reference_fields(entry, "key2020") == {
+  entry = "@article{key2020,\n\ttitle = {A {T}itle},\n\tdoi = {10.1000/xyz123}\n}"
+  assert annotate_artifacts.bib_reference_fields(entry) == {
     "name": "A Title", "abbr": "key2020", "doi": "10.1000/xyz123", "url": "https://doi.org/10.1000/xyz123",
   }
+
+
+@pytest.mark.parametrize("value", [
+  # a dataset of before v0.2.1 refers to a publication without a DOI by the key of its entry in `common/library.bib`
+  "luecken2021neurips",
+  "https://doi.org/10.1038/s41587-023-01881-x",
+  NEURIPS2021[:-1],
+])
+def test_bib_reference_fields_of_no_entry(value):
+  assert annotate_artifacts.bib_reference_fields(value) is None
 
 
 # --- SpatialData ---------------------------------------------------------------------------
@@ -612,7 +627,7 @@ def test_spatialdata_summary(synthetic_stores):
   obs, summary, attrs = annotate_artifacts._spatialdata_summary(store, structure)
 
   assert obs.shape[0] == 441
-  assert attrs["dataset_schema_version"] == "2.0.0" and "spatialdata_attrs" not in attrs
+  assert attrs["dataset_schema_version"] == "2.1.0" and "spatialdata_attrs" not in attrs
   assert attrs["ground_truth_level"] == "moderate"
   assert summary["n_vars"] == 248
   assert summary["n_transcripts"] == 20000
@@ -705,7 +720,7 @@ def test_version_problem(tmp_path):
   ad.AnnData(
     X=np.zeros((2, 2)), uns={"dataset_schema_version": annotate_artifacts.dataset_metadata.SCHEMA_VERSION}
   ).write_zarr(tmp_path / "v2.zarr")
-  spec = REPO_ROOT / "src/api/file_raw.yaml"
+  spec = REPO_ROOT / "src/api/file_scrnaseq_raw.yaml"
 
   class Artifact:
     path = tmp_path / "v1.zarr"

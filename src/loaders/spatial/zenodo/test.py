@@ -27,11 +27,18 @@ import spatialdata_utils
 
 temp_dir = Path(meta["temp_dir"])
 
+# a publication without a DOI is given by its BibTeX entry, which has to reach the store with its braces, quotes,
+# backslash and commas
+BIBTEX = (
+  '@misc{foo2000bar, author = {M\\"{u}ller, Foo and O\'Bar, Baz}, title = {Foo\'s "bar" of $HOME and `id`}, '
+  "url = {https://example.org/foo?a=1&b=2}, year = {2000}}"
+)
+
 PAR = {
   "dataset_id": "zenodo_test",
   "dataset_name": "Zenodo test",
   "dataset_url": "https://zenodo.org/records/12785822",
-  "dataset_reference": ["10.1000/foo2000bar"],
+  "dataset_reference": ["10.1000/foo2000bar", BIBTEX],
   "dataset_summary": "A short summary.",
   "dataset_description": "A couple of paragraphs worth of text.",
   "dataset_license": "CC-BY-4.0",

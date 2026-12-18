@@ -22,7 +22,7 @@ dataset. Quote verbatim from a page you fetched in this session; do not paraphra
 
 - `src/utils/dataset_metadata.py`: `FIELDS` (the fields and their allowed values), `SOURCES` (who), `METHODS` (how),
   `LICENSES`, `SOURCE_ID_PREFIXES`, `ITEMS`. For a spatial dataset also `ITEMS` in `src/utils/spatial_ground_truth.py`.
-- `src/api/file_raw.yaml` (or `file_multimodal_raw.yaml`, `file_spatial_raw.yaml`): the description at the top explains
+- `src/api/file_scrnaseq_raw.yaml` (or `file_multimodal_raw.yaml`, `file_spatial_raw.yaml`): the description at the top explains
   the dataset metadata.
 - The launch entry and the loader script named in the prompt: which source the loader downloads, how it sets `batch`
   and `cell_type`, and which source columns it uses.
@@ -32,7 +32,7 @@ dataset. Quote verbatim from a page you fetched in this session; do not paraphra
 | Key | What it is | Notes |
 | --- | --- | --- |
 | `dataset_url` | The record of the original data: the repository, portal or vendor page it is downloaded from | Not a re-host, not the paper |
-| `dataset_reference` | The publications that describe the dataset | A list of DOIs, without `https://doi.org/`. For a publication that has no DOI, the key of its entry in `common/library.bib`; when it has no entry there either, leave it out and say so in `notes` |
+| `dataset_reference` | The publications that describe the dataset | A list of DOIs, without `https://doi.org/`. For a publication that has no DOI, its complete BibTeX entry with a `title`, as the publisher gives it, on one line (write it as a folded scalar, `>-`) and without a semicolon. When no publication describes the dataset, leave it out and say so in `notes` |
 | `dataset_source_id` | Identifiers in repositories, as `<prefix>:<accession>` | A list; only prefixes in `SOURCE_ID_PREFIXES` |
 | `dataset_source_version` | Version or release of the source, when it has versions | For example the CELLxGENE Census release in the launch script |
 | `dataset_license`, `dataset_license_url` | Licence of the original data as its source states it | An id from `LICENSES`, `LicenseRef-<name>` for custom terms, or `NOASSERTION`. The licence of the data, not of the paper or of a re-host. The URL is the page on which the source states the licence, not the text of the licence |

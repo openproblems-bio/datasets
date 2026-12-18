@@ -10,11 +10,11 @@ argument_groups:
     description: Pass one or more of these files.
     arguments:
       - name: --input_raw
-        __merge__: /src/api/file_raw.yaml
+        __merge__: /src/api/file_scrnaseq_raw.yaml
         direction: input
         required: false
       - name: --input_dataset
-        __merge__: /src/api/file_common_dataset.yaml
+        __merge__: /src/api/file_scrnaseq_dataset.yaml
         direction: input
         required: false
       - name: --input_multimodal_raw

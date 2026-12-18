@@ -1,6 +1,6 @@
 name: "allen_brain_cell_atlas_merfish"
 namespace: "loaders/spatial"
-version: "0.2.0"
+version: "0.2.1"
 argument_groups:
 - name: "Identifier"
   arguments:
@@ -53,8 +53,8 @@ argument_groups:
   - type: "string"
     name: "--dataset_reference"
     description: "Publications that describe the dataset: the DOI of each, such as\
-      \ `10.1038/s41587-023-01881-x`, or the key of its entry in `common/library.bib`\
-      \ when it has no DOI."
+      \ `10.1038/s41587-023-01881-x`, or its complete BibTeX entry on one line, such\
+      \ as `@misc{key, title = {A title}, year = {2020}}`, when it has no DOI."
     info: null
     required: false
     direction: "input"
@@ -698,8 +698,9 @@ argument_groups:
         - type: "string"
           name: "dataset_reference"
           description: "Publications that describe the dataset: the DOI of each, such\
-            \ as `10.1038/s41587-023-01881-x`, or the key of its entry in `common/library.bib`\
-            \ when it has no DOI."
+            \ as `10.1038/s41587-023-01881-x`, or its complete BibTeX entry on one\
+            \ line, such as `@misc{key, title = {A title}, year = {2020}}`, when it\
+            \ has no DOI."
           required: false
           multiple: true
         - type: "string"
@@ -759,7 +760,7 @@ argument_groups:
         - type: "string"
           name: "dataset_schema_version"
           description: "Version of the dataset metadata that the dataset follows:\
-            \ `2.0.0`."
+            \ `2.1.0`."
           required: true
         - type: "string"
           name: "dataset_organism"
@@ -1443,21 +1444,21 @@ build_info:
   output: "target/executable/loaders/spatial/allen_brain_cell_atlas_merfish"
   executable: "target/executable/loaders/spatial/allen_brain_cell_atlas_merfish/allen_brain_cell_atlas_merfish"
   viash_version: "0.9.7"
-  git_commit: "d3523ceb1a39e1effa440f0a3f40f380e6815c80"
+  git_commit: "ae65f9896a44b535687b4afa1b22508f62f70540"
   git_remote: "https://github.com/openproblems-bio/datasets"
 package_config:
   name: "datasets"
-  version: "0.2.0"
+  version: "0.2.1"
   description: "Datasets for benchmarking open problems in single-cell analysis.\n"
   info:
     test_resources:
-    - path: "lamin://openproblems-bio/openproblems-staging/collection/Ajn1Lo8zZomVzKtQ0008"
+    - path: "lamin://openproblems-bio/openproblems/collection/GoShHsEx1MmX4cWz0000"
       dest: "resources_test/common/cxg_mouse_pancreas_atlas"
       strip_prefix: "resources_test/datasets/cxg_mouse_pancreas_atlas/"
-    - path: "lamin://openproblems-bio/openproblems-staging/collection/PnooFh88ZnOarg4G0004"
+    - path: "lamin://openproblems-bio/openproblems/collection/4mKliXWNQ1IPwh9L0000"
       dest: "resources_test/common/openproblems_neurips2021"
       strip_prefix: "resources_test/datasets/openproblems_neurips2021/"
-    - path: "lamin://openproblems-bio/openproblems-staging/collection/b29q5M9pLoKdACrV0002"
+    - path: "lamin://openproblems-bio/openproblems/collection/3XNvvG6ilq73lFXj0000"
       dest: "resources_test/common/vannan2025_lung_xenium"
       strip_prefix: "resources_test/datasets/vannan2025_lung_xenium/"
   repositories:

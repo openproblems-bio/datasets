@@ -15,7 +15,7 @@ Run it after anything that published datasets to LaminDB, be it a Nextflow run o
 
     uv run scripts/lamin/annotate_artifacts.py --instance openproblems-bio/openproblems-staging --run <run uid>
     uv run scripts/lamin/annotate_artifacts.py --instance openproblems-bio/openproblems-staging --key-prefix scrnaseq/
-    uv run scripts/lamin/annotate_artifacts.py --instance openproblems-bio/openproblems-staging --artifact <uid> --spec src/api/file_raw.yaml
+    uv run scripts/lamin/annotate_artifacts.py --instance openproblems-bio/openproblems-staging --artifact <uid> --spec src/api/file_scrnaseq_raw.yaml
 
 Validation stays in OpenProblems (`validate_dataset`); this records the result in LaminDB, so
 the hub page and the website can be rendered from the instance alone:
@@ -28,7 +28,7 @@ the hub page and the website can be rendered from the instance alone:
   source and method of each item) as labels that can be filtered on
 * who made each of the `annotation_columns` and how
 * the actual structure of the store (slot, name, dtype, shape) and cell counts per category
-* references, by their DOI or, for a publication without one, from the bibliography, and the modality
+* references, by their DOI or, for a publication without one, from its BibTeX entry, and the modality
 * the `repr()` of the AnnData, MuData or SpatialData object, built from the metadata of the store
 * for a SpatialData store, what it contains and which of it is ground truth (`src/utils/spatial_ground_truth.py`)
 
@@ -67,17 +67,15 @@ import dataset_metadata  # noqa: E402
 import spatial_ground_truth  # noqa: E402
 from dataset_metadata import FIELDS, METHODS, MIXED, SOURCES, TABLE  # noqa: E402
 
-# a publication without a DOI is referenced by the key of its entry in this file
-BIB_PATH = REPO_ROOT / "common/library.bib"
 PROJECT = "openproblems-bio/datasets"
 
 # file format of each file, by the last part of its key
 SPECS = {
-  "raw.anndata.zarr": "src/api/file_raw.yaml",
+  "raw.anndata.zarr": "src/api/file_scrnaseq_raw.yaml",
   "normalized.anndata.zarr": "src/api/file_normalized.yaml",
   "hvg.anndata.zarr": "src/api/file_hvg.yaml",
   "pca.anndata.zarr": "src/api/file_pca.yaml",
-  "dataset.anndata.zarr": "src/api/file_common_dataset.yaml",
+  "dataset.anndata.zarr": "src/api/file_scrnaseq_dataset.yaml",
   "raw.mudata.zarr": "src/api/file_multimodal_raw.yaml",
   "dataset.mudata.zarr": "src/api/file_multimodal_dataset.yaml",
   "raw.spatialdata.zarr": "src/api/file_spatial_raw.yaml",
@@ -320,7 +318,7 @@ def slot_schema_name(slot, items):
   """Name a slot schema after its contents.
 
   LaminDB identifies a schema by its features, not its name, so formats and modalities with
-  the same slot share one schema, which a name like `Raw dataset: obs` would misdescribe.
+  the same slot share one schema, which a name like `Raw scRNA-seq dataset: obs` would misdescribe.
   """
   names = sorted(item["name"] for item in items)
   return f"{slot}: {', '.join(names)}" if len(names) <= 4 else f"{slot}: {len(names)} features"
@@ -980,7 +978,7 @@ def annotation_labels(provenance, slot="uns"):
 
 
 def split_references(values):
-  """DOIs, and the keys in the bibliography of publications without one."""
+  """DOIs, and the BibTeX entries of publications without one."""
   values = dataset_metadata.plain(values)
   values = [values] if isinstance(values, str) else list(values or [])
   dois = [value for value in values if dataset_metadata.is_doi(value)]
@@ -992,43 +990,32 @@ def doi_reference_fields(doi):
   return {"name": doi, "doi": doi, "url": f"https://doi.org/{doi}"}
 
 
-def _bib_entry(bib_text, key):
-  match = re.search(r"@\w+\s*\{\s*" + re.escape(key) + r"\s*,(.*?)\n\}", bib_text, flags=re.S)
-  if match is None:
-    return None
-  fields = {}
-  for field, value in re.findall(r"(\w+)\s*=\s*\{((?:[^{}]|\{[^{}]*\})*)\}", match.group(1)):
-    fields[field.lower()] = re.sub(r"[{}]", "", " ".join(value.split()))
-  return fields
-
-
-def bib_reference_fields(bib_text, key):
-  """A reference for the entry of a bibliography with `key`, or None when it has no such entry."""
-  entry = _bib_entry(bib_text, key)
+def bib_reference_fields(text):
+  """A reference for a BibTeX entry, with its key as abbreviation, or None when `text` is not an entry."""
+  entry = dataset_metadata.bibtex_entry(text)
   if entry is None:
     return None
-  doi = entry.get("doi")
+  doi = entry.fields.get("doi")
   return {
-    "name": entry.get("title", key),
-    "abbr": key,
+    "name": entry.fields.get("title", entry.key),
+    "abbr": entry.key,
     "doi": doi,
-    "url": entry.get("url") or (f"https://doi.org/{doi}" if doi else None),
+    "url": entry.fields.get("url") or (f"https://doi.org/{doi}" if doi else None),
   }
 
 
-def _link_references(artifact, values, bib_path):
-  dois, keys = split_references(values)
+def _link_references(artifact, values):
+  dois, entries = split_references(values)
   fields = [doi_reference_fields(doi) for doi in dois]
-  if keys:
-    bib_text = Path(bib_path).read_text()
-    for key in keys:
-      entry = bib_reference_fields(bib_text, key)
-      if entry is None:
-        print(f"  reference '{key}' not found in {bib_path}")
-      else:
-        fields.append(entry)
+  for text in entries:
+    entry = bib_reference_fields(text)
+    if entry is None:
+      # a dataset of before v0.2.1 can have the key of an entry in `common/library.bib` here
+      print(f"  reference '{text}' is neither a DOI nor a BibTeX entry, so it is not linked")
+    else:
+      fields.append(entry)
   for entry in fields:
-    # a reference created from the bibliography before has the DOI, or else the key as abbreviation
+    # a reference created from a BibTeX entry before has the DOI, or else the key as abbreviation
     reference = ln.Reference.filter(doi=entry["doi"]).one_or_none() if entry["doi"] else None
     if reference is None and entry.get("abbr"):
       reference = ln.Reference.filter(abbr=entry["abbr"]).one_or_none()
@@ -1051,7 +1038,7 @@ def _has_repr(artifact):
   return "repr" in artifact.features.get_values()
 
 
-def annotate_artifact(artifact, spec_path, modality=None, bib_path=BIB_PATH, force=False):
+def annotate_artifact(artifact, spec_path, modality=None, force=False):
   """Record what OpenProblems knows about a dataset artifact in LaminDB.
 
   Returns what was done, see `annotation_step`: an artifact that already has the schema of
@@ -1120,7 +1107,7 @@ def annotate_artifact(artifact, spec_path, modality=None, bib_path=BIB_PATH, for
 
   references = metadata.get("dataset_reference")
   if references is not None:
-    _link_references(artifact, references, bib_path)
+    _link_references(artifact, references)
 
   # document every slot of the file format, not only the curated ones; this comes last, as
   # an artifact with the schema of its file format counts as annotated

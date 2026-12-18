@@ -1,4 +1,4 @@
-__merge__: file_raw.yaml
+__merge__: file_scrnaseq_raw.yaml
 type: file
 example: "resources_test/common/cxg_mouse_pancreas_atlas/normalized.anndata.zarr"
 label: "Normalized dataset"

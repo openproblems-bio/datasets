@@ -34,7 +34,9 @@ COMMIT_SHA = re.compile(r"[0-9a-f]{40}")
 DEV_REVISION = "build/main"
 # a release build (the Build workflow run with a version) goes to release/<major>.<minor>.x, with images tagged
 # with the version, which stay put
-RELEASE_BRANCH = re.compile(r"release/[0-9]+\.[0-9]+\.x")
+REPOSITORY = "https://github.com/openproblems-bio/datasets.git"
+# the tag of a release, on the commit the Build workflow added to its release branch, e.g. v0.2.0
+RELEASE_TAG = re.compile(r"v[0-9]+\.[0-9]+\.[0-9]+")
 
 
 @dataclass
@@ -60,28 +62,59 @@ def existing_keys(instance, key_prefixes):
 
 
 def check_revision(instance, revision):
-  """The branch to build: `revision`, or build/main. Production needs a release branch, whose Docker images keep
-  their tag; those of build/main are retagged with every push to main."""
+  """The revision to build: `revision`, or build/main. Production needs the tag of a release, such as v0.2.0: its
+  Docker images keep their tag, while those of build/main are retagged with every push to main, and the tag pins the
+  commit. nf-lamin records the revision as the version of the transform, which holds at most 30 characters, so a
+  launch by commit (which has no revision) cannot be tracked."""
   revision = revision or DEV_REVISION
-  if instance == PRODUCTION and not RELEASE_BRANCH.fullmatch(revision):
+  if instance == PRODUCTION and not RELEASE_TAG.fullmatch(revision):
     raise ValueError(
-      f"A launch to {PRODUCTION} needs --revision with a release branch, such as release/0.2.x, got {revision!r}: "
-      f"the Docker images of {DEV_REVISION} move with every push to main. Run the Build workflow with a version "
-      "to create one"
+      f"A launch to {PRODUCTION} needs --revision with the tag of a release, such as v0.2.0, got {revision!r}: "
+      f"the Docker images of {DEV_REVISION} move with every push to main, and a release branch moves with every "
+      "release build. Run the Build workflow with a version and tag its commit to create one"
     )
   return revision
 
 
-def check_commit(instance, commit, revision=DEV_REVISION):
-  """Make sure `commit` is a full commit SHA, which production needs so every dataset is built by the same code."""
-  if commit is None and instance != PRODUCTION:
-    return None
-  if not (commit and COMMIT_SHA.fullmatch(commit)):
-    needs = f"A launch to {PRODUCTION} needs" if instance == PRODUCTION else "Launching a commit needs"
+def tag_refs(tag):
+  """The lines `git ls-remote` gives for `tag` and its peeled form in the repository on GitHub."""
+  result = subprocess.run(
+    ["git", "ls-remote", "--tags", REPOSITORY, f"refs/tags/{tag}", f"refs/tags/{tag}^{{}}"],
+    check=True, capture_output=True, text=True,
+  )
+  return result.stdout.splitlines()
+
+
+def check_release_tag(instance, revision, tag_refs=tag_refs):
+  """Make sure the release tag of a launch to production exists on GitHub and points at its commit directly. Nextflow
+  only finds the name of an annotated tag by the tag object, not by the commit it checks out, so it would run the
+  commit without a revision name, and nf-lamin would take the 40-character SHA as the version of the transform."""
+  if instance != PRODUCTION:
+    return
+  refs = tag_refs(revision)
+  if not refs:
+    raise ValueError(f"The tag {revision!r} is not on {REPOSITORY}")
+  if any(line.endswith("^{}") for line in refs):
     raise ValueError(
-      f"{needs} --commit with the full 40-character lowercase SHA of a commit on {revision}, got {commit!r}: "
-      "a branch moves with every build, so only a fixed commit builds every dataset with the same code"
+      f"The tag {revision!r} is annotated: Nextflow would launch it without a revision name, so nf-lamin would not "
+      "register the run. Replace it with a lightweight tag on the same commit: "
+      f"git update-ref refs/tags/{revision} {revision}^{{commit}} && git push --force origin refs/tags/{revision}"
     )
+
+
+def check_commit(instance, commit, revision=DEV_REVISION):
+  """Make sure `commit` is a full commit SHA, if given. Production launches by tag instead: nf-lamin takes the
+  commit of a launch by commit as the version of its transform, which is longer than the 30 characters LaminDB
+  allows, so the run and its artifacts would not be registered."""
+  if commit is None:
+    return None
+  if instance == PRODUCTION:
+    raise ValueError(
+      f"A launch to {PRODUCTION} takes no --commit: the tag {revision!r} pins the commit, and nf-lamin cannot track "
+      "a run launched by commit (its 40-character SHA is too long for the version of a LaminDB transform)"
+    )
+  if not COMMIT_SHA.fullmatch(commit):
+    raise ValueError(f"--commit needs the full 40-character lowercase SHA of a commit on {revision}, got {commit!r}")
   return commit
 
 
@@ -121,13 +154,13 @@ def check_existing(instance, prefix, params, existing_keys):
 
 def launch(
   workflow, params, prefix, *, large=False, labels=None, instance=None, revision=None, commit=None,
-  allow_existing=False, dry_run=False, work_dir=None, existing_keys=existing_keys,
+  allow_existing=False, dry_run=False, work_dir=None, existing_keys=existing_keys, tag_refs=tag_refs,
 ):
   """Launch `target/nextflow/workflows/<workflow>/main.nf` with `params` on de.NBI.
 
   The datasets are published to `lamin://<instance>?prefix=datasets/<prefix>`, built from `commit` of `revision`
-  (default: the latest commit of build/main). Production needs a release branch and a commit, and refuses datasets
-  it already has, unless `allow_existing`. With `dry_run`, the config and params are written and the command is returned,
+  (default: the latest commit of build/main). Production needs the tag of a release and no commit, and refuses
+  datasets it already has, unless `allow_existing`. With `dry_run`, the config and params are written and the command is returned,
   but nothing is launched.
   """
   if prefix not in PREFIXES:
@@ -135,6 +168,7 @@ def launch(
   instance = resolve_instance(instance)
   revision = check_revision(instance, revision)
   commit = check_commit(instance, commit, revision)
+  check_release_tag(instance, revision, tag_refs)
   if instance == PRODUCTION and not allow_existing:
     check_existing(instance, key_prefix(prefix), params, existing_keys)
   work_dir = Path(work_dir or tempfile.mkdtemp())
@@ -153,7 +187,7 @@ def launch(
   params_file.write_text(yaml.safe_dump({**params, "publish_dir": f"lamin://{instance}?prefix={key_prefix(prefix)}"}, sort_keys=False))
 
   command = [
-    "tw", "launch", "https://github.com/openproblems-bio/datasets.git",
+    "tw", "launch", REPOSITORY,
     "--revision", revision,
     *(["--commit-id", commit] if commit else ["--pull-latest"]),
     "--main-script", f"target/nextflow/workflows/{workflow}/main.nf",
@@ -213,9 +247,9 @@ def make_parser(description):
   parser.add_argument("--ids", type=lambda value: value.split(","), help="comma-separated dataset ids to launch (default: all)")
   parser.add_argument("--instance", help=f"Lamin instance to publish to (default: $LAMIN_INSTANCE or {DEFAULT_INSTANCE})")
   parser.add_argument(
-    "--revision", help=f"branch to build (default: {DEV_REVISION}); production needs a release branch, e.g. release/0.2.x",
+    "--revision", help=f"branch or tag to build (default: {DEV_REVISION}); production needs a release tag, e.g. v0.2.0",
   )
-  parser.add_argument("--commit", help="SHA of the commit of that branch to build (default: the latest); for production")
+  parser.add_argument("--commit", help="SHA of the commit of that branch to build (default: the latest); not for production")
   parser.add_argument(
     "--allow-existing", action="store_true",
     help="publish to production even if it has these datasets; nf-lamin#78 overwrites their files if they changed",

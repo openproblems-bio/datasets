@@ -8,7 +8,7 @@ What the `uns` entries (the `attrs` of a SpatialData store) become (see `src/uti
 - Lists, such as `dataset_reference`, `dataset_source_id` and `annotation_columns`, are lists; everything else, such as the URLs, `dataset_source_version`, the genome reference and `<item>_source_description`, is text.
 - `dataset_organism`, `dataset_assay` and `dataset_tissue` and their `_ontology_term_id` are text, as they can be `mixed`. The ontology terms are linked from the `obs` columns, which must not contain `mixed`.
 - The names of the `annotation_columns` depend on the dataset, so their `<column>_source`, `<column>_method` and `<column>_source_description` are one feature, `annotation_column_provenance` (`{column: {source, method, source_description}}`), with the distinct sources and methods as labels in `annotation_column_sources` and `annotation_column_methods`.
-- Each value of `dataset_reference` is linked as a `Reference`: a DOI directly (named after the DOI, with `https://doi.org/<doi>` as URL), any other value as the key of an entry in `common/library.bib`. An existing reference with that DOI or key is reused.
+- Each value of `dataset_reference` is linked as a `Reference`: a DOI directly (named after the DOI, with `https://doi.org/<doi>` as URL), a BibTeX entry by its title, with its key as abbreviation and its `url`. An existing reference with that DOI or key is reused. Any other value, such as the key of an entry in `common/library.bib` in a dataset of before v0.2.1, is reported and not linked.
 
 A feature that exists in the instance with another dtype than the file format now needs, such as a `dataset_organism` that was a list, stops the annotation with an error, rather than mixing values of both.
 
@@ -22,7 +22,7 @@ uv run scripts/lamin/annotate_artifacts.py --instance openproblems-bio/openprobl
 uv run scripts/lamin/annotate_artifacts.py --instance openproblems-bio/openproblems-staging --key-prefix datasets/scrnaseq/
 
 # specific artifacts, with a file format other than the one derived from the key
-uv run scripts/lamin/annotate_artifacts.py --instance openproblems-bio/openproblems-staging --artifact <uid> --spec src/api/file_raw.yaml
+uv run scripts/lamin/annotate_artifacts.py --instance openproblems-bio/openproblems-staging --artifact <uid> --spec src/api/file_scrnaseq_raw.yaml
 ```
 
 The file format of an artifact follows from the end of its key (`raw.anndata.zarr` is a raw dataset, `dataset.anndata.zarr` a common dataset, `raw.mudata.zarr` and `dataset.mudata.zarr` their multimodal counterparts, `raw.spatialdata.zarr` and `dataset.spatialdata.zarr` their spatial ones) and the modality from its start (`datasets/scrnaseq/...`, or `scrnaseq/...` for datasets published before the `datasets/` prefix); `--spec` and `--modality` override them. Add `--dry-run` to see what would be annotated. An artifact whose store has dataset metadata of another version than `src/utils/dataset_metadata.py` describes is not annotated but listed as one to rebuild. An artifact that fails does not stop the others; the script exits with an error at the end, listing what it did not annotate.

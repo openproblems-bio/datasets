@@ -112,7 +112,7 @@ argument_groups:
   - name: Outputs
     arguments:
       - name: --output_raw
-        __merge__: /src/api/file_raw.yaml
+        __merge__: /src/api/file_scrnaseq_raw.yaml
         direction: output
         required: true
 resources:

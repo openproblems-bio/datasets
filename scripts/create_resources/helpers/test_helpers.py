@@ -231,8 +231,36 @@ def launch_production(tmp_path, monkeypatch, existing=(), **kwargs):
     calls.append((instance, key_prefixes))
     return [key for key in existing if key.startswith(tuple(key_prefixes))]
 
-  kwargs = {"instance": helpers.PRODUCTION, "revision": "release/0.2.x", "commit": SHA, "params": LOAD, **kwargs}
+  kwargs = {"instance": helpers.PRODUCTION, "revision": "v0.2.0", "params": LOAD, "tag_refs": LIGHTWEIGHT, **kwargs}
   return launch(tmp_path, existing_keys=existing_keys, **kwargs), calls
+
+
+def LIGHTWEIGHT(tag):
+  return [f"{SHA}\trefs/tags/{tag}"]
+
+
+def ANNOTATED(tag):
+  return [f"{'1' * 40}\trefs/tags/{tag}", f"{SHA}\trefs/tags/{tag}^{{}}"]
+
+
+def test_production_refuses_annotated_tag(tmp_path, monkeypatch):
+  # Nextflow would launch the commit without a revision name, so nf-lamin would not register the run
+  with pytest.raises(ValueError, match=r"annotated.*git update-ref refs/tags/v0.2.0 v0.2.0\^\{commit\}"):
+    launch_production(tmp_path, monkeypatch, tag_refs=ANNOTATED)
+
+
+def test_production_refuses_missing_tag(tmp_path, monkeypatch):
+  with pytest.raises(ValueError, match="'v0.2.0' is not on"):
+    launch_production(tmp_path, monkeypatch, tag_refs=lambda tag: [])
+
+
+def test_staging_does_not_look_up_tags(tmp_path, monkeypatch):
+  monkeypatch.delenv("LAMIN_INSTANCE", raising=False)
+
+  def tag_refs(tag):
+    raise AssertionError("staging launches don't look up tags")
+
+  launch(tmp_path, revision="v0.2.0", tag_refs=tag_refs)
 
 
 def test_resolve_instance_guarded(monkeypatch):
@@ -261,16 +289,24 @@ def test_check_connected(monkeypatch):
     instances.check_connected(instances.STAGING)
 
 
-@pytest.mark.parametrize("commit", [None, "build/main", "main", SHA[:12], SHA.upper()])
-def test_production_needs_commit_sha(tmp_path, monkeypatch, commit):
-  with pytest.raises(ValueError, match="needs --commit"):
+@pytest.mark.parametrize("commit", [SHA, "build/main", SHA[:12]])
+def test_production_refuses_commit(tmp_path, monkeypatch, commit):
+  # nf-lamin would take the 40-character SHA as the version of the transform, which LaminDB caps at 30
+  with pytest.raises(ValueError, match="takes no --commit"):
     launch_production(tmp_path, monkeypatch, commit=commit)
 
 
-@pytest.mark.parametrize("revision", [None, "build/main", "main", "release/0.2", "release/0.2.x-rc", "v0.2.0"])
-def test_production_needs_release_branch(tmp_path, monkeypatch, revision):
-  with pytest.raises(ValueError, match="needs --revision with a release branch"):
+@pytest.mark.parametrize("revision", [None, "build/main", "main", "release/0.2.x", "v0.2", "v0.2.0-rc", "0.2.0"])
+def test_production_needs_release_tag(tmp_path, monkeypatch, revision):
+  with pytest.raises(ValueError, match="needs --revision with the tag of a release"):
     launch_production(tmp_path, monkeypatch, revision=revision)
+
+
+@pytest.mark.parametrize("commit", ["build/main", SHA[:12], SHA.upper()])
+def test_staging_commit_needs_full_sha(tmp_path, monkeypatch, commit):
+  monkeypatch.delenv("LAMIN_INSTANCE", raising=False)
+  with pytest.raises(ValueError, match="full 40-character"):
+    launch(tmp_path, commit=commit)
 
 
 def test_staging_builds_any_branch(tmp_path):
@@ -325,9 +361,8 @@ def test_production_dry_run(tmp_path, monkeypatch, existing, allow_existing):
   result, calls = launch_production(tmp_path, monkeypatch, existing=existing, allow_existing=allow_existing)
   assert len(calls) == (0 if allow_existing else 1)
   command = result.command
-  assert command[command.index("--revision") + 1] == "release/0.2.x"
-  assert command[command.index("--commit-id") + 1] == SHA
-  assert "--pull-latest" not in command
+  assert command[command.index("--revision") + 1] == "v0.2.0"
+  assert "--pull-latest" in command and "--commit-id" not in command
   assert "instance = 'openproblems-bio/openproblems'" in result.config.read_text()
 
 

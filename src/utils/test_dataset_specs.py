@@ -22,7 +22,7 @@ EMPTY_SPATIAL = {**EMPTY, "images": [], "labels": [], "points": {}, "shapes": []
 # per spec: the name of the dataset store, how its description calls the store and the cell table, the items a dataset
 # can have, and the entries of the store that are not dataset metadata
 SPECS = {
-  "file_raw.yaml": ("uns", "`uns`", "`obs`", dataset_metadata.ITEMS, []),
+  "file_scrnaseq_raw.yaml": ("uns", "`uns`", "`obs`", dataset_metadata.ITEMS, []),
   "file_multimodal_raw.yaml": ("uns", "the global `uns`", "the global `obs`", dataset_metadata.ITEMS, []),
   "file_multimodal_dataset.yaml": ("uns", "the global `uns`", "the global `obs`", dataset_metadata.ITEMS, []),
   "file_spatial_raw.yaml": (
@@ -34,7 +34,7 @@ SPECS = {
     ["ground_truth_level", "micrometers_per_unit"],
   ),
 }
-# the specs that get the dataset metadata of `file_raw.yaml` by merging it
+# the specs that get the dataset metadata of `file_scrnaseq_raw.yaml` by merging it
 MERGED = ["file_normalized.yaml", "file_hvg.yaml", "file_pca.yaml", "file_knn.yaml", "file_svd.yaml"]
 
 
@@ -134,9 +134,9 @@ def test_processed_specs_get_the_dataset_metadata_of_the_raw_spec(name):
   while "__merge__" in spec:
     merged.add(spec["__merge__"])
     spec = _read(spec["__merge__"])
-  assert "file_raw.yaml" in merged, name
+  assert "file_scrnaseq_raw.yaml" in merged, name
   own = {entry["name"] for entry in _read(name)["info"]["format"].get("uns") or []}
-  assert not own & {entry["name"] for entry in _store("file_raw.yaml")}, name
+  assert not own & {entry["name"] for entry in _store("file_scrnaseq_raw.yaml")}, name
 
 
 def _arguments(name):

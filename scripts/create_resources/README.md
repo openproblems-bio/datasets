@@ -2,7 +2,7 @@
 
 The scripts in this directory build the full OpenProblems datasets on the de.NBI cluster and publish them to LaminDB with [nf-lamin](https://github.com/laminlabs/nf-lamin), as one artifact per dataset store.
 
-Building a dataset takes two steps, each a Nextflow run of this repository launched through Seqera from a build branch: `build/main`, which the CI builds every push to `main` into, or for production a release branch such as `release/0.2.x` (see [Production](#production)):
+Building a dataset takes two steps, each a Nextflow run of this repository launched through Seqera from a build branch: `build/main`, which the CI builds every push to `main` into, or for production the tag of a release such as `v0.2.0` (see [Production](#production)):
 
 1. A load script runs the loader of a source and publishes the raw datasets, e.g. `datasets/scrnaseq/cellxgene_census/hlca/raw.anndata.zarr`. Full datasets are published under `datasets/<modality>/`, since other repositories publish to the same instances; test resources are under `resources_test/datasets/`.
 2. `process_datasets.py` processes the latest raw dataset of every id in a modality and publishes the common datasets, e.g. `datasets/scrnaseq/cellxgene_census/hlca/dataset.anndata.zarr`. It reads each raw dataset by its artifact uid, so LaminDB links the two.
@@ -56,8 +56,8 @@ Every script takes these options:
 * `--ids a,b`: only launch these datasets, e.g. `--ids cellxgene_census/dkd`.
 * `--dry-run`: write the Nextflow config and parameters and print where they are, without launching.
 * `--instance`: the Lamin instance to publish to. It defaults to `$LAMIN_INSTANCE` or `openproblems-bio/openproblems-staging`; any other instance also needs `ALLOW_INSTANCE=1`.
-* `--revision BRANCH`: the build branch to launch from, `build/main` by default. Publishing to `openproblems-bio/openproblems` needs a release branch, such as `release/0.2.x`.
-* `--commit SHA`: build this commit of that branch (its full 40-character SHA) instead of the latest one. Publishing to `openproblems-bio/openproblems` needs it, so that every dataset is built by the same code.
+* `--revision BRANCH`: the build branch or tag to launch from, `build/main` by default. Publishing to `openproblems-bio/openproblems` needs the tag of a release, such as `v0.2.0`.
+* `--commit SHA`: build this commit of that branch (its full 40-character SHA) instead of the latest one. Not for `openproblems-bio/openproblems`, whose release tag already pins the commit (see [Production](#production)).
 * `--allow-existing`: publish to `openproblems-bio/openproblems` even if it already has the keys the launch would publish (see [Versions](#versions)).
 
 Every dataset is a run of its own, since nf-lamin links each artifact a run publishes to every artifact the run read. Datasets marked `large` (Tabula Sapiens, the Human Retina Cell Atlas, OP3 and the NeurIPS 2022 Multiome) get up to 450 GB of memory and 48 hours per step ([`src/config/large_datasets.config`](../../src/config/large_datasets.config)).
@@ -69,13 +69,13 @@ Every dataset that a load script launches records its licence, the identifiers o
 An audit file has these sections:
 
 * `id`: the dataset id.
-* `metadata`: the arguments of [`arguments_dataset_metadata.yaml`](../../src/api/arguments_dataset_metadata.yaml) and [`arguments_dataset_sources.yaml`](../../src/api/arguments_dataset_sources.yaml) (and the sources of the items of a spatial dataset), such as `dataset_url`, `dataset_reference` (a list of DOIs, or for a publication without a DOI the key of its entry in [`common/library.bib`](../../common/library.bib)), `dataset_license` and `cell_type_method`. `dataset_name`, `dataset_summary` and `dataset_description` stay in the launch script.
+* `metadata`: the arguments of [`arguments_dataset_metadata.yaml`](../../src/api/arguments_dataset_metadata.yaml) and [`arguments_dataset_sources.yaml`](../../src/api/arguments_dataset_sources.yaml) (and the sources of the items of a spatial dataset), such as `dataset_url`, `dataset_reference` (a list of DOIs, or for a publication without a DOI its complete BibTeX entry, which a folded scalar (`>-`) puts on one line), `dataset_license` and `cell_type_method`. `dataset_name`, `dataset_summary` and `dataset_description` stay in the launch script.
 * `evidence`: per key of `metadata`, a list of entries with a `quote` (a sentence copied word for word) and the `url` of the page it is on.
 * optional: `annotation_candidates` (other annotations of the source that the loader could keep; a candidate with `keep_as`, the column of the cell table the loader stores it in, and a `source_description` is kept), `sensitive_columns` (columns about donors that could identify a person), `suggested_obs` (organism, assay, tissue or disease terms) and `notes`.
 
 The evidence rule: a claim without a quote and a URL is not a claim. `dataset_reference`, `dataset_source_id`, `dataset_license`, `dataset_data_access`, `dataset_genome_reference`, `dataset_gene_annotation`, `dataset_cell_filtering`, `dataset_gene_panel`, every `<item>_source` and every `<item>_method` need at least one entry, unless the value says that nothing was found or that there is nothing to find: `NOASSERTION` (licence), `not_reported` or `not_applicable`, `unknown` (method), or source `loader` (the loader derives it).
 
-[`helpers/audit.py`](helpers/audit.py) checks a file: its sections, that the metadata are valid arguments with valid values ([`src/utils/dataset_metadata.py`](../../src/utils/dataset_metadata.py)), the evidence rule, and that every reference that is not a DOI is the key of an entry in `common/library.bib` (which needs the `common` submodule checked out). `helpers/test_audit.py` checks the audit file of every dataset of the load scripts. A load script adds the `metadata` of the audit file to the parameters of each dataset, and the kept candidates as `annotation_columns` with their `annotation_columns_source`, `annotation_columns_method` and `annotation_columns_source_description`, in the order of the candidates. A kept candidate needs evidence unless its source is `loader`. The script refuses to launch anything when an audit file is missing or has problems, or when it sets a key that the launch script sets too. `--dry-run` prints the merged parameters. `process_datasets.py` reads the metadata from the raw datasets, so it needs no audit files.
+[`helpers/audit.py`](helpers/audit.py) checks a file: its sections, that the metadata are valid arguments with valid values ([`src/utils/dataset_metadata.py`](../../src/utils/dataset_metadata.py)), and the evidence rule. `helpers/test_audit.py` checks the audit file of every dataset of the load scripts. A load script adds the `metadata` of the audit file to the parameters of each dataset, and the kept candidates as `annotation_columns` with their `annotation_columns_source`, `annotation_columns_method` and `annotation_columns_source_description`, in the order of the candidates. A kept candidate needs evidence unless its source is `loader`. The script refuses to launch anything when an audit file is missing or has problems, or when it sets a key that the launch script sets too. `--dry-run` prints the merged parameters. `process_datasets.py` reads the metadata from the raw datasets, so it needs no audit files.
 
 ## Spatial datasets
 
@@ -176,8 +176,8 @@ The Nextflow config is [`common/nextflow_helpers/labels_denbi.config`](../../com
 The Docker images of `build/main` are tagged `build_main`, and that tag moves with every push to `main`, so a dataset built from it cannot be rebuilt with the same images later. Production is therefore built from a release:
 
 1. Run the [Build workflow](../../.github/workflows/build.yml) on `main` with a version, e.g. `0.2.0`. It builds the components into the branch `release/0.2.x` and pushes their Docker images tagged `0.2.0`.
-2. Tag the commit it adds to `release/0.2.x` as `v0.2.0`.
-3. Launch with `--instance openproblems-bio/openproblems --revision release/0.2.x --commit <that commit>` and `ALLOW_INSTANCE=1`.
+2. Tag the commit it adds to `release/0.2.x` as `v0.2.0` with a lightweight tag, `git update-ref refs/tags/v0.2.0 <that commit> && git push origin refs/tags/v0.2.0`, and publish a GitHub release for it. Nextflow does not find the name of an annotated tag (`git tag -a`, or any `git tag` with `tag.gpgsign` set), so it would run the commit without a revision name; a launch to production checks the tag on GitHub and refuses an annotated one.
+3. Launch with `--instance openproblems-bio/openproblems --revision v0.2.0` and `ALLOW_INSTANCE=1`, without `--commit`: nf-lamin records the revision as the version of the run's transform, and a launch by commit has no revision, so it would record the 40-character SHA, which is longer than LaminDB allows, and the run and its datasets would not be registered.
 
 The test resources for production are built from a checkout of that tag (see [`scripts/create_test_resources`](../create_test_resources/README.md)).
 

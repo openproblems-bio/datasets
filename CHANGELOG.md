@@ -1,4 +1,16 @@
-# datasets v0.2.1 (unreleased)
+# datasets v0.2.1
+
+## Migration
+
+* The dataset metadata is version `2.1.0` (`dataset_schema_version`), since `dataset_reference` changed: a publication without a DOI is given by its BibTeX entry instead of by a key in `common/library.bib` (see below). A dataset of version `2.0.0` does not pass `validation/validate_dataset`, and `scripts/lamin/annotate_artifacts.py` lists it as one to rebuild. Build the test resources and the datasets again from this release. Nothing else in a dataset changes, and only `openproblems_neurips2021/bmmc_cite` and `openproblems_neurips2021/bmmc_multiome` get another `dataset_reference`.
+
+* Read `dataset_reference` as a list of DOIs and BibTeX entries: a value that starts with `@` is an entry, any other value is a DOI. Nothing has to be looked up in `common/library.bib`.
+
+* `src/api/file_raw.yaml` and `src/api/file_common_dataset.yaml` are now `src/api/file_scrnaseq_raw.yaml` and `src/api/file_scrnaseq_dataset.yaml`. Anything that refers to them by path, such as a `__merge__`, needs the new name.
+
+* In LaminDB the schemas `Raw dataset` and `Common dataset` become `Raw scRNA-seq dataset` and `Common scRNA-seq dataset`. The next run of `scripts/lamin/annotate_artifacts.py` renames the existing schemas, which keep their uid, so the datasets that have them stay linked. Until then `--dry-run` lists scRNA-seq datasets that are annotated as ones to annotate, since it compares the names.
+
+## Changes
 
 * MAJOR CHANGE: The file formats of scRNA-seq datasets are named after their modality, like those of multimodal and spatial datasets: `src/api/file_raw.yaml` is now `src/api/file_scrnaseq_raw.yaml` with the label `Raw scRNA-seq dataset` (was `Raw dataset`), and `src/api/file_common_dataset.yaml` is now `src/api/file_scrnaseq_dataset.yaml` with the label `Common scRNA-seq dataset` (was `Common dataset`). The formats themselves are unchanged. `README.md` is generated from `src/api` again (`scripts/create_readme.sh`), so it describes every file format and component type.
 

@@ -16,7 +16,8 @@ without loading its data. This module only uses the standard library.
 import re
 from typing import Callable, NamedTuple
 
-SCHEMA_VERSION = "2.0.0"
+# 2.1.0: a reference without a DOI is its BibTeX entry; in 2.0.0 it was the key of its entry in a bibliography
+SCHEMA_VERSION = "2.1.0"
 
 # the value of a dataset-level field whose observations differ
 MIXED = "mixed"

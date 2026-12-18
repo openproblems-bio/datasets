@@ -212,7 +212,7 @@ info:
       required: true
     - type: string
       name: dataset_schema_version
-      description: 'Version of the dataset metadata that the dataset follows: `2.0.0`.'
+      description: 'Version of the dataset metadata that the dataset follows: `2.1.0`.'
       required: true
     - type: string
       name: dataset_organism

@@ -627,7 +627,7 @@ def test_spatialdata_summary(synthetic_stores):
   obs, summary, attrs = annotate_artifacts._spatialdata_summary(store, structure)
 
   assert obs.shape[0] == 441
-  assert attrs["dataset_schema_version"] == "2.0.0" and "spatialdata_attrs" not in attrs
+  assert attrs["dataset_schema_version"] == "2.1.0" and "spatialdata_attrs" not in attrs
   assert attrs["ground_truth_level"] == "moderate"
   assert summary["n_vars"] == 248
   assert summary["n_transcripts"] == 20000

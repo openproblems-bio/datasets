@@ -96,7 +96,7 @@ def test_the_global_uns_is_the_dataset_store(tmp_path):
   # the arguments that are not fields stay out, and the organism follows from the global obs
   assert "input" not in mdata.uns
   assert mdata.uns["dataset_organism_ontology_term_id"] == "NCBITaxon:9606"
-  assert mdata.uns["dataset_schema_version"] == "2.0.0"
+  assert mdata.uns["dataset_schema_version"] == "2.1.0"
   assert check(inventory(*read(mdata))) == []
   mdata.write_zarr(tmp_path / "x.mudata.zarr")
   assert check(inventory(*read(md.read_zarr(tmp_path / "x.mudata.zarr")))) == []

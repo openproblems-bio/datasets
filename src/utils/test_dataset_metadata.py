@@ -164,6 +164,7 @@ def test_text_fields(value):
     ("dataset_data_access", "public", "open or controlled or not_applicable"),
     ("dataset_cell_filtering", "filtered", "unfiltered or author_filtered or not_reported"),
     ("dataset_schema_version", "1.0.0", SCHEMA_VERSION),
+    ("dataset_schema_version", "2.0.0", SCHEMA_VERSION),
   ],
 )
 def test_field_values(key, value, expected):

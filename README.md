@@ -589,7 +589,7 @@ Data structure:
 | `uns["dataset_gene_annotation"]` | `string` | Gene annotation that the counts are based on, such as `GENCODE v32`; `not_reported` when the source does not say, `not_applicable` when the features are not genes of an annotation. |
 | `uns["dataset_gene_panel"]` | `string` | (*Optional*) Name of the gene panel of a targeted assay, such as `Xenium Human Multi-Tissue and Cancer Panel`. Absent for a whole-transcriptome assay. |
 | `uns["dataset_cell_filtering"]` | `string` | Whether observations were removed before the data was published: `unfiltered` (it has every cell or spot that the instrument or pipeline called), `author_filtered` (the authors removed observations, for example in quality control) or `not_reported`. |
-| `uns["dataset_schema_version"]` | `string` | Version of the dataset metadata that the dataset follows: `2.0.0`. |
+| `uns["dataset_schema_version"]` | `string` | Version of the dataset metadata that the dataset follows: `2.1.0`. |
 | `uns["dataset_organism"]` | `string` | The `organism` of every observation, or `mixed` when the observations differ: then `obs.organism` says which each has. Present exactly when the cell table has `organism`. |
 | `uns["dataset_organism_ontology_term_id"]` | `string` | The `organism_ontology_term_id` of every observation, or `mixed` when the observations differ: then `obs.organism_ontology_term_id` says which each has. Present exactly when the cell table has `organism_ontology_term_id`. |
 | `uns["dataset_assay"]` | `string` | (*Optional*) The `assay` of every observation, or `mixed` when the observations differ: then `obs.assay` says which each has. Present exactly when the cell table has `assay`. |
@@ -946,7 +946,7 @@ Data structure:
 | `uns["dataset_gene_annotation"]` | `string` | Gene annotation that the counts are based on, such as `GENCODE v32`; `not_reported` when the source does not say, `not_applicable` when the features are not genes of an annotation. |
 | `uns["dataset_gene_panel"]` | `string` | (*Optional*) Name of the gene panel of a targeted assay, such as `Xenium Human Multi-Tissue and Cancer Panel`. Absent for a whole-transcriptome assay. |
 | `uns["dataset_cell_filtering"]` | `string` | Whether observations were removed before the data was published: `unfiltered` (it has every cell or spot that the instrument or pipeline called), `author_filtered` (the authors removed observations, for example in quality control) or `not_reported`. |
-| `uns["dataset_schema_version"]` | `string` | Version of the dataset metadata that the dataset follows: `2.0.0`. |
+| `uns["dataset_schema_version"]` | `string` | Version of the dataset metadata that the dataset follows: `2.1.0`. |
 | `uns["dataset_organism"]` | `string` | The `organism` of every observation, or `mixed` when the observations differ: then `obs.organism` says which each has. Present exactly when the cell table has `organism`. |
 | `uns["dataset_organism_ontology_term_id"]` | `string` | The `organism_ontology_term_id` of every observation, or `mixed` when the observations differ: then `obs.organism_ontology_term_id` says which each has. Present exactly when the cell table has `organism_ontology_term_id`. |
 | `uns["dataset_assay"]` | `string` | (*Optional*) The `assay` of every observation, or `mixed` when the observations differ: then `obs.assay` says which each has. Present exactly when the cell table has `assay`. |
@@ -1136,7 +1136,7 @@ Data structure:
 | `uns["dataset_gene_annotation"]` | `string` | Gene annotation that the counts are based on, such as `GENCODE v32`; `not_reported` when the source does not say, `not_applicable` when the features are not genes of an annotation. |
 | `uns["dataset_gene_panel"]` | `string` | (*Optional*) Name of the gene panel of a targeted assay, such as `Xenium Human Multi-Tissue and Cancer Panel`. Absent for a whole-transcriptome assay. |
 | `uns["dataset_cell_filtering"]` | `string` | Whether observations were removed before the data was published: `unfiltered` (it has every cell or spot that the instrument or pipeline called), `author_filtered` (the authors removed observations, for example in quality control) or `not_reported`. |
-| `uns["dataset_schema_version"]` | `string` | Version of the dataset metadata that the dataset follows: `2.0.0`. |
+| `uns["dataset_schema_version"]` | `string` | Version of the dataset metadata that the dataset follows: `2.1.0`. |
 | `uns["dataset_organism"]` | `string` | The `organism` of every observation, or `mixed` when the observations differ: then `obs.organism` says which each has. Present exactly when the cell table has `organism`. |
 | `uns["dataset_organism_ontology_term_id"]` | `string` | The `organism_ontology_term_id` of every observation, or `mixed` when the observations differ: then `obs.organism_ontology_term_id` says which each has. Present exactly when the cell table has `organism_ontology_term_id`. |
 | `uns["dataset_assay"]` | `string` | (*Optional*) The `assay` of every observation, or `mixed` when the observations differ: then `obs.assay` says which each has. Present exactly when the cell table has `assay`. |
@@ -1286,7 +1286,7 @@ Data structure:
 | `uns["dataset_gene_annotation"]` | `string` | Gene annotation that the counts are based on, such as `GENCODE v32`; `not_reported` when the source does not say, `not_applicable` when the features are not genes of an annotation. |
 | `uns["dataset_gene_panel"]` | `string` | (*Optional*) Name of the gene panel of a targeted assay, such as `Xenium Human Multi-Tissue and Cancer Panel`. Absent for a whole-transcriptome assay. |
 | `uns["dataset_cell_filtering"]` | `string` | Whether observations were removed before the data was published: `unfiltered` (it has every cell or spot that the instrument or pipeline called), `author_filtered` (the authors removed observations, for example in quality control) or `not_reported`. |
-| `uns["dataset_schema_version"]` | `string` | Version of the dataset metadata that the dataset follows: `2.0.0`. |
+| `uns["dataset_schema_version"]` | `string` | Version of the dataset metadata that the dataset follows: `2.1.0`. |
 | `uns["dataset_organism"]` | `string` | The `organism` of every observation, or `mixed` when the observations differ: then `obs.organism` says which each has. Present exactly when the cell table has `organism`. |
 | `uns["dataset_organism_ontology_term_id"]` | `string` | The `organism_ontology_term_id` of every observation, or `mixed` when the observations differ: then `obs.organism_ontology_term_id` says which each has. Present exactly when the cell table has `organism_ontology_term_id`. |
 | `uns["dataset_assay"]` | `string` | (*Optional*) The `assay` of every observation, or `mixed` when the observations differ: then `obs.assay` says which each has. Present exactly when the cell table has `assay`. |
@@ -1462,7 +1462,7 @@ Data structure:
 | `uns["dataset_gene_annotation"]` | `string` | Gene annotation that the counts are based on, such as `GENCODE v32`; `not_reported` when the source does not say, `not_applicable` when the features are not genes of an annotation. |
 | `uns["dataset_gene_panel"]` | `string` | (*Optional*) Name of the gene panel of a targeted assay, such as `Xenium Human Multi-Tissue and Cancer Panel`. Absent for a whole-transcriptome assay. |
 | `uns["dataset_cell_filtering"]` | `string` | Whether observations were removed before the data was published: `unfiltered` (it has every cell or spot that the instrument or pipeline called), `author_filtered` (the authors removed observations, for example in quality control) or `not_reported`. |
-| `uns["dataset_schema_version"]` | `string` | Version of the dataset metadata that the dataset follows: `2.0.0`. |
+| `uns["dataset_schema_version"]` | `string` | Version of the dataset metadata that the dataset follows: `2.1.0`. |
 | `uns["dataset_organism"]` | `string` | The `organism` of every observation, or `mixed` when the observations differ: then `obs.organism` says which each has. Present exactly when the cell table has `organism`. |
 | `uns["dataset_organism_ontology_term_id"]` | `string` | The `organism_ontology_term_id` of every observation, or `mixed` when the observations differ: then `obs.organism_ontology_term_id` says which each has. Present exactly when the cell table has `organism_ontology_term_id`. |
 | `uns["dataset_assay"]` | `string` | (*Optional*) The `assay` of every observation, or `mixed` when the observations differ: then `obs.assay` says which each has. Present exactly when the cell table has `assay`. |
@@ -1639,7 +1639,7 @@ Data structure:
 | `uns["dataset_gene_annotation"]` | `string` | Gene annotation that the counts are based on, such as `GENCODE v32`; `not_reported` when the source does not say, `not_applicable` when the features are not genes of an annotation. |
 | `uns["dataset_gene_panel"]` | `string` | (*Optional*) Name of the gene panel of a targeted assay, such as `Xenium Human Multi-Tissue and Cancer Panel`. Absent for a whole-transcriptome assay. |
 | `uns["dataset_cell_filtering"]` | `string` | Whether observations were removed before the data was published: `unfiltered` (it has every cell or spot that the instrument or pipeline called), `author_filtered` (the authors removed observations, for example in quality control) or `not_reported`. |
-| `uns["dataset_schema_version"]` | `string` | Version of the dataset metadata that the dataset follows: `2.0.0`. |
+| `uns["dataset_schema_version"]` | `string` | Version of the dataset metadata that the dataset follows: `2.1.0`. |
 | `uns["dataset_organism"]` | `string` | The `organism` of every observation, or `mixed` when the observations differ: then `obs.organism` says which each has. Present exactly when the cell table has `organism`. |
 | `uns["dataset_organism_ontology_term_id"]` | `string` | The `organism_ontology_term_id` of every observation, or `mixed` when the observations differ: then `obs.organism_ontology_term_id` says which each has. Present exactly when the cell table has `organism_ontology_term_id`. |
 | `uns["dataset_assay"]` | `string` | (*Optional*) The `assay` of every observation, or `mixed` when the observations differ: then `obs.assay` says which each has. Present exactly when the cell table has `assay`. |
@@ -1745,7 +1745,7 @@ Data structure:
 | `uns["dataset_gene_annotation"]` | `string` | Gene annotation that the counts are based on, such as `GENCODE v32`; `not_reported` when the source does not say, `not_applicable` when the features are not genes of an annotation. |
 | `uns["dataset_gene_panel"]` | `string` | (*Optional*) Name of the gene panel of a targeted assay, such as `Xenium Human Multi-Tissue and Cancer Panel`. Absent for a whole-transcriptome assay. |
 | `uns["dataset_cell_filtering"]` | `string` | Whether observations were removed before the data was published: `unfiltered` (it has every cell or spot that the instrument or pipeline called), `author_filtered` (the authors removed observations, for example in quality control) or `not_reported`. |
-| `uns["dataset_schema_version"]` | `string` | Version of the dataset metadata that the dataset follows: `2.0.0`. |
+| `uns["dataset_schema_version"]` | `string` | Version of the dataset metadata that the dataset follows: `2.1.0`. |
 | `uns["dataset_organism"]` | `string` | The `organism` of every observation, or `mixed` when the observations differ: then `obs.organism` says which each has. Present exactly when the cell table has `organism`. |
 | `uns["dataset_organism_ontology_term_id"]` | `string` | The `organism_ontology_term_id` of every observation, or `mixed` when the observations differ: then `obs.organism_ontology_term_id` says which each has. Present exactly when the cell table has `organism_ontology_term_id`. |
 | `uns["dataset_assay"]` | `string` | (*Optional*) The `assay` of every observation, or `mixed` when the observations differ: then `obs.assay` says which each has. Present exactly when the cell table has `assay`. |

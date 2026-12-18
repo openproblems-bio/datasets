@@ -99,20 +99,82 @@ def _matches(pattern, expected):
 _url = _matches(r"https?://\S+", "a http(s) URL")
 
 DOI = re.compile(r"10\.\d{4,9}/\S+")
-BIBTEX_KEY = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]*")
+
+# `@type{key,` starts a BibTeX entry; `@string{...}`, `@preamble{...}` and `@comment{...}` are not entries
+_BIBTEX_START = re.compile(r"@([A-Za-z]+)\s*\{\s*([^,\s{}]+)\s*,")
+_BIBTEX_NOT_ENTRIES = ("string", "preamble", "comment")
+_BIBTEX_FIELD = re.compile(r"\s*([A-Za-z][\w-]*)\s*=\s*")
+# a value without delimiters: a number, or a month such as `nov`
+_BIBTEX_BARE = re.compile(r"[A-Za-z0-9]+")
+_BIBTEX_COMMA = re.compile(r"\s*,")
+_BIBTEX_END = re.compile(r"\s*\}")
+
+
+class BibtexEntry(NamedTuple):
+  """A BibTeX entry. The value of a field has no delimiters or braces, and single spaces."""
+
+  type: str
+  key: str
+  fields: dict[str, str]
 
 
 def is_doi(value):
-  """Whether a reference is a DOI; if not, it is the key of an entry in `common/library.bib`."""
+  """Whether a reference is a DOI; if not, it is the BibTeX entry of the publication."""
   return DOI.fullmatch(value) is not None
 
 
+def _bibtex_value_end(text, start):
+  """Where the value of a field that starts at `start` ends, or None when it does not. BibTeX counts every brace, also
+  one after a backslash, and a quote only ends a value outside braces."""
+  first = text[start:start + 1]
+  if first not in ("{", '"'):
+    bare = _BIBTEX_BARE.match(text, start)
+    return bare.end() if bare else None
+  last, depth = "}" if first == "{" else '"', 0
+  for index in range(start, len(text)):
+    depth += (text[index] == "{") - (text[index] == "}")
+    if depth < 0:
+      return None
+    if depth == 0 and index > start and text[index] == last:
+      return index + 1
+  return None
+
+
+def bibtex_entry(value):
+  """The one complete BibTeX entry that `value` is, such as `@misc{key, title = {A title}, year = 2020}`, or None when
+  it is anything else."""
+  start = _BIBTEX_START.match(value)
+  if start is None or start[1].lower() in _BIBTEX_NOT_ENTRIES:
+    return None
+  fields, index = {}, start.end()
+  while (name := _BIBTEX_FIELD.match(value, index)) is not None:
+    end = _bibtex_value_end(value, name.end())
+    if end is None:
+      return None
+    raw = value[name.end():end]
+    text = raw[1:-1] if raw[0] in ("{", '"') else raw
+    fields[name[1].lower()] = " ".join(re.sub(r"[{}]", "", text).split())
+    comma = _BIBTEX_COMMA.match(value, end)
+    index = comma.end() if comma else end
+    if comma is None:
+      break
+  if _BIBTEX_END.fullmatch(value, index) is None:
+    return None
+  return BibtexEntry(start[1].lower(), start[2], fields)
+
+
 def _reference(value):
-  if is_doi(value) or BIBTEX_KEY.fullmatch(value):
+  if is_doi(value):
+    return None
+  entry = bibtex_entry(value)
+  # Viash joins the values of an argument with semicolons and gives them to a script in a string literal of one line,
+  # so an entry with either does not reach a loader in one piece
+  if entry is not None and "title" in entry.fields and "doi" not in entry.fields and not re.search(r"[;\r\n]", value):
     return None
   return (
-    "a DOI such as 10.1038/s41587-023-01881-x, without https://doi.org/ in front, or the key of the publication in "
-    "common/library.bib when it has no DOI"
+    "a DOI such as 10.1038/s41587-023-01881-x, without https://doi.org/ in front, or for a publication without a DOI "
+    "its complete BibTeX entry with a title, on one line and without a semicolon, such as "
+    "@misc{key, title = {A title}, year = {2020}}"
   )
 
 
@@ -156,8 +218,8 @@ FIELDS = {
     expected=_url,
   ),
   "dataset_reference": Field(
-    "Publications that describe the dataset: the DOI of each, such as `10.1038/s41587-023-01881-x`, or the key of "
-    "its entry in `common/library.bib` when it has no DOI.",
+    "Publications that describe the dataset: the DOI of each, such as `10.1038/s41587-023-01881-x`, or its complete "
+    "BibTeX entry on one line, such as `@misc{key, title = {A title}, year = {2020}}`, when it has no DOI.",
     required=False, multiple=True, expected=_reference,
   ),
   "dataset_source_id": Field(

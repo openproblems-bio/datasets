@@ -479,52 +479,27 @@ def test_notes():
   assert changed(lambda result: result.update(notes=["a"])) == ["notes is ['a'], expected text"]
 
 
-LIBRARY = """@string{apr = {Apr.}}
-@article{smith2020data,
-  title = {Data},
-}
-@InProceedings{ doe2021,
-  title = {More},
-}
-@comment{notakey,}
-"""
+BIBTEX = "@misc{smith2020data, title = {Data}, url = {https://example.org/data}}"
 
 
-@pytest.fixture
-def library(tmp_path, monkeypatch):
-  file = tmp_path / "library.bib"
-  file.write_text(LIBRARY)
-  monkeypatch.setattr(audit, "LIBRARY", file)
-  return file
+def test_reference_bibtex_entry():
+  assert changed(lambda result: result["metadata"].update(dataset_reference=["10.1234/abcd", BIBTEX])) == []
 
 
-def test_bibtex_keys(library):
-  assert audit.bibtex_keys(library) == {"smith2020data", "doe2021"}
-
-
-def test_real_library_has_luecken2021neurips():
-  assert "luecken2021neurips" in audit.bibtex_keys(audit.LIBRARY)
-
-
-def test_reference_bibtex_key(library):
-  def keys(result):
-    result["metadata"]["dataset_reference"] = ["10.1234/abcd", "smith2020data", "doe2021"]
-  assert changed(keys) == []
-
-
-@pytest.mark.parametrize("key", ["apr", "notakey", "jones2019"])
-def test_reference_unknown_key(library, key):
-  assert changed(lambda result: result["metadata"].update(dataset_reference=["10.1234/abcd", key])) == [
-    f"metadata['dataset_reference'] has '{key}', which is neither a DOI nor the key of an entry in common/library.bib"
-  ]
-
-
-def test_reference_without_library(tmp_path, monkeypatch):
-  monkeypatch.setattr(audit, "LIBRARY", tmp_path / "library.bib")
-  problems = changed(lambda result: result["metadata"].update(dataset_reference=["smith2020data"]))
-  assert len(problems) == 1 and "the `common` submodule is not checked out" in problems[0], problems
-  # DOIs alone do not need the library
-  assert audit.problems(valid(), ID) == []
+@pytest.mark.parametrize("value", [
+  # the key of an entry in a bibliography, without the entry
+  "smith2020data",
+  # an entry that is cut off, one over several lines, and one that Viash would split at the semicolon
+  BIBTEX[:-1],
+  BIBTEX.replace(", ", ",\n"),
+  BIBTEX.replace("Data", "Data; more"),
+  # a publication with a DOI is given by its DOI
+  BIBTEX.replace("url = {https://example.org/data}", "doi = {10.1234/abcd}"),
+])
+def test_reference_not_an_entry(value):
+  problems = changed(lambda result: result["metadata"].update(dataset_reference=["10.1234/abcd", value]))
+  assert len(problems) == 1, problems
+  assert problems[0].startswith(f"metadata['dataset_reference'] is '{value}', expected a DOI such as "), problems
 
 
 def test_path():

@@ -1,7 +1,24 @@
 id: openproblems_neurips2021/bmmc_cite
 metadata:
   dataset_url: https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE194122
-  dataset_reference: [luecken2021neurips]
+  dataset_reference:
+    - >-
+      @inproceedings{luecken2021neurips,
+      author = {Luecken, Malte and Burkhardt, Daniel and Cannoodt, Robrecht and Lance, Christopher and Agrawal, Aditi
+      and Aliee, Hananeh and Chen, Ann and Deconinck, Louise and Detweiler, Angela and Granados, Alejandro and Huynh,
+      Shelly and Isacco, Laura and Kim, Yang and Klein, Dominik and DE KUMAR, BONY and Kuppasani, Sunil and Lickert,
+      Heiko and McGeever, Aaron and Melgarejo, Joaquin and Mekonen, Honey and Morri, Maurizio and M\"{u}ller, Michaela
+      and Neff, Norma and Paul, Sheryl and Rieck, Bastian and Schneider, Kaylie and Steelman, Scott and Sterr, Michael
+      and Treacy, Daniel and Tong, Alexander and Villani, Alexandra-Chloe and Wang, Guilin and Yan, Jia and Zhang, Ce
+      and Pisco, Angela and Krishnaswamy, Smita and Theis, Fabian and Bloom, Jonathan M},
+      booktitle = {Proceedings of the Neural Information Processing Systems Track on Datasets and Benchmarks},
+      editor = {J. Vanschoren and S. Yeung},
+      pages = {},
+      publisher = {Curran},
+      title = {A sandbox for prediction and integration of DNA, RNA, and proteins in single cells},
+      url = {https://datasets-benchmarks-proceedings.neurips.cc/paper_files/paper/2021/file/158f3069a435b314a80bdcb024f8e422-Paper-round2.pdf},
+      volume = {1},
+      year = {2021}}
   dataset_source_id: ["geo:GSE194122", "bioproject:PRJNA799242"]
   dataset_license: LicenseRef-CC-BY
   dataset_license_url: https://datasets-benchmarks-proceedings.neurips.cc/paper_files/paper/2021/file/158f3069a435b314a80bdcb024f8e422-Supplemental-round2.zip
@@ -163,10 +180,10 @@ notes: |
   `NeurIPS_2021_Datasets_Datasheet.pdf` (licence, access, features, batch structure, sensitive data). Line breaks of
   the PDFs are joined with a space in the quotes.
 
-  dataset_reference is the bib key `luecken2021neurips` of common/library.bib, because the paper has no DOI
-  (Crossref has no record and the proceedings bibtex has none). The entry matches the audited paper: same title,
-  authors (Luecken ... Bloom) and venue (NeurIPS Track on Datasets and Benchmarks, volume 1, 2021), and its url is
-  the PDF quoted here; GEO cites the same paper by title and proceedings page.
+  dataset_reference is the BibTeX entry of the paper, because the paper has no DOI (Crossref has no record and the
+  proceedings bibtex has none). The entry matches the audited paper: same title, authors (Luecken ... Bloom) and
+  venue (NeurIPS Track on Datasets and Benchmarks, volume 1, 2021), and its url is the PDF quoted here; GEO cites
+  the same paper by title and proceedings page.
 
   Licence. The datasheet says "CC-BY License" without a version, so it is `LicenseRef-CC-BY`; the maintainer has to
   decide whether to map it to an SPDX id (CC-BY-4.0 would be an assumption). GEO itself states no licence. The licence

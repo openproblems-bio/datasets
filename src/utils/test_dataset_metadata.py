@@ -36,6 +36,11 @@ from dataset_metadata import (
 )
 
 DESCRIPTION = "Made by someone."
+# a publication without a DOI
+BIBTEX = (
+  '@inproceedings{luecken2021neurips, author = {Luecken, Malte and M\\"{u}ller, Michaela}, pages = {}, '
+  "title = {A sandbox for {DNA}, {RNA}, and proteins}, url = {https://example.org/paper.pdf}, year = {2021}}"
+)
 HUMAN = {"organism": ["Homo sapiens"], "organism_ontology_term_id": ["NCBITaxon:9606"]}
 MOUSE = {"organism": ["Mus musculus"], "organism_ontology_term_id": ["NCBITaxon:10090"]}
 
@@ -190,9 +195,10 @@ def test_measurement_fields_take_text(value):
   ("key", "valid", "invalid"),
   [
     ("dataset_reference", ["10.1038/s41587-023-01881-x", "10.1101/2021.01.01.425001"], "https://doi.org/10.1038/x"),
-    # a publication without a DOI is named by its key in common/library.bib
-    ("dataset_reference", ["10.1016/j.cell.2021.04.048", "luecken2021neurips"], "doi:10.1016/j.cell.2021.04.048"),
-    ("dataset_reference", ["10x2018pbmc"], "Luecken et al. 2021"),
+    # a publication without a DOI is given by its BibTeX entry, not by the key of an entry in a bibliography
+    ("dataset_reference", ["10.1016/j.cell.2021.04.048", BIBTEX], "doi:10.1016/j.cell.2021.04.048"),
+    ("dataset_reference", [BIBTEX], "luecken2021neurips"),
+    ("dataset_reference", [BIBTEX], "Luecken et al. 2021"),
     ("dataset_source_id", ["geo:GSE194122", "cellxgene.collection:b52eb423-5d0d-4645-b217-e1c6d38b2e72"], "GSE194122"),
     ("dataset_source_id", ["zenodo.record:12785822", "doi:10.5281/zenodo.12785822"], "GEO:GSE194122"),
     ("dataset_source_id", ["insdc.sra:SRP000001"], "geo:"),
@@ -782,10 +788,67 @@ def test_disease_problems():
   ]
 
 
-@pytest.mark.parametrize(
-  ("value", "expected"),
-  [("10.1038/s41587-023-01881-x", True), ("luecken2021neurips", False), ("10x2018pbmc", False)],
-)
-def test_a_reference_is_a_doi_or_a_bibtex_key(value, expected):
-  assert dm.is_doi(value) is expected
+@pytest.mark.parametrize("value", ["10.1038/s41587-023-01881-x", "10.1101/2021.01.01.425001"])
+def test_a_reference_is_a_doi(value):
+  assert dm.is_doi(value) and dm.bibtex_entry(value) is None
   assert check(_with(dataset_reference=[value])) == []
+
+
+@pytest.mark.parametrize(
+  ("value", "entry"),
+  [
+    (BIBTEX, ("inproceedings", "luecken2021neurips", {
+      "author": 'Luecken, Malte and M\\"uller, Michaela', "pages": "", "title": "A sandbox for DNA, RNA, and proteins",
+      "url": "https://example.org/paper.pdf", "year": "2021",
+    })),
+    # values in quotes, a number and a month without delimiters, a comma after the last field
+    ('@Article{ smith-2020:data , Title = "A {B}ig {\\"u} title", year = 2020, month = nov, }',
+     ("article", "smith-2020:data", {"title": 'A Big \\"u title', "year": "2020", "month": "nov"})),
+    ('@misc{10x2018pbmc, title = {say "hi" {now}}, note = ""}', ("misc", "10x2018pbmc", {"title": 'say "hi" now', "note": ""})),
+  ],
+)
+def test_a_reference_is_a_bibtex_entry(value, entry):
+  assert not dm.is_doi(value)
+  assert dm.bibtex_entry(value) == entry
+  assert check(_with(dataset_reference=[value])) == []
+
+
+@pytest.mark.parametrize("value", [
+  # the key of an entry, or its citation in words
+  "luecken2021neurips",
+  "Luecken et al. 2021",
+  # not one complete entry: cut off, with text after it, two of them, without a key
+  "@misc{key, title = {A title}",
+  "@misc{key, title = {A title}} and more",
+  "@misc{key, title = {A title}} @misc{other, title = {Another}}",
+  "@misc{, title = {A title}}",
+  " @misc{key, title = {A title}}",
+  # braces and quotes that do not match, a comma that is missing, values that are joined
+  "@misc{key, title = {A }title}}",
+  '@misc{key, title = "A title}',
+  '@misc{key, title = "A } title"}',
+  "@misc{key, title = {A title} year = {2020}}",
+  "@misc{key, title = jan # feb}",
+  # not entries
+  "@string{nov = {Nov.}}",
+  "@comment{key, title = {A title}}",
+])
+def test_not_a_bibtex_entry(value):
+  assert dm.bibtex_entry(value) is None
+  messages = check(_with(dataset_reference=[value]))
+  assert len(messages) == 1 and messages[0].startswith(f"uns['dataset_reference'] is '{value}', expected "), messages
+
+
+@pytest.mark.parametrize("value", [
+  # without a title
+  "@misc{key, year = {2020}}",
+  # a publication with a DOI is given by its DOI
+  "@misc{key, title = {A title}, doi = {10.1038/s41587-023-01881-x}}",
+  # Viash splits the values of an argument at semicolons, and gives them to a script on one line
+  "@misc{key, title = {A title; and more}}",
+  "@misc{key,\n  title = {A title}\n}",
+])
+def test_a_bibtex_entry_that_is_no_reference(value):
+  assert dm.bibtex_entry(value) is not None
+  messages = check(_with(dataset_reference=[value]))
+  assert len(messages) == 1 and "its complete BibTeX entry with a title, on one line" in messages[0], messages

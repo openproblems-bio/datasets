@@ -1193,13 +1193,14 @@ def store_schema_version(path, format_type):
 
 def version_problem(artifact, spec_path):
   """Why an artifact cannot be annotated with the file format of `spec_path`, or None: a store whose dataset metadata
-  is of another version than the one the file formats describe fails the validation, and needs to be rebuilt."""
+  is of another version than the ones the file formats describe fails the validation, and needs to be rebuilt."""
   format_type = load_spec(spec_path)["info"]["format"]["type"]
   version = store_schema_version(artifact.path, format_type)
-  if version == dataset_metadata.SCHEMA_VERSION:
+  if version in dataset_metadata.SCHEMA_VERSIONS:
     return None
   found = f"version {version}" if version else "no dataset_schema_version (version 1)"
-  return f"can't annotate: dataset metadata has {found}, not {dataset_metadata.SCHEMA_VERSION}; rebuild it"
+  wanted = " or ".join(dataset_metadata.SCHEMA_VERSIONS)
+  return f"can't annotate: dataset metadata has {found}, not {wanted}; rebuild it"
 
 
 def annotate_all(todo, force=False, annotate=None):

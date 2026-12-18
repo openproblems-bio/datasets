@@ -18,6 +18,9 @@ from typing import Callable, NamedTuple
 
 # 2.1.0: a reference without a DOI is its BibTeX entry; in 2.0.0 it was the key of its entry in a bibliography
 SCHEMA_VERSION = "2.1.0"
+# the versions a dataset can follow: one of 2.0.0 whose references are all DOIs is the same in 2.1.0, and one with a
+# key is refused for that key
+SCHEMA_VERSIONS = ("2.0.0", SCHEMA_VERSION)
 
 # the value of a dataset-level field whose observations differ
 MIXED = "mixed"
@@ -267,8 +270,9 @@ FIELDS = {
     values=("unfiltered", "author_filtered", NOT_REPORTED),
   ),
   "dataset_schema_version": Field(
-    f"Version of the dataset metadata that the dataset follows: `{SCHEMA_VERSION}`.",
-    values=(SCHEMA_VERSION,), argument=False,
+    f"Version of the dataset metadata that the dataset follows: `{SCHEMA_VERSION}`, or `2.0.0` for a dataset built "
+    "before it whose references are all DOIs.",
+    values=SCHEMA_VERSIONS, argument=False,
   ),
   "annotation_columns": Field(
     "Other columns of the cell table that hold annotations, such as a coarser cell type or the labels of the "

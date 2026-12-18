@@ -728,6 +728,11 @@ def test_version_problem(tmp_path):
   assert "version 1" in annotate_artifacts.version_problem(Artifact, spec)
   Artifact.path = tmp_path / "v2.zarr"
   assert annotate_artifacts.version_problem(Artifact, spec) is None
+  # a dataset of 2.0.0 is annotated too, one of a version that is not known is not
+  for version, problem in [("2.0.0", None), ("3.0.0", "can't annotate: dataset metadata has version 3.0.0, not 2.0.0 or 2.1.0; rebuild it")]:
+    ad.AnnData(X=np.zeros((2, 2)), uns={"dataset_schema_version": version}).write_zarr(tmp_path / f"{version}.zarr")
+    Artifact.path = tmp_path / f"{version}.zarr"
+    assert annotate_artifacts.version_problem(Artifact, spec) == problem
 
 
 def test_annotate_all_goes_on_after_a_failure(capsys):

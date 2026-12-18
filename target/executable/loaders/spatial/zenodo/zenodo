@@ -451,9 +451,9 @@ ENV OPENBLAS_NUM_THREADS=4
 ENV MKL_NUM_THREADS=4
 ENV NUMBA_NUM_THREADS=4
 LABEL org.opencontainers.image.description="Companion container for running component loaders/spatial zenodo"
-LABEL org.opencontainers.image.created="2026-12-18T11:25:52Z"
+LABEL org.opencontainers.image.created="2026-12-18T19:21:17Z"
 LABEL org.opencontainers.image.source="https://github.com/openproblems-bio/datasets"
-LABEL org.opencontainers.image.revision="ae65f9896a44b535687b4afa1b22508f62f70540"
+LABEL org.opencontainers.image.revision="1de1c1010cb5dc728a6291a72c62a5a104c837cf"
 LABEL org.opencontainers.image.version="build_main"
 
 VIASHDOCKER

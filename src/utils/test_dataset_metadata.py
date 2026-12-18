@@ -163,8 +163,7 @@ def test_text_fields(value):
     ("dataset_license", "unknown", "an SPDX identifier"),
     ("dataset_data_access", "public", "open or controlled or not_applicable"),
     ("dataset_cell_filtering", "filtered", "unfiltered or author_filtered or not_reported"),
-    ("dataset_schema_version", "1.0.0", SCHEMA_VERSION),
-    ("dataset_schema_version", "2.0.0", SCHEMA_VERSION),
+    ("dataset_schema_version", "1.0.0", "2.0.0 or 2.1.0"),
   ],
 )
 def test_field_values(key, value, expected):
@@ -787,6 +786,16 @@ def test_disease_problems():
     "par['disease'] is missing, but par['disease_ontology_term_id'] is set: disease and disease_ontology_term_id are "
     "only given together"
   ]
+
+
+def test_a_dataset_of_version_2_0_0_is_valid_unless_it_has_a_key():
+  # 2.1.0 only changed how a reference without a DOI is given, so a dataset with DOIs alone is the same in both
+  assert check(_with(dataset_schema_version="2.0.0")) == []
+  assert check(_with(dataset_schema_version="2.0.0", dataset_reference=["10.1038/s41587-023-01881-x"])) == []
+  messages = check(_with(dataset_schema_version="2.0.0", dataset_reference=["luecken2021neurips"]))
+  assert len(messages) == 1 and messages[0].startswith("uns['dataset_reference'] is 'luecken2021neurips'"), messages
+  messages = check(_with(dataset_schema_version="1.0.0"))
+  assert messages == ["uns['dataset_schema_version'] is '1.0.0', expected 2.0.0 or 2.1.0"], messages
 
 
 @pytest.mark.parametrize("value", ["10.1038/s41587-023-01881-x", "10.1101/2021.01.01.425001"])

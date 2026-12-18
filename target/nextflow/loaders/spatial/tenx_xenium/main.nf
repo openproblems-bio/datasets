@@ -3784,7 +3784,7 @@ meta = [
                 {
                   "type" : "string",
                   "name" : "dataset_schema_version",
-                  "description" : "Version of the dataset metadata that the dataset follows: `2.1.0`.",
+                  "description" : "Version of the dataset metadata that the dataset follows: `2.1.0`, or `2.0.0` for a dataset built before it whose references are all DOIs.",
                   "required" : true
                 },
                 {
@@ -4358,8 +4358,8 @@ meta = [
         },
         {
           "type" : "file",
-          "name" : "--input_annotations",
-          "description" : "A CSV file''' + ''', optionally gzipped, with one row per annotated cell. The rows are joined to the cells by\ncell id. Cells without a row get missing values; a row whose cell is not in the data is an error.\nIn a Nextflow workflow this can also be a URL, which Nextflow downloads.\nGoes together with `--cell_type_column`. Without either, the dataset has no annotations: only the\noutput of the vendor, whose `ground_truth_level` is `none` unless an argument says otherwise.\n",
+       ''' + '''   "name" : "--input_annotations",
+          "description" : "A CSV file, optionally gzipped, with one row per annotated cell. The rows are joined to the cells by\ncell id. Cells without a row get missing values; a row whose cell is not in the data is an error.\nIn a Nextflow workflow this can also be a URL, which Nextflow downloads.\nGoes together with `--cell_type_column`. Without either, the dataset has no annotations: only the\noutput of the vendor, whose `ground_truth_level` is `none` unless an argument says otherwise.\n",
           "example" : [
             "annotations.csv.gz"
           ],
@@ -4571,7 +4571,7 @@ meta = [
     "engine" : "docker",
     "output" : "target/nextflow/loaders/spatial/tenx_xenium",
     "viash_version" : "0.9.7",
-    "git_commit" : "ae65f9896a44b535687b4afa1b22508f62f70540",
+    "git_commit" : "1de1c1010cb5dc728a6291a72c62a5a104c837cf",
     "git_remote" : "https://github.com/openproblems-bio/datasets"
   },
   "package_config" : {
@@ -4581,17 +4581,17 @@ meta = [
     "info" : {
       "test_resources" : [
         {
-          "path" : "lamin://openproblems-bio/openproblems/collection/GoShHsEx1MmX4cWz0000",
+          "path" : "lamin://openproblems-bio/openproblems/collection/GoShHsEx1MmX4cWz0001",
           "dest" : "resources_test/common/cxg_mouse_pancreas_atlas",
           "strip_prefix" : "resources_test/datasets/cxg_mouse_pancreas_atlas/"
         },
         {
-          "path" : "lamin://openproblems-bio/openproblems/collection/4mKliXWNQ1IPwh9L0000",
+          "path" : "lamin://openproblems-bio/openproblems/collection/4mKliXWNQ1IPwh9L0001",
           "dest" : "resources_test/common/openproblems_neurips2021",
           "strip_prefix" : "resources_test/datasets/openproblems_neurips2021/"
         },
         {
-          "path" : "lamin://openproblems-bio/openproblems/collection/3XNvvG6ilq73lFXj0000",
+          "path" : "lamin://openproblems-bio/openproblems/collection/3XNvvG6ilq73lFXj0001",
           "dest" : "resources_test/common/vannan2025_lung_xenium",
           "strip_prefix" : "resources_test/datasets/vannan2025_lung_xenium/"
         }

@@ -26,15 +26,15 @@ repositories:
 info:
   test_resources:
     # created by scripts/create_test_resources/cxg_mouse_pancreas_atlas.py
-    - path: lamin://openproblems-bio/openproblems/collection/GoShHsEx1MmX4cWz0000
+    - path: lamin://openproblems-bio/openproblems/collection/GoShHsEx1MmX4cWz0001
       dest: resources_test/common/cxg_mouse_pancreas_atlas
       strip_prefix: resources_test/datasets/cxg_mouse_pancreas_atlas/
     # created by scripts/create_test_resources/neurips2021_bmmc.py
-    - path: lamin://openproblems-bio/openproblems/collection/4mKliXWNQ1IPwh9L0000
+    - path: lamin://openproblems-bio/openproblems/collection/4mKliXWNQ1IPwh9L0001
       dest: resources_test/common/openproblems_neurips2021
       strip_prefix: resources_test/datasets/openproblems_neurips2021/
     # created by scripts/create_test_resources/vannan2025_lung_xenium.py
-    - path: lamin://openproblems-bio/openproblems/collection/3XNvvG6ilq73lFXj0000
+    - path: lamin://openproblems-bio/openproblems/collection/3XNvvG6ilq73lFXj0001
       dest: resources_test/common/vannan2025_lung_xenium
       strip_prefix: resources_test/datasets/vannan2025_lung_xenium/
-version: 0.2.1
+version: 0.2.2

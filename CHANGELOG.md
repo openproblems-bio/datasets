@@ -1,3 +1,9 @@
+# datasets v0.2.2
+
+* BUG FIX: A dataset of dataset metadata version `2.0.0` is valid again when all of its references are DOIs, since version `2.1.0` only changed how a publication without a DOI is given. v0.2.1 refused every dataset of version `2.0.0`, which meant rebuilding all of them, although only `openproblems_neurips2021/bmmc_cite` and `openproblems_neurips2021/bmmc_multiome` had such a reference; those two were rebuilt from v0.2.1. `validation/validate_dataset` and `scripts/lamin/annotate_artifacts.py` accept both versions, and a dataset of `2.0.0` with a key of `common/library.bib` is still refused, for that key.
+
+* MINOR CHANGE: The test resources in `_viash.yaml` are the ones built from v0.2.1, of dataset metadata version `2.1.0`.
+
 # datasets v0.2.1
 
 ## Migration

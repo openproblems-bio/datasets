@@ -319,7 +319,7 @@ def test_fixed_vocabularies_follow_dataset_metadata():
   assert all(vocabulary(key) for key, field in FIELDS.items() if field.values)
 
 
-@pytest.mark.parametrize("spec", ["src/api/file_raw.yaml", "src/api/file_multimodal_raw.yaml"])
+@pytest.mark.parametrize("spec", ["src/api/file_scrnaseq_raw.yaml", "src/api/file_multimodal_raw.yaml"])
 def test_uns_dtypes(spec):
   repo = Path(__file__).parents[2]
   items = {item["name"]: item for item in annotate_artifacts.load_spec(repo / spec)["info"]["format"]["uns"]}
@@ -720,7 +720,7 @@ def test_version_problem(tmp_path):
   ad.AnnData(
     X=np.zeros((2, 2)), uns={"dataset_schema_version": annotate_artifacts.dataset_metadata.SCHEMA_VERSION}
   ).write_zarr(tmp_path / "v2.zarr")
-  spec = REPO_ROOT / "src/api/file_raw.yaml"
+  spec = REPO_ROOT / "src/api/file_scrnaseq_raw.yaml"
 
   class Artifact:
     path = tmp_path / "v1.zarr"

@@ -22,7 +22,7 @@ dataset. Quote verbatim from a page you fetched in this session; do not paraphra
 
 - `src/utils/dataset_metadata.py`: `FIELDS` (the fields and their allowed values), `SOURCES` (who), `METHODS` (how),
   `LICENSES`, `SOURCE_ID_PREFIXES`, `ITEMS`. For a spatial dataset also `ITEMS` in `src/utils/spatial_ground_truth.py`.
-- `src/api/file_raw.yaml` (or `file_multimodal_raw.yaml`, `file_spatial_raw.yaml`): the description at the top explains
+- `src/api/file_scrnaseq_raw.yaml` (or `file_multimodal_raw.yaml`, `file_spatial_raw.yaml`): the description at the top explains
   the dataset metadata.
 - The launch entry and the loader script named in the prompt: which source the loader downloads, how it sets `batch`
   and `cell_type`, and which source columns it uses.

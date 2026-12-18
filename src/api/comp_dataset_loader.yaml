@@ -2,7 +2,7 @@ info:
   type: dataset_loader
   type_info:
     label: Dataset loader
-    summary: A component which generates a "Common dataset". 
+    summary: A component which generates a "Raw scRNA-seq dataset". 
     description: |
       A dataset loader will typically have an identifier (e.g. a GEO identifier)
       or URL as input argument and additional arguments to define where the script needs to download a dataset from and how to process it.
@@ -11,6 +11,6 @@ argument_groups:
     description: "Output parameters"
     arguments:
       - name: "--output"
-        __merge__: file_raw.yaml
+        __merge__: file_scrnaseq_raw.yaml
         direction: output
         required: true

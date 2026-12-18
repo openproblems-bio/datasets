@@ -22,7 +22,7 @@ uv run scripts/lamin/annotate_artifacts.py --instance openproblems-bio/openprobl
 uv run scripts/lamin/annotate_artifacts.py --instance openproblems-bio/openproblems-staging --key-prefix datasets/scrnaseq/
 
 # specific artifacts, with a file format other than the one derived from the key
-uv run scripts/lamin/annotate_artifacts.py --instance openproblems-bio/openproblems-staging --artifact <uid> --spec src/api/file_raw.yaml
+uv run scripts/lamin/annotate_artifacts.py --instance openproblems-bio/openproblems-staging --artifact <uid> --spec src/api/file_scrnaseq_raw.yaml
 ```
 
 The file format of an artifact follows from the end of its key (`raw.anndata.zarr` is a raw dataset, `dataset.anndata.zarr` a common dataset, `raw.mudata.zarr` and `dataset.mudata.zarr` their multimodal counterparts, `raw.spatialdata.zarr` and `dataset.spatialdata.zarr` their spatial ones) and the modality from its start (`datasets/scrnaseq/...`, or `scrnaseq/...` for datasets published before the `datasets/` prefix); `--spec` and `--modality` override them. Add `--dry-run` to see what would be annotated. An artifact whose store has dataset metadata of another version than `src/utils/dataset_metadata.py` describes is not annotated but listed as one to rebuild. An artifact that fails does not stop the others; the script exits with an error at the end, listing what it did not annotate.

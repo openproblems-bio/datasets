@@ -15,7 +15,7 @@ Run it after anything that published datasets to LaminDB, be it a Nextflow run o
 
     uv run scripts/lamin/annotate_artifacts.py --instance openproblems-bio/openproblems-staging --run <run uid>
     uv run scripts/lamin/annotate_artifacts.py --instance openproblems-bio/openproblems-staging --key-prefix scrnaseq/
-    uv run scripts/lamin/annotate_artifacts.py --instance openproblems-bio/openproblems-staging --artifact <uid> --spec src/api/file_raw.yaml
+    uv run scripts/lamin/annotate_artifacts.py --instance openproblems-bio/openproblems-staging --artifact <uid> --spec src/api/file_scrnaseq_raw.yaml
 
 Validation stays in OpenProblems (`validate_dataset`); this records the result in LaminDB, so
 the hub page and the website can be rendered from the instance alone:
@@ -71,11 +71,11 @@ PROJECT = "openproblems-bio/datasets"
 
 # file format of each file, by the last part of its key
 SPECS = {
-  "raw.anndata.zarr": "src/api/file_raw.yaml",
+  "raw.anndata.zarr": "src/api/file_scrnaseq_raw.yaml",
   "normalized.anndata.zarr": "src/api/file_normalized.yaml",
   "hvg.anndata.zarr": "src/api/file_hvg.yaml",
   "pca.anndata.zarr": "src/api/file_pca.yaml",
-  "dataset.anndata.zarr": "src/api/file_common_dataset.yaml",
+  "dataset.anndata.zarr": "src/api/file_scrnaseq_dataset.yaml",
   "raw.mudata.zarr": "src/api/file_multimodal_raw.yaml",
   "dataset.mudata.zarr": "src/api/file_multimodal_dataset.yaml",
   "raw.spatialdata.zarr": "src/api/file_spatial_raw.yaml",
@@ -318,7 +318,7 @@ def slot_schema_name(slot, items):
   """Name a slot schema after its contents.
 
   LaminDB identifies a schema by its features, not its name, so formats and modalities with
-  the same slot share one schema, which a name like `Raw dataset: obs` would misdescribe.
+  the same slot share one schema, which a name like `Raw scRNA-seq dataset: obs` would misdescribe.
   """
   names = sorted(item["name"] for item in items)
   return f"{slot}: {', '.join(names)}" if len(names) <= 4 else f"{slot}: {len(names)} features"

@@ -9,7 +9,7 @@ info:
       A component for normalizing the raw counts as output by dataset loaders into a normalized dataset.
 arguments:
   - name: "--input"
-    __merge__: file_raw.yaml
+    __merge__: file_scrnaseq_raw.yaml
     direction: input
     required: true
   - name: "--output"

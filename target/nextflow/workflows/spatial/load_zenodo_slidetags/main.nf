@@ -3189,7 +3189,7 @@ meta = [
         {
           "type" : "string",
           "name" : "--dataset_reference",
-          "description" : "Publications that describe the dataset: the DOI of each, such as `10.1038/s41587-023-01881-x`, or the key of its entry in `common/library.bib` when it has no DOI.",
+          "description" : "Publications that describe the dataset: the DOI of each, such as `10.1038/s41587-023-01881-x`, or its complete BibTeX entry on one line, such as `@misc{key, title = {A title}, year = {2020}}`, when it has no DOI.",
           "required" : false,
           "direction" : "input",
           "multiple" : true,
@@ -3858,7 +3858,7 @@ meta = [
                 {
                   "type" : "string",
                   "name" : "dataset_reference",
-                  "description" : "Publications that describe the dataset: the DOI of each, such as `10.1038/s41587-023-01881-x`, or the key of its entry in `common/library.bib` when it has no DOI.",
+                  "description" : "Publications that describe the dataset: the DOI of each, such as `10.1038/s41587-023-01881-x`, or its complete BibTeX entry on one line, such as `@misc{key, title = {A title}, year = {2020}}`, when it has no DOI.",
                   "required" : false,
                   "multiple" : true
                 },
@@ -3920,7 +3920,7 @@ meta = [
                 {
                   "type" : "string",
                   "name" : "dataset_schema_version",
-                  "description" : "Version of the dataset metadata that the dataset follows: `2.0.0`.",
+                  "description" : "Version of the dataset metadata that the dataset follows: `2.1.0`.",
                   "required" : true
                 },
                 {
@@ -4394,11 +4394,11 @@ meta = [
                       "type" : "string",
                       "name" : "sex_ontology_term_id",
                       "description" : "Ontology term identifier for the biological sex, ensuring standardized classification of sex. Only `PATO:0000383`, `PATO:0000384` and `PATO:0001340` are allowed.",
-                      "required" : false
+                      "requi''' + '''red" : false
                     },
                     {
                       "type" : "string",
- ''' + '''                     "name" : "tissue",
+                      "name" : "tissue",
                       "description" : "Specific tissue from which the cells were derived, key for context and specificity in cell studies.",
                       "required" : false
                     },
@@ -4566,7 +4566,7 @@ meta = [
     "engine" : "native",
     "output" : "target/nextflow/workflows/spatial/load_zenodo_slidetags",
     "viash_version" : "0.9.7",
-    "git_commit" : "dc455e753ed2f666f95ddc32d58004e3b4f4b997",
+    "git_commit" : "ae65f9896a44b535687b4afa1b22508f62f70540",
     "git_remote" : "https://github.com/openproblems-bio/datasets"
   },
   "package_config" : {

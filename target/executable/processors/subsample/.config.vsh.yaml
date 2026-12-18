@@ -6,7 +6,7 @@ argument_groups:
   arguments:
   - type: "file"
     name: "--input"
-    label: "Common dataset"
+    label: "Common scRNA-seq dataset"
     summary: "A dataset processed by the common dataset processing pipeline."
     description: "This dataset contains both raw counts and normalized data matrices,\n\
       as well as a PCA embedding, HVG selection and a kNN graph."
@@ -49,8 +49,9 @@ argument_groups:
         - type: "string"
           name: "dataset_reference"
           description: "Publications that describe the dataset: the DOI of each, such\
-            \ as `10.1038/s41587-023-01881-x`, or the key of its entry in `common/library.bib`\
-            \ when it has no DOI."
+            \ as `10.1038/s41587-023-01881-x`, or its complete BibTeX entry on one\
+            \ line, such as `@misc{key, title = {A title}, year = {2020}}`, when it\
+            \ has no DOI."
           required: false
           multiple: true
         - type: "string"
@@ -110,7 +111,7 @@ argument_groups:
         - type: "string"
           name: "dataset_schema_version"
           description: "Version of the dataset metadata that the dataset follows:\
-            \ `2.0.0`."
+            \ `2.1.0`."
           required: true
         - type: "string"
           name: "dataset_organism"
@@ -407,7 +408,7 @@ argument_groups:
     multiple_sep: ";"
   - type: "file"
     name: "--input_mod2"
-    label: "Common dataset"
+    label: "Common scRNA-seq dataset"
     summary: "A dataset processed by the common dataset processing pipeline."
     description: "This dataset contains both raw counts and normalized data matrices,\n\
       as well as a PCA embedding, HVG selection and a kNN graph."
@@ -450,8 +451,9 @@ argument_groups:
         - type: "string"
           name: "dataset_reference"
           description: "Publications that describe the dataset: the DOI of each, such\
-            \ as `10.1038/s41587-023-01881-x`, or the key of its entry in `common/library.bib`\
-            \ when it has no DOI."
+            \ as `10.1038/s41587-023-01881-x`, or its complete BibTeX entry on one\
+            \ line, such as `@misc{key, title = {A title}, year = {2020}}`, when it\
+            \ has no DOI."
           required: false
           multiple: true
         - type: "string"
@@ -511,7 +513,7 @@ argument_groups:
         - type: "string"
           name: "dataset_schema_version"
           description: "Version of the dataset metadata that the dataset follows:\
-            \ `2.0.0`."
+            \ `2.1.0`."
           required: true
         - type: "string"
           name: "dataset_organism"
@@ -808,7 +810,7 @@ argument_groups:
     multiple_sep: ";"
   - type: "file"
     name: "--output"
-    label: "Common dataset"
+    label: "Common scRNA-seq dataset"
     summary: "A dataset processed by the common dataset processing pipeline."
     description: "This dataset contains both raw counts and normalized data matrices,\n\
       as well as a PCA embedding, HVG selection and a kNN graph."
@@ -851,8 +853,9 @@ argument_groups:
         - type: "string"
           name: "dataset_reference"
           description: "Publications that describe the dataset: the DOI of each, such\
-            \ as `10.1038/s41587-023-01881-x`, or the key of its entry in `common/library.bib`\
-            \ when it has no DOI."
+            \ as `10.1038/s41587-023-01881-x`, or its complete BibTeX entry on one\
+            \ line, such as `@misc{key, title = {A title}, year = {2020}}`, when it\
+            \ has no DOI."
           required: false
           multiple: true
         - type: "string"
@@ -912,7 +915,7 @@ argument_groups:
         - type: "string"
           name: "dataset_schema_version"
           description: "Version of the dataset metadata that the dataset follows:\
-            \ `2.0.0`."
+            \ `2.1.0`."
           required: true
         - type: "string"
           name: "dataset_organism"
@@ -1209,7 +1212,7 @@ argument_groups:
     multiple_sep: ";"
   - type: "file"
     name: "--output_mod2"
-    label: "Common dataset"
+    label: "Common scRNA-seq dataset"
     summary: "A dataset processed by the common dataset processing pipeline."
     description: "This dataset contains both raw counts and normalized data matrices,\n\
       as well as a PCA embedding, HVG selection and a kNN graph."
@@ -1252,8 +1255,9 @@ argument_groups:
         - type: "string"
           name: "dataset_reference"
           description: "Publications that describe the dataset: the DOI of each, such\
-            \ as `10.1038/s41587-023-01881-x`, or the key of its entry in `common/library.bib`\
-            \ when it has no DOI."
+            \ as `10.1038/s41587-023-01881-x`, or its complete BibTeX entry on one\
+            \ line, such as `@misc{key, title = {A title}, year = {2020}}`, when it\
+            \ has no DOI."
           required: false
           multiple: true
         - type: "string"
@@ -1313,7 +1317,7 @@ argument_groups:
         - type: "string"
           name: "dataset_schema_version"
           description: "Version of the dataset metadata that the dataset follows:\
-            \ `2.0.0`."
+            \ `2.1.0`."
           required: true
         - type: "string"
           name: "dataset_organism"
@@ -1776,7 +1780,7 @@ build_info:
   output: "target/executable/processors/subsample"
   executable: "target/executable/processors/subsample/subsample"
   viash_version: "0.9.7"
-  git_commit: "dc455e753ed2f666f95ddc32d58004e3b4f4b997"
+  git_commit: "ae65f9896a44b535687b4afa1b22508f62f70540"
   git_remote: "https://github.com/openproblems-bio/datasets"
 package_config:
   name: "datasets"

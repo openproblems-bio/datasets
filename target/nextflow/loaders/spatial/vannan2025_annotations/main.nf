@@ -3195,7 +3195,7 @@ meta = [
     "engine" : "docker",
     "output" : "target/nextflow/loaders/spatial/vannan2025_annotations",
     "viash_version" : "0.9.7",
-    "git_commit" : "dc455e753ed2f666f95ddc32d58004e3b4f4b997",
+    "git_commit" : "ae65f9896a44b535687b4afa1b22508f62f70540",
     "git_remote" : "https://github.com/openproblems-bio/datasets"
   },
   "package_config" : {

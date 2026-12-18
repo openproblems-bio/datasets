@@ -3050,7 +3050,7 @@ meta = [
         {
           "type" : "file",
           "name" : "--input",
-          "label" : "Raw dataset",
+          "label" : "Raw scRNA-seq dataset",
           "summary" : "An unprocessed dataset as output by a dataset loader.",
           "description" : "This dataset contains raw counts and metadata as output by a dataset loader.\n\nCell metadata is annotated with ontology term ids, as in CELLxGENE: these are required for the assay, cell type, developmental stage, disease, organism, self-reported ethnicity, sex and tissue.\n\nDataset metadata is stored in `uns`. Next to the name and the description of the dataset, it records the licence of the original data, the identifiers of its source and how the data was measured. A value that the source does not report is written as `not_reported`, `unknown` or `NOASSERTION`, never guessed.\n\nThe organism, assay and tissue are annotated per observation in `obs`, so a dataset can have observations of several organisms. The dataset metadata summarises each of these columns as `dataset_<column>`: the value that every observation has, or `mixed` when the observations differ. Read `dataset_organism` first, and look at the `organism` column only when it is `mixed`.\n\nA loader translates the annotations of its source to the columns of this format. When it harmonises a column, such as the cell types, it keeps the original values in `author_<column>`.\n\nThe dataset metadata also says where each item of the dataset comes from, such as the counts or the cell type annotations: `<item>_source` is who made it, `<item>_method` is how it was made (annotations only) and `<item>_source_description` describes both in one or two sentences. An item has these exactly when the dataset has the item. The columns that `annotation_columns` lists are items too. When a loader harmonised a column, the source of that column says who made the original values in `author_<column>`.\n\n`<item>_source` is one of:\n\n- `author`: the people who generated or published the dataset.\n- `vendor`: the vendor of the platform: its instrument, its analysis pipeline or its curators.\n- `third_party`: someone else, such as a later study or a portal that reprocessed or reannotated the data.\n- `loader`: the OpenProblems loader, which only derives values from other items of the dataset.\n\n`<item>_method` is one of:\n\n- `manual`: assigned or drawn by people.\n- `algorithmic`: the output of an algorithm, which nobody verified.\n- `both`: proposed by an algorithm and then curated or verified by people.\n- `unknown`: not documented.\n\nAn annotation is ground truth when its method is `manual` or `both`.\n\nThe format of this file is derived from the [CELLxGENE schema v4.0.0](https://github.com/chanzuckerberg/single-cell-curation/blob/main/schema/4.0.0/schema.md).\n",
           "info" : {
@@ -3270,7 +3270,7 @@ meta = [
                 {
                   "type" : "string",
                   "name" : "dataset_reference",
-                  "description" : "Publications that describe the dataset: the DOI of each, such as `10.1038/s41587-023-01881-x`, or the key of its entry in `common/library.bib` when it has no DOI.",
+                  "description" : "Publications that describe the dataset: the DOI of each, such as `10.1038/s41587-023-01881-x`, or its complete BibTeX entry on one line, such as `@misc{key, title = {A title}, year = {2020}}`, when it has no DOI.",
                   "required" : false,
                   "multiple" : true
                 },
@@ -3332,7 +3332,7 @@ meta = [
                 {
                   "type" : "string",
                   "name" : "dataset_schema_version",
-                  "description" : "Version of the dataset metadata that the dataset follows: `2.0.0`.",
+                  "description" : "Version of the dataset metadata that the dataset follows: `2.1.0`.",
                   "required" : true
                 },
                 {
@@ -3648,7 +3648,7 @@ meta = [
                 {
                   "type" : "string",
                   "name" : "dataset_reference",
-                  "description" : "Publications that describe the dataset: the DOI of each, such as `10.1038/s41587-023-01881-x`, or the key of its entry in `common/library.bib` when it has no DOI.",
+                  "description" : "Publications that describe the dataset: the DOI of each, such as `10.1038/s41587-023-01881-x`, or its complete BibTeX entry on one line, such as `@misc{key, title = {A title}, year = {2020}}`, when it has no DOI.",
                   "required" : false,
                   "multiple" : true
                 },
@@ -3710,7 +3710,7 @@ meta = [
                 {
                   "type" : "string",
                   "name" : "dataset_schema_version",
-                  "description" : "Version of the dataset metadata that the dataset follows: `2.0.0`.",
+                  "description" : "Version of the dataset metadata that the dataset follows: `2.1.0`.",
                   "required" : true
                 },
                 {
@@ -3994,7 +3994,7 @@ meta = [
     "engine" : "docker",
     "output" : "target/nextflow/normalization/atac_tfidf",
     "viash_version" : "0.9.7",
-    "git_commit" : "dc455e753ed2f666f95ddc32d58004e3b4f4b997",
+    "git_commit" : "ae65f9896a44b535687b4afa1b22508f62f70540",
     "git_remote" : "https://github.com/openproblems-bio/datasets"
   },
   "package_config" : {
